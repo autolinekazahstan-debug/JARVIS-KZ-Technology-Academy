@@ -6,9 +6,17 @@ import sys
 
 import bpy
 
-EXPECTED_ACTIONS = {"JARVIS_Idle", "JARVIS_Greeting", "JARVIS_Face_Neutral", "JARVIS_Face_Smile", "JARVIS_Face_SpeechOpen", "JARVIS_Mouth_Neutral", "JARVIS_Mouth_Smile", "JARVIS_Mouth_SpeechOpen"}
+EXPECTED_ACTIONS = {"JARVIS_Idle", "JARVIS_Greeting", "JARVIS_Arm_Bend_Test", "JARVIS_Knee_Bend_Test", "JARVIS_Face_Neutral", "JARVIS_Face_Smile", "JARVIS_Face_SpeechOpen", "JARVIS_Mouth_Neutral", "JARVIS_Mouth_Smile", "JARVIS_Mouth_SpeechOpen"}
 rig = bpy.data.objects.get("JARVIS_RIG")
 assert rig is not None and rig.type == "ARMATURE", "JARVIS_RIG armature is missing"
+REQUIRED_BONES = {"upper_arm.L", "forearm.L", "hand.L", "thigh.L", "shin.L", "foot.L"}
+available_bones = {bone.name for bone in rig.data.bones}
+assert REQUIRED_BONES.issubset(available_bones), (
+    "Required articulated bones missing: " + ", ".join(sorted(REQUIRED_BONES - available_bones))
+)
+for joint_name in ["Elbow L", "Elbow pivot cap L", "Hip pivot cover L", "Knee L", "Knee pivot core L"]:
+    joint = bpy.data.objects.get(joint_name)
+    assert joint is not None and joint.parent == rig, f"Articulation geometry missing or detached: {joint_name}"
 actions = {action.name: action for action in bpy.data.actions}
 assert EXPECTED_ACTIONS.issubset(set(actions)), (
     "Missing actions: " + ", ".join(sorted(EXPECTED_ACTIONS - set(actions)))
@@ -129,5 +137,7 @@ print(f"GLB meshes: {len(gltf.get('meshes', []))}; skins: {len(gltf.get('skins',
 print(f"Blender materials assigned: {sorted(assigned_materials)}")
 print(f"GLB materials: {len(gltf.get('materials', []))}")
 print(f"GLB animations: {sorted(animations)}")
+print(f"Articulation bones: {sorted(REQUIRED_BONES)}")
+print("Articulation test clips: JARVIS_Arm_Bend_Test, JARVIS_Knee_Bend_Test")
 print(f"GLB facial morph targets: {sorted(gltf_morph_targets)}")
 print(f"GLB size: {os.path.getsize(glb_path)} bytes")
