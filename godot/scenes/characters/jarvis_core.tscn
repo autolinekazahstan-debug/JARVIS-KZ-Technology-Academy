@@ -1,0 +1,21 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/characters/jarvis_core.gd" id="1_core"]
+[ext_resource type="Script" path="res://scripts/characters/jarvis_face_controller.gd" id="2_face"]
+[ext_resource type="Script" path="res://scripts/characters/jarvis_lipsync_controller.gd" id="3_lipsync"]
+
+[node name="JarvisCore" type="Node3D"]
+script = ExtResource("1_core")
+
+[node name="VisualRoot" type="Node3D" parent="."]
+
+[node name="AnimationTree" type="AnimationTree" parent="."]
+active = false
+
+[node name="FaceController" type="Node" parent="."]
+script = ExtResource("2_face")
+
+[node name="LipSyncController" type="Node" parent="."]
+script = ExtResource("3_lipsync")
+
+[node name="Audio" type="AudioStreamPlayer" parent="."]
