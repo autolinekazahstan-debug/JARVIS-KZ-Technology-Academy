@@ -1,7 +1,7 @@
 extends SceneTree
 
 const MODEL_PATH := "res://assets/jarvis_blockout.glb"
-const REQUIRED_ANIMATIONS := ["JARVIS_Idle", "JARVIS_Greeting", "JARVIS_Arm_Bend_Test", "JARVIS_Knee_Bend_Test", "JARVIS_Face_Neutral", "JARVIS_Face_Smile", "JARVIS_Face_SpeechOpen", "JARVIS_Mouth_Neutral", "JARVIS_Mouth_Smile", "JARVIS_Mouth_SpeechOpen"]
+const REQUIRED_ANIMATIONS := ["JARVIS_Idle", "JARVIS_Greeting", "JARVIS_Shoulder_L_Bend_Test", "JARVIS_Shoulder_R_Bend_Test", "JARVIS_Elbow_L_Bend_Test", "JARVIS_Elbow_R_Bend_Test", "JARVIS_Wrist_L_Bend_Test", "JARVIS_Wrist_R_Bend_Test", "JARVIS_Hip_L_Bend_Test", "JARVIS_Hip_R_Bend_Test", "JARVIS_Knee_L_Bend_Test", "JARVIS_Knee_R_Bend_Test", "JARVIS_Ankle_L_Bend_Test", "JARVIS_Ankle_R_Bend_Test", "JARVIS_Face_Neutral", "JARVIS_Face_Smile", "JARVIS_Face_SpeechOpen", "JARVIS_Mouth_Neutral", "JARVIS_Mouth_Smile", "JARVIS_Mouth_SpeechOpen"]
 
 func _initialize() -> void:
 	call_deferred("_run")
