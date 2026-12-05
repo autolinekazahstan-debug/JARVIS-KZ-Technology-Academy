@@ -232,3 +232,14 @@ This section is the current handoff checkpoint. Read it before doing more work. 
 - Blender validator and Godot smoke test now require all six clips and verify morph-weight channels in GLB.
 - Fix commits: generator 137aa1ae21ada9e1092f8f9751fed291101eec21; validator b56ea148d7c1991b87645b665af78040a2f65568; Godot smoke test 8d40af237c4cdb7a5cd309fc117af666f69b62d0.
 - Verification status: run #76 started on intermediate generator commit 137aa1a and does not include the final validator/Godot updates. Wait for CI with head SHA 8d40af237c4cdb7a5cd309fc117af666f69b62d0 before calling this fixed.
+
+## Facial animation export correction — 2026-12-05 (NLA association)
+
+- The two CI runs on commits `8d40af2` and `40a75e3` both generated the GLB but failed the Blender validator because four shape-key clips were absent: face/mouth Neutral and Smile. SpeechOpen clips were present.
+- Root cause: Blender glTF `ACTIONS` mode exports actions associated with objects as active actions or stashed NLA tracks. Shape-key animation lives on the mesh `Key` datablock; assigning its active Action alone did not register the clip for export.
+- Generator correction in commit `0248ca515000e3f130861106c994ca24077d4654`: every face/mouth shape-key action is now stashed on its own named NLA track and the active action slot is cleared after stashing. The intended six clip names are preserved.
+- Validator correction in commit `6bfe7e87038f428884df989ab3bd300b9eabbc51`: explicitly checks all three face NLA tracks and all three mouth NLA tracks exist before checking exported GLB animations and morph-weight channels.
+- Official Blender glTF documentation confirms that Actions mode exports active actions and NLA-stashed actions; this explains the missing clips and motivates the fix.
+- CI run `47525672843` tests the generator commit `0248ca5` and is currently in progress. It predates the validator hardening commit, so it is a useful exporter check but not the final full-head verification.
+- Current PR head at handoff: `6bfe7e87038f428884df989ab3bd300b9eabbc51`. A fresh CI run for this exact head is required before accepting the fix.
+- Do not claim facial animation export or Godot playback passed until the exact-head run reports Blender validation, preview rendering, and Godot smoke-test success markers.
