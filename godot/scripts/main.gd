@@ -472,6 +472,8 @@ func _present_lesson_step() -> void:
 	var lesson: Dictionary = LESSONS[current_lesson]
 	var steps: Array = lesson.steps
 	var next_button := lesson_controls.get_node("NextLessonStep") as Button
+	var previous_button := lesson_controls.get_child(0) as Button
+	previous_button.disabled = lesson_step == 0
 	if lesson_step >= steps.size():
 		next_button.text = "Урок завершён"
 		next_button.disabled = true
