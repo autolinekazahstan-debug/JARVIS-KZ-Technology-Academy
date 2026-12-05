@@ -36,7 +36,11 @@ PR: https://github.com/autolinekazahstan-debug/JARVIS-KZ-Technology-Academy/pull
 ## Текущее состояние на момент handoff
 - Последний commit с исправлением валидатора: `68602b7072aead82ee2fd1708cf0698ea493f27c`.
 - Последний CI run, который проверял усиленный fail-on-error, `47519588761`, завершился failure ожидаемым образом из-за SyntaxError; этот дефект уже исправлен новым коммитом.
-- CI для последнего commit `68602b7072aead82ee2fd1708cf0698ea493f27c`: проверить в GitHub Actions; не объявлять успешным заранее.
+- Исправленный CI run #25: success — https://github.com/autolinekazahstan-debug/JARVIS-KZ-Technology-Academy/actions/runs/47519656476
+- В validation log присутствует явная строка `JARVIS_BLOCKOUT_VALIDATION_PASSED`.
+- Подтверждено: 43 Blender meshes; 43 GLB meshes; 1 skin; actions `JARVIS_Greeting` и `JARVIS_Idle` присутствуют в .blend и GLB; GLB размер 1,992,172 bytes.
+- Artifact ID `15931719742`; SHA-256 ZIP `8aa8ab7d6aff39d4ce404a84e46ef995a242242805deff2526d46cdd029573e8`; хранится до 2027-01-04 12:26:54 UTC.
+- Этот успех подтверждает структурную генерацию и проверку Blender/GLB, но не визуальную приёмку и не импорт в Godot.
 - Нет подтверждённого артефакта, прошедшего исправленный validator.
 - Нет подтверждённого импорта GLB в Godot 4.7.2.
 - Нет проверки внешнего вида на соответствие concept sheet.
