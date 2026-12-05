@@ -19,6 +19,7 @@ func _run() -> void:
 	var skeletons: Array[Skeleton3D] = []
 	var players: Array[AnimationPlayer] = []
 	var meshes: Array[MeshInstance3D] = []
+	var found_morph_targets: Array[String] = []
 	_collect_nodes(model, skeletons, players, meshes)
 
 	if skeletons.is_empty():
@@ -35,6 +36,16 @@ func _run() -> void:
 	if meshes.is_empty():
 		_fail("No MeshInstance3D nodes were imported.")
 		return
+
+	for mesh_instance in meshes:
+		if mesh_instance.mesh is ArrayMesh:
+			var array_mesh := mesh_instance.mesh as ArrayMesh
+			for shape_index in range(array_mesh.get_blend_shape_count()):
+				found_morph_targets.append(array_mesh.get_blend_shape_name(shape_index))
+	for required_shape in ["FaceSmile", "FaceJawOpen", "MouthOpen", "MouthSmile"]:
+		if not found_morph_targets.has(required_shape):
+			_fail("Missing imported facial morph target " + required_shape + ". Imported: " + str(found_morph_targets))
+			return
 
 	if players.is_empty():
 		_fail("No AnimationPlayer was imported.")
@@ -70,7 +81,7 @@ func _run() -> void:
 	print("Skeletons: ", skeletons.size(), "; bones: ", total_bones)
 	print("Mesh instances: ", meshes.size())
 	print("Animation players: ", players.size())
-	print("Animations: ", available_animations)
+	print("Animations: ", available_animations)\n\tprint("Facial morph targets: ", found_morph_targets)
 	quit(0)
 
 func _collect_nodes(node: Node, skeletons: Array[Skeleton3D], players: Array[AnimationPlayer], meshes: Array[MeshInstance3D]) -> void:
