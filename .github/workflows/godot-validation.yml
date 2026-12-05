@@ -64,6 +64,25 @@ jobs:
             exit 1
           fi
 
+      - name: Inspect Android toolchain availability
+        shell: bash
+        run: |
+          set -euo pipefail
+          java -version
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          if [ -z "$SDK_ROOT" ]; then
+            for candidate in /usr/local/lib/android/sdk /opt/android-sdk; do
+              if [ -d "$candidate" ]; then SDK_ROOT="$candidate"; break; fi
+            done
+          fi
+          echo "Android SDK root: ${SDK_ROOT:-not found}"
+          if [ -n "$SDK_ROOT" ] && [ -d "$SDK_ROOT" ]; then
+            for item in platform-tools/adb platforms/android-35/android.jar build-tools/35.0.1/aapt ndk/28.1.13356709/source.properties; do
+              if [ -e "$SDK_ROOT/$item" ]; then echo "FOUND $item"; else echo "MISSING $item"; fi
+            done
+            find "$SDK_ROOT/cmdline-tools" -maxdepth 3 -type f -name sdkmanager -print 2>/dev/null || true
+          fi
+
       - name: Test navigation and local progress persistence
         shell: bash
         run: |
