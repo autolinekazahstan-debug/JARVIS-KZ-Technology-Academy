@@ -24,6 +24,10 @@ func _run_smoke_test() -> void:
 	assert(app.get("caption").visible == false, "Spoken dialogue must not be duplicated as lower-screen text")
 	assert(app.get("INTRO_LINES").size() == 10, "The approved first-meeting dialogue must remain split into natural speech phrases")
 	assert(app.get("CLOSING_LINE") != "", "The first-meeting closing invitation is missing")
+	assert(app.get("TRACKS").size() == 7, "All seven technology directions must be narrated")
+	for track in app.get("TRACKS"):
+		assert(str(track.get("intro", "")).length() > 0, "Every direction needs its own spoken introduction")
+	assert(app.get("_estimate_speech_duration").call("Короткая фраза.") >= 3.0, "TTS fallback timing must remain valid")
 	assert(app.get("_tts_next_utterance_id") == 0, "TTS utterance IDs should begin cleanly")
 	assert(app.get("controls") != null, "Accessibility controls are missing")
 	assert(app.get("controls").visible == false, "Controls must not appear over the opening darkness")
