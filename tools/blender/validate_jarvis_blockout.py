@@ -6,7 +6,7 @@ import sys
 
 import bpy
 
-EXPECTED_ACTIONS = {"JARVIS_Idle", "JARVIS_Greeting"}
+EXPECTED_ACTIONS = {"JARVIS_Idle", "JARVIS_Greeting", "JARVIS_Expression_Neutral", "JARVIS_Expression_Smile", "JARVIS_Expression_SpeechOpen"}
 rig = bpy.data.objects.get("JARVIS_RIG")
 assert rig is not None and rig.type == "ARMATURE", "JARVIS_RIG armature is missing"
 actions = {action.name: action for action in bpy.data.actions}
@@ -96,6 +96,17 @@ for animation in gltf.get("animations", []):
     if animation.get("name") in EXPECTED_ACTIONS:
         assert animation.get("channels"), f"{animation.get('name')} has no animation channels"
         assert animation.get("samplers"), f"{animation.get('name')} has no animation samplers"
+EXPRESSION_ACTIONS = {
+    "JARVIS_Expression_Neutral",
+    "JARVIS_Expression_Smile",
+    "JARVIS_Expression_SpeechOpen",
+}
+for expression_name in EXPRESSION_ACTIONS:
+    expression = next(item for item in gltf.get("animations", []) if item.get("name") == expression_name)
+    assert any(
+        channel.get("target", {}).get("path") == "weights"
+        for channel in expression.get("channels", [])
+    ), f"{expression_name} has no exported morph-weight animation channels"
 print("JARVIS_BLOCKOUT_VALIDATION_PASSED")
 print(f"Blender meshes: {len(meshes)}")
 print(f"Actions in .blend: {sorted(EXPECTED_ACTIONS)}")
