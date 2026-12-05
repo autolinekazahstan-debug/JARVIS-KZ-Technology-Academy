@@ -330,16 +330,16 @@ func _first_launch_sequence() -> void:
 		if not sequence_running:
 			return
 		await _say(str(spoken_line), _estimate_speech_duration(str(spoken_line)))
-		if sequence_running:
-			await get_tree().create_timer(0.38).timeout
 
+	# Each spoken topic gets its own glowing sphere before the next topic begins.
 	for index in range(TRACKS.size()):
 		if not sequence_running:
 			return
-		var panel := _create_hologram(index)
-		var reveal_tween: Tween = _reveal_hologram(panel)
-		await _say(str(TRACKS[index].intro), 5.0)
-		await reveal_tween.finished
+		var orb := _create_hologram(index)
+		var reveal_tween: Tween = _reveal_hologram(orb)
+		await _say(str(TRACKS[index].intro), _estimate_speech_duration(str(TRACKS[index].intro)))
+		if reveal_tween.is_running():
+			await reveal_tween.finished
 
 	await _say(CLOSING_LINE, _estimate_speech_duration(CLOSING_LINE))
 	intro_seen = true
@@ -385,66 +385,114 @@ func _say(message: String, fallback_duration: float) -> void:
 		await get_tree().create_timer(0.1).timeout
 		elapsed += 0.1
 
-	if cancel_generation == _tts_cancel_generation and sound_enabled:
-		await get_tree().create_timer(0.38).timeout
-
-func _create_hologram(index: int) -> Node3D:
+	if cancel_generation == _ttfunc _create_hologram(index: int) -> Node3D:
 	var viewport := get_node("ImmersiveWorld/EONWorldViewport") as SubViewport
 	var angle := deg_to_rad(-132.0 + float(index) * 44.0)
-	var panel := Node3D.new()
-	panel.name = "Hologram_%02d" % index
-	var target := Vector3(sin(angle) * 1.35, cos(angle) * 1.8, 1.25 + absf(sin(angle)) * 0.35)
-	panel.position = target + Vector3(0, 0, 3.0)
-	panel.scale = Vector3.ONE * 0.72
-	viewport.add_child(panel)
+	var orb := Node3D.new()
+	orb.name = "TopicOrb_%02d" % index
+	var target := Vector3(sin(angle) * 1.65, cos(angle) * 1.75, 1.1 + absf(sin(angle)) * 0.3)
+	orb.position = target + Vector3(0, 0, 3.0)
+	orb.scale = Vector3.ONE * 0.08
+	viewport.add_child(orb)
 
-	var frame := MeshInstance3D.new()
-	frame.name = "HologramGlass"
-	var quad := QuadMesh.new()
-	quad.size = Vector2(1.95, 0.88)
-	frame.mesh = quad
+	# Luminous glass sphere with orbital rings, not a flat rectangular card.
+	var shell := MeshInstance3D.new()
+	shell.name = "GlowingGlassSphere"
+	var sphere := SphereMesh.new()
+	sphere.radius = 0.62
+	sphere.height = 1.24
+	sphere.radial_segments = 40
+	sphere.rings = 24
+	shell.mesh = sphere
 	var glass := StandardMaterial3D.new()
-	glass.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	glass.albedo_color = Color(0.035, 0.34, 0.52, 0.52)
+	glass.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
+	glass.albedo_color = Color(0.12, 0.66, 0.92, 0.22)
 	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	glass.emission_enabled = true
-	glass.emission = Color("#1b9dcc")
-	glass.emission_energy_multiplier = 0.65
-	glass.cull_mode = BaseMaterial3D.CULL_DISABLED
-	frame.material_override = glass
-	panel.add_child(frame)
+	glass.emission = Color("#29caff")
+	glass.emission_energy_multiplier = 1.15
+	glass.metallic = 0.28
+	glass.roughness = 0.16
+	shell.material_override = glass
+	orb.add_child(shell)
+
+	var core := MeshInstance3D.new()
+	core.name = "LuminousCore"
+	var core_mesh := SphereMesh.new()
+	core_mesh.radius = 0.39
+	core_mesh.height = 0.78
+	core_mesh.radial_segments = 32
+	core_mesh.rings = 20
+	core.mesh = core_mesh
+	var core_material := StandardMaterial3D.new()
+	core_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	core_material.albedo_color = Color(0.18, 0.76, 1.0, 0.20)
+	core_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	core_material.emission_enabled = true
+	core_material.emission = Color("#55ddff")
+	core_material.emission_energy_multiplier = 1.8
+	core.material_override = core_material
+	orb.add_child(core)
+
+	for ring_index in range(2):
+		var ring := MeshInstance3D.new()
+		ring.name = "OrbOrbit_%d" % ring_index
+		var torus := TorusMesh.new()
+		torus.inner_radius = 0.66 + float(ring_index) * 0.08
+		torus.outer_radius = 0.685 + float(ring_index) * 0.08
+		ring.mesh = torus
+		var ring_material := StandardMaterial3D.new()
+		ring_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		ring_material.albedo_color = Color("#65ddff")
+		ring_material.emission_enabled = true
+		ring_material.emission = Color("#24bfff")
+		ring_material.emission_energy_multiplier = 1.5
+		ring.material_override = ring_material
+		ring.rotation_degrees = Vector3(25.0 + ring_index * 55.0, 0, 18.0 * ring_index)
+		orb.add_child(ring)
 
 	var title := Label3D.new()
 	title.name = "HologramTitle"
 	title.text = str(TRACKS[index].title)
-	title.font_size = 26
-	title.pixel_size = 0.0035
-	title.modulate = Color("#e5f8ff")
-	title.outline_size = 5
-	title.outline_modulate = Color("#126080")
+	title.font_size = 24
+	title.pixel_size = 0.0038
+	title.modulate = Color("#effbff")
+	title.outline_size = 7
+	title.outline_modulate = Color("#075477")
 	title.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	title.position = Vector3(0, 0, -0.025)
+	title.position = Vector3(0, -0.88, 0)
 	title.no_depth_test = true
-	panel.add_child(title)
+	orb.add_child(title)
 
 	var area := Area3D.new()
 	area.name = "TouchTarget"
 	area.input_ray_pickable = true
 	var collision := CollisionShape3D.new()
-	var shape := BoxShape3D.new()
-	shape.size = Vector3(1.8, 0.9, 0.12)
+	var shape := SphereShape3D.new()
+	shape.radius = 0.9
 	collision.shape = shape
 	area.add_child(collision)
 	area.input_event.connect(_on_hologram_input_event.bind(index))
-	panel.add_child(area)
-	holograms.append(panel)
-	return panel
+	orb.add_child(area)
 
-func _reveal_hologram(panel: Node3D) -> Tween:
-	var destination := panel.position - Vector3(0, 0, 3.0)
+	var glow := OmniLight3D.new()
+	glow.name = "OrbGlow"
+	glow.light_color = Color("#37cfff")
+	glow.light_energy = 0.65
+	glow.omni_range = 2.2
+	orb.add_child(glow)
+
+	holograms.append(orb)
+	return orb
+
+func _reveal_hologram(orb: Node3D) -> Tween:
+	var destination := orb.position - Vector3(0, 0, 3.0)
 	var tween := create_tween().set_parallel(true)
-	tween.tween_property(panel, "position", destination, 0.9).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tween.tween_property(panel, "scale", Vector3.ONE, 0.9).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tween.tween_property(orb, "position", destination, 0.72).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(orb, "scale", Vector3.ONE, 0.82).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	return tween
+
+ector3.ONE, 0.9).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	return tween
 
 func _on_hologram_input_event(_camera: Node, event: InputEvent, _position: Vector3, _normal: Vector3, _shape_index: int, index: int) -> void:
