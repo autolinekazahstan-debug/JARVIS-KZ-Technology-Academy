@@ -85,15 +85,59 @@ func _button(text: String, action: Callable) -> void:
 
 func _jarvis_placeholder() -> void:
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(0, 230)
+	panel.custom_minimum_size = Vector2(0, 300)
 	content.add_child(panel)
-	var label := Label.new()
-	label.text = "JARVIS KZ\nНегуманоидный парящий робот JARVIS EON\n3D-модель будет подключена после подготовки и проверки ассета."
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.add_theme_font_size_override("font_size", 20)
-	panel.add_child(label)
+
+	var viewport_container := SubViewportContainer.new()
+	viewport_container.name = "JARVIS EON 3D Preview"
+	viewport_container.custom_minimum_size = Vector2(0, 300)
+	viewport_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	viewport_container.stretch = true
+	panel.add_child(viewport_container)
+
+	var viewport := SubViewport.new()
+	viewport.name = "JARVIS EON Viewport"
+	viewport.size = Vector2i(720, 420)
+	viewport.transparent_bg = true
+	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	viewport_container.add_child(viewport)
+
+	var world := WorldEnvironment.new()
+	var environment := Environment.new()
+	environment.background_mode = Environment.BG_COLOR
+	environment.background_color = Color(0.025, 0.045, 0.09, 0.0)
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color(0.72, 0.82, 1.0)
+	environment.ambient_light_energy = 0.8
+	world.environment = environment
+	viewport.add_child(world)
+
+	var camera := Camera3D.new()
+	camera.name = "JARVIS Preview Camera"
+	camera.position = Vector3(0, 0.0, -4.7)
+	camera.look_at(Vector3(0, -0.02, 0), Vector3.UP)
+	camera.fov = 42.0
+	viewport.add_child(camera)
+
+	var key_light := DirectionalLight3D.new()
+	key_light.rotation_degrees = Vector3(-22, -18, 0)
+	key_light.light_energy = 1.35
+	viewport.add_child(key_light)
+
+	var fill_light := OmniLight3D.new()
+	fill_light.position = Vector3(1.7, 1.6, -2.2)
+	fill_light.light_color = Color(0.25, 0.72, 1.0)
+	fill_light.light_energy = 0.8
+	fill_light.omni_range = 6.0
+	viewport.add_child(fill_light)
+
+	var character_scene: PackedScene = load("res://scenes/jarvis_character.tscn")
+	if character_scene == null:
+		push_error("JARVIS EON character scene could not be loaded.")
+		return
+	var character: Node3D = character_scene.instantiate()
+	character.position = Vector3(0, -0.02, 0)
+	viewport.add_child(character)
 
 func _show_welcome() -> void:
 	current_screen = "welcome"
