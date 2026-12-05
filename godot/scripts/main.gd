@@ -1,5 +1,7 @@
 extends Control
 
+const JARVIS_MODEL_PATH := "res://assets/jarvis/JARVIS_KZ_ANDROID.glb"
+
 const TRACKS := [
 	{"title": "Автомобильные технологии", "description": "Android-магнитолы, настройки и полезные приложения.", "symbol": "01"},
 	{"title": "Умный дом", "description": "Телевизоры, проекторы и домашние серверы.", "symbol": "02"},
@@ -197,7 +199,7 @@ func _jarvis_placeholder(greeting := false) -> void:
 	panel.add_theme_stylebox_override("panel", _button_style(Color("#0B1D30"), Color("#23506B")))
 	content.add_child(panel)
 
-	if not ResourceLoader.exists("res://assets/jarvis_blockout.glb"):
+	if not ResourceLoader.exists(JARVIS_MODEL_PATH):
 		var fallback := Label.new()
 		fallback.text = "JARVIS KZ\n3D-персонаж будет доступен после импорта модели."
 		fallback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -260,7 +262,7 @@ func _jarvis_placeholder(greeting := false) -> void:
 	environment.environment = world_environment
 	jarvis_stage.add_child(environment)
 
-	var jarvis_scene := load("res://assets/jarvis_blockout.glb") as PackedScene
+	var jarvis_scene := load(JARVIS_MODEL_PATH) as PackedScene
 	if jarvis_scene == null:
 		push_error("Не удалось загрузить GLB-модель Джарвиса.")
 		return
@@ -418,8 +420,8 @@ func _clear_immersive_screen() -> void:
 	_hologram_ring("HoloRingInner", 1.30, 0.008, Color("#D7A94A"), 0.72, Vector3(76.0, 0.0, 0.0))
 	_hologram_ring("HoloRingVertical", 1.78, 0.009, Color("#2386B7"), 0.72, Vector3(8.0, 0.0, 0.0))
 
-	if ResourceLoader.exists("res://assets/jarvis_blockout.glb"):
-		var jarvis_scene := load("res://assets/jarvis_blockout.glb") as PackedScene
+	if ResourceLoader.exists(JARVIS_MODEL_PATH):
+		var jarvis_scene := load(JARVIS_MODEL_PATH) as PackedScene
 		if jarvis_scene != null:
 			jarvis_root = jarvis_scene.instantiate() as Node3D
 			jarvis_root.name = "Jarvis3D"
