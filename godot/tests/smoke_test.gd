@@ -81,6 +81,8 @@ func _run_smoke_test() -> void:
 	assert(app.get("active_world") is Node3D, "A dedicated thematic 3D world must be instantiated")
 	assert(app.get("active_world").has_node("VehicleLowerBody"), "The first automotive world must contain its 3D vehicle blockout")
 	assert(app.get("world_holograms").size() == 4, "The automotive world must expose four contextual subtopics")
+	assert(app.get("world_holograms")[0].has_node("SubtopicCore"), "World subtopics must have luminous energy cores")
+	assert(app.get("world_holograms")[0].has_node("SubtopicOrbit_0") and app.get("world_holograms")[0].has_node("SubtopicOrbit_1"), "World subtopics must use animated energy orbits")
 	app.call("_open_world_subtopic", 0, 0)
 	await process_frame
 	assert(app.get("current_screen") == "world_lesson", "A world subtopic must open its practical lesson without leaving the world")
