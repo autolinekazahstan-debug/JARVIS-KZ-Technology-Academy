@@ -175,3 +175,51 @@
 2. Inspect the newly rendered previews against the approved concept sheet before accepting any visual changes.
 3. If imported targets pass, add animation curves for neutral-to-smile and mouth-open test clips, then validate playback in Godot.
 4. Only after those tests, plan viseme mapping and connect it to the selected Russian voice pipeline.
+
+
+## Handoff ledger — 2026-12-05 (single source of truth)
+
+This section is the current handoff checkpoint. Read it before doing more work. Do not recreate completed steps or repeat the same investigations unless new evidence invalidates them.
+
+### Repository / workflow state
+- Repository: `autolinekazahstan-debug/JARVIS-KZ-Technology-Academy`.
+- Active PR: [#2 — 3D blockout pipeline](https://github.com/autolinekazahstan-debug/JARVIS-KZ-Technology-Academy/pull/2).
+- Active branch: `feat/jarvis-3d-blockout-pipeline`; base branch remains unchanged.
+- PR is open and unmerged. Do not merge, close, or change repository visibility without explicit user approval.
+- CI workflow is intentionally triggered by PR updates and manual dispatch; duplicate push trigger was removed to avoid duplicate expensive builds.
+- Blender source is generated using official Blender 4.2.23 LTS from the official Blender mirror with SHA-256 verification. Godot CI uses official Godot 4.7.2 with SHA-512 verification.
+
+### Completed and verified baseline (do not repeat)
+- Editable Blender scene and GLB generation.
+- Provisional 18-bone armature; 43+ separate mesh objects; six assigned PBR material families.
+- `JARVIS_Idle` and `JARVIS_Greeting` actions exported.
+- Successful baseline Godot 4.7.2 import/runtime test in run #40: 18 bones, 43 MeshInstance3D nodes, AnimationPlayer, both animations start; marker `JARVIS_GODOT_SMOKE_TEST_PASSED`.
+- Successful five-view preview render in run #49: front, three-quarter, profile, back, back-three-quarter. Marker `JARVIS_PREVIEW_RENDERING_PASSED`.
+- The baseline blockout was visually inspected and rejected as final art: it remains visibly primitive/blocky and does not yet meet the approved concept. Keep this limitation explicit.
+- Earlier CI failures caused by official Blender download HTTP 403 and duplicate workflow steps were diagnosed; official mirror and workflow trigger deduplication are already in place. Do not repeat those fixes without new evidence.
+
+### Facial morph target work (source committed, verification status below)
+- Blender generator defines `FaceSmile`, `FaceJawOpen` on Human face and `MouthOpen`, `MouthSmile` on Mouth.
+- Blender validator checks source shape keys and exported GLB targets. The latest Blender validation in run #47523987207 passed and logged all four target names plus `JARVIS_BLOCKOUT_VALIDATION_PASSED`.
+- Godot smoke test was extended to assert all four morph targets survive import. First attempt failed due to a literal escaped newline in GDScript line 84, not due to missing morph targets.
+- That syntax error was corrected in commit `a22e72e6daa914c3571947315ccfa6011c46312d`. A new PR CI run must confirm the corrected script and morph-target import; until then Godot morph import is pending, not passed.
+
+### Known verification boundaries
+- The current model is still a procedural blockout, not a final high-detail production character.
+- Shape keys are foundational deformation controls, not a finished facial rig. No proven lip-sync, viseme animation, blinking, eye tracking, or voice-driven facial movement yet.
+- No Android device performance test or APK acceptance has been completed by this 3D pipeline.
+- The current visual preview must not be represented as a final character matching the approved concept.
+
+### Next actions (continue here, do not restart)
+1. Inspect the newest CI run for commit `a22e72e6...`; verify Blender morph-target validator and Godot smoke-test markers. If it fails, inspect the exact failing log and fix only the cause.
+2. Download/inspect the new five-view previews only after a successful workflow; compare against `assets/character/jarvis-approved-concept.webp` and the visual reference documents.
+3. Replace the procedural blockout progressively with a more convincing anatomical face, hair, segmented exosuit, joints, and production materials while preserving the approved design. Do not merely add more primitive shapes and call it finished.
+4. Once facial deformation is visually checked, add expression animation clips (neutral, smile, jaw/mouth open) and test playback in Blender and Godot.
+5. Only after expression playback is verified, plan Russian speech visemes and connect them to the selected TTS/voice pipeline.
+6. Keep PR #2 open/unmerged. Update this ledger after each verified milestone and before handing off.
+
+### Work discipline
+- Always read this ledger and inspect current PR head/CI before writing code.
+- Reuse successful run #40 and #49 as baseline evidence; do not repeat their setup/render work unless code changes require a fresh build.
+- Do not report pending work as complete. No invented APK/artifact links or success claims.
+- Preserve repository privacy, use free/official tooling where possible, and do not run untrusted external code.
