@@ -48,76 +48,69 @@ func _create_materials() -> void:
 	dark.roughness = 0.28
 
 func _build_character() -> void:
-	# Main elongated body and broad oval head.
-	_ellipsoid("Elongated pearl body", Vector3(0, -0.43, 0.015), Vector3(0.42, 0.65, 0.33), pearl)
-	_ellipsoid("Large oval pearl head", Vector3(0, 0.57, 0.0), Vector3(0.72, 0.56, 0.47), pearl)
-	_ellipsoid("Glossy black face panel", Vector3(0, 0.57, -0.405), Vector3(0.625, 0.385, 0.105), obsidian)
+	# New direction: an elegant, seamless floating probe silhouette inspired by
+	# the broad design language of a classic white sci-fi companion robot.
+	# Avoid the previous long torso and oversized wing-like side panels.
+	_ellipsoid("Single seamless pearl egg pod", Vector3(0, 0.0, 0.0), Vector3(0.69, 1.02, 0.47), pearl)
 
-	# Two cyan crescent eyes, not round dots.
+	# Softly integrated upper head volume; it overlaps the pod to avoid a neck seam.
+	_ellipsoid("Rounded upper head shell", Vector3(0, 0.52, -0.015), Vector3(0.70, 0.54, 0.48), pearl)
+	_ellipsoid("Obsidian oval face display", Vector3(0, 0.56, -0.425), Vector3(0.57, 0.345, 0.085), obsidian)
+
+	# Two bright blue horizontal oval eyes with subtle luminous scan lines.
 	for side in [-1.0, 1.0]:
-		var eye_points := PackedVector3Array()
-		for index in range(25):
-			var t := lerpf(-1.12, 1.12, float(index) / 24.0)
-			eye_points.append(Vector3(side * 0.245 + 0.115 * sin(t), 0.59 + 0.125 * cos(t), -0.514))
-		_tube("Cyan crescent eye", eye_points, 0.026, cyan)
+		_ellipsoid("Blue luminous eye", Vector3(side * 0.205, 0.57, -0.511), Vector3(0.145, 0.092, 0.018), cyan)
+		for line_index in range(3):
+			var y := 0.535 + float(line_index) * 0.032
+			_tube("Eye scan line", PackedVector3Array([
+				Vector3(side * 0.205 - 0.095, y, -0.531),
+				Vector3(side * 0.205 + 0.095, y, -0.531)
+			]), 0.004, cyan)
 
-	# White swept side fins are structural side panels, not arms.
+	# Small floating side flippers, close to the body and gently tapered.
 	for side in [-1.0, 1.0]:
-		var fin := _ellipsoid("Long swept pearl side fin", Vector3(side * 0.91, -0.29, 0.015), Vector3(0.77, 0.135, 0.145), pearl)
-		fin.rotation.z = side * -0.055
-		_ellipsoid("Gold fin hinge", Vector3(side * 0.39, -0.20, -0.055), Vector3(0.065, 0.105, 0.075), gold)
+		var arm := _ellipsoid("Floating pearl side flipper", Vector3(side * 0.70, -0.12, 0.015), Vector3(0.16, 0.39, 0.13), pearl)
+		arm.rotation.z = side * -0.18
+		_ellipsoid("Gold arm pivot", Vector3(side * 0.59, 0.12, -0.025), Vector3(0.075, 0.10, 0.085), gold)
 
-		# Kazakh ram-horn inspired gold ornament on each side panel.
-		var ornament := PackedVector3Array()
-		for index in range(37):
-			var t := float(index) / 36.0 * TAU * 1.35
-			var radius := 0.018 + 0.014 * float(index) / 36.0
-			ornament.append(Vector3(side * (0.82 + radius * cos(t)), -0.27 + radius * 2.1 * sin(t), -0.145))
-		_tube("Gold ram-horn ornament", ornament, 0.012, gold)
-		var inlay := PackedVector3Array([
-			Vector3(side * 0.52, -0.18, -0.12),
-			Vector3(side * 0.76, -0.16, -0.13),
-			Vector3(side * 1.04, -0.13, -0.115),
-			Vector3(side * 1.28, -0.105, -0.085)
-		])
-		_tube("Gold side inlay", inlay, 0.009, gold)
+	# Fine Kazakh ornament inlays: paired қошқар мүйіз curls on the upper chest.
+	# The gold details are restrained and follow the curvature rather than covering it.
+	var chest_left := PackedVector3Array([
+		Vector3(-0.30, -0.02, -0.402),
+		Vector3(-0.22, 0.02, -0.438),
+		Vector3(-0.13, 0.00, -0.451),
+		Vector3(-0.10, -0.07, -0.451),
+		Vector3(-0.15, -0.12, -0.445),
+		Vector3(-0.23, -0.10, -0.423),
+		Vector3(-0.24, -0.04, -0.421)
+	])
+	var chest_right := PackedVector3Array()
+	for point in chest_left:
+		chest_right.append(Vector3(-point.x, point.y, point.z))
+	_tube("Kazakh ram horn chest ornament left", chest_left, 0.012, gold)
+	_tube("Kazakh ram horn chest ornament right", chest_right, 0.012, gold)
 
-	# Neck collar and lower hover propulsion.
-	_ellipsoid("Gold neck accent", Vector3(0, 0.015, 0.0), Vector3(0.29, 0.105, 0.27), gold)
-	_ellipsoid("Dark hover core", Vector3(0, -0.96, 0.015), Vector3(0.255, 0.12, 0.22), dark)
-	_ellipsoid("Cyan hover emitter", Vector3(0, -1.055, 0.015), Vector3(0.17, 0.035, 0.15), cyan)
-
-	# Small gold chest ornament and JARVIS KZ mark.
-	var chest_arc := PackedVector3Array()
-	for index in range(25):
-		var t := PI * float(index) / 24.0
-		chest_arc.append(Vector3(0.12 * cos(t), -0.19 + 0.065 * sin(t), -0.315))
-	_tube("Gold chest emblem", chest_arc, 0.012, gold)
-	_tube("Gold chest left curl", PackedVector3Array([Vector3(-0.12, -0.19, -0.316), Vector3(-0.17, -0.16, -0.316), Vector3(-0.17, -0.11, -0.316), Vector3(-0.12, -0.085, -0.316)]), 0.01, gold)
-	_tube("Gold chest right curl", PackedVector3Array([Vector3(0.12, -0.19, -0.316), Vector3(0.17, -0.16, -0.316), Vector3(0.17, -0.11, -0.316), Vector3(0.12, -0.085, -0.316)]), 0.01, gold)
+	# A thin gold collar and small central emblem, not a bulky mechanical neck.
+	var collar := PackedVector3Array()
+	for index in range(33):
+		var angle := TAU * float(index) / 32.0
+		collar.append(Vector3(0.32 * cos(angle), 0.28, -0.32 + 0.035 * cos(angle)))
+	_tube("Fine gold collar inlay", collar, 0.009, gold)
+	_ellipsoid("Gold central emblem", Vector3(0, -0.22, -0.447), Vector3(0.055, 0.055, 0.014), gold)
 
 	var mark := Label3D.new()
 	mark.name = "JARVIS KZ mark"
 	mark.text = "JARVIS KZ"
-	mark.font_size = 28
-	mark.pixel_size = 0.0018
+	mark.font_size = 22
+	mark.pixel_size = 0.0016
 	mark.modulate = Color(0.9, 0.67, 0.28)
-	mark.outline_size = 3
-	mark.position = Vector3(0, -0.49, -0.326)
+	mark.outline_size = 2
+	mark.position = Vector3(0, -0.43, -0.435)
 	add_child(mark)
 
-	# Thin floating halo, separated from the body.
-	var halo := MeshInstance3D.new()
-	halo.name = "Gold hover halo"
-	var torus := TorusMesh.new()
-	torus.inner_radius = 0.285
-	torus.outer_radius = 0.315
-	torus.rings = 48
-	torus.ring_segments = 12
-	halo.mesh = torus
-	halo.material_override = gold
-	halo.position = Vector3(0, -1.19, 0.02)
-	add_child(halo)
+	# Underbody levitation glow; no wheels, legs or visible propulsion hardware.
+	_ellipsoid("Dark hover shadow core", Vector3(0, -0.92, 0.02), Vector3(0.25, 0.055, 0.18), dark)
+	_ellipsoid("Cyan hover glow", Vector3(0, -0.985, 0.02), Vector3(0.18, 0.025, 0.13), cyan)
 
 func _ellipsoid(node_name: String, position: Vector3, radii: Vector3, material: Material) -> MeshInstance3D:
 	var instance := MeshInstance3D.new()
