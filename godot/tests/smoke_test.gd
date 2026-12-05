@@ -18,8 +18,9 @@ func _run_smoke_test() -> void:
 	await process_frame
 
 	assert(app.get("current_screen") == "welcome", "App did not open on welcome screen")
-	assert(app.get("content") != null, "Welcome screen content was not created")
-	assert(app.get("content").get_child_count() >= 6, "Welcome screen is missing expected controls")
+	assert(app.get("content") != null, "Immersive overlay was not created")
+	assert(app.get("content").name == "ImmersiveOverlay", "Welcome screen is not using the immersive layout")
+	assert(app.get("jarvis_stage") != null, "Full-screen 3D stage was not created")
 
 	var jarvis_stage = app.get("jarvis_stage")
 	var jarvis_root = app.get("jarvis_root")
@@ -35,14 +36,10 @@ func _run_smoke_test() -> void:
 		assert(animation_player.is_playing(), "Jarvis greeting/idle animation did not start")
 		print("JARVIS_3D_ANIMATION_TEST_PASSED: ", animation_player.current_animation)
 	else:
-		assert(jarvis_stage == null, "3D stage exists without a character asset")
+		assert(jarvis_stage != null, "Immersive 3D stage must remain active without a character asset")
 		assert(jarvis_root == null, "A missing character asset must not create a fake model")
-		var placeholder_found := false
-		for child in app.get("content").get_children():
-			if child is Label and child.text.contains("3D-персонаж будет доступен"):
-				placeholder_found = true
-		assert(placeholder_found, "Missing character asset must be shown as an explicit placeholder")
-		print("JARVIS_CHARACTER_ASSET_PENDING: UI fallback is explicit; no fake 3D model is claimed.")
+		assert(animation_player == null, "A missing character asset must not expose a fake animation controller")
+		print("JARVIS_CHARACTER_ASSET_PENDING: immersive stage is active; no fake 3D character is claimed.")
 
 	app.call("_toggle_sound")
 	await process_frame
@@ -52,7 +49,9 @@ func _run_smoke_test() -> void:
 
 	app.call("_show_home")
 	await process_frame
-	assert(app.get("content").get_child_count() >= 11, "Home screen is missing learning tracks or navigation")
+	assert(app.get("content").get_node_or_null("BottomHud/TrackGrid") != null, "Immersive home is missing the holographic direction grid")
+	assert(app.get("content").get_node("BottomHud/TrackGrid").get_child_count() == 4, "The first four learning directions are missing")
+	assert(app.get("content").get_node_or_null("BottomHud/Track_4") != null, "The fifth learning direction is missing")
 	if has_character_asset:
 		assert(app.get("jarvis_animation_player") != null, "Jarvis animation controller missing on home screen")
 		assert(app.get("jarvis_animation_player").is_playing(), "Jarvis idle animation is not playing on home screen")
@@ -86,5 +85,5 @@ func _run_smoke_test() -> void:
 	assert(app.get("current_screen") == "settings", "Sound toggle unexpectedly navigated away from settings")
 	assert(app.get("sound_enabled") == true, "Sound preference did not toggle on")
 
-	print("JARVIS KZ smoke test passed: responsive screens, live 3D model animation, welcome, sound toggle, home, AI track, lesson navigation, completion persistence, settings.")
+	print("JARVIS KZ smoke test passed: full-screen 3D stage, immersive welcome/home HUD, direction selection, live model animation when available, lesson navigation and local persistence.")
 	quit(0)
