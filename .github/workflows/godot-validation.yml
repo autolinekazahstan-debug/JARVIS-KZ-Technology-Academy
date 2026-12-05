@@ -19,7 +19,7 @@ permissions:
   contents: read
   actions: write
 
-# One workflow event per source branch: push + optional manual dispatch. PR events are intentionally omitted to prevent duplicate runs.
+# One workflow event per source branch; obsolete queued runs are cancelled before validation. PR events are omitted to prevent duplicate runs.
 concurrency:
   group: godot-validation-${{ github.ref }}
   cancel-in-progress: true
