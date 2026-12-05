@@ -28,13 +28,15 @@ PR: https://github.com/autolinekazahstan-debug/JARVIS-KZ-Technology-Academy/pull
 ## Важная история CI, чтобы не повторять ошибку
 - Run #14: https://github.com/autolinekazahstan-debug/JARVIS-KZ-Technology-Academy/actions/runs/47518815557 завершился success. Он подтвердил генерацию `.blend` и GLB, но выполнялся до усиления проверки parenting.
 - Run #18: https://github.com/autolinekazahstan-debug/JARVIS-KZ-Technology-Academy/actions/runs/47519175447 формально завершился success, но его лог содержал SyntaxError в валидаторе: проверка parenting была вставлена с буквальными `\\n`. Поэтому зелёный статус run #18 НЕ доказывает прохождение валидации. Артефакт run #18 ID `15931863404` нельзя считать принятой моделью.
-- Исправление валидатора: commit `9771ab3bfb2d28840506bc3e6d2d566ed299d893`.
-- Усиление workflow: commit `51e6722c8e58a9b5e8186480db460b76c1ab3dfe`, добавлен `--python-exit-code 1`, чтобы Python-ошибка Blender делала шаг CI неуспешным.
-- После этих изменений должен появиться новый CI run. Только его validation log может подтвердить исправление.
+- Коммит `9771ab3bfb2d28840506bc3e6d2d566ed299d893` не устранил буквальные escape-последовательности полностью.
+- Коммит `51e6722c8e58a9b5e8186480db460b76c1ab3dfe` добавил `--python-exit-code 1`. Это сработало: следующий run #? (ID `47519588761`) теперь честно завершился failure на SyntaxError в validator, а не ложно зелёным.
+- Исправление валидатора окончательно сделано в commit `68602b7072aead82ee2fd1708cf0698ea493f27c`: повреждённая строка заменена корректным многострочным Python assertion.
+- Новый CI run для commit `68602b7072aead82ee2fd1708cf0698ea493f27c` должен быть проверен. Только его validation log может подтвердить исправление.
 
 ## Текущее состояние на момент handoff
-- Последний подтверждённый commit: `51e6722c8e58a9b5e8186480db460b76c1ab3dfe`.
-- CI для этого последнего commit: ожидается/проверить через GitHub Actions; не объявлять успешным заранее.
+- Последний commit с исправлением валидатора: `68602b7072aead82ee2fd1708cf0698ea493f27c`.
+- Последний CI run, который проверял усиленный fail-on-error, `47519588761`, завершился failure ожидаемым образом из-за SyntaxError; этот дефект уже исправлен новым коммитом.
+- CI для последнего commit `68602b7072aead82ee2fd1708cf0698ea493f27c`: проверить в GitHub Actions; не объявлять успешным заранее.
 - Нет подтверждённого артефакта, прошедшего исправленный validator.
 - Нет подтверждённого импорта GLB в Godot 4.7.2.
 - Нет проверки внешнего вида на соответствие concept sheet.
