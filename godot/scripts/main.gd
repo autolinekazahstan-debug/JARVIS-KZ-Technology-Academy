@@ -814,6 +814,7 @@ func _open_world_subtopic(topic_index: int, subtopic_index: int) -> void:
 func _show_topic_or_lesson(title: String) -> void:
 	if current_lesson >= 0:
 		return
+	current_screen = "world_lesson" if is_instance_valid(active_world) else "track"
 	lesson_controls.visible = true
 	lesson_controls.get_child(0).visible = false
 	var next_button := lesson_controls.get_node("NextLessonStep") as Button
