@@ -6,6 +6,7 @@ on:
       - feat/jarvis-3d-blockout-pipeline
     paths:
       - "tools/blender/**"
+      - "godot-smoke/**"
       - ".github/workflows/jarvis-blender-validation.yml"
       - "docs/JARVIS_3D_PRODUCTION_BLUEPRINT.md"
   pull_request:
@@ -13,6 +14,7 @@ on:
       - docs/lock-jarvis-approved-design
     paths:
       - "tools/blender/**"
+      - "godot-smoke/**"
       - ".github/workflows/jarvis-blender-validation.yml"
       - "docs/JARVIS_3D_PRODUCTION_BLUEPRINT.md"
   workflow_dispatch:
