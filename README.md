@@ -72,6 +72,7 @@ JARVIS KZ Technology Academy — Android-приложение в формате 
 
 - [Техническое задание MVP](docs/MVP_SPEC.md)
 - [Автоматическая проверка Godot в GitHub Actions](docs/CI_VALIDATION.md)
+- [Android debug APK export](docs/ANDROID_EXPORT.md)
 - [Утверждённый визуальный эталон Джарвиса](docs/JARVIS_VISUAL_REFERENCE.md)
 - [Визуальный бриф Джарвиса](docs/JARVIS_CHARACTER_BRIEF.md)
 - [Библиотека визуальных референсов](docs/JARVIS_VISUAL_REFERENCE_LIBRARY.md)
