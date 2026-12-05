@@ -92,3 +92,24 @@ PR: https://github.com/autolinekazahstan-debug/JARVIS-KZ-Technology-Academy/pull
 3. Добавить тесты материалов и назначения материалов mesh parts в Blender/GLB validation.
 4. Отдельно проверить деформации суставов и выразительность Greeting; smoke-test не является визуальной проверкой.
 5. Сохранять PR #2 открытым и draft; не сливать без прямого разрешения пользователя.
+
+
+## Визуальная проверка и следующий modeling pass — 2026-12-05
+
+- Run #49 success: https://github.com/autolinekazahstan-debug/JARVIS-KZ-Technology-Academy/actions/runs/47522160415
+- Artifact ID `15933368379`, SHA-256 `9303d9c838d39d2a37ad8bea6a4061d183831f6bf5e6dd73d076d6ee318f38e7`; ZIP скачан и checksum совпал с GitHub digest.
+- В артефакте подтверждены Blender scene, GLB, Blender/Godot logs и PNG previews спереди/3-4.
+- Визуально осмотрены оба PNG. Текущий персонаж остаётся грубым блочным blockout и не проходит визуальную приёмку: схематичное лицо, прямоугольный торс, упрощённые конечности.
+- Run #49 подтверждает технический рендер и Godot smoke-test, но не визуальное сходство с эталоном.
+- Commit `0bb1aa1c13bd7feb4f1cd0c2ac2835c720d34ab8`: уточнение геометрии головы/лица/волос, сглаживание сфер, дополнительные сегменты грудной и плечевой брони и циановые линии.
+- Commit `bf9c40d0cb62140961c30d2cd9c49a5a5adde561`: Blender/GLB validator проверяет шесть обязательных материалов и их назначение.
+- Run #51 завершился до генерации из-за HTTP 403 при загрузке официального Blender archive; это внешний сбой загрузки, а не ошибка генератора.
+- Commit `9e920f080f0a50593c0952846666daf180815f55` добавил повторные попытки для временных ошибок скачивания.
+- Commit `546e1854b3d765b7ca9cca82dfbf4990672803c9` расширил набор preview-ракурсов до front, three-quarter, profile, back и back-three-quarter.
+- Blueprint обновлён: `docs/JARVIS_3D_PRODUCTION_BLUEPRINT.md`.
+- PR #2 body обновлён, PR оставлен open + draft. Никаких merge действий не выполнялось.
+
+### Активные CI-проверки
+- Run #58 (PR event) на commit `a572b579d5fa8d07d12f18aa43fabdf7028a5863` проходил генерацию и material validation; на последней проверке выполнялся preview render.
+- Run #59 на commit `546e1854b3d765b7ca9cca82dfbf4990672803c9` проверяет расширенный набор из пяти ракурсов.
+- Не объявлять новый modeling pass принятым до успешного CI, скачивания artifact и визуального просмотра всех пяти PNG.
