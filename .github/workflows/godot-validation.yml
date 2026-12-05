@@ -17,6 +17,7 @@ on:
 
 permissions:
   contents: read
+  actions: write
 
 # One workflow event per source branch: push + optional manual dispatch. PR events are intentionally omitted to prevent duplicate runs.
 concurrency:
@@ -24,7 +25,47 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  cleanup:
+    name: Cancel obsolete queued builds
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - name: Cancel older queued or pending runs on this branch
+        uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea # v7
+        with:
+          script: |
+            const workflowId = "godot-validation.yml";
+            const branch = context.ref.replace(/^refs\\/heads\\//, "");
+            const statuses = ["queued", "pending"];
+            const obsolete = new Map();
+
+            for (const status of statuses) {
+              const runs = await github.paginate(github.rest.actions.listWorkflowRuns, {
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                workflow_id: workflowId,
+                branch,
+                status,
+                per_page: 100,
+              });
+
+              for (const run of runs) {
+                if (run.id !== context.runId) obsolete.set(run.id, run);
+              }
+            }
+
+            core.info(`Found ${obsolete.size} obsolete queued/pending run(s) on ${branch}.`);
+            for (const run of obsolete.values()) {
+              core.info(`Cancelling run #${run.run_number} (id ${run.id}, sha ${run.head_sha}).`);
+              await github.rest.actions.cancelWorkflowRun({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                run_id: run.id,
+              });
+            }
+
   validate:
+    needs: cleanup
     # Build and validate only on an explicit APK-request commit or manual dispatch.
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apk]'))
     name: Parse and headless smoke test
