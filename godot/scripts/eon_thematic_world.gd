@@ -283,8 +283,9 @@ func show_cockpit_guide(action_id: String, guide_origin: Vector3) -> void:
 	var old_beam := get_node_or_null("GuideBeam")
 	if old_beam != null:
 		old_beam.queue_free()
-	var target := marker.global_position
-	var direction := target - guide_origin
+	var target := to_local(marker.global_position)
+	var origin_local := to_local(guide_origin)
+	var direction := target - origin_local
 	if direction.length_squared() < 0.0001:
 		return
 	var beam := MeshInstance3D.new()
@@ -302,7 +303,7 @@ func show_cockpit_guide(action_id: String, guide_origin: Vector3) -> void:
 	beam_material.emission = Color("#38cfff")
 	beam_material.emission_energy_multiplier = 2.8
 	beam.material_override = beam_material
-	beam.position = (guide_origin + target) * 0.5
+	beam.position = (origin_local + target) * 0.5
 	beam.basis = Basis(Quaternion(Vector3.UP, direction.normalized()))
 	beam.scale = Vector3(1.0, direction.length(), 1.0)
 	add_child(beam)
