@@ -47,6 +47,11 @@ func _run_smoke_test() -> void:
 		world_probe.set_script(world_script)
 		world_probe.call("configure", topic_index)
 		assert(world_probe.has_node(expected_world_nodes[topic_index]), "Each technology direction must build its own 3D environment")
+		if topic_index == 0:
+			for cockpit_node in ["CabinFloor", "LeftDoorInner", "RightDoorInner", "FrontSeatBack", "FrontSeatCushion", "SteeringWheelRim", "InstrumentDisplay", "InfotainmentScreen", "AirVentFrame", "ClimateDial", "GearSelectorKnob", "BrakePedal", "AcceleratorPedal"]:
+				assert(world_probe.has_node(cockpit_node), "Detailed automotive cockpit component is missing: " + cockpit_node)
+			assert((world_probe.get_node("SteeringWheelRim") as MeshInstance3D).mesh is TorusMesh, "Steering wheel must use a real ring mesh")
+			assert(world_probe.get_child_count() >= 60, "Automotive scene should contain a detailed cabin, not the former sparse blockout")
 		assert(app.call("_world_subtopics", topic_index).size() >= 3, "Each 3D world must expose contextual subtopics")
 		world_probe.free()
 	assert(app.get("key_light") is DirectionalLight3D, "Dawn reveal light is missing")
@@ -88,6 +93,8 @@ func _run_smoke_test() -> void:
 	assert(app.get("current_screen") == "world", "Selecting a topic must complete a real portal transition into a separate 3D world")
 	assert(app.get("active_world") is Node3D, "A dedicated thematic 3D world must be instantiated")
 	assert(app.get("active_world").has_node("VehicleLowerBody"), "The first automotive world must contain its 3D vehicle blockout")
+	for cockpit_node in ["SteeringWheelRim", "InfotainmentScreen", "FrontSeatBack", "AirVentFrame", "GearSelectorKnob"]:
+		assert(app.get("active_world").has_node(cockpit_node), "The automotive world must expose detailed cockpit geometry: " + cockpit_node)
 	assert(app.get("world_holograms").size() == 4, "The automotive world must expose four contextual subtopics")
 	assert(app.get("world_holograms")[0].has_node("SubtopicCore"), "World subtopics must have luminous energy cores")
 	assert(app.get("world_holograms")[0].has_node("SubtopicOrbit_0") and app.get("world_holograms")[0].has_node("SubtopicOrbit_1"), "World subtopics must use animated energy orbits")
