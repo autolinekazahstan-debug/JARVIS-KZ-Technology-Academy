@@ -48,10 +48,18 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          "$GODOT_BIN" --headless --path godot --editor --quit
+          "$GODOT_BIN" --headless --path godot --editor --quit 2>&1 | tee "$RUNNER_TEMP/godot-editor.log"
+          if grep -E "SCRIPT ERROR|Parse Error" "$RUNNER_TEMP/godot-editor.log"; then
+            echo "Godot editor reported a script parse/runtime error."
+            exit 1
+          fi
 
       - name: Run main scene headlessly
         shell: bash
         run: |
           set -euo pipefail
-          "$GODOT_BIN" --headless --path godot --quit-after 5
+          "$GODOT_BIN" --headless --path godot --quit-after 5 2>&1 | tee "$RUNNER_TEMP/godot-runtime.log"
+          if grep -E "SCRIPT ERROR|Parse Error" "$RUNNER_TEMP/godot-runtime.log"; then
+            echo "Godot runtime reported a script error."
+            exit 1
+          fi
