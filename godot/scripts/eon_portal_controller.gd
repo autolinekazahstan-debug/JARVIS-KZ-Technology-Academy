@@ -85,7 +85,7 @@ void fragment() {
 	active_portal = portal
 	return portal
 
-func transition_to_world(camera: Camera3D, character: Node3D, portal: Node3D, world: Node3D, destination: Vector3) -> void:
+func transition_to_world(camera: Camera3D, character: Node3D, portal: Node3D, world: Node3D, destination: Vector3, fade_overlay: ColorRect) -> void:
 	if state != PortalState.IDLE or not is_instance_valid(portal):
 		return
 	_set_state(PortalState.OPENING)
@@ -104,7 +104,9 @@ func transition_to_world(camera: Camera3D, character: Node3D, portal: Node3D, wo
 	var transit := create_tween().set_parallel(true)
 	transit.tween_property(portal, "scale", Vector3.ONE * 5.0, 0.65).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	transit.tween_property(camera, "fov", 68.0, 0.65)
+	transit.tween_property(camera, "position", portal.position + Vector3(0.0, 0.0, 0.7), 0.65)
 	transit.tween_property(character, "scale", Vector3.ONE * 0.72, 0.65)
+	transit.tween_property(fade_overlay, "color:a", 1.0, 0.38)
 	await transit.finished
 
 	if is_instance_valid(world):
@@ -118,12 +120,12 @@ func transition_to_world(camera: Camera3D, character: Node3D, portal: Node3D, wo
 		portal.queue_free()
 	active_portal = null
 	var arrival := create_tween()
-	arrival.tween_interval(0.25)
+	arrival.tween_property(fade_overlay, "color:a", 0.0, 0.62)
 	await arrival.finished
 	_set_state(PortalState.IDLE)
 	transition_finished.emit()
 
-func return_to_academy(camera: Camera3D, character: Node3D, world: Node3D, academy_position: Vector3) -> void:
+func return_to_academy(camera: Camera3D, character: Node3D, world: Node3D, academy_position: Vector3, fade_overlay: ColorRect) -> void:
 	if state != PortalState.IDLE:
 		return
 	_set_state(PortalState.RETURNING)
@@ -133,7 +135,8 @@ func return_to_academy(camera: Camera3D, character: Node3D, world: Node3D, acade
 	await opening.finished
 	var travel := create_tween().set_parallel(true)
 	travel.tween_property(character, "position", return_portal.position, 0.85).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-	travel.tween_property(camera, "position", return_portal.position + Vector3(0.0, 0.0, -2.2), 0.85)
+	travel.tween_property(camera, "position", return_portal.position + Vector3(0.0, 0.0, 0.7), 0.85)
+	travel.tween_property(fade_overlay, "color:a", 1.0, 0.48)
 	await travel.finished
 	if is_instance_valid(world):
 		world.queue_free()
@@ -141,8 +144,9 @@ func return_to_academy(camera: Camera3D, character: Node3D, world: Node3D, acade
 	character.scale = Vector3.ONE * 1.35
 	camera.position = Vector3(0.0, 0.12, -8.2)
 	camera.fov = 38.0
-	var close := create_tween()
+	var close := create_tween().set_parallel(true)
 	close.tween_property(return_portal, "scale", Vector3.ONE * 0.01, 0.45)
+	close.tween_property(fade_overlay, "color:a", 0.0, 0.62)
 	await close.finished
 	return_portal.queue_free()
 	active_portal = null
