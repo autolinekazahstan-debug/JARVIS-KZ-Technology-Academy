@@ -313,8 +313,10 @@ func _first_launch_sequence() -> void:
 		if not sequence_running:
 			return
 		var panel := _create_hologram(index)
-		await _reveal_hologram(panel)
-		await _say(str(TRACKS[index].title), 1.35)
+		var reveal_finished := _reveal_hologram(panel)
+		var spoken_title := str(TRACKS[index].title)
+		await _say(spoken_title, maxf(1.8, float(spoken_title.length()) * 0.06))
+		await reveal_finished
 
 	await _say("Можем вместе подключить магнитолу к Wi-Fi, настроить телевизор или разобраться, как пользоваться искусственным интеллектом. Выберите тему, и я буду рядом на каждом шаге.", 6.5)
 	intro_seen = true
@@ -341,7 +343,7 @@ func _create_hologram(index: int) -> Node3D:
 	var angle := deg_to_rad(-132.0 + float(index) * 44.0)
 	var panel := Node3D.new()
 	panel.name = "Hologram_%02d" % index
-	var target := Vector3(sin(angle) * 2.7, cos(angle) * 1.45, 1.0 + absf(sin(angle)) * 0.25)
+	var target := Vector3(sin(angle) * 1.35, cos(angle) * 1.8, 1.25 + absf(sin(angle)) * 0.35)
 	panel.position = target + Vector3(0, 0, 3.0)
 	panel.scale = Vector3.ONE * 0.72
 	viewport.add_child(panel)
@@ -349,7 +351,7 @@ func _create_hologram(index: int) -> Node3D:
 	var frame := MeshInstance3D.new()
 	frame.name = "HologramGlass"
 	var quad := QuadMesh.new()
-	quad.size = Vector2(1.72, 0.82)
+	quad.size = Vector2(1.95, 0.88)
 	frame.mesh = quad
 	var glass := StandardMaterial3D.new()
 	glass.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -365,8 +367,8 @@ func _create_hologram(index: int) -> Node3D:
 	var title := Label3D.new()
 	title.name = "HologramTitle"
 	title.text = str(TRACKS[index].title)
-	title.font_size = 34
-	title.pixel_size = 0.004
+	title.font_size = 26
+	title.pixel_size = 0.0035
 	title.modulate = Color("#e5f8ff")
 	title.outline_size = 5
 	title.outline_modulate = Color("#126080")
@@ -457,6 +459,10 @@ func _close_lesson() -> void:
 	lesson_controls.visible = false
 	lesson_controls.get_child(0).visible = true
 	current_screen = "universe"
+	for index in range(TRACKS.size()):
+		var panel := _create_hologram(index)
+		panel.position -= Vector3(0, 0, 3.0)
+	controls.get_child(0).text = "К темам"
 	caption.text = "Выберите голограмму, и мы продолжим."
 	caption.modulate.a = 1.0
 
@@ -504,6 +510,8 @@ func _returning_visit() -> void:
 	opening_darkness.color.a = 0.0
 	character.position = Vector3.ZERO
 	controls.visible = true
+	controls.get_child(0).text = "К темам"
+	lesson_controls.visible = false
 	current_screen = "universe"
 	for index in range(TRACKS.size()):
 		var panel := _create_hologram(index)
