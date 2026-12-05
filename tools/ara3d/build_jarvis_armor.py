@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 
 import bpy
+import bmesh
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
@@ -150,11 +151,33 @@ def main():
     armatures = [o for o in bpy.context.scene.objects if o.type == "ARMATURE"]
     armature = armatures[0] if armatures else None
 
-    # Build a combined BVH from the imported human meshes in world coordinates.
+    # Blender 4.2 exposes BVHTree.FromObject/FromBMesh, not FromObjects.
+    # Merge evaluated mesh geometry into one temporary world-space BMesh so
+    # nearest-surface projection works across all body/clothing mesh objects.
     depsgraph = bpy.context.evaluated_depsgraph_get()
-    bvh = BVHTree.FromObjects(meshes, depsgraph, epsilon=0.0005)
+    body_bm = bmesh.new()
+    try:
+        for obj in meshes:
+            evaluated = obj.evaluated_get(depsgraph)
+            evaluated_mesh = evaluated.to_mesh()
+            try:
+                before = set(body_bm.verts)
+                body_bm.from_mesh(evaluated_mesh)
+                added = [vert for vert in body_bm.verts if vert not in before]
+                matrix = evaluated.matrix_world
+                for vert in added:
+                    vert.co = matrix @ vert.co
+            finally:
+                evaluated.to_mesh_clear()
+        body_bm.verts.ensure_lookup_table()
+        body_bm.faces.ensure_lookup_table()
+        if not body_bm.faces:
+            raise RuntimeError("Evaluated body meshes contain no faces")
+        bvh = BVHTree.FromBMesh(body_bm, epsilon=0.0005)
+    finally:
+        body_bm.free()
     if bvh is None:
-        raise RuntimeError("Could not build body surface BVH")
+        raise RuntimeError("Could not build combined world-space body surface BVH")
 
     corners = [o.matrix_world @ Vector(c) for o in meshes for c in o.bound_box]
     low = Vector((min(v.x for v in corners), min(v.y for v in corners), min(v.z for v in corners)))
