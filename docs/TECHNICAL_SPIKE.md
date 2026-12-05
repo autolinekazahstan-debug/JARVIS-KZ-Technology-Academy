@@ -58,3 +58,5 @@
 - Smoke test расширен проверками всех состояний и автоматического возврата временной реакции в IDLE.
 - Реальная модель не добавлена: Dropbox-референс сохранён как источник истины, но его пиксели пока не были импортированы в Godot/3D-инструмент. Не считать этот runtime-каркас готовой 3D-моделью.
 - Проверка этого этапа ожидает запуска GitHub Actions после открытия PR; до результата CI статус теста — не подтверждён.
+
+- GitHub Actions run #90 для PR #8 завершился успешно: https://github.com/autolinekazahstan-debug/JARVIS-KZ-Technology-Academy/actions/runs/47566790230. Успешны official Godot 4.7.2 checksum, editor import/script validation, headless запуск основной сцены и smoke test навигации, локального прогресса и состояний JARVIS EON. Android export в этом run намеренно пропущен: он не запускался по условиям workflow.
