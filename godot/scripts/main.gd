@@ -108,6 +108,7 @@ func _build_world() -> void:
 	portal_controller.set_script(portal_script)
 	portal_controller.name = "EONPortalController"
 	viewport.add_child(portal_controller)
+	portal_controller.state_changed.connect(_on_portal_state_changed)
 
 	var environment_node := WorldEnvironment.new()
 	var environment := Environment.new()
@@ -350,6 +351,34 @@ func _build_overlay() -> void:
 	lesson_controls.add_child(close_lesson)
 
 func _build_cinematic_audio() -> void:
+	var portal_open_player := AudioStreamPlayer.new()
+	portal_open_player.name = "PortalOpeningSound"
+	portal_open_player.volume_db = -8.0
+	add_child(portal_open_player)
+	portal_open_player.stream = _make_portal_transition_sfx("open")
+	set_meta("portal_open_player", portal_open_player)
+
+	var portal_travel_player := AudioStreamPlayer.new()
+	portal_travel_player.name = "PortalTravelSound"
+	portal_travel_player.volume_db = -9.0
+	add_child(portal_travel_player)
+	portal_travel_player.stream = _make_portal_transition_sfx("travel")
+	set_meta("portal_travel_player", portal_travel_player)
+
+	var portal_arrival_player := AudioStreamPlayer.new()
+	portal_arrival_player.name = "PortalArrivalSound"
+	portal_arrival_player.volume_db = -11.0
+	add_child(portal_arrival_player)
+	portal_arrival_player.stream = _make_portal_transition_sfx("arrival")
+	set_meta("portal_arrival_player", portal_arrival_player)
+
+	var portal_return_player := AudioStreamPlayer.new()
+	portal_return_player.name = "PortalReturnSound"
+	portal_return_player.volume_db = -9.0
+	add_child(portal_return_player)
+	portal_return_player.stream = _make_portal_transition_sfx("return")
+	set_meta("portal_return_player", portal_return_player)
+
 	var whoosh_player := AudioStreamPlayer.new()
 	whoosh_player.name = "CinematicWhoosh"
 	whoosh_player.volume_db = -7.0
@@ -404,6 +433,83 @@ func _make_chime_sfx() -> AudioStreamWAV:
 	stream.stereo = false
 	stream.data = bytes
 	return stream
+
+func _make_portal_transition_sfx(kind: String) -> AudioStreamWAV:
+	# Original offline procedural sound design: layered sub-bass, filtered noise,
+	# resonant partials and shaped envelopes. No remote audio or runtime downloads.
+	var rate := 24000
+	var duration := 1.35
+	if kind == "open":
+		duration = 1.12
+	elif kind == "arrival":
+		duration = 0.92
+	elif kind == "return":
+		duration = 1.28
+	var samples := int(duration * rate)
+	var bytes := PackedByteArray()
+	bytes.resize(samples * 2)
+	var low_noise := 0.0
+	for i in range(samples):
+		var t := float(i) / float(rate)
+		var p := float(i) / float(samples)
+		var noise_seed := sin(float(i) * 12.9898 + 0.37) * sin(float(i) * 78.233 + 1.91)
+		var noise := noise_seed
+		low_noise = lerpf(low_noise, noise, 0.075)
+		var airy_noise := noise - low_noise
+		var value := 0.0
+		match kind:
+			"open":
+				var swell := pow(sin(minf(1.0, p) * PI * 0.5), 1.25)
+				var fade := 1.0 - smoothstep(0.82, 1.0, p)
+				var bass_phase := TAU * (43.0 * t + 19.0 * t * t)
+				var rising_phase := TAU * (118.0 * t + 112.0 * t * t)
+				var crackle_gate := pow(maxf(0.0, sin(t * 57.0) * sin(t * 91.0)), 8.0)
+				value = (sin(bass_phase) * 0.31 + sin(rising_phase) * 0.12 + airy_noise * 0.24 + crackle_gate * noise * 0.12) * swell * fade
+			"travel":
+				var attack := smoothstep(0.0, 0.16, p)
+				var body := sin(PI * p) * 0.72 + 0.28
+				var fade := 1.0 - smoothstep(0.82, 1.0, p)
+				var bass_hz := lerpf(58.0, 34.0, p)
+				var sweep_hz := lerpf(245.0, 72.0, p)
+				var bass := sin(TAU * (58.0 * t + (34.0 - 58.0) * t * p * 0.5))
+				var sweep := sin(TAU * (245.0 * t + (72.0 - 245.0) * t * p * 0.5))
+				var shimmer := sin(TAU * (430.0 * t + (160.0 - 430.0) * t * p * 0.5))
+				value = (bass * 0.28 + sweep * 0.19 + shimmer * 0.06 + airy_noise * 0.39) * attack * body * fade
+			"arrival":
+				var thump := sin(TAU * 54.0 * t) * exp(-t * 19.0) * 0.38
+				var bell_env := exp(-t * 4.6)
+				var bell := sin(TAU * 523.25 * t) * 0.20 + sin(TAU * 783.99 * t) * 0.13 + sin(TAU * 1046.5 * t) * 0.075
+				var shimmer_env := exp(-t * 7.2)
+				var shimmer := sin(TAU * 1568.0 * t + sin(t * 11.0) * 0.18) * 0.035
+				value = thump + bell * bell_env + shimmer * shimmer_env + airy_noise * exp(-t * 8.0) * 0.055
+			"return":
+				var attack := smoothstep(0.0, 0.12, p)
+				var fade := 1.0 - smoothstep(0.76, 1.0, p)
+				var bass := sin(TAU * (38.0 * t + 29.0 * t * t)) * 0.25
+				var rising := sin(TAU * (72.0 * t + 138.0 * t * t)) * 0.17
+				var airy := airy_noise * (0.28 + 0.16 * sin(PI * p))
+				var sparkle_gate := pow(maxf(0.0, sin(t * 73.0) * sin(t * 49.0)), 10.0)
+				value = (bass + rising + airy + sparkle_gate * noise * 0.08) * attack * fade
+		var edge_fade := minf(1.0, t * 55.0) * minf(1.0, (duration - t) * 48.0)
+		value = clampf(value * edge_fade * 0.58, -0.92, 0.92)
+		bytes.encode_s16(i * 2, int(value * 32767.0))
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = rate
+	stream.stereo = false
+	stream.data = bytes
+	return stream
+
+func _on_portal_state_changed(state_name: String) -> void:
+	match state_name:
+		"OPENING":
+			_play_cinematic_sfx("portal_open_player")
+		"TRANSIT":
+			_play_cinematic_sfx("portal_travel_player")
+		"ARRIVING":
+			_play_cinematic_sfx("portal_arrival_player")
+		"RETURNING":
+			_play_cinematic_sfx("portal_return_player")
 
 func _play_cinematic_sfx(player_key: String) -> void:
 	if not sound_enabled:
@@ -728,7 +834,6 @@ func _enter_thematic_world(index: int) -> void:
 	active_world.visible = false
 	world_viewport.add_child(active_world)
 	var portal: Node3D = portal_controller.call("create_portal", world_viewport, Vector3(0.0, 0.0, -2.35))
-	_play_cinematic_sfx("whoosh_player")
 	await portal_controller.call("transition_to_world", camera, character, portal, active_world, Vector3(0.0, 0.0, 0.0), opening_darkness)
 	current_screen = "world"
 	controls.get_child(0).text = "В академию"
@@ -963,7 +1068,6 @@ func _return_to_academy() -> void:
 		if is_instance_valid(orb):
 			orb.queue_free()
 	world_holograms.clear()
-	_play_cinematic_sfx("whoosh_player")
 	await portal_controller.call("return_to_academy", camera, character, active_world, Vector3.ZERO, opening_darkness)
 	active_world = null
 	current_screen = "universe"
@@ -996,6 +1100,10 @@ func _toggle_sound() -> void:
 		DisplayServer.tts_stop()
 		(get_node_or_null("CinematicWhoosh") as AudioStreamPlayer).stop()
 		(get_node_or_null("HologramChime") as AudioStreamPlayer).stop()
+		(get_node_or_null("PortalOpeningSound") as AudioStreamPlayer).stop()
+		(get_node_or_null("PortalTravelSound") as AudioStreamPlayer).stop()
+		(get_node_or_null("PortalArrivalSound") as AudioStreamPlayer).stop()
+		(get_node_or_null("PortalReturnSound") as AudioStreamPlayer).stop()
 	controls.get_child(1).text = "Звук: вкл." if sound_enabled else "Звук: выкл."
 	_save_progress()
 
