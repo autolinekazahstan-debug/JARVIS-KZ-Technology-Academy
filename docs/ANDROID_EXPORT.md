@@ -69,4 +69,6 @@ Workflow:
 
 ## Ограничения
 
-Наличие export preset и workflow не означает, что APK уже собран. Публичная страница GitHub Actions в браузере потребовала авторизацию, поэтому запуск кнопкой Run workflow был недоступен. Добавлен резервный push-trigger `[build-apk]` через уже подключённый GitHub write-доступ. Фактический результат экспорта будет записан после завершения этого запуска. До появления успешного run и artifact APK не считается собранным.
+Наличие export preset и workflow не означает, что APK уже собран. **APK собран успешно.** Push-trigger `[build-apk]` запустил run #42: https://github.com/autolinekazahstan-debug/JARVIS-KZ-Technology-Academy/actions/runs/47514153512. Godot 4.7.2 выполнил Android export, подписал и проверил APK. Создан artifact `jarvis-kz-academy-debug-apk`, 28,037,094 байт (ZIP артефакта); внутри APK размером 28,259,004 байт. SHA-256 APK: `c24d604aa002a990d9c87f11ab1a918ce52b54d843d5bd304583e533927a77cb`. Артефакт GitHub хранится до 2026-12-12 11:23 UTC. APK также скачан из artifact и проверен локально как Android package; `unzip -t` не обнаружил повреждений.
+
+**Статус:** debug APK собран, но ещё не установлен и не протестирован на физическом Android-устройстве. В нём пока текстовая заглушка вместо 3D-модели, а аудио/голос не подключены.
