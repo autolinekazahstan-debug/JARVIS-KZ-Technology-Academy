@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - docs/lock-jarvis-approved-design
+      - feat/jarvis-3d-reconstruction-pipeline
     paths:
       - "godot/**"
       - ".github/workflows/godot-validation.yml"
@@ -11,6 +12,7 @@ on:
   pull_request:
     branches:
       - main
+      - feat/jarvis-character-runtime
     paths:
       - "godot/**"
       - ".github/workflows/godot-validation.yml"
