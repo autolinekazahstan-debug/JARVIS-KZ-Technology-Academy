@@ -101,13 +101,3 @@ jobs:
             build/jarvis-blockout/godot-smoke.log
           if-no-files-found: error
           retention-days: 30
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: jarvis-blender-blockout
-          path: |
-            build/jarvis-blockout/jarvis_blockout.blend
-            build/jarvis-blockout/jarvis_blockout.glb
-            build/jarvis-blockout/blender-build.log
-            build/jarvis-blockout/blender-validation.log
-          if-no-files-found: error
-          retention-days: 30
