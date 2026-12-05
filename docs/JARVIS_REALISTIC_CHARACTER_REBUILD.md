@@ -110,3 +110,18 @@ The workflow now generates both master and Android-high armor candidates, valida
 ### Current work item
 Run the new armor workflow and inspect its rendered candidate. If panels float, intersect, deform incorrectly or obscure the human silhouette, fix the fitting/weighting and rerun. Only after the armor fit is credible should the next pass tackle custom face identity, skin/hair detail and close-up portrait lighting against the approved reference. Keep the high-detail Android candidate as the eventual target and the medium model as fallback only.
 
+
+
+### CI repair — Blender 4.2 BVH API
+
+Run #19 (47554452373) failed only in the fitted-armor stage. The three Ara3D exports and their structural gates passed (master: 164 joints, 22 clips, 147,784 triangles, 24 textures, 34 named facial shapes; Android high: 164 joints, 13 clips, 147,784 triangles). The armor helper called `BVHTree.FromObjects`, which does not exist in Blender 4.2.23. Replaced it with a temporary evaluated, world-space BMesh assembled from the imported meshes and `BVHTree.FromBMesh`. Source GLBs remain untouched. The push of commit `6bb529e` should trigger a fresh run; this repair is not considered verified until that run passes and previews are inspected.
+
+### Open-source technology discovery policy
+
+Continue searching public GitHub for high-star, actively maintained, locally runnable projects with no API key or paid service dependency. Check exact license and asset license separately, platform/runtime fit, release activity, and reproducible build instructions before integration. Current candidates reviewed:
+
+- Ara3D Gen (`olatunde85/3d-gen`, MIT code with CC0 MakeHuman source assets) remains the current character-generation baseline; no paid API key is required.
+- MakeHuman / MPFB2 is a strong Blender-native human-generation route. MPFB2 currently shows 829 GitHub stars, so it does not meet the requested 1,000-star preference yet; do not quietly present it as a qualifying high-star dependency. Its code and bundled asset licenses must be checked independently.
+- CharacterCreator (`kblood/CharacterCreator`) is a useful research lead for garment fitting, animation, and GLB validation, but currently has very low star count and its current license is GPL-3.0; no direct code import until compatibility and provenance are reviewed.
+
+Do not add a dependency merely to inflate the stack. Prefer proven components that solve a measured gap: facial likeness, skin/hair shading, armor garment fitting, retargeting, and Godot runtime animation. Never execute untrusted repositories in CI; inspect source and pin audited versions/commits first.
