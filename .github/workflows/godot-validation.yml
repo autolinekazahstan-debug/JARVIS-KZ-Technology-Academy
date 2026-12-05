@@ -83,6 +83,51 @@ jobs:
             find "$SDK_ROOT/cmdline-tools" -maxdepth 3 -type f -name sdkmanager -print 2>/dev/null || true
           fi
 
+      - name: Prepare Android SDK and Godot export templates
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        env:
+          TEMPLATES_URL: https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_export_templates.tpz
+          TEMPLATES_SHA256: f298490b8d44d934be425a5a65a51bf15f422428b229a06a6e11d9ffea248011
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          JAVA_BIN="$(readlink -f "$(command -v java)")"
+          JAVA_HOME="$(dirname "$(dirname "$JAVA_BIN")")"
+          echo "Using Java: $JAVA_HOME"
+          echo "Using Android SDK: $SDK_ROOT"
+          yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_ROOT" --licenses >/dev/null
+          "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_ROOT" "ndk;28.1.13356709" "cmake;3.10.2.4988404"
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          [resource]
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/android_sdk_path = "$SDK_ROOT"
+          EOF
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/godot-android-templates.tpz" "$TEMPLATES_URL"
+          echo "$TEMPLATES_SHA256  $RUNNER_TEMP/godot-android-templates.tpz" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/godot-templates" "$HOME/.local/share/godot/export_templates/4.7.2.stable"
+          unzip -q "$RUNNER_TEMP/godot-android-templates.tpz" -d "$RUNNER_TEMP/godot-templates"
+          test -d "$RUNNER_TEMP/godot-templates/templates"
+          cp -a "$RUNNER_TEMP/godot-templates/templates/." "$HOME/.local/share/godot/export_templates/4.7.2.stable/"
+
+      - name: Export Android debug APK
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$GODOT_BIN" --headless --path godot --export-debug "Android" "$RUNNER_TEMP/JARVIS-KZ-Technology-Academy-debug.apk" 2>&1 | tee "$RUNNER_TEMP/android-export.log"
+          test -s "$RUNNER_TEMP/JARVIS-KZ-Technology-Academy-debug.apk"
+
+      - name: Upload debug APK artifact
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: jarvis-kz-academy-debug-apk
+          path: ${{ runner.temp }}/JARVIS-KZ-Technology-Academy-debug.apk
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Test navigation and local progress persistence
         shell: bash
         run: |
