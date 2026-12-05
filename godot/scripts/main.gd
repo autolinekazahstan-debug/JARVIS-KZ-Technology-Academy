@@ -530,17 +530,25 @@ func _create_hologram(index: int) -> Node3D:
 	sphere.radial_segments = 48
 	sphere.rings = 28
 	shell.mesh = sphere
-	var glass := StandardMaterial3D.new()
-	glass.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
-	glass.albedo_color = Color(0.12, 0.66, 0.92, 0.24)
-	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	glass.emission_enabled = true
-	glass.emission = Color("#29caff")
-	glass.emission_energy_multiplier = 1.8
-	glass.metallic = 0.32
-	glass.roughness = 0.12
-	glass.clearcoat_enabled = true
-	glass.clearcoat = 0.8
+	# Fresnel-lit energy glass: a restrained transparent shell with a bright rim.
+	var glass := ShaderMaterial.new()
+	glass.shader = Shader.new()
+	glass.shader.code = """
+shader_type spatial;
+render_mode blend_mix, depth_draw_alpha_prepass, cull_back;
+uniform vec3 shell_tint : source_color = vec3(0.08, 0.55, 0.88);
+uniform vec3 rim_tint : source_color = vec3(0.24, 0.82, 1.0);
+void fragment() {
+	float facing = clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0);
+	float fresnel = pow(1.0 - facing, 2.8);
+	float wave = 0.5 + 0.5 * sin(TIME * 1.4 + VERTEX.y * 8.0);
+	ALBEDO = mix(shell_tint, rim_tint, fresnel * 0.72);
+	METALLIC = 0.28;
+	ROUGHNESS = 0.16;
+	ALPHA = clamp(0.035 + fresnel * 0.34 + wave * 0.025, 0.035, 0.42);
+	EMISSION = rim_tint * (0.12 + fresnel * 1.7 + wave * 0.08);
+}
+"""
 	shell.material_override = glass
 	orb.add_child(shell)
 
