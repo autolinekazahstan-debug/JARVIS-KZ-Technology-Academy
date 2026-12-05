@@ -1,0 +1,122 @@
+name: Jarvis Blender blockout validation
+
+on:
+  push:
+    branches:
+      - feat/jarvis-3d-blockout-pipeline
+    paths:
+      - "tools/blender/**"
+      - "godot-smoke/**"
+      - ".github/workflows/jarvis-blender-validation.yml"
+  pull_request:
+    branches:
+      - docs/lock-jarvis-approved-design
+    paths:
+      - "tools/blender/**"
+      - "godot-smoke/**"
+      - ".github/workflows/jarvis-blender-validation.yml"
+      - "docs/JARVIS_3D_PRODUCTION_BLUEPRINT.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-validate:
+    name: Build editable scene and validate GLB
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Download and verify official Blender 4.2.23 LTS
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE="https://mirror.blender.org/release/Blender4.2"
+          ARCHIVE="blender-4.2.23-linux-x64.tar.xz"
+          curl --fail --location --retry 5 --retry-all-errors --retry-delay 5 "$BASE/$ARCHIVE" --output "$RUNNER_TEMP/$ARCHIVE"
+          curl --fail --location --retry 5 --retry-all-errors --retry-delay 5 "$BASE/blender-4.2.23.sha256" --output "$RUNNER_TEMP/blender-4.2.23.sha256"
+          (cd "$RUNNER_TEMP" && sha256sum --ignore-missing --check blender-4.2.23.sha256)
+          mkdir -p "$RUNNER_TEMP/blender"
+          tar -xJf "$RUNNER_TEMP/$ARCHIVE" -C "$RUNNER_TEMP/blender" --strip-components=1
+          BLENDER_BIN="$RUNNER_TEMP/blender/blender"
+          test -x "$BLENDER_BIN"
+          "$BLENDER_BIN" --version
+          echo "BLENDER_BIN=$BLENDER_BIN" >> "$GITHUB_ENV"
+
+      - name: Generate native Blender scene and GLB
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/jarvis-blockout
+          cd build/jarvis-blockout
+          "$BLENDER_BIN" --background --factory-startup --python "$GITHUB_WORKSPACE/tools/blender/build_jarvis_blockout.py" 2>&1 | tee blender-build.log
+          test -s jarvis_blockout.blend
+          test -s jarvis_blockout.glb
+
+      - name: Validate rig, actions, and exported GLB
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd build/jarvis-blockout
+          "$BLENDER_BIN" --background --python-exit-code 1 jarvis_blockout.blend --python "$GITHUB_WORKSPACE/tools/blender/validate_jarvis_blockout.py" -- jarvis_blockout.glb 2>&1 | tee blender-validation.log
+
+      - name: Install headless rendering runtime libraries
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends libegl1 libgl1 libxrender1 libxi6 libxfixes3 libxkbcommon0
+          ldconfig -p | grep -E 'libEGL.so.1|libGL.so.1'
+
+      - name: Render front and three-quarter visual previews
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/jarvis-blockout/previews
+          "$BLENDER_BIN" --background build/jarvis-blockout/jarvis_blockout.blend --python "$GITHUB_WORKSPACE/tools/blender/render_jarvis_preview.py" -- build/jarvis-blockout/previews 2>&1 | tee build/jarvis-blockout/preview-render.log
+          grep -F "JARVIS_PREVIEW_RENDERING_PASSED" build/jarvis-blockout/preview-render.log
+
+      - name: Download and verify official Godot 4.7.2
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE="https://github.com/godotengine/godot/releases/download/4.7.2-stable"
+          ARCHIVE="Godot_v4.7.2-stable_linux.x86_64.zip"
+          curl --fail --location --retry 5 --retry-all-errors --retry-delay 5 "$BASE/$ARCHIVE" --output "$RUNNER_TEMP/$ARCHIVE"
+          curl --fail --location --retry 5 --retry-all-errors --retry-delay 5 "$BASE/SHA512-SUMS.txt" --output "$RUNNER_TEMP/SHA512-SUMS.txt"
+          (cd "$RUNNER_TEMP" && grep -F "  $ARCHIVE" SHA512-SUMS.txt > godot-checksum.txt && sha512sum --check godot-checksum.txt)
+          mkdir -p "$RUNNER_TEMP/godot"
+          unzip -q "$RUNNER_TEMP/$ARCHIVE" -d "$RUNNER_TEMP/godot"
+          GODOT_BIN="$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64"
+          test -x "$GODOT_BIN"
+          "$GODOT_BIN" --version
+          echo "GODOT_BIN=$GODOT_BIN" >> "$GITHUB_ENV"
+
+      - name: Import GLB and run Godot runtime smoke test
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p godot-smoke/assets
+          cp build/jarvis-blockout/jarvis_blockout.glb godot-smoke/assets/jarvis_blockout.glb
+          "$GODOT_BIN" --headless --path godot-smoke --editor --import --quit 2>&1 | tee build/jarvis-blockout/godot-import.log
+          "$GODOT_BIN" --headless --path godot-smoke --script res://scripts/jarvis_smoke_test.gd 2>&1 | tee build/jarvis-blockout/godot-smoke.log
+          grep -F "JARVIS_GODOT_SMOKE_TEST_PASSED" build/jarvis-blockout/godot-smoke.log
+
+      - name: Upload Blender scene, GLB, and validation logs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: jarvis-blender-blockout
+          path: |
+            build/jarvis-blockout/jarvis_blockout.blend
+            build/jarvis-blockout/jarvis_blockout.glb
+            build/jarvis-blockout/blender-build.log
+            build/jarvis-blockout/blender-validation.log
+            build/jarvis-blockout/godot-import.log
+            build/jarvis-blockout/godot-smoke.log
+            build/jarvis-blockout/preview-render.log
+            build/jarvis-blockout/previews/*.png
+          if-no-files-found: error
+          retention-days: 30

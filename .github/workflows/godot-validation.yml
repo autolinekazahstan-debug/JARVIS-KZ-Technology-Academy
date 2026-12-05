@@ -1,0 +1,156 @@
+name: Godot project validation
+
+on:
+  push:
+    branches:
+      - docs/lock-jarvis-approved-design
+      - feat/jarvis-3d-blockout-pipeline
+      - feat/jarvis-photoreal-character-pipeline
+    paths:
+      - "godot/**"
+      - ".github/workflows/godot-validation.yml"
+      - "docs/ANDROID_EXPORT.md"
+      - "characters/jarvis-core/asset_manifest.json"
+      - "tools/character_core/validate_release_asset.py"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "godot/**"
+      - ".github/workflows/godot-validation.yml"
+  workflow_dispatch:
+
+# Keep one validation/export run per branch; stale runs should not compete for runners.
+concurrency:
+  group: godot-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Parse and headless smoke test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Download and verify official Godot 4.7.2
+        shell: bash
+        env:
+          GODOT_URL: https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
+          GODOT_SHA256: cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/godot.zip" "$GODOT_URL"
+          echo "$GODOT_SHA256  $RUNNER_TEMP/godot.zip" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/godot"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          GODOT_BIN="$(find "$RUNNER_TEMP/godot" -type f -name 'Godot_v4.7.2-stable_linux.x86_64' -print -quit)"
+          test -n "$GODOT_BIN"
+          chmod +x "$GODOT_BIN"
+          "$GODOT_BIN" --version
+          echo "GODOT_BIN=$GODOT_BIN" >> "$GITHUB_ENV"
+
+      - name: Import project and validate scripts
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$GODOT_BIN" --headless --path godot --editor --quit 2>&1 | tee "$RUNNER_TEMP/godot-editor.log"
+          if grep -E "SCRIPT ERROR|Parse Error" "$RUNNER_TEMP/godot-editor.log"; then
+            echo "Godot editor reported a script parse/runtime error."
+            exit 1
+          fi
+
+      - name: Run main scene headlessly
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$GODOT_BIN" --headless --path godot --quit-after 5 2>&1 | tee "$RUNNER_TEMP/godot-runtime.log"
+          if grep -E "SCRIPT ERROR|Parse Error" "$RUNNER_TEMP/godot-runtime.log"; then
+            echo "Godot runtime reported a script error."
+            exit 1
+          fi
+
+      - name: Inspect Android toolchain availability
+        shell: bash
+        run: |
+          set -euo pipefail
+          java -version
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          if [ -z "$SDK_ROOT" ]; then
+            for candidate in /usr/local/lib/android/sdk /opt/android-sdk; do
+              if [ -d "$candidate" ]; then SDK_ROOT="$candidate"; break; fi
+            done
+          fi
+          echo "Android SDK root: ${SDK_ROOT:-not found}"
+          if [ -n "$SDK_ROOT" ] && [ -d "$SDK_ROOT" ]; then
+            for item in platform-tools/adb platforms/android-35/android.jar build-tools/35.0.1/aapt ndk/28.1.13356709/source.properties; do
+              if [ -e "$SDK_ROOT/$item" ]; then echo "FOUND $item"; else echo "MISSING $item"; fi
+            done
+            find "$SDK_ROOT/cmdline-tools" -maxdepth 3 -type f -name sdkmanager -print 2>/dev/null || true
+          fi
+
+      - name: Verify approved Jarvis Android model
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[approved-model-apk]')
+        shell: bash
+        run: |
+          set -euo pipefail
+          python tools/character_core/validate_release_asset.py
+
+      - name: Prepare Android SDK and Godot export templates
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[approved-model-apk]')
+        shell: bash
+        env:
+          TEMPLATES_URL: https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_export_templates.tpz
+          TEMPLATES_SHA256: f298490b8d44d934be425a5a65a51bf15f422428b229a06a6e11d9ffea248011
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          JAVA_BIN="$(readlink -f "$(command -v java)")"
+          JAVA_HOME="$(dirname "$(dirname "$JAVA_BIN")")"
+          echo "Using Java: $JAVA_HOME"
+          echo "Using Android SDK: $SDK_ROOT"
+          yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_ROOT" --licenses >/dev/null || true
+          "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_ROOT" "ndk;28.1.13356709" "cmake;3.10.2.4988404"
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          [resource]
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/android_sdk_path = "$SDK_ROOT"
+          EOF
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/godot-android-templates.tpz" "$TEMPLATES_URL"
+          echo "$TEMPLATES_SHA256  $RUNNER_TEMP/godot-android-templates.tpz" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/godot-templates" "$HOME/.local/share/godot/export_templates/4.7.2.stable"
+          unzip -q "$RUNNER_TEMP/godot-android-templates.tpz" -d "$RUNNER_TEMP/godot-templates"
+          test -d "$RUNNER_TEMP/godot-templates/templates"
+          cp -a "$RUNNER_TEMP/godot-templates/templates/." "$HOME/.local/share/godot/export_templates/4.7.2.stable/"
+
+      - name: Export Android debug APK
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[approved-model-apk]')
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$GODOT_BIN" --headless --path godot --export-debug "Android" "$RUNNER_TEMP/JARVIS-KZ-Technology-Academy-debug.apk" 2>&1 | tee "$RUNNER_TEMP/android-export.log"
+          test -s "$RUNNER_TEMP/JARVIS-KZ-Technology-Academy-debug.apk"
+
+      - name: Upload debug APK artifact
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[approved-model-apk]')
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: jarvis-kz-academy-debug-apk
+          path: ${{ runner.temp }}/JARVIS-KZ-Technology-Academy-debug.apk
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Test navigation and local progress persistence
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$GODOT_BIN" --headless --path godot --script res://tests/smoke_test.gd 2>&1 | tee "$RUNNER_TEMP/godot-smoke-test.log"
+          if grep -E "SCRIPT ERROR|Parse Error|Assertion failed" "$RUNNER_TEMP/godot-smoke-test.log"; then
+            echo "Godot smoke test reported a script or assertion error."
+            exit 1
+          fi
