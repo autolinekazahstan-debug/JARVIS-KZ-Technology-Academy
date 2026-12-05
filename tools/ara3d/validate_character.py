@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Structural quality gate for the Ara3D Jarvis GLB candidate."""
+"""Structural quality gate for the Ara3D Jarvis GLB candidate.
+
+This checks export integrity and minimum production prerequisites. Passing is
+not visual approval: previews still require human review against the approved
+Jarvis concept.
+"""
 from __future__ import annotations
 
 import argparse
@@ -20,10 +25,25 @@ def read_glb(path: Path) -> dict:
         raise ValueError(f"expected glTF 2.0, got {version}")
     if declared_length != len(data):
         raise ValueError(f"header length {declared_length} != file length {len(data)}")
-    chunk_length, chunk_type = struct.unpack_from("<II", data, 12)
-    if chunk_type != 0x4E4F534A:
-        raise ValueError("first GLB chunk is not JSON")
-    return json.loads(data[20:20 + chunk_length].decode("utf-8").rstrip(" \t\r\n\0"))
+
+    offset = 12
+    json_doc = None
+    while offset + 8 <= len(data):
+        chunk_length, chunk_type = struct.unpack_from("<II", data, offset)
+        offset += 8
+        end = offset + chunk_length
+        if end > len(data):
+            raise ValueError("GLB chunk exceeds declared file length")
+        if chunk_type == 0x4E4F534A:
+            if json_doc is not None:
+                raise ValueError("multiple JSON chunks")
+            json_doc = json.loads(data[offset:end].decode("utf-8").rstrip(" \t\r\n\0"))
+        offset = end
+    if offset != len(data):
+        raise ValueError("trailing bytes after GLB chunks")
+    if json_doc is None:
+        raise ValueError("GLB has no JSON chunk")
+    return json_doc
 
 
 def main() -> int:
@@ -31,6 +51,7 @@ def main() -> int:
     parser.add_argument("glb", type=Path)
     parser.add_argument("--min-joints", type=int, default=50)
     parser.add_argument("--min-animations", type=int, default=2)
+    parser.add_argument("--min-triangles", type=int, default=1000)
     parser.add_argument("--require-textures", action="store_true")
     parser.add_argument("--require-morphs", action="store_true")
     args = parser.parse_args()
@@ -49,33 +70,46 @@ def main() -> int:
         for primitive in mesh.get("primitives", [])
     ]
     morph_targets = sum(len(p.get("targets", [])) for p in mesh_primitives)
-    triangle_count = 0
     accessors = doc.get("accessors", [])
+    triangle_count = 0
+    vertex_count = 0
     for primitive in mesh_primitives:
         if primitive.get("mode", 4) != 4:
             continue
+        position_accessor = primitive.get("attributes", {}).get("POSITION")
+        vertices = 0
+        if isinstance(position_accessor, int) and position_accessor < len(accessors):
+            vertices = accessors[position_accessor].get("count", 0)
+            vertex_count += vertices
         index_accessor = primitive.get("indices")
-        if index_accessor is not None and index_accessor < len(accessors):
+        if isinstance(index_accessor, int) and index_accessor < len(accessors):
             triangle_count += accessors[index_accessor].get("count", 0) // 3
+        else:
+            triangle_count += vertices // 3
 
+    texture_sources_valid = all(
+        isinstance(image.get("bufferView"), int) or bool(image.get("uri"))
+        for image in images
+    )
     checks = {
         "skins": len(skins) > 0,
         "joint_count": joints >= args.min_joints,
         "animations": len(animations) >= args.min_animations,
         "animation_channels": channels > 0,
         "meshes": len(mesh_primitives) > 0,
+        "vertex_data": vertex_count > 0,
         "materials": len(materials) > 0,
-        "triangles": triangle_count > 1000,
+        "triangles": triangle_count >= args.min_triangles,
     }
     if args.require_textures:
-        checks["textures"] = len(textures) > 0 and len(images) > 0
+        checks["textures"] = len(textures) > 0 and len(images) > 0 and texture_sources_valid
     if args.require_morphs:
         checks["facial_morph_targets"] = morph_targets > 0
 
     print(f"GLB: {args.glb} ({args.glb.stat().st_size:,} bytes)")
     print(f"Skins: {len(skins)} | joints: {joints}")
     print(f"Animations: {len(animations)} | channels: {channels}")
-    print(f"Meshes: {len(mesh_primitives)} | triangles: {triangle_count:,}")
+    print(f"Meshes: {len(mesh_primitives)} | vertices: {vertex_count:,} | triangles: {triangle_count:,}")
     print(f"Materials: {len(materials)} | textures: {len(textures)} | images: {len(images)}")
     print(f"Morph target sets: {morph_targets}")
     for name, passed in checks.items():
