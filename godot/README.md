@@ -3,7 +3,7 @@
 This folder contains the first source scaffold for JARVIS KZ Technology Academy.
 
 ## Open locally
-1. Install the Godot 4.x stable editor.
+1. Install the official Godot 4.7.2-stable editor (the current stable baseline selected for this project). Do not use 4.8 release candidates for the MVP validation.
 2. Open `project.godot` from this folder.
 3. Run the main scene.
 
