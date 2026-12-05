@@ -81,7 +81,8 @@ func _run() -> void:
 	print("Skeletons: ", skeletons.size(), "; bones: ", total_bones)
 	print("Mesh instances: ", meshes.size())
 	print("Animation players: ", players.size())
-	print("Animations: ", available_animations)\n\tprint("Facial morph targets: ", found_morph_targets)
+	print("Animations: ", available_animations)
+	print("Facial morph targets: ", found_morph_targets)
 	quit(0)
 
 func _collect_nodes(node: Node, skeletons: Array[Skeleton3D], players: Array[AnimationPlayer], meshes: Array[MeshInstance3D]) -> void:
