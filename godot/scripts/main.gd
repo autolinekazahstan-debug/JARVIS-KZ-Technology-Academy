@@ -44,6 +44,10 @@ var opening_darkness: ColorRect
 var controls: HBoxContainer
 var lesson_controls: HBoxContainer
 var holograms: Array[Node3D] = []
+var world_holograms: Array[Node3D] = []
+var world_viewport: SubViewport
+var portal_controller: Node3D
+var active_world: Node3D
 var current_screen := "intro"
 var selected_track := -1
 var current_lesson := -1
@@ -96,7 +100,14 @@ func _build_world() -> void:
 	viewport.handle_input_locally = true
 	viewport.physics_object_picking = true
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	world_viewport = viewport
 	host.add_child(viewport)
+
+	var portal_script: Script = load("res://scripts/eon_portal_controller.gd")
+	portal_controller = Node3D.new()
+	portal_controller.set_script(portal_script)
+	portal_controller.name = "EONPortalController"
+	viewport.add_child(portal_controller)
 
 	var environment_node := WorldEnvironment.new()
 	var environment := Environment.new()
@@ -677,10 +688,12 @@ func _on_hologram_input_event(_camera: Node, event: InputEvent, _position: Vecto
 		_open_track(index)
 
 func _open_track(index: int) -> void:
+	if index < 0 or index >= TRACKS.size() or active_world != null:
+		return
 	selected_track = index
 	current_lesson = -1
 	lesson_controls.visible = false
-	current_screen = "track"
+	current_screen = "portal"
 	sequence_running = false
 	_tts_cancel_generation += 1
 	if DisplayServer.tts_is_speaking():
@@ -689,15 +702,114 @@ func _open_track(index: int) -> void:
 		if is_instance_valid(panel):
 			panel.queue_free()
 	holograms.clear()
-	var title := str(TRACKS[index].title)
-	if index == 0:
-		_show_lesson(0)
-	elif index == 3:
-		_show_lesson(1)
-	elif index == 4:
+	await _enter_thematic_world(index)
+
+func _enter_thematic_world(index: int) -> void:
+	if world_viewport == null or portal_controller == null or character == null or camera == null:
+		push_error("Не удалось запустить переход: компоненты 3D-мира не готовы.")
+		current_screen = "universe"
+		return
+	var world_script: Script = load("res://scripts/eon_thematic_world.gd")
+	active_world = Node3D.new()
+	active_world.set_script(world_script)
+	active_world.call("configure", index)
+	active_world.visible = false
+	world_viewport.add_child(active_world)
+	var portal: Node3D = portal_controller.call("create_portal", world_viewport, Vector3(0.0, 0.0, -2.35))
+	_play_cinematic_sfx("whoosh_player")
+	await portal_controller.call("transition_to_world", camera, character, portal, active_world, Vector3(0.0, 0.0, 0.0))
+	current_screen = "world"
+	controls.get_child(0).text = "В академию"
+	lesson_controls.visible = false
+	_show_world_holograms(index)
+	await _say("Мы в теме «%s». С чего начнём?" % str(TRACKS[index].title), 3.0)
+
+func _show_world_holograms(topic_index: int) -> void:
+	for old_orb in world_holograms:
+		if is_instance_valid(old_orb):
+			old_orb.queue_free()
+	world_holograms.clear()
+	var topics: Array[String] = _world_subtopics(topic_index)
+	for i in range(topics.size()):
+		var orb := Node3D.new()
+		orb.name = "WorldSubtopic_%02d" % i
+		var spread := (float(i) - float(topics.size() - 1) * 0.5) * 1.18
+		orb.position = Vector3(spread, -1.55, -1.35)
+		world_viewport.add_child(orb)
+		var sphere := MeshInstance3D.new()
+		var mesh := SphereMesh.new()
+		mesh.radius = 0.24
+		mesh.height = 0.48
+		mesh.radial_segments = 28
+		mesh.rings = 18
+		sphere.mesh = mesh
+		var material := StandardMaterial3D.new()
+		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		material.albedo_color = Color("#54dfff")
+		material.emission_enabled = true
+		material.emission = Color("#1ebcff")
+		material.emission_energy_multiplier = 2.6
+		sphere.material_override = material
+		orb.add_child(sphere)
+		var label := Label3D.new()
+		label.name = "SubtopicLabel"
+		label.text = topics[i]
+		label.font_size = 18
+		label.pixel_size = 0.0032
+		label.position = Vector3(0.0, -0.43, 0.0)
+		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		label.no_depth_test = true
+		label.modulate = Color("#eafaff")
+		orb.add_child(label)
+		var area := Area3D.new()
+		area.name = "TouchTarget"
+		area.input_ray_pickable = true
+		var collision := CollisionShape3D.new()
+		var shape := SphereShape3D.new()
+		shape.radius = 0.48
+		collision.shape = shape
+		area.add_child(collision)
+		area.input_event.connect(_on_world_subtopic_input_event.bind(topic_index, i))
+		orb.add_child(area)
+		world_holograms.append(orb)
+
+func _world_subtopics(topic_index: int) -> Array[String]:
+	match topic_index:
+		0:
+			return ["Android-магнитола", "Bluetooth", "Навигация", "Диагностика"]
+		1:
+			return ["Wi-Fi", "Освещение", "Устройства", "Автоматизация"]
+		2:
+			return ["Настройки Android", "Подключения", "Приложения", "Файлы"]
+		3:
+			return ["Интернет и Wi-Fi", "Smart TV", "Приложения", "Изображение"]
+		4:
+			return ["Первый запрос", "Изображения", "Видео", "Полезные AI-сервисы"]
+		5:
+			return ["Установка APK", "Безопасность", "Полезные приложения"]
+		_:
+			return ["Изображения", "Видео", "Звук", "Творческие инструменты"]
+
+func _on_world_subtopic_input_event(_camera: Node, event: InputEvent, _position: Vector3, _normal: Vector3, _shape_index: int, topic_index: int, subtopic_index: int) -> void:
+	if event is InputEventScreenTouch and event.pressed:
+		_open_world_subtopic(topic_index, subtopic_index)
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		_open_world_subtopic(topic_index, subtopic_index)
+
+func _open_world_subtopic(topic_index: int, subtopic_index: int) -> void:
+	if current_screen != "world":
+		return
+	for orb in world_holograms:
+		if is_instance_valid(orb):
+			orb.visible = false
+	if (topic_index == 0 and subtopic_index == 0) or (topic_index == 3 and subtopic_index == 0):
+		_show_lesson(0 if topic_index == 0 else 1)
+	elif topic_index == 4 and subtopic_index == 0:
 		_show_lesson(2)
 	else:
-		_show_topic_or_lesson(title)
+		var topics := _world_subtopics(topic_index)
+		var chosen := topics[subtopic_index]
+		_show_topic_or_lesson(chosen)
 
 func _show_topic_or_lesson(title: String) -> void:
 	if current_lesson >= 0:
@@ -710,6 +822,7 @@ func _show_topic_or_lesson(title: String) -> void:
 	_say("Давайте разберём тему «%s». Я буду объяснять всё последовательно и простыми словами. Подробные практические шаги для этого направления будут добавлены отдельно." % title, 4.5)
 
 func _show_lesson(index: int) -> void:
+	current_screen = "world_lesson" if is_instance_valid(active_world) else "track"
 	current_lesson = index
 	lesson_step = 0
 	lesson_controls.visible = true
@@ -734,13 +847,18 @@ func _close_lesson() -> void:
 	current_lesson = -1
 	lesson_controls.visible = false
 	lesson_controls.get_child(0).visible = true
-	current_screen = "universe"
-	for index in range(TRACKS.size()):
-		var panel := _create_hologram(index)
-		panel.position -= Vector3(0, 0, 3.0)
-	controls.get_child(0).text = "К темам"
 	caption.text = ""
 	caption.visible = false
+	if is_instance_valid(active_world):
+		current_screen = "world"
+		controls.get_child(0).text = "В академию"
+		_show_world_holograms(selected_track)
+	else:
+		current_screen = "universe"
+		for index in range(TRACKS.size()):
+			var panel := _create_hologram(index)
+			panel.position -= Vector3(0, 0, 3.0)
+		controls.get_child(0).text = "К темам"
 
 func _present_lesson_step() -> void:
 	if current_lesson < 0 or current_lesson >= LESSONS.size():
@@ -761,7 +879,11 @@ func _present_lesson_step() -> void:
 
 func _skip_intro() -> void:
 	if not sequence_running:
-		if current_screen == "track":
+		if current_screen == "world":
+			_return_to_academy()
+		elif current_screen == "world_lesson":
+			_close_lesson()
+		elif current_screen == "track":
 			_close_lesson()
 		return
 	sequence_running = false
@@ -781,6 +903,24 @@ func _skip_intro() -> void:
 	_save_progress()
 	caption.text = ""
 	caption.visible = false
+
+func _return_to_academy() -> void:
+	if not is_instance_valid(active_world) or portal_controller == null:
+		return
+	current_screen = "returning"
+	lesson_controls.visible = false
+	for orb in world_holograms:
+		if is_instance_valid(orb):
+			orb.queue_free()
+	world_holograms.clear()
+	_play_cinematic_sfx("whoosh_player")
+	await portal_controller.call("return_to_academy", camera, character, active_world, Vector3.ZERO)
+	active_world = null
+	current_screen = "universe"
+	controls.get_child(0).text = "К темам"
+	for index in range(TRACKS.size()):
+		var panel := _create_hologram(index)
+		panel.position -= Vector3(0, 0, 3.0)
 
 func _returning_visit() -> void:
 	# Returning users get a short welcome, not the full cinematic again.
