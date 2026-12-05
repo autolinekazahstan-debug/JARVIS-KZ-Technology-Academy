@@ -1,0 +1,45 @@
+"""Validate the generated Jarvis Blender scene and exported GLB."""
+import json
+import os
+import struct
+import sys
+
+import bpy
+
+EXPECTED_ACTIONS = {"JARVIS_Idle", "JARVIS_Greeting"}
+rig = bpy.data.objects.get("JARVIS_RIG")
+assert rig is not None and rig.type == "ARMATURE", "JARVIS_RIG armature is missing"
+assert EXPECTED_ACTIONS.issubset(set(bpy.data.actions.keys())), (
+    "Missing actions: " + ", ".join(sorted(EXPECTED_ACTIONS - set(bpy.data.actions.keys())))
+)
+meshes = [obj for obj in bpy.data.objects if obj.type == "MESH"]
+assert len(meshes) >= 20, f"Expected at least 20 mesh parts, found {len(meshes)}"
+assert all(any(mod.type == "ARMATURE" and mod.object == rig for mod in obj.modifiers) for obj in meshes), (
+    "One or more mesh parts are not connected to JARVIS_RIG"
+)
+assert bpy.context.scene.frame_start == 1 and bpy.context.scene.frame_end >= 48, "Unexpected animation range"
+
+args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+glb_path = args[0] if args else os.path.join(os.path.dirname(bpy.data.filepath), "jarvis_blockout.glb")
+assert os.path.isfile(glb_path), f"GLB export not found: {glb_path}"
+with open(glb_path, "rb") as stream:
+    header = stream.read(12)
+    assert len(header) == 12, "GLB header is truncated"
+    magic, version, total_length = struct.unpack("<4sII", header)
+    assert magic == b"glTF" and version == 2, "Invalid GLB header/version"
+    assert total_length == os.path.getsize(glb_path), "GLB length header does not match file size"
+    chunk_header = stream.read(8)
+    assert len(chunk_header) == 8, "GLB JSON chunk header is missing"
+    chunk_length, chunk_type = struct.unpack("<II", chunk_header)
+    assert chunk_type == 0x4E4F534A, "First GLB chunk is not JSON"
+    gltf = json.loads(stream.read(chunk_length).decode("utf-8").rstrip(" \t\r\n\0"))
+animations = {item.get("name", "") for item in gltf.get("animations", [])}
+assert len(gltf.get("meshes", [])) >= 1, "GLB contains no meshes"
+assert len(gltf.get("skins", [])) >= 1, "GLB contains no skin/armature"
+assert len(animations) >= 2, f"Expected at least two exported animations, found: {sorted(animations)}"
+print("JARVIS_BLOCKOUT_VALIDATION_PASSED")
+print(f"Blender meshes: {len(meshes)}")
+print(f"Actions in .blend: {sorted(EXPECTED_ACTIONS)}")
+print(f"GLB meshes: {len(gltf.get('meshes', []))}; skins: {len(gltf.get('skins', []))}")
+print(f"GLB animations: {sorted(animations)}")
+print(f"GLB size: {os.path.getsize(glb_path)} bytes")
