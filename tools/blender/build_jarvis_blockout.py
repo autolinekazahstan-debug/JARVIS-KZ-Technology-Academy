@@ -87,7 +87,7 @@ for side,sign in (("L",1),("R",-1)):
     part("Hair temple "+side,(0.137*sign,-0.018,2.145),(0.045,0.19,0.13),HAIR,"head","sphere")
 part("Nose bridge",(0,-0.139,2.035),(0.045,0.045,0.075),SKIN,"head","sphere")
 part("Nose tip",(0,-0.159,2.012),(0.052,0.038,0.035),SKIN,"head","sphere")
-part("Mouth",(0,-0.137,1.982),(0.082,0.018,0.018),GOLD,"head")
+part("Mouth",(0,-0.137,1.982),(0.082,0.018,0.018),GRAPHITE,"head")
 for side,sign in (("L",1),("R",-1)):
     x=0.43*sign
     part("Shoulder "+side,(x,0,1.68),(0.27,0.34,0.25),SILVER,"upper_arm."+side,"sphere")
