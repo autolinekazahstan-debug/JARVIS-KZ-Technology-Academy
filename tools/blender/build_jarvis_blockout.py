@@ -199,17 +199,27 @@ def key_action(name, frames):
 
 key_action("JARVIS_Idle",[(1,{"chest":(0,0,0)}),(24,{"chest":(0.012,0,0)}),(48,{"chest":(0,0,0)})])
 key_action("JARVIS_Greeting",[(1,{"upper_arm.L":(0,0,0),"forearm.L":(0,0,0)}),(12,{"upper_arm.L":(-0.15,0,0.85),"forearm.L":(0,0,0.45)}),(24,{"upper_arm.L":(-0.15,0,0.85),"forearm.L":(0,0,0.95)}),(36,{"upper_arm.L":(-0.15,0,0.85),"forearm.L":(0,0,0.35)}),(48,{"upper_arm.L":(0,0,0),"forearm.L":(0,0,0)})])
-# Dedicated joint articulation clips provide deterministic regression tests.
-key_action("JARVIS_Arm_Bend_Test",[
-    (1,{"forearm.L":(0,0,0)}),
-    (12,{"forearm.L":(0,0,0.72)}),
-    (24,{"forearm.L":(0,0,0)}),
-])
-key_action("JARVIS_Knee_Bend_Test",[
-    (1,{"shin.L":(0,0,0)}),
-    (12,{"shin.L":(0.48,0,0)}),
-    (24,{"shin.L":(0,0,0)}),
-])
+# Bilateral articulation regression clips: shoulder, elbow, wrist, hip, knee and ankle.
+# These clips prove that each exported joint rotates in Godot on both sides.
+JOINT_TESTS = [
+    ("Shoulder", "upper_arm", "z", 0.45),
+    ("Elbow", "forearm", "z", 0.65),
+    ("Wrist", "hand", "z", 0.32),
+    ("Hip", "thigh", "x", 0.32),
+    ("Knee", "shin", "x", 0.48),
+    ("Ankle", "foot", "x", 0.30),
+]
+for joint_label, bone_prefix, axis, angle in JOINT_TESTS:
+    for side in ("L", "R"):
+        rotation = [0.0, 0.0, 0.0]
+        rotation["xyz".index(axis)] = angle
+        neutral = (0.0, 0.0, 0.0)
+        pose = tuple(rotation)
+        key_action("JARVIS_" + joint_label + "_" + side + "_Bend_Test", [
+            (1, {bone_prefix + "." + side: neutral}),
+            (12, {bone_prefix + "." + side: pose}),
+            (24, {bone_prefix + "." + side: neutral}),
+        ])
 
 # Shape-key animation lives on each mesh's own Key datablock.
 # Give face and mouth distinct actions: Blender cannot share one active action
