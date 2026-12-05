@@ -1,6 +1,8 @@
 # Blender 4.2+ background script.
 # Builds a deliberately simple, editable Jarvis blockout and two test actions.
 # This is NOT the approved final character model.
+import os
+
 import bpy
 from mathutils import Vector
 
@@ -123,7 +125,7 @@ key_action("JARVIS_Greeting",[(1,{"upper_arm.L":(0,0,0),"forearm.L":(0,0,0)}),(1
 # Keep the armature active and save a native editable scene.
 bpy.ops.object.select_all(action='DESELECT'); arm.select_set(True); bpy.context.view_layer.objects.active=arm
 bpy.context.scene.frame_start=1; bpy.context.scene.frame_end=48
-bpy.ops.wm.save_as_mainfile(filepath="//jarvis_blockout.blend")
+bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath("jarvis_blockout.blend"))
 # Export the editable blockout with both named actions for Godot import testing.
-bpy.ops.export_scene.gltf(filepath="//jarvis_blockout.glb", export_format="GLB", export_animations=True, export_animation_mode="ACTIONS")
+bpy.ops.export_scene.gltf(filepath=os.path.abspath("jarvis_blockout.glb"), export_format="GLB", export_animations=True, export_animation_mode="ACTIONS")
 print("JARVIS_BLOCKOUT_CREATED: editable scene, provisional rig, idle and greeting actions, GLB export")
