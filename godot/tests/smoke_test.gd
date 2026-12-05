@@ -62,10 +62,29 @@ func _run_smoke_test() -> void:
 		assert(shell_mesh.radius <= 0.45, "Technology spheres must be smaller than the previous oversized version")
 
 	app.call("_open_track", 0)
+	var portal_wait := 0.0
+	while app.get("current_screen") == "portal" and portal_wait < 8.0:
+		await create_timer(0.1).timeout
+		portal_wait += 0.1
+	assert(app.get("current_screen") == "world", "Selecting a topic must complete a real portal transition into a separate 3D world")
+	assert(app.get("active_world") is Node3D, "A dedicated thematic 3D world must be instantiated")
+	assert(app.get("active_world").has_node("VehicleLowerBody"), "The first automotive world must contain its 3D vehicle blockout")
+	assert(app.get("world_holograms").size() == 4, "The automotive world must expose four contextual subtopics")
+	app.call("_open_world_subtopic", 0, 0)
 	await process_frame
-	assert(app.get("current_screen") == "track", "Selecting a hologram must open its topic")
+	assert(app.get("current_screen") == "world_lesson", "A world subtopic must open its practical lesson without leaving the world")
 	assert(app.get("current_lesson") == 0, "Car Wi-Fi practical lesson must be available")
 	assert(app.get("lesson_step") == 0, "Practical lesson must start from its first step")
+	app.call("_close_lesson")
+	assert(app.get("current_screen") == "world", "Closing a lesson must return to its thematic 3D world")
+	app.call("_return_to_academy")
+	var return_wait := 0.0
+	while app.get("active_world") != null and return_wait < 6.0:
+		await create_timer(0.1).timeout
+		return_wait += 0.1
+	assert(app.get("current_screen") == "universe", "The portal must support returning to the academy")
+	assert(app.get("active_world") == null, "The thematic world must be released after returning")
+	assert(app.get("holograms").size() == 7, "Returning to the academy must restore all seven directions")
 
 	app.call("_toggle_sound")
 	assert(app.get("sound_enabled") == false, "Sound preference did not toggle off")
