@@ -243,3 +243,11 @@ This section is the current handoff checkpoint. Read it before doing more work. 
 - CI run `47525672843` tests the generator commit `0248ca5` and is currently in progress. It predates the validator hardening commit, so it is a useful exporter check but not the final full-head verification.
 - Current PR head at handoff: `6bfe7e87038f428884df989ab3bd300b9eabbc51`. A fresh CI run for this exact head is required before accepting the fix.
 - Do not claim facial animation export or Godot playback passed until the exact-head run reports Blender validation, preview rendering, and Godot smoke-test success markers.
+
+
+## First full successful facial export + Godot import — 2026-12-05
+
+- Exact-head CI run `47525711913` on `b90872ad737bdc0fc9cc3818ddf87a4645a06d08` completed successfully. Blender generated and validated the scene/GLB; all eight animation clips and four morph targets were present; all five preview views rendered; Godot 4.7.2 imported the GLB and found 18 bones, 64 MeshInstance3D nodes, one AnimationPlayer, all eight clips and all four morph targets.
+- Artifact `jarvis-blender-blockout` (ID `15934684697`) was downloaded and inspected. It contains the editable .blend, 3.36 MB GLB, logs and five PNG views. The current character is still a stylized primitive blockout with a simple face and segmented placeholder armor. It is NOT visually approved or production-ready and must not replace the approved concept.
+- Further verification improvement in commit `929a84839950c1a073debad969125d45d2752e2b`: Godot smoke test now seeks to the middle of each Smile and SpeechOpen clip and checks the corresponding imported blend-shape weight exceeds 0.4. This verifies actual morph playback, not just clip presence or AnimationPlayer.is_playing().
+- Required next step: run CI on the exact current head and confirm the four runtime deformation checks. If successful, begin a controlled anatomical refinement pass (face proportions/eyes/nose/mouth, hair silhouette, articulated armor panels/joints) while preserving the approved concept and retaining the editable rig. Visual acceptance requires fresh rendered views and human comparison against the approved concept.
