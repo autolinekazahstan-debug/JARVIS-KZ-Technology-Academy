@@ -14,6 +14,21 @@ func _run_smoke_test() -> void:
 	var packed_scene: PackedScene = load("res://scenes/main.tscn")
 	assert(packed_scene != null, "Main scene could not be loaded")
 
+	var core_scene: PackedScene = load("res://scenes/characters/jarvis_core.tscn")
+	assert(core_scene != null, "Reusable JarvisCore scene could not be loaded")
+	var core_instance: Node3D = core_scene.instantiate()
+	root.add_child(core_instance)
+	await process_frame
+	for required_node in ["VisualRoot", "AnimationTree", "FaceController", "LipSyncController", "Audio"]:
+		assert(core_instance.get_node_or_null(required_node) != null, "JarvisCore is missing " + required_node)
+	core_instance.call("set_expression", "curiosity")
+	core_instance.call("set_blink", 0.5)
+	core_instance.call("set_viseme", "A", 0.65)
+	core_instance.call("set_motion_state", "presenting")
+	assert(core_instance.get("motion_state") == "presenting", "JarvisCore did not accept presenting state")
+	core_instance.queue_free()
+	await process_frame
+
 	var app: Control = packed_scene.instantiate()
 	root.add_child(app)
 	await process_frame
@@ -91,5 +106,5 @@ func _run_smoke_test() -> void:
 	assert(app.get("current_screen") == "settings", "Sound toggle unexpectedly navigated away from settings")
 	assert(app.get("sound_enabled") == true, "Sound preference did not toggle on")
 
-	print("JARVIS KZ smoke test passed: full-screen 3D stage, immersive welcome/home HUD, direction selection, live model animation when available, lesson navigation and local persistence.")
+	print("JARVIS KZ smoke test passed: reusable JarvisCore actor, face/viseme controller interfaces, full-screen 3D stage, immersive HUD, direction selection, animation aliases, lesson navigation and local persistence.")
 	quit(0)
