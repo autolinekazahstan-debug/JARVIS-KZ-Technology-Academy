@@ -6,6 +6,8 @@ JARVIS KZ Technology Academy — Android-приложение в формате 
 
 ## Утверждённый образ Джарвиса
 
+![Утверждённый визуальный эталон Джарвиса](assets/character/jarvis-approved-concept.webp)
+
 - **Внешность:** точное соответствие утверждённому концепт-листу в [docs/JARVIS_VISUAL_REFERENCE.md](docs/JARVIS_VISUAL_REFERENCE.md) и [assets/character/jarvis-approved-concept.webp](assets/character/jarvis-approved-concept.webp).
 - **Голос:** максимально естественный мужской, тёплый, спокойный и разборчивый, с естественной русской интонацией.
 - Эти требования утверждены пользователем 5 декабря 2026 года и обязательны для всех следующих этапов. Отходить от них или заменять их упрощёнными вариантами без нового согласования нельзя.
