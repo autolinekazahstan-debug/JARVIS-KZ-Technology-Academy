@@ -353,28 +353,28 @@ func _build_overlay() -> void:
 func _build_cinematic_audio() -> void:
 	var portal_open_player := AudioStreamPlayer.new()
 	portal_open_player.name = "PortalOpeningSound"
-	portal_open_player.volume_db = -8.0
+	portal_open_player.volume_db = -10.0
 	add_child(portal_open_player)
 	portal_open_player.stream = _make_portal_transition_sfx("open")
 	set_meta("portal_open_player", portal_open_player)
 
 	var portal_travel_player := AudioStreamPlayer.new()
 	portal_travel_player.name = "PortalTravelSound"
-	portal_travel_player.volume_db = -9.0
+	portal_travel_player.volume_db = -11.0
 	add_child(portal_travel_player)
 	portal_travel_player.stream = _make_portal_transition_sfx("travel")
 	set_meta("portal_travel_player", portal_travel_player)
 
 	var portal_arrival_player := AudioStreamPlayer.new()
 	portal_arrival_player.name = "PortalArrivalSound"
-	portal_arrival_player.volume_db = -11.0
+	portal_arrival_player.volume_db = -14.0
 	add_child(portal_arrival_player)
 	portal_arrival_player.stream = _make_portal_transition_sfx("arrival")
 	set_meta("portal_arrival_player", portal_arrival_player)
 
 	var portal_return_player := AudioStreamPlayer.new()
 	portal_return_player.name = "PortalReturnSound"
-	portal_return_player.volume_db = -9.0
+	portal_return_player.volume_db = -10.0
 	add_child(portal_return_player)
 	portal_return_player.stream = _make_portal_transition_sfx("return")
 	set_meta("portal_return_player", portal_return_player)
@@ -447,7 +447,7 @@ func _make_portal_transition_sfx(kind: String) -> AudioStreamWAV:
 		duration = 1.28
 	var samples := int(duration * rate)
 	var bytes := PackedByteArray()
-	bytes.resize(samples * 2)
+	bytes.resize(samples * 4)
 	var low_noise := 0.0
 	for i in range(samples):
 		var t := float(i) / float(rate)
@@ -491,11 +491,21 @@ func _make_portal_transition_sfx(kind: String) -> AudioStreamWAV:
 				value = (bass + rising + airy + sparkle_gate * noise * 0.08) * attack * fade
 		var edge_fade := minf(1.0, t * 55.0) * minf(1.0, (duration - t) * 48.0)
 		value = clampf(value * edge_fade * 0.58, -0.92, 0.92)
-		bytes.encode_s16(i * 2, int(value * 32767.0))
+		var pan := 0.0
+		if kind == "travel":
+			pan = sin(p * TAU) * 0.68
+		elif kind == "return":
+			pan = -sin(p * TAU) * 0.62
+		elif kind == "open":
+			pan = sin(p * PI) * 0.16
+		var left_gain := sqrt((1.0 - pan) * 0.5)
+		var right_gain := sqrt((1.0 + pan) * 0.5)
+		bytes.encode_s16(i * 4, int(clampf(value * left_gain, -1.0, 1.0) * 32767.0))
+		bytes.encode_s16(i * 4 + 2, int(clampf(value * right_gain, -1.0, 1.0) * 32767.0))
 	var stream := AudioStreamWAV.new()
 	stream.format = AudioStreamWAV.FORMAT_16_BITS
 	stream.mix_rate = rate
-	stream.stereo = false
+	stream.stereo = true
 	stream.data = bytes
 	return stream
 
