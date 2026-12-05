@@ -25,4 +25,6 @@ GitHub Actions workflow: `.github/workflows/godot-validation.yml`. Он пров
 Headless CI не заменяет визуальный тест на реальном Android-устройстве.
 
 
+Геометрические орнаментальные линии объединены в отдельные поверхности для уменьшения количества draw calls на мобильном GPU.
+
 Сборка текущей phone-first версии: workflow запускается коммитом с маркером `[build-apk]`.
