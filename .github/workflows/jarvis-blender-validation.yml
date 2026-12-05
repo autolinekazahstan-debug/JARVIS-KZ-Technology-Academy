@@ -64,6 +64,14 @@ jobs:
           cd build/jarvis-blockout
           "$BLENDER_BIN" --background --python-exit-code 1 jarvis_blockout.blend --python "$GITHUB_WORKSPACE/tools/blender/validate_jarvis_blockout.py" -- jarvis_blockout.glb 2>&1 | tee blender-validation.log
 
+      - name: Render front and three-quarter visual previews
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/jarvis-blockout/previews
+          "$BLENDER_BIN" --background build/jarvis-blockout/jarvis_blockout.blend --python "$GITHUB_WORKSPACE/tools/blender/render_jarvis_preview.py" -- build/jarvis-blockout/previews 2>&1 | tee build/jarvis-blockout/preview-render.log
+          grep -F "JARVIS_PREVIEW_RENDERING_PASSED" build/jarvis-blockout/preview-render.log
+
       - name: Download and verify official Godot 4.7.2
         shell: bash
         run: |
@@ -101,5 +109,7 @@ jobs:
             build/jarvis-blockout/blender-validation.log
             build/jarvis-blockout/godot-import.log
             build/jarvis-blockout/godot-smoke.log
+            build/jarvis-blockout/preview-render.log
+            build/jarvis-blockout/previews/*.png
           if-no-files-found: error
           retention-days: 30
