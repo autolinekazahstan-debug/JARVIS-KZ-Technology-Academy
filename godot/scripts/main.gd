@@ -44,6 +44,10 @@ var opening_darkness: ColorRect
 var controls: HBoxContainer
 var lesson_controls: HBoxContainer
 var holograms: Array[Node3D] = []
+var world_holograms: Array[Node3D] = []
+var world_viewport: SubViewport
+var portal_controller: Node3D
+var active_world: Node3D
 var current_screen := "intro"
 var selected_track := -1
 var current_lesson := -1
@@ -96,7 +100,15 @@ func _build_world() -> void:
 	viewport.handle_input_locally = true
 	viewport.physics_object_picking = true
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	world_viewport = viewport
 	host.add_child(viewport)
+
+	var portal_script: Script = load("res://scripts/eon_portal_controller.gd")
+	portal_controller = Node3D.new()
+	portal_controller.set_script(portal_script)
+	portal_controller.name = "EONPortalController"
+	viewport.add_child(portal_controller)
+	portal_controller.connect("state_changed", Callable(self, "_on_portal_state_changed"))
 
 	var environment_node := WorldEnvironment.new()
 	var environment := Environment.new()
@@ -339,6 +351,34 @@ func _build_overlay() -> void:
 	lesson_controls.add_child(close_lesson)
 
 func _build_cinematic_audio() -> void:
+	var portal_open_player := AudioStreamPlayer.new()
+	portal_open_player.name = "PortalOpeningSound"
+	portal_open_player.volume_db = -10.0
+	add_child(portal_open_player)
+	portal_open_player.stream = _make_portal_transition_sfx("open")
+	set_meta("portal_open_player", portal_open_player)
+
+	var portal_travel_player := AudioStreamPlayer.new()
+	portal_travel_player.name = "PortalTravelSound"
+	portal_travel_player.volume_db = -11.0
+	add_child(portal_travel_player)
+	portal_travel_player.stream = _make_portal_transition_sfx("travel")
+	set_meta("portal_travel_player", portal_travel_player)
+
+	var portal_arrival_player := AudioStreamPlayer.new()
+	portal_arrival_player.name = "PortalArrivalSound"
+	portal_arrival_player.volume_db = -14.0
+	add_child(portal_arrival_player)
+	portal_arrival_player.stream = _make_portal_transition_sfx("arrival")
+	set_meta("portal_arrival_player", portal_arrival_player)
+
+	var portal_return_player := AudioStreamPlayer.new()
+	portal_return_player.name = "PortalReturnSound"
+	portal_return_player.volume_db = -10.0
+	add_child(portal_return_player)
+	portal_return_player.stream = _make_portal_transition_sfx("return")
+	set_meta("portal_return_player", portal_return_player)
+
 	var whoosh_player := AudioStreamPlayer.new()
 	whoosh_player.name = "CinematicWhoosh"
 	whoosh_player.volume_db = -7.0
@@ -393,6 +433,92 @@ func _make_chime_sfx() -> AudioStreamWAV:
 	stream.stereo = false
 	stream.data = bytes
 	return stream
+
+func _make_portal_transition_sfx(kind: String) -> AudioStreamWAV:
+	# Original offline procedural sound design: layered sub-bass, filtered noise,
+	# resonant partials and shaped envelopes. No remote audio or runtime downloads.
+	var rate := 24000
+	var duration := 1.35
+	if kind == "open":
+		duration = 1.12
+	elif kind == "arrival":
+		duration = 0.92
+	elif kind == "return":
+		duration = 1.28
+	var samples := int(duration * rate)
+	var bytes := PackedByteArray()
+	bytes.resize(samples * 4)
+	var low_noise := 0.0
+	var noise_rng := RandomNumberGenerator.new()
+	noise_rng.seed = 49201 + kind.hash()
+	for i in range(samples):
+		var t := float(i) / float(rate)
+		var p := float(i) / float(samples)
+		var noise := noise_rng.randf_range(-1.0, 1.0)
+		low_noise = lerpf(low_noise, noise, 0.075)
+		var airy_noise := noise - low_noise
+		var value := 0.0
+		match kind:
+			"open":
+				var swell := pow(sin(minf(1.0, p) * PI * 0.5), 1.25)
+				var fade := 1.0 - smoothstep(0.82, 1.0, p)
+				var bass_phase := TAU * (43.0 * t + 19.0 * t * t)
+				var rising_phase := TAU * (118.0 * t + 112.0 * t * t)
+				var crackle_gate := pow(maxf(0.0, sin(t * 57.0) * sin(t * 91.0)), 8.0)
+				value = (sin(bass_phase) * 0.31 + sin(rising_phase) * 0.12 + airy_noise * 0.24 + crackle_gate * noise * 0.12) * swell * fade
+			"travel":
+				var attack := smoothstep(0.0, 0.16, p)
+				var body := sin(PI * p) * 0.72 + 0.28
+				var fade := 1.0 - smoothstep(0.82, 1.0, p)
+				var bass := sin(TAU * (58.0 * t + (34.0 - 58.0) * t * p * 0.5))
+				var sweep := sin(TAU * (245.0 * t + (72.0 - 245.0) * t * p * 0.5))
+				var shimmer := sin(TAU * (430.0 * t + (160.0 - 430.0) * t * p * 0.5))
+				value = (bass * 0.28 + sweep * 0.19 + shimmer * 0.06 + airy_noise * 0.39) * attack * body * fade
+			"arrival":
+				var thump := sin(TAU * 54.0 * t) * exp(-t * 19.0) * 0.38
+				var bell_env := exp(-t * 4.6)
+				var bell := sin(TAU * 523.25 * t) * 0.20 + sin(TAU * 783.99 * t) * 0.13 + sin(TAU * 1046.5 * t) * 0.075
+				var shimmer_env := exp(-t * 7.2)
+				var shimmer := sin(TAU * 1568.0 * t + sin(t * 11.0) * 0.18) * 0.035
+				value = thump + bell * bell_env + shimmer * shimmer_env + airy_noise * exp(-t * 8.0) * 0.055
+			"return":
+				var attack := smoothstep(0.0, 0.12, p)
+				var fade := 1.0 - smoothstep(0.76, 1.0, p)
+				var bass := sin(TAU * (38.0 * t + 29.0 * t * t)) * 0.25
+				var rising := sin(TAU * (72.0 * t + 138.0 * t * t)) * 0.17
+				var airy := airy_noise * (0.28 + 0.16 * sin(PI * p))
+				var sparkle_gate := pow(maxf(0.0, sin(t * 73.0) * sin(t * 49.0)), 10.0)
+				value = (bass + rising + airy + sparkle_gate * noise * 0.08) * attack * fade
+		var edge_fade := minf(1.0, t * 55.0) * minf(1.0, (duration - t) * 48.0)
+		value = clampf(value * edge_fade * 0.58, -0.92, 0.92)
+		var pan := 0.0
+		if kind == "travel":
+			pan = sin(p * TAU) * 0.68
+		elif kind == "return":
+			pan = -sin(p * TAU) * 0.62
+		elif kind == "open":
+			pan = sin(p * PI) * 0.16
+		var left_gain := sqrt((1.0 - pan) * 0.5)
+		var right_gain := sqrt((1.0 + pan) * 0.5)
+		bytes.encode_s16(i * 4, int(clampf(value * left_gain, -1.0, 1.0) * 32767.0))
+		bytes.encode_s16(i * 4 + 2, int(clampf(value * right_gain, -1.0, 1.0) * 32767.0))
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = rate
+	stream.stereo = true
+	stream.data = bytes
+	return stream
+
+func _on_portal_state_changed(state_name: String) -> void:
+	match state_name:
+		"OPENING":
+			_play_cinematic_sfx("portal_open_player")
+		"TRANSIT":
+			_play_cinematic_sfx("portal_travel_player")
+		"ARRIVING":
+			_play_cinematic_sfx("portal_arrival_player")
+		"RETURNING":
+			_play_cinematic_sfx("portal_return_player")
 
 func _play_cinematic_sfx(player_key: String) -> void:
 	if not sound_enabled:
@@ -645,23 +771,35 @@ void fragment() {
 	return orb
 
 func _process(delta: float) -> void:
-	if current_screen != "universe":
-		return
 	var clock := float(Time.get_ticks_msec()) / 1000.0
-	for orb in holograms:
-		if not is_instance_valid(orb):
-			continue
-		var phase := float(orb.get_meta("float_phase", 0.0))
-		orb.position.y = float(orb.get_meta("base_y", orb.position.y)) + sin(clock * 1.25 + phase) * 0.035
-		var core := orb.get_node_or_null("LuminousCore") as Node3D
-		if core != null:
-			var pulse := 1.0 + sin(clock * 2.8 + phase) * 0.09
-			core.scale = Vector3.ONE * pulse
-		for ring_index in range(3):
-			var ring := orb.get_node_or_null("OrbOrbit_%d" % ring_index) as Node3D
-			if ring != null:
-				ring.rotation.y += delta * (0.42 if ring_index % 2 == 0 else -0.31)
-				ring.rotation.z += delta * (0.22 if ring_index == 1 else -0.16)
+	if current_screen == "universe":
+		for orb in holograms:
+			if not is_instance_valid(orb):
+				continue
+			var phase := float(orb.get_meta("float_phase", 0.0))
+			orb.position.y = float(orb.get_meta("base_y", orb.position.y)) + sin(clock * 1.25 + phase) * 0.035
+			var core := orb.get_node_or_null("LuminousCore") as Node3D
+			if core != null:
+				var pulse := 1.0 + sin(clock * 2.8 + phase) * 0.09
+				core.scale = Vector3.ONE * pulse
+			for ring_index in range(3):
+				var ring := orb.get_node_or_null("OrbOrbit_%d" % ring_index) as Node3D
+				if ring != null:
+					ring.rotation.y += delta * (0.42 if ring_index % 2 == 0 else -0.31)
+					ring.rotation.z += delta * (0.22 if ring_index == 1 else -0.16)
+	elif current_screen == "world":
+		for orb in world_holograms:
+			if not is_instance_valid(orb):
+				continue
+			var core := orb.get_node_or_null("SubtopicCore") as Node3D
+			if core != null:
+				var pulse := 1.0 + sin(clock * 3.1 + float(orb.get_index())) * 0.12
+				core.scale = Vector3.ONE * pulse
+			for ring_index in range(2):
+				var ring := orb.get_node_or_null("SubtopicOrbit_%d" % ring_index) as Node3D
+				if ring != null:
+					ring.rotation.y += delta * (0.62 if ring_index == 0 else -0.44)
+					ring.rotation.z += delta * 0.24
 
 func _reveal_hologram(orb: Node3D) -> Tween:
 	var destination := orb.position - Vector3(0, 0, 3.0)
@@ -677,10 +815,12 @@ func _on_hologram_input_event(_camera: Node, event: InputEvent, _position: Vecto
 		_open_track(index)
 
 func _open_track(index: int) -> void:
+	if index < 0 or index >= TRACKS.size() or active_world != null:
+		return
 	selected_track = index
 	current_lesson = -1
 	lesson_controls.visible = false
-	current_screen = "track"
+	current_screen = "portal"
 	sequence_running = false
 	_tts_cancel_generation += 1
 	if DisplayServer.tts_is_speaking():
@@ -689,19 +829,155 @@ func _open_track(index: int) -> void:
 		if is_instance_valid(panel):
 			panel.queue_free()
 	holograms.clear()
-	var title := str(TRACKS[index].title)
-	if index == 0:
-		_show_lesson(0)
-	elif index == 3:
-		_show_lesson(1)
-	elif index == 4:
+	await _enter_thematic_world(index)
+
+func _enter_thematic_world(index: int) -> void:
+	if world_viewport == null or portal_controller == null or character == null or camera == null:
+		push_error("Не удалось запустить переход: компоненты 3D-мира не готовы.")
+		current_screen = "universe"
+		return
+	var world_script: Script = load("res://scripts/eon_thematic_world.gd")
+	active_world = Node3D.new()
+	active_world.set_script(world_script)
+	active_world.call("configure", index)
+	active_world.visible = false
+	world_viewport.add_child(active_world)
+	var portal: Node3D = portal_controller.call("create_portal", world_viewport, Vector3(0.0, 0.0, -2.35))
+	await portal_controller.call("transition_to_world", camera, character, portal, active_world, Vector3(0.0, 0.0, 0.0), opening_darkness)
+	current_screen = "world"
+	controls.get_child(0).text = "В академию"
+	lesson_controls.visible = false
+	_show_world_holograms(index)
+	await _say("Мы в теме «%s». С чего начнём?" % str(TRACKS[index].title), 3.0)
+
+func _show_world_holograms(topic_index: int) -> void:
+	for old_orb in world_holograms:
+		if is_instance_valid(old_orb):
+			old_orb.queue_free()
+	world_holograms.clear()
+	var topics: Array[String] = _world_subtopics(topic_index)
+	for i in range(topics.size()):
+		var orb := Node3D.new()
+		orb.name = "WorldSubtopic_%02d" % i
+		var spread := (float(i) - float(topics.size() - 1) * 0.5) * 1.18
+		orb.position = Vector3(spread, -1.55, -1.35)
+		world_viewport.add_child(orb)
+		var sphere := MeshInstance3D.new()
+		var mesh := SphereMesh.new()
+		mesh.radius = 0.24
+		mesh.height = 0.48
+		mesh.radial_segments = 28
+		mesh.rings = 18
+		sphere.mesh = mesh
+		var material := StandardMaterial3D.new()
+		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		material.albedo_color = Color("#54dfff")
+		material.emission_enabled = true
+		material.emission = Color("#1ebcff")
+		material.emission_energy_multiplier = 2.6
+		sphere.material_override = material
+		orb.add_child(sphere)
+		var core := MeshInstance3D.new()
+		core.name = "SubtopicCore"
+		var core_mesh := SphereMesh.new()
+		core_mesh.radius = 0.11
+		core_mesh.height = 0.22
+		core.mesh = core_mesh
+		var core_material := StandardMaterial3D.new()
+		core_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		core_material.albedo_color = Color("#d9fbff")
+		core_material.emission_enabled = true
+		core_material.emission = Color("#78eaff")
+		core_material.emission_energy_multiplier = 3.4
+		core.material_override = core_material
+		orb.add_child(core)
+		for ring_index in range(2):
+			var ring := MeshInstance3D.new()
+			ring.name = "SubtopicOrbit_%d" % ring_index
+			var torus := TorusMesh.new()
+			torus.inner_radius = 0.255 + float(ring_index) * 0.065
+			torus.outer_radius = 0.27 + float(ring_index) * 0.065
+			torus.rings = 28
+			torus.ring_segments = 7
+			ring.mesh = torus
+			ring.rotation_degrees = Vector3(28.0 + ring_index * 68.0, 20.0 * ring_index, 34.0 * ring_index)
+			ring.material_override = material
+			orb.add_child(ring)
+		for spark_index in range(3):
+			var spark := MeshInstance3D.new()
+			spark.name = "SubtopicSpark_%d" % spark_index
+			var spark_mesh := SphereMesh.new()
+			spark_mesh.radius = 0.014
+			spark_mesh.height = 0.028
+			spark.mesh = spark_mesh
+			spark.material_override = core_material
+			var spark_angle := TAU * float(spark_index) / 3.0
+			spark.position = Vector3(cos(spark_angle) * 0.27, sin(spark_angle) * 0.2, 0.0)
+			orb.add_child(spark)
+		var label := Label3D.new()
+		label.name = "SubtopicLabel"
+		label.text = topics[i]
+		label.font_size = 18
+		label.pixel_size = 0.0032
+		label.position = Vector3(0.0, -0.43, 0.0)
+		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		label.no_depth_test = true
+		label.modulate = Color("#eafaff")
+		orb.add_child(label)
+		var area := Area3D.new()
+		area.name = "TouchTarget"
+		area.input_ray_pickable = true
+		var collision := CollisionShape3D.new()
+		var shape := SphereShape3D.new()
+		shape.radius = 0.48
+		collision.shape = shape
+		area.add_child(collision)
+		area.input_event.connect(_on_world_subtopic_input_event.bind(topic_index, i))
+		orb.add_child(area)
+		world_holograms.append(orb)
+
+func _world_subtopics(topic_index: int) -> Array[String]:
+	match topic_index:
+		0:
+			return ["Android-магнитола", "Bluetooth", "Навигация", "Диагностика"]
+		1:
+			return ["Wi-Fi", "Освещение", "Устройства", "Автоматизация"]
+		2:
+			return ["Настройки Android", "Подключения", "Приложения", "Файлы"]
+		3:
+			return ["Интернет и Wi-Fi", "Smart TV", "Приложения", "Изображение"]
+		4:
+			return ["Первый запрос", "Изображения", "Видео", "Полезные AI-сервисы"]
+		5:
+			return ["Установка APK", "Безопасность", "Полезные приложения"]
+		_:
+			return ["Изображения", "Видео", "Звук", "Творческие инструменты"]
+
+func _on_world_subtopic_input_event(_camera: Node, event: InputEvent, _position: Vector3, _normal: Vector3, _shape_index: int, topic_index: int, subtopic_index: int) -> void:
+	if event is InputEventScreenTouch and event.pressed:
+		_open_world_subtopic(topic_index, subtopic_index)
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		_open_world_subtopic(topic_index, subtopic_index)
+
+func _open_world_subtopic(topic_index: int, subtopic_index: int) -> void:
+	if current_screen != "world":
+		return
+	for orb in world_holograms:
+		if is_instance_valid(orb):
+			orb.visible = false
+	if (topic_index == 0 and subtopic_index == 0) or (topic_index == 3 and subtopic_index == 0):
+		_show_lesson(0 if topic_index == 0 else 1)
+	elif topic_index == 4 and subtopic_index == 0:
 		_show_lesson(2)
 	else:
-		_show_topic_or_lesson(title)
+		var topics := _world_subtopics(topic_index)
+		var chosen := topics[subtopic_index]
+		_show_topic_or_lesson(chosen)
 
 func _show_topic_or_lesson(title: String) -> void:
 	if current_lesson >= 0:
 		return
+	current_screen = "world_lesson" if is_instance_valid(active_world) else "track"
 	lesson_controls.visible = true
 	lesson_controls.get_child(0).visible = false
 	var next_button := lesson_controls.get_node("NextLessonStep") as Button
@@ -710,6 +986,7 @@ func _show_topic_or_lesson(title: String) -> void:
 	_say("Давайте разберём тему «%s». Я буду объяснять всё последовательно и простыми словами. Подробные практические шаги для этого направления будут добавлены отдельно." % title, 4.5)
 
 func _show_lesson(index: int) -> void:
+	current_screen = "world_lesson" if is_instance_valid(active_world) else "track"
 	current_lesson = index
 	lesson_step = 0
 	lesson_controls.visible = true
@@ -734,13 +1011,18 @@ func _close_lesson() -> void:
 	current_lesson = -1
 	lesson_controls.visible = false
 	lesson_controls.get_child(0).visible = true
-	current_screen = "universe"
-	for index in range(TRACKS.size()):
-		var panel := _create_hologram(index)
-		panel.position -= Vector3(0, 0, 3.0)
-	controls.get_child(0).text = "К темам"
 	caption.text = ""
 	caption.visible = false
+	if is_instance_valid(active_world):
+		current_screen = "world"
+		controls.get_child(0).text = "В академию"
+		_show_world_holograms(selected_track)
+	else:
+		current_screen = "universe"
+		for index in range(TRACKS.size()):
+			var panel := _create_hologram(index)
+			panel.position -= Vector3(0, 0, 3.0)
+		controls.get_child(0).text = "К темам"
 
 func _present_lesson_step() -> void:
 	if current_lesson < 0 or current_lesson >= LESSONS.size():
@@ -761,7 +1043,11 @@ func _present_lesson_step() -> void:
 
 func _skip_intro() -> void:
 	if not sequence_running:
-		if current_screen == "track":
+		if current_screen == "world":
+			_return_to_academy()
+		elif current_screen == "world_lesson":
+			_close_lesson()
+		elif current_screen == "track":
 			_close_lesson()
 		return
 	sequence_running = false
@@ -781,6 +1067,23 @@ func _skip_intro() -> void:
 	_save_progress()
 	caption.text = ""
 	caption.visible = false
+
+func _return_to_academy() -> void:
+	if not is_instance_valid(active_world) or portal_controller == null:
+		return
+	current_screen = "returning"
+	lesson_controls.visible = false
+	for orb in world_holograms:
+		if is_instance_valid(orb):
+			orb.queue_free()
+	world_holograms.clear()
+	await portal_controller.call("return_to_academy", camera, character, active_world, Vector3.ZERO, opening_darkness)
+	active_world = null
+	current_screen = "universe"
+	controls.get_child(0).text = "К темам"
+	for index in range(TRACKS.size()):
+		var panel := _create_hologram(index)
+		panel.position -= Vector3(0, 0, 3.0)
 
 func _returning_visit() -> void:
 	# Returning users get a short welcome, not the full cinematic again.
@@ -806,6 +1109,10 @@ func _toggle_sound() -> void:
 		DisplayServer.tts_stop()
 		(get_node_or_null("CinematicWhoosh") as AudioStreamPlayer).stop()
 		(get_node_or_null("HologramChime") as AudioStreamPlayer).stop()
+		(get_node_or_null("PortalOpeningSound") as AudioStreamPlayer).stop()
+		(get_node_or_null("PortalTravelSound") as AudioStreamPlayer).stop()
+		(get_node_or_null("PortalArrivalSound") as AudioStreamPlayer).stop()
+		(get_node_or_null("PortalReturnSound") as AudioStreamPlayer).stop()
 	controls.get_child(1).text = "Звук: вкл." if sound_enabled else "Звук: выкл."
 	_save_progress()
 

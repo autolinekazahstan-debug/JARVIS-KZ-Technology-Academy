@@ -38,10 +38,29 @@ func _run_smoke_test() -> void:
 	assert(viewport is SubViewport, "Real 3D SubViewport is missing")
 	assert(viewport.physics_object_picking, "3D hologram touch picking is not enabled")
 	assert(app.get("camera") is Camera3D, "3D cinematic camera is missing")
+	assert(app.get("portal_controller") is Node3D, "Reusable EON portal controller is missing")
+	assert(viewport.has_node("EONPortalController"), "Portal controller must be attached to the 3D viewport")
+	var world_script: Script = load("res://scripts/eon_thematic_world.gd")
+	var expected_world_nodes := ["VehicleLowerBody", "SmartHomeWall", "SmartphoneBody", "TelevisionFrame", "NeuralCore", "ApplicationTile_0", "MediaStudioDesk"]
+	for topic_index in range(7):
+		var world_probe := Node3D.new()
+		world_probe.set_script(world_script)
+		world_probe.call("configure", topic_index)
+		assert(world_probe.has_node(expected_world_nodes[topic_index]), "Each technology direction must build its own 3D environment")
+		assert(app.call("_world_subtopics", topic_index).size() >= 3, "Each 3D world must expose contextual subtopics")
+		world_probe.free()
 	assert(app.get("key_light") is DirectionalLight3D, "Dawn reveal light is missing")
 	assert(viewport.has_node("DistantStar_000"), "Visible star field is missing")
 	assert(app.has_node("CinematicWhoosh"), "Cinematic whoosh sound player is missing")
 	assert(app.has_node("HologramChime"), "Hologram chime sound player is missing")
+	for sound_name in ["PortalOpeningSound", "PortalTravelSound", "PortalArrivalSound", "PortalReturnSound"]:
+		assert(app.has_node(sound_name), "Dedicated portal transition sound is missing: " + sound_name)
+		var sound_player := app.get_node(sound_name) as AudioStreamPlayer
+		assert(sound_player.stream is AudioStreamWAV, "Portal transition sound must be bundled as offline WAV data")
+		var sound_stream := sound_player.stream as AudioStreamWAV
+		assert(sound_stream.data.size() > 12000, "Portal transition sound must contain generated PCM audio")
+		assert(sound_stream.stereo, "Portal transition sound must preserve stereo movement")
+		assert(sound_stream.mix_rate == 24000, "Portal transition audio must use the optimized 24 kHz mix rate")
 
 	var character: Node3D = app.get("character")
 	assert(character.position.z > 3.0, "EON must begin in the depth of the scene")
@@ -62,10 +81,31 @@ func _run_smoke_test() -> void:
 		assert(shell_mesh.radius <= 0.45, "Technology spheres must be smaller than the previous oversized version")
 
 	app.call("_open_track", 0)
+	var portal_wait := 0.0
+	while app.get("current_screen") == "portal" and portal_wait < 8.0:
+		await create_timer(0.1).timeout
+		portal_wait += 0.1
+	assert(app.get("current_screen") == "world", "Selecting a topic must complete a real portal transition into a separate 3D world")
+	assert(app.get("active_world") is Node3D, "A dedicated thematic 3D world must be instantiated")
+	assert(app.get("active_world").has_node("VehicleLowerBody"), "The first automotive world must contain its 3D vehicle blockout")
+	assert(app.get("world_holograms").size() == 4, "The automotive world must expose four contextual subtopics")
+	assert(app.get("world_holograms")[0].has_node("SubtopicCore"), "World subtopics must have luminous energy cores")
+	assert(app.get("world_holograms")[0].has_node("SubtopicOrbit_0") and app.get("world_holograms")[0].has_node("SubtopicOrbit_1"), "World subtopics must use animated energy orbits")
+	app.call("_open_world_subtopic", 0, 0)
 	await process_frame
-	assert(app.get("current_screen") == "track", "Selecting a hologram must open its topic")
+	assert(app.get("current_screen") == "world_lesson", "A world subtopic must open its practical lesson without leaving the world")
 	assert(app.get("current_lesson") == 0, "Car Wi-Fi practical lesson must be available")
 	assert(app.get("lesson_step") == 0, "Practical lesson must start from its first step")
+	app.call("_close_lesson")
+	assert(app.get("current_screen") == "world", "Closing a lesson must return to its thematic 3D world")
+	app.call("_return_to_academy")
+	var return_wait := 0.0
+	while app.get("active_world") != null and return_wait < 6.0:
+		await create_timer(0.1).timeout
+		return_wait += 0.1
+	assert(app.get("current_screen") == "universe", "The portal must support returning to the academy")
+	assert(app.get("active_world") == null, "The thematic world must be released after returning")
+	assert(app.get("holograms").size() == 7, "Returning to the academy must restore all seven directions")
 
 	app.call("_toggle_sound")
 	assert(app.get("sound_enabled") == false, "Sound preference did not toggle off")
