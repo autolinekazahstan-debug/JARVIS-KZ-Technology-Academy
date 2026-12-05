@@ -65,7 +65,7 @@ def closest_bone(point, armature, hints):
     return best.name
 
 
-def add_plate(name, body_bvh, body_center, center, rx, rz, material, armature, hints, front_sign=-1.0):
+def add_plate(name, center, rx, rz, material, hints, body_bvh, body_center, armature, front_sign=-1.0):
     # A dense elliptical patch is projected onto the nearest body surface.
     # This avoids floating primitive cubes and follows the actual generated anatomy.
     verts, faces = [], []
@@ -186,11 +186,11 @@ def main():
     ]
     created = []
     for spec in plate_specs:
-        created.append(add_plate(*spec, bvh, center, armature, front_sign=-1.0))
+        created.append(add_plate(spec[0], spec[1], spec[2], spec[3], spec[4], spec[5], bvh, center, armature, front_sign=-1.0))
 
     # Narrow cyan inlays and gold fasteners are intentionally restrained.
-    add_plate("JARVIS_CYAN_CHEST_INLAY", (center.x, front_y - 0.01, z(0.675)), width*0.018, height*0.062, cyan, ("spine", "chest"), front_sign=-1.0)
-    add_plate("JARVIS_GOLD_STERNUM_TRIM", (center.x, front_y - 0.012, z(0.675)), width*0.006, height*0.072, gold, ("spine", "chest"), front_sign=-1.0)
+    add_plate("JARVIS_CYAN_CHEST_INLAY", (center.x, front_y - 0.01, z(0.675)), width*0.018, height*0.062, cyan, ("spine", "chest"), bvh, center, armature, front_sign=-1.0)
+    add_plate("JARVIS_GOLD_STERNUM_TRIM", (center.x, front_y - 0.012, z(0.675)), width*0.006, height*0.072, gold, ("spine", "chest"), bvh, center, armature, front_sign=-1.0)
 
     # Preserve source meshes and armature; export both original and armor layers.
     bpy.ops.object.select_all(action="DESELECT")
