@@ -48,3 +48,48 @@ Run `47552460448` reached Ara3D 0.23.0 and failed before export with `Unknown ch
 - The high-detail model is the intended APK visual target; medium is a documented performance fallback, not the default art target.
 - No APK build is considered successful unless the packaged GLB is verified to be the high-detail candidate and an on-device animation check passes.
 - No PR is merged and no production asset is replaced without the user's explicit approval.
+
+## Verified checkpoint — 2026-12-05 (Run 47553457132)
+
+**Pipeline status: PASS. Visual character acceptance: NOT PASSED. APK integration: NOT STARTED.**
+
+GitHub Actions run: https://github.com/autolinekazahstan-debug/JARVIS-KZ-Technology-Academy/actions/runs/47553457132
+
+Artifact: `jarvis-photoreal-character-candidate` (artifact ID `15946532675`, SHA-256 `01d3e75699b2b8caab762cf118345f3a06c684e97f8d2997d00fa8f770e2505d`). It contains:
+- high-detail master GLB and FBX;
+- high-detail Android GLB;
+- medium Android fallback GLB;
+- front and three-quarter preview renders for master and Android;
+- build logs, exact CLI schema and build result evidence.
+
+All workflow steps completed successfully: CLI schema preflight, all three exports, master/high Android/medium Android structural validation, preview rendering and artifact upload. This proves the generator pipeline is reproducible; it does **not** prove that the generated design is an accepted Jarvis character.
+
+### Visual review result
+
+The rendered previews were inspected on 2026-12-05. The current candidate is a generic light-grey fitted techwear/sports-suit human with basic vest-like chest details. The face is overexposed and lacks the intended distinctive character identity. It does not yet reproduce the approved Jarvis concept, premium graphite/titanium armor silhouette, material richness or cinematic realism. The generated previews are therefore **rejected as a final visual design** and must not be described as production-ready or user-approved.
+
+### Locked realism requirements
+
+The next character-art pass must prioritize, in this order:
+
+1. **Identity and face:** preserve the approved Jarvis facial design; realistic adult human facial anatomy, natural skin shading and pores, detailed eyes, brows, hairline and groomed hair; controlled exposure so facial features remain readable. No generic preset face.
+2. **Human realism:** anatomically credible proportions, hands and individual fingers, believable joints, natural skin/material response, high-quality PBR textures and physically plausible lighting.
+3. **Signature Jarvis suit:** fitted graphite/black and titanium exosuit/armor, layered curved plates conforming to anatomy, premium brushed metal/composite/leather/fabric materials, restrained cyan emissive channels and precise warm-gold trim. Avoid the current plain grey bodysuit, toy-like surfaces and floating primitive plates.
+4. **Mechanical fit and deformation:** armor pieces must be surface-fitted, attached/weighted to the appropriate bones, and checked at shoulders, elbows, wrists, hips, knees and ankles through greeting, idle and locomotion.
+5. **Presentation:** full-body front, three-quarter and close-up face/torso previews with neutral exposure, useful framing and enough resolution to judge surface detail. Render master and Android candidate consistently.
+
+### Required gates before APK
+
+- [ ] Compare generated face and silhouette side-by-side with `assets/character/jarvis-approved-concept.webp` and the separate pose references in `assets/jarvis/poses/`.
+- [ ] Build and inspect custom fitted armor; no generic Ara3D outfit may be treated as the final suit.
+- [ ] Review face, hands, skin, hair, PBR materials and lighting at close range.
+- [ ] Verify weighted armor deformation on the full rig and selected animations.
+- [ ] Approve the visual candidate against the concept before Godot integration.
+- [ ] Integrate the approved high-detail Android GLB into Godot; keep medium GLB only as a documented low-performance fallback.
+- [ ] Verify the APK packages the approved high-detail model, not the old blockout or a generic fallback.
+- [ ] Test actual animation playback and mobile framing on device before distributing a new APK.
+
+### Resume point / no-repeat note
+
+Resume from the successful artifact of Run `47553457132`; do not repeat the already-passing Ara3D install/schema/export/structural-validation work unless the pinned generator/profile changes or a regression is observed. The immediate next task is **custom Jarvis identity + realistic fitted armor**, followed by visual review. The current generic preview is a diagnostic baseline only. Keep PR #4 as draft; do not merge or replace production assets without explicit user approval.
+
