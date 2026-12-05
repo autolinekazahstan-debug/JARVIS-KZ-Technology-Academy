@@ -82,6 +82,7 @@ JARVIS KZ Technology Academy — Android-приложение в формате 
 ## Документация разработки
 
 - [Архитектурное направление: offline-first и open-source-first](docs/ARCHITECTURE_OFFLINE_FIRST_OPEN_SOURCE.md)
+- [Технический этап: прототип локального ИИ на Android (NobodyWho)](docs/LOCAL_AI_ANDROID_SPIKE.md)
 - [Техническое задание MVP](docs/MVP_SPEC.md)
 - [Автоматическая проверка Godot в GitHub Actions](docs/CI_VALIDATION.md)
 - [Android debug APK export](docs/ANDROID_EXPORT.md)
