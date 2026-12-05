@@ -321,6 +321,7 @@ func _first_launch_sequence() -> void:
 	_save_progress()
 	current_screen = "universe"
 	sequence_running = false
+	controls.get_child(0).text = "К темам"
 
 func _say(message: String, duration: float) -> void:
 	caption.text = message
@@ -418,18 +419,23 @@ func _open_track(index: int) -> void:
 	elif index == 4:
 		_show_lesson(2)
 	else:
-		_say("Давайте разберём тему «%s». Я буду объяснять всё последовательно и простыми словами." % title, 3.2)
-	_show_topic_or_lesson(title)
+		_show_topic_or_lesson(title)
 
 func _show_topic_or_lesson(title: String) -> void:
 	if current_lesson >= 0:
 		return
-	_say("Вы выбрали направление «%s». Скоро здесь появятся подробные практические уроки. Сейчас мы подготовим для вас понятный маршрут." % title, 4.0)
+	lesson_controls.visible = true
+	lesson_controls.get_child(0).visible = false
+	var next_button := lesson_controls.get_node("NextLessonStep") as Button
+	next_button.text = "Скоро"
+	next_button.disabled = true
+	_say("Давайте разберём тему «%s». Я буду объяснять всё последовательно и простыми словами. Подробные практические шаги для этого направления будут добавлены отдельно." % title, 4.5)
 
 func _show_lesson(index: int) -> void:
 	current_lesson = index
 	lesson_step = 0
 	lesson_controls.visible = true
+	lesson_controls.get_child(0).visible = true
 	_present_lesson_step()
 
 func _next_lesson_step() -> void:
@@ -449,6 +455,7 @@ func _previous_lesson_step() -> void:
 func _close_lesson() -> void:
 	current_lesson = -1
 	lesson_controls.visible = false
+	lesson_controls.get_child(0).visible = true
 	current_screen = "universe"
 	caption.text = "Выберите голограмму, и мы продолжим."
 	caption.modulate.a = 1.0
@@ -470,6 +477,8 @@ func _present_lesson_step() -> void:
 
 func _skip_intro() -> void:
 	if not sequence_running:
+		if current_screen == "track":
+			_close_lesson()
 		return
 	sequence_running = false
 	if sound_enabled:
@@ -482,6 +491,7 @@ func _skip_intro() -> void:
 		var panel := _create_hologram(index)
 		panel.position -= Vector3(0, 0, 3.0)
 	current_screen = "universe"
+	controls.get_child(0).text = "К темам"
 	intro_seen = true
 	_save_progress()
 	caption.text = "Я Ион. Выберите голограмму, и мы начнём."
