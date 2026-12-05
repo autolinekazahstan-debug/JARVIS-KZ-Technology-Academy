@@ -46,8 +46,8 @@ func load_model(model_path: String) -> bool:
 		asset_load_failed.emit(model_path)
 		return false
 	_animation_player.animation_finished.connect(_on_animation_finished)
-	face_controller.bind_model(visual_root)
-	lip_sync_controller.bind_model(visual_root)
+	face_controller.call("bind_model", visual_root)
+	lip_sync_controller.call("bind_model", visual_root)
 	set_motion_state("greeting")
 	return true
 
@@ -98,13 +98,13 @@ func _on_animation_finished(animation_name: StringName) -> void:
 		set_motion_state("idle")
 
 func set_expression(expression: String) -> void:
-	face_controller.set_expression(expression)
+	face_controller.call("set_expression", expression)
 
 func set_blink(weight: float) -> void:
-	face_controller.set_blink(weight)
+	face_controller.call("set_blink", weight)
 
 func set_viseme(viseme: String, weight: float) -> void:
-	lip_sync_controller.set_viseme(viseme, weight)
+	lip_sync_controller.call("set_viseme", viseme, weight)
 
 func set_breathing_intensity(value: float) -> void:
 	breathing_intensity = clampf(value, 0.0, 1.0)
@@ -119,5 +119,5 @@ func play_voice(stream: AudioStream) -> void:
 
 func stop_voice() -> void:
 	audio_player.stop()
-	lip_sync_controller.clear_visemes()
+	lip_sync_controller.call("clear_visemes")
 	set_motion_state("idle")
