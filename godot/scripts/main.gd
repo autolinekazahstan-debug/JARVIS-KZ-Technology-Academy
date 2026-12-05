@@ -10,7 +10,7 @@ const TRACKS := [
 	{"title":"Медиа и творчество","intro":"Познакомимся с созданием видео, звука и изображений."}
 ]
 
-const INTRO_TEXT := "Привет! Я Ион. Приятно познакомиться. Я буду вашим проводником в мире современных технологий. Не переживайте, если что-то покажется новым или сложным. Я буду рядом, покажу каждый шаг и объясню всё простыми словами. Мы будем разбираться вместе, в удобном для вас темпе"
+const INTRO_TEXT := "Привет! Я Ион. Рад нашему знакомству. Я твой персональный проводник в мире современных технологий. Я могу помочь тебе разобраться с телефоном, автомобильной магнитолой, телевизором, умным домом и искусственным интеллектом. Неважно, знакомы ли тебе эти технологии или ты только начинаешь с ними разбираться. Я не буду торопить тебя и перегружать сложными словами. Мы будем двигаться шаг за шагом. Я покажу, куда нажать, объясню, что должно произойти, и помогу, если что-то не получится. А ещё я буду учиться понимать, какие задачи тебе интересны, чтобы со временем помогать всё лучше. Ну что, с чего начнём наше знакомство?"
 const LESSONS := [
 	{"title":"Подключить магнитолу к Wi-Fi","steps":["Откройте на магнитоле раздел «Настройки».","Найдите пункт «Wi-Fi» и включите его.","Выберите домашнюю сеть и введите пароль."]},
 	{"title":"Подключить телевизор к интернету","steps":["Откройте настройки телевизора.","Перейдите в раздел «Сеть» или «Подключение».","Выберите Wi-Fi, найдите свою сеть и подключитесь."]},
@@ -206,6 +206,7 @@ func _build_overlay() -> void:
 	caption.add_theme_constant_override("shadow_offset_x", 1)
 	caption.add_theme_constant_override("shadow_offset_y", 2)
 	caption.modulate.a = 0.0
+	caption.visible = false
 	layer.add_child(caption)
 
 	controls = HBoxContainer.new()
@@ -306,16 +307,14 @@ func _first_launch_sequence() -> void:
 	await get_tree().create_timer(0.55).timeout
 
 	controls.visible = true
-	await _say(INTRO_TEXT, 9.5)
-	await _say("Я могу помочь с автомобильными магнитолами, смартфонами, Wi-Fi, телевизорами, умным домом и искусственным интеллектом.", 5.8)
+	await _say(INTRO_TEXT, 20.0)
 
 	for index in range(TRACKS.size()):
 		if not sequence_running:
 			return
 		var panel := _create_hologram(index)
 		var reveal_tween: Tween = _reveal_hologram(panel)
-		var spoken_title := str(TRACKS[index].title)
-		await _say(spoken_title, maxf(1.8, float(spoken_title.length()) * 0.06))
+		await _say(str(TRACKS[index].intro), 5.0)
 		await reveal_tween.finished
 
 	await _say("Можем вместе подключить магнитолу к Wi-Fi, настроить телевизор или разобраться, как пользоваться искусственным интеллектом. Выберите тему, и я буду рядом на каждом шаге.", 6.5)
@@ -325,18 +324,24 @@ func _first_launch_sequence() -> void:
 	sequence_running = false
 	controls.get_child(0).text = "К темам"
 
-func _say(message: String, duration: float) -> void:
-	caption.text = message
-	var fade_in := create_tween()
-	fade_in.tween_property(caption, "modulate:a", 1.0, 0.28)
-	if sound_enabled and not speech_voice.is_empty():
-		DisplayServer.tts_speak(message, speech_voice, 100, 0.96, 1.0, 0, true)
-	await get_tree().create_timer(duration).timeout
-	if not is_inside_tree():
+func _say(message: String, fallback_duration: float) -> void:
+	# Spoken dialogue is audio-only. The old lower-third caption duplicated every line.
+	if not sound_enabled or speech_voice.is_empty():
+		await get_tree().create_timer(fallback_duration).timeout
 		return
-	var fade_out := create_tween()
-	fade_out.tween_property(caption, "modulate:a", 0.0, 0.22)
-	await fade_out.finished
+
+	DisplayServer.tts_speak(message, speech_voice, 100, 0.96, 1.0, 0, true)
+	# Android TTS starts asynchronously. Give it a short window to report playback.
+	var startup_wait := 0.0
+	while startup_wait < 1.5 and not DisplayServer.tts_is_speaking():
+		await get_tree().create_timer(0.1).timeout
+		startup_wait += 0.1
+	if DisplayServer.tts_is_speaking():
+		while DisplayServer.tts_is_speaking():
+			await get_tree().create_timer(0.1).timeout
+	else:
+		# Graceful fallback for devices whose TTS backend does not expose playback state.
+		await get_tree().create_timer(fallback_duration).timeout
 
 func _create_hologram(index: int) -> Node3D:
 	var viewport := get_node("ImmersiveWorld/EONWorldViewport") as SubViewport
