@@ -143,11 +143,11 @@ jobs:
           ANDROID="$(find build/jarvis-android-high -type f -name '*.glb' -print -quit)"
           "$BLENDER_BIN" --background --python tools/ara3d/build_jarvis_armor.py -- "$MASTER" build/jarvis-master/JARVIS_KZ_ARMOR_CANDIDATE.glb
           "$BLENDER_BIN" --background --python tools/ara3d/build_jarvis_armor.py -- "$ANDROID" build/jarvis-android-high/JARVIS_KZ_ARMOR_CANDIDATE.glb
-          python tools/ara3d/validate_character.py build/jarvis-master/JARVIS_KZ_ARMOR_CANDIDATE.glb \\
-            --min-joints 120 --min-animations 4 --min-triangles 50000 \\
+          python tools/ara3d/validate_character.py build/jarvis-master/JARVIS_KZ_ARMOR_CANDIDATE.glb \
+            --min-joints 120 --min-animations 4 --min-triangles 50000 \
             --require-textures --require-morphs
-          python tools/ara3d/validate_character.py build/jarvis-android-high/JARVIS_KZ_ARMOR_CANDIDATE.glb \\
-            --min-joints 120 --min-animations 2 --min-triangles 50000 \\
+          python tools/ara3d/validate_character.py build/jarvis-android-high/JARVIS_KZ_ARMOR_CANDIDATE.glb \
+            --min-joints 120 --min-animations 2 --min-triangles 50000 \
             --require-textures --require-morphs
 
       - name: Render high-detail master previews
