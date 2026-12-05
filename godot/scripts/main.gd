@@ -115,9 +115,9 @@ func _jarvis_placeholder() -> void:
 	var camera := Camera3D.new()
 	camera.name = "JARVIS Preview Camera"
 	camera.position = Vector3(0, 0.0, -4.7)
-	camera.look_at(Vector3(0, -0.02, 0), Vector3.UP)
 	camera.fov = 42.0
 	viewport.add_child(camera)
+	camera.look_at(Vector3(0, -0.02, 0), Vector3.UP)
 
 	var key_light := DirectionalLight3D.new()
 	key_light.rotation_degrees = Vector3(-22, -18, 0)
