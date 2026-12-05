@@ -71,3 +71,5 @@ These are implemented code paths and test expectations. They are **not yet evide
 ## Change log
 
 - 2026-12-06: Established this baseline from the current project decisions and PR #14 implementation. No feature was declared newly runtime-verified by this documentation commit.
+
+- 2026-12-06: Requested a fresh validation plus Android ARM64 debug APK attempt through the existing branch-push workflow. The result must be recorded only after Actions completes and the APK artifact is verified.
