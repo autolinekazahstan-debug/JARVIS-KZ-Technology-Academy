@@ -10,6 +10,7 @@ on:
       - "tools/ara3d/validate_character.py"
       - "tools/ara3d/validate_profile.py"
       - "tools/ara3d/render_character_preview.py"
+      - "tools/ara3d/build_jarvis_armor.py"
       - ".github/workflows/jarvis-photoreal-character.yml"
 
 permissions:
@@ -134,6 +135,21 @@ jobs:
             --min-joints 120 --min-animations 2 --min-triangles 10000 \
             --require-textures --min-facial-shapes 34 --require-visemes
 
+      - name: Generate separate fitted-armor candidates
+        shell: bash
+        run: |
+          set -euo pipefail
+          MASTER="$(find build/jarvis-master -type f -name '*.glb' -print -quit)"
+          ANDROID="$(find build/jarvis-android-high -type f -name '*.glb' -print -quit)"
+          "$BLENDER_BIN" --background --python tools/ara3d/build_jarvis_armor.py -- "$MASTER" build/jarvis-master/JARVIS_KZ_ARMOR_CANDIDATE.glb
+          "$BLENDER_BIN" --background --python tools/ara3d/build_jarvis_armor.py -- "$ANDROID" build/jarvis-android-high/JARVIS_KZ_ARMOR_CANDIDATE.glb
+          python tools/ara3d/validate_character.py build/jarvis-master/JARVIS_KZ_ARMOR_CANDIDATE.glb \\
+            --min-joints 120 --min-animations 4 --min-triangles 50000 \\
+            --require-textures --require-morphs
+          python tools/ara3d/validate_character.py build/jarvis-android-high/JARVIS_KZ_ARMOR_CANDIDATE.glb \\
+            --min-joints 120 --min-animations 2 --min-triangles 50000 \\
+            --require-textures --require-morphs
+
       - name: Render high-detail master previews
         shell: bash
         run: |
@@ -142,10 +158,16 @@ jobs:
           ANDROID="$(find build/jarvis-android-high -type f -name '*.glb' -print -quit)"
           "$BLENDER_BIN" --background --python tools/ara3d/render_character_preview.py -- "$MASTER" build/previews/master
           "$BLENDER_BIN" --background --python tools/ara3d/render_character_preview.py -- "$ANDROID" build/previews/android
+          "$BLENDER_BIN" --background --python tools/ara3d/render_character_preview.py -- build/jarvis-master/JARVIS_KZ_ARMOR_CANDIDATE.glb build/previews/armor-master
+          "$BLENDER_BIN" --background --python tools/ara3d/render_character_preview.py -- build/jarvis-android-high/JARVIS_KZ_ARMOR_CANDIDATE.glb build/previews/armor-android
           test -s build/previews/master/jarvis-front.png
           test -s build/previews/master/jarvis-three-quarter.png
           test -s build/previews/android/jarvis-front.png
           test -s build/previews/android/jarvis-three-quarter.png
+          test -s build/previews/armor-master/jarvis-front.png
+          test -s build/previews/armor-master/jarvis-three-quarter.png
+          test -s build/previews/armor-android/jarvis-front.png
+          test -s build/previews/armor-android/jarvis-three-quarter.png
 
       - name: Record build evidence
         if: always()
@@ -161,6 +183,7 @@ jobs:
             echo "Profile is validated against the schema emitted by the pinned CLI before export."
             echo "Approved concept and separate pose references remain the visual authority."
             echo "Generated outputs remain candidates until rendered previews are visually approved."
+            echo "A separate fitted-armor candidate is generated and structurally validated; it is not auto-approved."
             echo "This workflow does not replace the runtime asset or claim APK integration."
           } > build/JARVIS_CHARACTER_BUILD_RESULT.txt
 
