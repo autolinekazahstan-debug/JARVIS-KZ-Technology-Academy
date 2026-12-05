@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "character_id": "jarvis-kz",
+  "display_name": "Джарвис",
+  "canonical": true,
+  "identity_revision": "1.0.0",
+  "approval_state": "concept_locked_model_pending",
+  "visual_authority": {
+    "primary_reference": "assets/character/jarvis-approved-concept.webp",
+    "pose_references": [
+      "assets/jarvis/poses/jarvis-greeting-pose.webp"
+    ],
+    "references_are_immutable": true,
+    "generated_candidates_can_replace_references": false
+  },
+  "identity_constraints": {
+    "preserve_face_identity": true,
+    "preserve_head_and_body_silhouette": true,
+    "preserve_costume_design_language": true,
+    "preserve_recognizable_details": true,
+    "preserve_palette": true,
+    "allow_generator_specific_reinterpretation": false,
+    "allow_topology_and_material_improvements": true,
+    "allow_mobile_lod_optimization": true
+  },
+  "target_look": {
+    "realism": "photorealistic_human_character",
+    "skin": "natural_high_frequency_detail_with_subtle_subsurface_scattering",
+    "eyes": "physically_plausible_wet_eyes_with_detailed_iris_and_natural_blinking",
+    "hair": "believable_hairline_and_strand_or_clump_based_groom",
+    "face": "recognizable_against_approved_reference",
+    "hands": "fully_articulated_fingers_and_realistic_proportions",
+    "wardrobe": "fitted_graphite_and_titanium_techwear_armor_with_controlled_cyan_and_champagne_gold_accents",
+    "finish": "cinematic_realism_not_cartoon_or_generic_game_npc"
+  },
+  "personality": {
+    "language": "ru-RU",
+    "role": "friendly_technology_mentor",
+    "presence": "calm_confident_attentive_and_alive",
+    "interaction_style": "speaks_to_the_user_and_reacts_to_context"
+  },
+  "runtime_targets": {
+    "engine": "Godot",
+    "engine_major_version": 4,
+    "primary_platform": "Android",
+    "rendering_target": "mobile_optimized_3d",
+    "master_model_detail": "high",
+    "android_model_detail": "high_with_measured_lod_fallback"
+  },
+  "approval_policy": {
+    "structural_ci_pass_is_not_visual_approval": true,
+    "requires_front_three_quarter_and_side_review": true,
+    "requires_closeup_face_review": true,
+    "requires_android_runtime_animation_review": true,
+    "never_promote_candidate_automatically": true
+  }
+}
