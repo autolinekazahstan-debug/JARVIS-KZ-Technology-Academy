@@ -38,6 +38,17 @@ func _run_smoke_test() -> void:
 	assert(viewport is SubViewport, "Real 3D SubViewport is missing")
 	assert(viewport.physics_object_picking, "3D hologram touch picking is not enabled")
 	assert(app.get("camera") is Camera3D, "3D cinematic camera is missing")
+	assert(app.get("portal_controller") is Node3D, "Reusable EON portal controller is missing")
+	assert(viewport.has_node("EONPortalController"), "Portal controller must be attached to the 3D viewport")
+	var world_script: Script = load("res://scripts/eon_thematic_world.gd")
+	var expected_world_nodes := ["VehicleLowerBody", "SmartHomeWall", "SmartphoneBody", "TelevisionFrame", "NeuralCore", "ApplicationTile_0", "MediaStudioDesk"]
+	for topic_index in range(7):
+		var world_probe := Node3D.new()
+		world_probe.set_script(world_script)
+		world_probe.call("configure", topic_index)
+		assert(world_probe.has_node(expected_world_nodes[topic_index]), "Each technology direction must build its own 3D environment")
+		assert(app.call("_world_subtopics", topic_index).size() >= 3, "Each 3D world must expose contextual subtopics")
+		world_probe.free()
 	assert(app.get("key_light") is DirectionalLight3D, "Dawn reveal light is missing")
 	assert(viewport.has_node("DistantStar_000"), "Visible star field is missing")
 	assert(app.has_node("CinematicWhoosh"), "Cinematic whoosh sound player is missing")
