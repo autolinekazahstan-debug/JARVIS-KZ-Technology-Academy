@@ -34,6 +34,9 @@ func _run_smoke_test() -> void:
 	assert(viewport.physics_object_picking, "3D hologram touch picking is not enabled")
 	assert(app.get("camera") is Camera3D, "3D cinematic camera is missing")
 	assert(app.get("key_light") is DirectionalLight3D, "Dawn reveal light is missing")
+	assert(viewport.has_node("DistantStar_000"), "Visible star field is missing")
+	assert(app.has_node("CinematicWhoosh"), "Cinematic whoosh sound player is missing")
+	assert(app.has_node("HologramChime"), "Hologram chime sound player is missing")
 
 	var character: Node3D = app.get("character")
 	assert(character.position.z > 3.0, "EON must begin in the depth of the scene")
@@ -44,6 +47,8 @@ func _run_smoke_test() -> void:
 	assert(app.get("holograms").size() == 7, "Seven spatial technology holograms must be created")
 	for panel in app.get("holograms"):
 		assert(panel is Node3D, "Technology direction must be a 3D object")
+		assert(panel.has_node("GlowingGlassSphere"), "Topic must use a glowing spherical hologram")
+		assert(panel.has_node("TouchTarget"), "Spherical hologram must remain touch-selectable")
 
 	app.call("_open_track", 0)
 	await process_frame
@@ -57,5 +62,5 @@ func _run_smoke_test() -> void:
 	app.call("_toggle_sound")
 	assert(app.get("sound_enabled") == true, "Sound preference did not toggle on")
 
-	print("JARVIS KZ first-scene smoke test passed: black opening, 3D stage, segmented dialogue, callback-driven TTS, hidden captions, seven spatial holograms, topic selection and first practical lesson.")
+	print("JARVIS KZ first-scene smoke test passed: black opening, visible star field, 3D stage, synthesized cinematic audio, segmented dialogue, callback-driven TTS, hidden captions, seven selectable spherical holograms, topic selection and first practical lesson.")
 	quit(0)
