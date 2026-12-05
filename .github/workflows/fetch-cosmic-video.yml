@@ -1,4 +1,4 @@
-name: Fetch and prepare EON cosmic video
+name: Fetch and prepare EON cosmic video # manual asset pipeline
 
 on:
   push:
