@@ -469,7 +469,6 @@ func _make_portal_transition_sfx(kind: String) -> AudioStreamWAV:
 				var attack := smoothstep(0.0, 0.16, p)
 				var body := sin(PI * p) * 0.72 + 0.28
 				var fade := 1.0 - smoothstep(0.82, 1.0, p)
-				var sweep_hz := lerpf(245.0, 72.0, p)
 				var bass := sin(TAU * (58.0 * t + (34.0 - 58.0) * t * p * 0.5))
 				var sweep := sin(TAU * (245.0 * t + (72.0 - 245.0) * t * p * 0.5))
 				var shimmer := sin(TAU * (430.0 * t + (160.0 - 430.0) * t * p * 0.5))
