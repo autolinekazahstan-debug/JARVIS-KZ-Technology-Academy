@@ -14,7 +14,7 @@ from pathlib import Path
 
 import bpy
 import bmesh
-from mathutils import Vector
+from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 
@@ -74,6 +74,7 @@ def add_plate(name, center, rx, rz, material, hints, body_bvh, body_center, arma
     # expensive BVH nearest-surface queries per panel on hosted CPU runners.
     rings, segments = 6, 24
     center = Vector(center)
+    world_center = center.copy()
 
     def project(x, z):
         probe = Vector((x, center.y, z))
@@ -111,6 +112,14 @@ def add_plate(name, center, rx, rz, material, hints, body_bvh, body_center, arma
             d = outer + seg
             faces.append((a, d, c, b))
 
+    # The projected surface points are in world space. A skinned mesh must
+    # store vertices in armature-local rest space; otherwise the armature
+    # modifier applies a second transform and the plates drift away from the
+    # body (most visibly on pelvis and legs).
+    if armature:
+        world_to_armature = armature.matrix_world.inverted_safe()
+        verts = [tuple(world_to_armature @ Vector(vertex)) for vertex in verts]
+
     mesh = bpy.data.meshes.new(name + " fitted shell")
     mesh.from_pydata(verts, [], faces)
     mesh.materials.append(material)
@@ -128,12 +137,15 @@ def add_plate(name, center, rx, rz, material, hints, body_bvh, body_center, arma
     normal_mod = obj.modifiers.new("Weighted corner normals", "WEIGHTED_NORMAL")
 
     if armature:
-        group = obj.vertex_groups.new(name=closest_bone(center, armature, hints))
+        group = obj.vertex_groups.new(name=closest_bone(world_center, armature, hints))
         group.add(list(range(len(verts))), 1.0, "REPLACE")
+        obj.parent = armature
+        obj.matrix_parent_inverse = Matrix.Identity(4)
+        obj.location = (0.0, 0.0, 0.0)
+        obj.rotation_euler = (0.0, 0.0, 0.0)
+        obj.scale = (1.0, 1.0, 1.0)
         mod = obj.modifiers.new("Jarvis skeletal attachment", "ARMATURE")
         mod.object = armature
-        obj.parent = armature
-        obj.matrix_parent_inverse = armature.matrix_world.inverted()
     obj["jarvis_artifact_role"] = "procedural_fitted_armor_candidate"
     obj["visual_approval"] = "pending"
     return obj
