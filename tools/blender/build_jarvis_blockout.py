@@ -92,6 +92,8 @@ for side,sign in (("L",1),("R",-1)):
 
 # Create simple bone animation clips for pipeline validation.
 def key_action(name, frames):
+    arm.animation_data_create()
+    arm.animation_data.action=bpy.data.actions.new(name)
     bpy.ops.object.select_all(action='DESELECT'); arm.select_set(True); bpy.context.view_layer.objects.active=arm
     bpy.ops.object.mode_set(mode='POSE')
     for frame, pose in frames:
@@ -100,7 +102,7 @@ def key_action(name, frames):
             pb=arm.pose.bones[bone_name]; pb.rotation_mode='XYZ'; pb.rotation_euler=rot
             pb.keyframe_insert(data_path="rotation_euler",frame=frame,group=bone_name)
     bpy.ops.object.mode_set(mode='OBJECT')
-    action=arm.animation_data.action; action.name=name
+    action=arm.animation_data.action
     action.use_fake_user=True
     return action
 
@@ -111,4 +113,6 @@ key_action("JARVIS_Greeting",[(1,{"upper_arm.L":(0,0,0),"forearm.L":(0,0,0)}),(1
 bpy.ops.object.select_all(action='DESELECT'); arm.select_set(True); bpy.context.view_layer.objects.active=arm
 bpy.context.scene.frame_start=1; bpy.context.scene.frame_end=48
 bpy.ops.wm.save_as_mainfile(filepath="//jarvis_blockout.blend")
-print("JARVIS_BLOCKOUT_CREATED: editable scene, provisional rig, idle and greeting actions")
+# Export the editable blockout with both named actions for Godot import testing.
+bpy.ops.export_scene.gltf(filepath="//jarvis_blockout.glb", export_format="GLB", export_animations=True, export_animation_mode="ACTIONS")
+print("JARVIS_BLOCKOUT_CREATED: editable scene, provisional rig, idle and greeting actions, GLB export")
