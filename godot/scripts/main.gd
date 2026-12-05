@@ -28,14 +28,20 @@ func _ready() -> void:
 	_show_welcome()
 
 func _load_progress() -> void:
-	if progress.load("user://progress.cfg") == OK:
+	var load_error := progress.load("user://progress.cfg")
+	if load_error == OK:
 		lesson_completed = progress.get_value("academy", "first_lesson_completed", false)
 		sound_enabled = progress.get_value("settings", "sound_enabled", true)
+	elif load_error != ERR_FILE_NOT_FOUND:
+		push_warning("Не удалось прочитать сохранённый прогресс: %s" % error_string(load_error))
 
-func _save_progress() -> void:
+func _save_progress() -> Error:
 	progress.set_value("academy", "first_lesson_completed", lesson_completed)
 	progress.set_value("settings", "sound_enabled", sound_enabled)
-	progress.save("user://progress.cfg")
+	var save_error := progress.save("user://progress.cfg")
+	if save_error != OK:
+		push_error("Не удалось сохранить прогресс: %s" % error_string(save_error))
+	return save_error
 
 func _clear_screen() -> void:
 	for child in get_children():
@@ -155,10 +161,13 @@ func _previous_lesson_step() -> void:
 
 func _complete_lesson() -> void:
 	lesson_completed = true
-	_save_progress()
+	var save_error := _save_progress()
 	_clear_screen()
 	_title("Урок завершён!")
-	_body("Отличная работа. Прогресс сохранён на этом устройстве.")
+	if save_error == OK:
+		_body("Отличная работа. Прогресс сохранён на этом устройстве.")
+	else:
+		_body("Урок пройден, но сохранить прогресс не удалось. Попробуй ещё раз позже.")
 	_button("Вернуться на главную", _show_home)
 
 func _show_progress() -> void:
