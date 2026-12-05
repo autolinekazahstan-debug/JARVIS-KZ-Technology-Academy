@@ -181,6 +181,17 @@ def key_shape_action(key_data, name, frames):
             key_block.value=value
             key_block.keyframe_insert(data_path="value",frame=frame,group="Facial expression")
     action.use_fake_user=True
+    # glTF's ACTIONS mode exports active actions and NLA-stashed actions.
+    # A Key datablock is not an Object, so merely assigning its active Action
+    # does not make that facial clip discoverable by the exporter. Stash every
+    # shape-key Action on its own NLA track, then clear the active slot.
+    track=key_data.animation_data.nla_tracks.new()
+    track.name=name
+    strip=track.strips.new(name, int(action.frame_range[0]), action)
+    strip.name=name
+    strip.blend_type='REPLACE'
+    strip.influence=1.0
+    key_data.animation_data.action=None
     return action
 
 face_keys=face.data.shape_keys
