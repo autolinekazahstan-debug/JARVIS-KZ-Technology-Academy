@@ -50,7 +50,7 @@
 - сохранение завершения урока в `user://progress.cfg` и повторное чтение сохранённого значения;
 - переключение звука в настройках без потери текущего экрана.
 
-Последний подтверждённый run #15: https://github.com/autolinekazahstan-debug/JARVIS-KZ-Technology-Academy/actions/runs/47512921049. Все шаги завершились success, а лог содержит `JARVIS KZ smoke test passed`.
+Последний подтверждённый run #26: https://github.com/autolinekazahstan-debug/JARVIS-KZ-Technology-Academy/actions/runs/47513399312. Все шаги проверки завершились success, а лог smoke test содержит `JARVIS KZ smoke test passed`.
 
 ## Текущий статус
 
