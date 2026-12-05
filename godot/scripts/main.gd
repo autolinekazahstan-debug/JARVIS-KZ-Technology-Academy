@@ -313,10 +313,10 @@ func _first_launch_sequence() -> void:
 		if not sequence_running:
 			return
 		var panel := _create_hologram(index)
-		var reveal_finished := _reveal_hologram(panel)
+		var reveal_tween: Tween = _reveal_hologram(panel)
 		var spoken_title := str(TRACKS[index].title)
 		await _say(spoken_title, maxf(1.8, float(spoken_title.length()) * 0.06))
-		await reveal_finished
+		await reveal_tween.finished
 
 	await _say("Можем вместе подключить магнитолу к Wi-Fi, настроить телевизор или разобраться, как пользоваться искусственным интеллектом. Выберите тему, и я буду рядом на каждом шаге.", 6.5)
 	intro_seen = true
@@ -390,12 +390,12 @@ func _create_hologram(index: int) -> Node3D:
 	holograms.append(panel)
 	return panel
 
-func _reveal_hologram(panel: Node3D) -> void:
+func _reveal_hologram(panel: Node3D) -> Tween:
 	var destination := panel.position - Vector3(0, 0, 3.0)
 	var tween := create_tween().set_parallel(true)
 	tween.tween_property(panel, "position", destination, 0.9).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.tween_property(panel, "scale", Vector3.ONE, 0.9).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	await tween.finished
+	return tween
 
 func _on_hologram_input_event(_camera: Node, event: InputEvent, _position: Vector3, _normal: Vector3, _shape_index: int, index: int) -> void:
 	if event is InputEventScreenTouch and event.pressed:
