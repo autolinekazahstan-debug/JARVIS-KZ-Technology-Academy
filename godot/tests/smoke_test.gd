@@ -16,32 +16,42 @@ func _run_smoke_test() -> void:
 	await process_frame
 	await process_frame
 
-	assert(app.get("current_screen") == "welcome", "Immersive home did not start")
-	assert(app.get("speech_label") != null, "Greeting panel is missing")
-	assert(app.get("character") != null, "3D JARVIS character is missing")
-	assert(app.get("cards_layer") != null, "Technology direction cards are missing")
-	assert(app.get("cards_layer").get_child_count() == 6, "Expected six large technology directions")
+	assert(app.get("current_screen") == "intro", "First launch must begin with the cinematic introduction")
+	assert(app.get("character") != null, "3D JARVIS EON character is missing")
+	assert(app.get("opening_darkness") != null, "Opening darkness overlay is missing")
+	assert(app.get("opening_darkness").color.a == 1.0, "First frame must be fully dark")
+	assert(app.get("caption") != null, "Optional subtitle layer is missing")
+	assert(app.get("controls") != null, "Accessibility controls are missing")
+	assert(app.get("controls").visible == false, "Controls must not appear over the opening darkness")
 	assert(ProjectSettings.get_setting("audio/general/text_to_speech", false) == true, "Native text-to-speech is not enabled")
 
-	var character: Node3D = app.get("character")
-	assert(character.get("current_state") == 1 or character.get("current_state") == 0, "Character greeting state is invalid")
 	var viewport := app.get_node("ImmersiveWorld/EONWorldViewport")
-	assert(viewport is SubViewport, "Full-screen 3D viewport is missing")
-	assert(viewport.size.x >= 700 and viewport.size.y >= 1200, "3D stage resolution is too small")
+	assert(viewport is SubViewport, "Real 3D SubViewport is missing")
+	assert(viewport.physics_object_picking, "3D hologram touch picking is not enabled")
+	assert(app.get("camera") is Camera3D, "3D cinematic camera is missing")
+	assert(app.get("key_light") is DirectionalLight3D, "Dawn reveal light is missing")
+
+	var character: Node3D = app.get("character")
+	assert(character.position.z > 3.0, "EON must begin in the depth of the scene")
+	app.call("_skip_intro")
+	await process_frame
+	assert(app.get("current_screen") == "universe", "Skip should reveal the interactive technology universe")
+	assert(app.get("intro_seen") == true, "Skipping the introduction must be remembered")
+	assert(app.get("holograms").size() == 7, "Seven spatial technology holograms must be created")
+	for panel in app.get("holograms"):
+		assert(panel is Node3D, "Technology direction must be a 3D object")
 
 	app.call("_open_track", 0)
 	await process_frame
-	assert(app.get("current_screen") == "track", "Technology direction did not open")
-	assert(app.get("cards_layer").get_child_count() >= 4, "Track detail actions are missing")
-	app.call("_return_home")
-	await process_frame
-	assert(app.get("cards_layer").get_child_count() == 6, "Home directions did not restore")
+	assert(app.get("current_screen") == "track", "Selecting a hologram must open its topic")
+	assert(app.get("current_lesson") == 0, "Car Wi-Fi practical lesson must be available")
+	assert(app.get("lesson_step") == 0, "Practical lesson must start from its first step")
 
 	app.call("_toggle_sound")
 	assert(app.get("sound_enabled") == false, "Sound preference did not toggle off")
-	assert(FileAccess.file_exists("user://progress.cfg"), "Sound preference was not persisted")
+	assert(FileAccess.file_exists("user://progress.cfg"), "Introduction and sound preferences were not persisted")
 	app.call("_toggle_sound")
 	assert(app.get("sound_enabled") == true, "Sound preference did not toggle on")
 
-	print("JARVIS KZ immersive smoke test passed: full-screen 3D EON stage, greeting panel, six technology directions, detail navigation, native TTS setting and local preferences.")
+	print("JARVIS KZ first-scene smoke test passed: black opening, 3D stage, EON approach start, accessibility controls, seven spatial holograms, topic selection and first practical lesson.")
 	quit(0)
