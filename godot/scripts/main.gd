@@ -998,6 +998,8 @@ func _on_cockpit_action_requested(action_id: String) -> void:
 	}
 	if lesson_by_action.has(action_id):
 		active_world.call("highlight_cockpit_control", action_id)
+		if is_instance_valid(character):
+			active_world.call("show_cockpit_guide", action_id, character.global_position + Vector3(0.58, 0.12, 0.0))
 		_show_lesson(int(lesson_by_action[action_id]))
 
 func _show_topic_or_lesson(title: String) -> void:
