@@ -77,6 +77,17 @@ part("Pelvis armor",(0,0,1.05),(0.48,0.30,0.25),GRAPHITE,"pelvis")
 part("Neck",(0,0,1.85),(0.16,0.16,0.18),SILVER,"neck","cylinder")
 part("Human face",(0,-0.015,2.04),(0.28,0.24,0.32),SKIN,"head","sphere")
 part("Hair",(0,0.015,2.19),(0.29,0.25,0.12),HAIR,"head","sphere")
+# Readable friendly human facial landmarks for the first proportion pass.
+for side,sign in (("L",1),("R",-1)):
+    part("Ear "+side,(0.145*sign,-0.005,2.045),(0.055,0.075,0.105),SKIN,"head","sphere")
+    part("Eye socket "+side,(0.071*sign,-0.128,2.075),(0.052,0.026,0.038),GRAPHITE,"head","sphere")
+    part("Eye "+side,(0.071*sign,-0.148,2.075),(0.034,0.014,0.026),SILVER,"head","sphere")
+    part("Iris "+side,(0.071*sign,-0.158,2.075),(0.016,0.009,0.018),CYAN,"head","sphere")
+    part("Eyebrow "+side,(0.071*sign,-0.139,2.119),(0.064,0.018,0.014),HAIR,"head")
+    part("Hair temple "+side,(0.137*sign,-0.018,2.145),(0.045,0.19,0.13),HAIR,"head","sphere")
+part("Nose bridge",(0,-0.139,2.035),(0.045,0.045,0.075),SKIN,"head","sphere")
+part("Nose tip",(0,-0.159,2.012),(0.052,0.038,0.035),SKIN,"head","sphere")
+part("Mouth",(0,-0.137,1.982),(0.082,0.018,0.018),GOLD,"head")
 for side,sign in (("L",1),("R",-1)):
     x=0.43*sign
     part("Shoulder "+side,(x,0,1.68),(0.27,0.34,0.25),SILVER,"upper_arm."+side,"sphere")
