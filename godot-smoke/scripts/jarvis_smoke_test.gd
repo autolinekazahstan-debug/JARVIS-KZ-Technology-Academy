@@ -1,7 +1,7 @@
 extends SceneTree
 
 const MODEL_PATH := "res://assets/jarvis_blockout.glb"
-const REQUIRED_ANIMATIONS := ["JARVIS_Idle", "JARVIS_Greeting", "JARVIS_Expression_Neutral", "JARVIS_Expression_Smile", "JARVIS_Expression_SpeechOpen"]
+const REQUIRED_ANIMATIONS := ["JARVIS_Idle", "JARVIS_Greeting", "JARVIS_Face_Neutral", "JARVIS_Face_Smile", "JARVIS_Face_SpeechOpen", "JARVIS_Mouth_Neutral", "JARVIS_Mouth_Smile", "JARVIS_Mouth_SpeechOpen"]
 
 func _initialize() -> void:
 	call_deferred("_run")
