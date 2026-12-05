@@ -72,6 +72,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          mkdir -p build
           npx --yes "ara3d@$ARA3D_VERSION" export \
             --params characters/jarvis-kz.ara-character.json \
             --detail high --formats glb,fbx \
