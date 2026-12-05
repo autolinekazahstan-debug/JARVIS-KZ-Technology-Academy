@@ -35,7 +35,7 @@ jobs:
         with:
           script: |
             const workflowId = "godot-validation.yml";
-            const branch = context.ref_name;
+            const branch = context.ref.replace("refs/heads/", "");
             const statuses = ["queued", "pending"];
             const obsolete = new Map();
 
