@@ -91,14 +91,25 @@ def main():
     camera_data.ortho_scale = max(height * 1.28, width * 1.8)
     camera_data.lens = 55
 
-    def render_view(filename, offset):
-        camera.location = center + Vector(offset) * height
-        camera.rotation_euler = (center - camera.location).to_track_quat("-Z", "Y").to_euler()
+    def render_view(filename, target, offset, ortho_scale):
+        camera_data.ortho_scale = ortho_scale
+        camera.location = target + Vector(offset) * height
+        camera.rotation_euler = (target - camera.location).to_track_quat("-Z", "Y").to_euler()
         scene.render.filepath = str(output_dir / filename)
         bpy.ops.render.render(write_still=True)
 
-    render_view("jarvis-front.png", (0.0, -3.0, 0.04))
-    render_view("jarvis-three-quarter.png", (2.15, -2.55, 0.08))
+    render_view("jarvis-front.png", center, (0.0, -3.0, 0.04), max(height * 1.28, width * 1.8))
+    render_view("jarvis-three-quarter.png", center, (2.15, -2.55, 0.08), max(height * 1.28, width * 1.8))
+
+    # A dedicated portrait is required to judge identity, skin, eyes, hairline,
+    # facial proportions and armor/neck intersections. A full-body frame cannot
+    # hide these defects behind a tiny face occupying a few dozen pixels.
+    face_target = Vector((center.x, center.y, max_v.z - height * 0.115))
+    camera_data.ortho_scale = height * 0.38
+    scene.eevee.taa_render_samples = 32
+    scene.render.resolution_x = 1200
+    scene.render.resolution_y = 1200
+    render_view("jarvis-face-closeup.png", face_target, (0.0, -2.8, 0.015), height * 0.38)
     print("JARVIS_CHARACTER_PREVIEWS_RENDERED")
 
 
