@@ -740,6 +740,8 @@ func _toggle_sound() -> void:
 	if not sound_enabled:
 		_tts_cancel_generation += 1
 		DisplayServer.tts_stop()
+		(get_node_or_null("CinematicWhoosh") as AudioStreamPlayer).stop()
+		(get_node_or_null("HologramChime") as AudioStreamPlayer).stop()
 	controls.get_child(1).text = "Звук: вкл." if sound_enabled else "Звук: выкл."
 	_save_progress()
 
