@@ -656,23 +656,35 @@ void fragment() {
 	return orb
 
 func _process(delta: float) -> void:
-	if current_screen != "universe":
-		return
 	var clock := float(Time.get_ticks_msec()) / 1000.0
-	for orb in holograms:
-		if not is_instance_valid(orb):
-			continue
-		var phase := float(orb.get_meta("float_phase", 0.0))
-		orb.position.y = float(orb.get_meta("base_y", orb.position.y)) + sin(clock * 1.25 + phase) * 0.035
-		var core := orb.get_node_or_null("LuminousCore") as Node3D
-		if core != null:
-			var pulse := 1.0 + sin(clock * 2.8 + phase) * 0.09
-			core.scale = Vector3.ONE * pulse
-		for ring_index in range(3):
-			var ring := orb.get_node_or_null("OrbOrbit_%d" % ring_index) as Node3D
-			if ring != null:
-				ring.rotation.y += delta * (0.42 if ring_index % 2 == 0 else -0.31)
-				ring.rotation.z += delta * (0.22 if ring_index == 1 else -0.16)
+	if current_screen == "universe":
+		for orb in holograms:
+			if not is_instance_valid(orb):
+				continue
+			var phase := float(orb.get_meta("float_phase", 0.0))
+			orb.position.y = float(orb.get_meta("base_y", orb.position.y)) + sin(clock * 1.25 + phase) * 0.035
+			var core := orb.get_node_or_null("LuminousCore") as Node3D
+			if core != null:
+				var pulse := 1.0 + sin(clock * 2.8 + phase) * 0.09
+				core.scale = Vector3.ONE * pulse
+			for ring_index in range(3):
+				var ring := orb.get_node_or_null("OrbOrbit_%d" % ring_index) as Node3D
+				if ring != null:
+					ring.rotation.y += delta * (0.42 if ring_index % 2 == 0 else -0.31)
+					ring.rotation.z += delta * (0.22 if ring_index == 1 else -0.16)
+	elif current_screen == "world":
+		for orb in world_holograms:
+			if not is_instance_valid(orb):
+				continue
+			var core := orb.get_node_or_null("SubtopicCore") as Node3D
+			if core != null:
+				var pulse := 1.0 + sin(clock * 3.1 + float(orb.get_index())) * 0.12
+				core.scale = Vector3.ONE * pulse
+			for ring_index in range(2):
+				var ring := orb.get_node_or_null("SubtopicOrbit_%d" % ring_index) as Node3D
+				if ring != null:
+					ring.rotation.y += delta * (0.62 if ring_index == 0 else -0.44)
+					ring.rotation.z += delta * 0.24
 
 func _reveal_hologram(orb: Node3D) -> Tween:
 	var destination := orb.position - Vector3(0, 0, 3.0)
@@ -751,6 +763,43 @@ func _show_world_holograms(topic_index: int) -> void:
 		material.emission_energy_multiplier = 2.6
 		sphere.material_override = material
 		orb.add_child(sphere)
+		var core := MeshInstance3D.new()
+		core.name = "SubtopicCore"
+		var core_mesh := SphereMesh.new()
+		core_mesh.radius = 0.11
+		core_mesh.height = 0.22
+		core.mesh = core_mesh
+		var core_material := StandardMaterial3D.new()
+		core_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		core_material.albedo_color = Color("#d9fbff")
+		core_material.emission_enabled = true
+		core_material.emission = Color("#78eaff")
+		core_material.emission_energy_multiplier = 3.4
+		core.material_override = core_material
+		orb.add_child(core)
+		for ring_index in range(2):
+			var ring := MeshInstance3D.new()
+			ring.name = "SubtopicOrbit_%d" % ring_index
+			var torus := TorusMesh.new()
+			torus.inner_radius = 0.255 + float(ring_index) * 0.065
+			torus.outer_radius = 0.27 + float(ring_index) * 0.065
+			torus.rings = 28
+			torus.ring_segments = 7
+			ring.mesh = torus
+			ring.rotation_degrees = Vector3(28.0 + ring_index * 68.0, 20.0 * ring_index, 34.0 * ring_index)
+			ring.material_override = material
+			orb.add_child(ring)
+		for spark_index in range(3):
+			var spark := MeshInstance3D.new()
+			spark.name = "SubtopicSpark_%d" % spark_index
+			var spark_mesh := SphereMesh.new()
+			spark_mesh.radius = 0.014
+			spark_mesh.height = 0.028
+			spark.mesh = spark_mesh
+			spark.material_override = core_material
+			var spark_angle := TAU * float(spark_index) / 3.0
+			spark.position = Vector3(cos(spark_angle) * 0.27, sin(spark_angle) * 0.2, 0.0)
+			orb.add_child(spark)
 		var label := Label3D.new()
 		label.name = "SubtopicLabel"
 		label.text = topics[i]
