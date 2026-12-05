@@ -26,6 +26,7 @@ var camera: Camera3D
 var key_light: DirectionalLight3D
 var rim_light: OmniLight3D
 var caption: Label
+var opening_darkness: ColorRect
 var controls: HBoxContainer
 var holograms: Array[Node3D] = []
 var current_screen := "intro"
@@ -173,12 +174,12 @@ func _add_distant_architecture(viewport: SubViewport) -> void:
 		viewport.add_child(pillar)
 
 func _build_overlay() -> void:
-	var black := ColorRect.new()
-	black.name = "OpeningDarkness"
-	black.color = Color.BLACK
-	black.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	black.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(black)
+	opening_darkness = ColorRect.new()
+	opening_darkness.name = "OpeningDarkness"
+	opening_darkness.color = Color.BLACK
+	opening_darkness.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	opening_darkness.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(opening_darkness)
 
 	var layer := CanvasLayer.new()
 	layer.name = "CinematicCaptions"
@@ -259,6 +260,9 @@ func _first_launch_sequence() -> void:
 	light_tween.tween_property(key_light, "light_energy", 1.35, 3.2)
 	light_tween.tween_property(rim_light, "light_energy", 1.55, 3.2)
 	await light_tween.finished
+	var reveal := create_tween()
+	reveal.tween_property(opening_darkness, "color:a", 0.0, 2.4)
+	await reveal.finished
 
 	# EON travels forward through world space, not by scaling a flat image.
 	var approach := create_tween().set_parallel(true)
@@ -426,6 +430,7 @@ func _returning_visit() -> void:
 	# Returning users get a short welcome, not the full cinematic again.
 	key_light.light_energy = 1.35
 	rim_light.light_energy = 1.55
+	opening_darkness.color.a = 0.0
 	character.position = Vector3.ZERO
 	controls.visible = true
 	current_screen = "universe"
