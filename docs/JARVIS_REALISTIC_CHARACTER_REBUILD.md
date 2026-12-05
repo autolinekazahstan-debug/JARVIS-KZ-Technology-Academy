@@ -24,6 +24,10 @@ The approved concept sheet `assets/character/jarvis-approved-concept.webp` and s
 
 Run `47552460448` reached Ara3D 0.23.0 and failed before export with `Unknown character parameter: outfitPattern`. The profile JSON itself parsed, but inherited preset data was not validated against the pinned CLI. This is now addressed by removing the inherited preset and validating the complete profile against `ara3d schema character` from the pinned CLI before export.
 
+## CI runner correction
+
+- Run `47552964453` failed during GitHub Actions setup, before checkout or any Ara3D command, because the previous `actions/setup-node` commit reference could not be resolved. The workflow now pins the verified `actions/setup-node` v5.0.0 commit and installs Node 22. This is an infrastructure correction, not a character-generation result.
+
 ## Quality gates
 
 1. Validate every profile key, enum and nested garment style against the exact pinned CLI schema.
