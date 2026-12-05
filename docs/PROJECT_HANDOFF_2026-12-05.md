@@ -58,3 +58,14 @@ PR: https://github.com/autolinekazahstan-debug/JARVIS-KZ-Technology-Academy/pull
 
 ## Критерии готовности
 Называть 3D-персонажа готовым только после визуального соответствия концепту, качественного skinning/деформаций, проверенных Idle/Greeting в Blender и Godot, проверки материалов, лицевой мимики по плану и тестирования производительности на целевом Android-устройстве. CI success сам по себе не равен готовому персонажу.
+
+
+## Дополнение: Godot CI dispatch и текущий блокер
+
+- Workflow `.github/workflows/jarvis-blender-validation.yml` очищен от дублированного upload-artifact step в commit `27a8b0cae6b5762963a86ca1888011e40e84121d`.
+- Godot smoke-test script дополнительно исправлен в commit `60cfdb17942d07ffdb5b2786bf656ee79dfdece3`: теперь он принимает как точное имя анимации, так и имя с префиксом AnimationLibrary, который может добавлять импортёр Godot.
+- Отдельный проект `godot-smoke/` и тестовый скрипт сохранены отдельно от основной сцены.
+- Попытка вручную запустить workflow через GitHub Actions UI остановилась на истёкшей форме входа GitHub. Запуск не был отправлен; это не результат теста.
+- GitHub connector не вернул workflow run для последних commit SHA. Поэтому Godot import/runtime остаётся НЕПРОВЕРЕННЫМ. Не считать наличие smoke-test script доказательством успешного импорта.
+- Ссылка на workflow: https://github.com/autolinekazahstan-debug/JARVIS-KZ-Technology-Academy/actions/workflows/jarvis-blender-validation.yml
+- Следующий операционный шаг: пользователь должен авторизоваться в GitHub в доступном браузере, затем workflow можно вручную запустить через Actions → Jarvis Blender blockout validation → Run workflow → branch `feat/jarvis-3d-blockout-pipeline`. После запуска проверить job logs и требовать маркер `JARVIS_GODOT_SMOKE_TEST_PASSED`.
