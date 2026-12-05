@@ -75,6 +75,8 @@ JARVIS KZ Technology Academy — Android-приложение в формате 
 - [Визуальный бриф Джарвиса](docs/JARVIS_CHARACTER_BRIEF.md)
 - [Библиотека визуальных референсов](docs/JARVIS_VISUAL_REFERENCE_LIBRARY.md)
 - [Требования к 3D-ассету и проверке модели](docs/3D_ASSET_PIPELINE.md)
+- [Исполняемый pipeline получения GLB через бесплатный GPU-runtime](docs/JARVIS_3D_RECONSTRUCTION_RUNBOOK.md)
+- [Открыть ноутбук TripoSR в Google Colab](https://colab.research.google.com/github/autolinekazahstan-debug/JARVIS-KZ-Technology-Academy/blob/feat/jarvis-3d-reconstruction-pipeline/tools/JARVIS_EON_TripoSR_Colab.ipynb)
 - [Реестр бесплатного открытого стека и лицензий](docs/OPEN_SOURCE_STACK.md)
 - [Runtime-сцена и поведение JARVIS EON](docs/JARVIS_RUNTIME_CONTROLLER.md)
 - [UX-сценарий и структура экранов](docs/UX_FLOW.md)
@@ -85,4 +87,4 @@ JARVIS KZ Technology Academy — Android-приложение в формате 
 
 Утверждённые пользователем требования обязательны. Новые идеи не подменяют их. Изменения вносятся небольшими проверяемыми шагами в отдельной ветке, проверяются чтением и оформляются через Pull Request. Не выполнять слияние без отдельного разрешения пользователя; не менять публичность репозитория, секреты и разрешения.
 
-**Ближайший технический шаг:** получить воспроизводимую проверку Godot 4 и Android export на минимальном проекте, затем продолжить подготовку 3D-модели и голоса по зафиксированным критериям. APK пока нет.
+**Следующий технический результат:** получить GLB из утверждённого PNG по [исполняемому pipeline](docs/JARVIS_3D_RECONSTRUCTION_RUNBOOK.md), проверить силуэт и детали, затем подключить проверенную модель к Godot. Само наличие ноутбука не означает, что GLB уже сгенерирован.
