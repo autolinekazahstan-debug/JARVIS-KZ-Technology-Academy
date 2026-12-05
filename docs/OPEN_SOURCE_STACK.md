@@ -22,16 +22,32 @@
 - Интеграция: запускать отдельно на доступном GPU/рабочей станции, экспортировать GLB и импортировать в Godot. Не запускать AI inference на Android.
 - Статус: исследован по README и LICENSE; в проект не добавлялся, веса не скачивались, модель не запускалась.
 
-### 2. sherpa-onnx — офлайн голосовой стек
+### 2. sherpa-onnx — офлайн ASR/VAD на Android
 
 - Репозиторий: https://github.com/k2-fsa/sherpa-onnx
-- Лицензия кода: Apache-2.0.
-- Upstream подтверждает Android ARM64/ARM32, Kotlin/Java, локальный ASR, TTS, VAD и keyword spotting.
-- В репозитории есть Android-примеры ASR, keyword spotting, TTS и VAD, а также инструкции по воспроизводимым F-Droid сборкам.
-- Русский ASR подтверждён в официальном каталоге: GigaAM-v2 Russian (2025-04-19) и GigaAM Russian (2024-10-24); есть примеры распознавания с микрофона и VAD. Официальный каталог также содержит русскую TTS-модель vits-piper-ru_RU-ruslan-medium: один голос, 22 050 Hz, модель около 63 MB, есть ARM64 Android TTS Engine APK для sherpa-onnx v2.0.3. Источники: https://k2-fsa.github.io/sherpa/onnx/index.html и https://k2-fsa.github.io/sherpa/onnx/tts/all/Russian/vits-piper-ru_RU-ruslan-medium.html.
-- Важная лицензия голоса: каталог Piper Voices показывает MIT для репозитория, но MODEL_CARD Ruslan указывает исходный датасет Ruslan Corpus с CC BY-NC-SA 4.0. Для коммерческого распространения это нельзя считать автоматически разрешённым. Нужна отдельная проверка условий датасета/модели и коммерческого сценария; пока голос Ruslan не утверждён для релизного APK. Источник: https://huggingface.co/rhasspy/piper-voices/tree/main/ru/ru_RU/ruslan/medium.
+- Лицензия кода: Apache-2.0; upstream подтверждает Android ARM64/ARM32, Kotlin/Java, локальный ASR, TTS, VAD и keyword spotting.
+- Релиз для первого воспроизводимого теста: v2.0.3 (ноябрь 2026).
+- Русский ASR-кандидат: sherpa-onnx-nemo-ctc-giga-am-v2-russian-2025-04-19; официальный пример показывает микрофон и VAD, модель int8 около 226 MB. Старый вариант 2024-10-24 явно помечен upstream как non-commercial; не использовать его для коммерческого релиза.
+- Вариант v2 имеет отдельный LICENSE внутри архива; до упаковки в релиз проверить и сохранить именно этот файл лицензии, а не делать вывод только по лицензии runtime.
+- Статус: Android-интеграция и измерение задержки на целевом телефоне ещё не выполнены.
 
-### 3. Orbit Animated Character — образец Godot GLB pipeline
+### 3. tiny-voca-ru — перспективный русский офлайн TTS
+
+- Репозиторий: https://github.com/yilbegan/tiny-voca-ru
+- Лицензия кода и весов: Apache-2.0; NOTICE перечисляет tiny-voca (Apache-2.0) и ruaccent (MIT). Датасет: CC BY 4.0.
+- Русская модель примерно 4.5 млн параметров; есть мужской голос M и женский F, скорость, высота, диапазон тона, нормализация чисел/дат/сокращений и постановка ударений.
+- Размеры, заявленные проектом: около 18.2 MB safetensors и 21.4 MB ONNX; CPU inference заявлен до 81x real-time на четырёх потоках. Это данные автора, не наш замер.
+- Ограничение: Python-библиотека требует Python 3.11+, Android-порт не подтверждён. Для Android потребуется ONNX Runtime Android и перенос/реализация русской текстовой frontend-обработки на Kotlin либо локальный мост; сначала сделать отдельный proof-of-concept.
+- Статус: README, pyproject.toml и LICENSE проверены через upstream GitHub; лучший кандидат для проверки естественного мужского голоса без NC-SA ограничения.
+
+### 4. Piper Ruslan — только сравнительный TTS образец
+
+- Модель sherpa-onnx: https://k2-fsa.github.io/sherpa/onnx/tts/all/Russian/vits-piper-ru_RU-ruslan-medium.html
+- Один русский голос, 22 050 Hz, около 63 MB; upstream предоставляет Android ARM64 TTS Engine APK.
+- Важное ограничение: MODEL_CARD указывает датасет Ruslan Corpus под CC BY-NC-SA 4.0. Поэтому этот голос не включать в коммерческий APK без отдельного юридического разрешения. Лицензия runtime сама по себе не отменяет лицензию голосовых данных.
+- Статус: технически доступен для прослушивания/сравнения, но не утверждён для релизного использования.
+
+### 5. Orbit Animated Character — образец Godot GLB pipeline
 
 - Каталог Godot: https://godotengine.org/asset-library/asset/5644
 - Страница с описанием и MIT: https://godotassetlibrary.com/asset/8ZIgUd/orbit-animated-character
@@ -53,7 +69,7 @@
 3. Сравнить фронтальный силуэт и ключевые детали; если реконструкция не держит форму, собрать/доработать модель вручную в Blender.
 4. Экспортировать GLB с отдельными материалами: белый корпус, чёрное лицо, голубая эмиссия, золотой орнамент.
 5. Подключить GLB к Godot сцене через отдельный PackedScene ресурс.
-6. Подключить sherpa-onnx отдельным Android-модулем после выбора и проверки русских ASR/TTS моделей.
+6. Подключить sherpa-onnx для офлайн ASR/VAD; параллельно проверить tiny-voca-ru ONNX как мужской TTS и сравнить с доступными голосами.
 7. Пройти CI, импорт GLB, тест анимаций, Android export и ручной тест на устройстве.
 
 ## Визуальный источник истины
