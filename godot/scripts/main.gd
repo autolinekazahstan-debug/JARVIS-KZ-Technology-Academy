@@ -108,7 +108,7 @@ func _build_world() -> void:
 	portal_controller.set_script(portal_script)
 	portal_controller.name = "EONPortalController"
 	viewport.add_child(portal_controller)
-	portal_controller.state_changed.connect(_on_portal_state_changed)
+	portal_controller.connect("state_changed", Callable(self, "_on_portal_state_changed"))
 
 	var environment_node := WorldEnvironment.new()
 	var environment := Environment.new()
