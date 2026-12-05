@@ -21,6 +21,24 @@ for action_name in EXPECTED_ACTIONS:
     )
 meshes = [obj for obj in bpy.data.objects if obj.type == "MESH"]
 assert len(meshes) >= 20, f"Expected at least 20 mesh parts, found {len(meshes)}"
+EXPECTED_MATERIALS = {
+    "Jarvis | graphite composite",
+    "Jarvis | brushed titanium",
+    "Jarvis | cyan light",
+    "Jarvis | warm gold",
+    "Jarvis | face",
+    "Jarvis | hair",
+}
+available_materials = {material.name for material in bpy.data.materials}
+assert EXPECTED_MATERIALS.issubset(available_materials), (
+    "Missing required materials: " + ", ".join(sorted(EXPECTED_MATERIALS - available_materials))
+)
+unassigned = [obj.name for obj in meshes if len(obj.data.materials) == 0 or all(slot is None for slot in obj.data.materials)]
+assert not unassigned, "Mesh parts without assigned materials: " + ", ".join(unassigned)
+assigned_materials = {slot.name for obj in meshes for slot in obj.data.materials if slot is not None}
+assert EXPECTED_MATERIALS.issubset(assigned_materials), (
+    "Required materials are not assigned to any mesh: " + ", ".join(sorted(EXPECTED_MATERIALS - assigned_materials))
+)
 assert all(any(mod.type == "ARMATURE" and mod.object == rig for mod in obj.modifiers) for obj in meshes), (
     "One or more mesh parts are not connected to JARVIS_RIG"
 )
@@ -46,6 +64,9 @@ with open(glb_path, "rb") as stream:
 animations = {item.get("name", "") for item in gltf.get("animations", [])}
 assert len(gltf.get("meshes", [])) >= 1, "GLB contains no meshes"
 assert len(gltf.get("skins", [])) >= 1, "GLB contains no skin/armature"
+assert len(gltf.get("materials", [])) >= len(EXPECTED_MATERIALS), (
+    f"GLB has only {len(gltf.get('materials', []))} materials; expected at least {len(EXPECTED_MATERIALS)}"
+)
 assert EXPECTED_ACTIONS.issubset(animations), (
     "Required animations missing from GLB: "
     + ", ".join(sorted(EXPECTED_ACTIONS - animations))
@@ -58,5 +79,7 @@ print("JARVIS_BLOCKOUT_VALIDATION_PASSED")
 print(f"Blender meshes: {len(meshes)}")
 print(f"Actions in .blend: {sorted(EXPECTED_ACTIONS)}")
 print(f"GLB meshes: {len(gltf.get('meshes', []))}; skins: {len(gltf.get('skins', []))}")
+print(f"Blender materials assigned: {sorted(assigned_materials)}")
+print(f"GLB materials: {len(gltf.get('materials', []))}")
 print(f"GLB animations: {sorted(animations)}")
 print(f"GLB size: {os.path.getsize(glb_path)} bytes")
