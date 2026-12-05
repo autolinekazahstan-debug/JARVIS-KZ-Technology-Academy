@@ -28,6 +28,7 @@ var rim_light: OmniLight3D
 var caption: Label
 var opening_darkness: ColorRect
 var controls: HBoxContainer
+var lesson_controls: HBoxContainer
 var holograms: Array[Node3D] = []
 var current_screen := "intro"
 var selected_track := -1
@@ -234,6 +235,37 @@ func _build_overlay() -> void:
 	sound.pressed.connect(_toggle_sound)
 	controls.add_child(sound)
 
+	lesson_controls = HBoxContainer.new()
+	lesson_controls.name = "LessonStepControls"
+	lesson_controls.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	lesson_controls.anchor_left = 0.08
+	lesson_controls.anchor_right = 0.92
+	lesson_controls.anchor_top = 0.91
+	lesson_controls.anchor_bottom = 0.99
+	lesson_controls.alignment = BoxContainer.ALIGNMENT_CENTER
+	lesson_controls.add_theme_constant_override("separation", 12)
+	lesson_controls.visible = false
+	layer.add_child(lesson_controls)
+
+	var back_step := Button.new()
+	back_step.text = "Назад"
+	back_step.custom_minimum_size = Vector2(110, 48)
+	back_step.pressed.connect(_previous_lesson_step)
+	lesson_controls.add_child(back_step)
+
+	var next_step := Button.new()
+	next_step.name = "NextLessonStep"
+	next_step.text = "Следующий шаг"
+	next_step.custom_minimum_size = Vector2(190, 48)
+	next_step.pressed.connect(_next_lesson_step)
+	lesson_controls.add_child(next_step)
+
+	var close_lesson := Button.new()
+	close_lesson.text = "К темам"
+	close_lesson.custom_minimum_size = Vector2(110, 48)
+	close_lesson.pressed.connect(_close_lesson)
+	lesson_controls.add_child(close_lesson)
+
 func _select_russian_voice() -> void:
 	if not ProjectSettings.get_setting("audio/general/text_to_speech", false):
 		return
@@ -370,6 +402,8 @@ func _on_hologram_input_event(_camera: Node, event: InputEvent, _position: Vecto
 
 func _open_track(index: int) -> void:
 	selected_track = index
+	current_lesson = -1
+	lesson_controls.visible = false
 	current_screen = "track"
 	sequence_running = false
 	for panel in holograms:
@@ -395,16 +429,43 @@ func _show_topic_or_lesson(title: String) -> void:
 func _show_lesson(index: int) -> void:
 	current_lesson = index
 	lesson_step = 0
+	lesson_controls.visible = true
 	_present_lesson_step()
+
+func _next_lesson_step() -> void:
+	if current_lesson < 0:
+		return
+	var lesson: Dictionary = LESSONS[current_lesson]
+	if lesson_step < lesson.steps.size():
+		lesson_step += 1
+	_present_lesson_step()
+
+func _previous_lesson_step() -> void:
+	if current_lesson < 0:
+		return
+	lesson_step = maxi(0, lesson_step - 1)
+	_present_lesson_step()
+
+func _close_lesson() -> void:
+	current_lesson = -1
+	lesson_controls.visible = false
+	current_screen = "universe"
+	caption.text = "Выберите голограмму, и мы продолжим."
+	caption.modulate.a = 1.0
 
 func _present_lesson_step() -> void:
 	if current_lesson < 0 or current_lesson >= LESSONS.size():
 		return
 	var lesson: Dictionary = LESSONS[current_lesson]
 	var steps: Array = lesson.steps
+	var next_button := lesson_controls.get_node("NextLessonStep") as Button
 	if lesson_step >= steps.size():
-		_say("Отлично. Мы прошли этот этап. Если хотите, можем повторить любой шаг.", 3.0)
+		next_button.text = "Урок завершён"
+		next_button.disabled = true
+		_say("Отлично. Мы прошли этот урок. Вы можете вернуться к темам или повторить шаги.", 3.0)
 		return
+	next_button.disabled = false
+	next_button.text = "Следующий шаг"
 	_say("%s. Шаг %d из %d. %s" % [lesson.title, lesson_step + 1, steps.size(), steps[lesson_step]], 5.0)
 
 func _skip_intro() -> void:
