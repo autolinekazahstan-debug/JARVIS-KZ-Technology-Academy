@@ -37,6 +37,6 @@ A GitHub Actions workflow is defined at `.github/workflows/godot-validation.yml`
 - No voice engine, audio playback, speech recognition, or lip-sync is connected yet.
 - The sound setting currently stores a preference only; it does not play audio.
 - A production Android export is deliberately blocked until the approved high-detail Android GLB is committed, registered in `characters/jarvis-core/asset_manifest.json`, and its SHA-256 is verified.
-- This scaffold has not been parsed or run by the Godot editor in the current environment because the Godot executable is unavailable here.
+- Headless editor import, main-scene startup and navigation/progress tests are verified through GitHub Actions. A real-device Android install, visual frame-rate check and thermal test remain outstanding.
 
 Do not describe this scaffold as a finished app or a tested APK.
