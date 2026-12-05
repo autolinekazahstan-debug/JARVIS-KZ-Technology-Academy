@@ -26,7 +26,7 @@ Run `47552460448` reached Ara3D 0.23.0 and failed before export with `Unknown ch
 
 ## CI runner correction
 
-- Run `47552964453` failed during GitHub Actions setup, before checkout or any Ara3D command, because the previous `actions/setup-node` commit reference could not be resolved. The workflow now pins the verified `actions/setup-node` v5.0.0 commit and installs Node 22. This is an infrastructure correction, not a character-generation result.
+- Run `47552964453` failed during GitHub Actions setup, before checkout or any Ara3D command, because the previous `actions/setup-node` commit reference could not be resolved. The workflow now pins the verified `actions/setup-node` v5.0.0 commit and installs Node 22. Run `47553033015` then passed the exact Ara3D CLI schema preflight but Ara3D rejected the `arm_guards` fabric pattern; this was a semantic asset restriction not expressed by the general JSON schema. The profile now uses the asset-supported leather pattern for arm guards and leaves accessory patterns to their defaults. The next run must confirm the full export. These are pipeline corrections, not character-generation results.
 
 ## Quality gates
 
