@@ -88,7 +88,7 @@ func _jarvis_placeholder() -> void:
 	panel.custom_minimum_size = Vector2(0, 230)
 	content.add_child(panel)
 	var label := Label.new()
-	label.text = "JARVIS KZ\nГибридный образ: человеческое лицо + роботизированный костюм\n3D-модель будет подключена после подготовки и проверки ассета."
+	label.text = "JARVIS KZ\nНегуманоидный парящий робот JARVIS EON\n3D-модель будет подключена после подготовки и проверки ассета."
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
