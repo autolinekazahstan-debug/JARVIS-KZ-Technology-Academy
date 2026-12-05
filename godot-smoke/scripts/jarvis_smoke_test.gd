@@ -1,7 +1,7 @@
 extends SceneTree
 
 const MODEL_PATH := "res://assets/jarvis_blockout.glb"
-const REQUIRED_ANIMATIONS := ["JARVIS_Idle", "JARVIS_Greeting", "JARVIS_Face_Neutral", "JARVIS_Face_Smile", "JARVIS_Face_SpeechOpen", "JARVIS_Mouth_Neutral", "JARVIS_Mouth_Smile", "JARVIS_Mouth_SpeechOpen"]
+const REQUIRED_ANIMATIONS := ["JARVIS_Idle", "JARVIS_Greeting", "JARVIS_Arm_Bend_Test", "JARVIS_Knee_Bend_Test", "JARVIS_Face_Neutral", "JARVIS_Face_Smile", "JARVIS_Face_SpeechOpen", "JARVIS_Mouth_Neutral", "JARVIS_Mouth_Smile", "JARVIS_Mouth_SpeechOpen"]
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -89,6 +89,15 @@ func _run() -> void:
 		if not _verify_morph_playback(players, meshes, check.animation, check.shape):
 			return
 
+	# Verify actual imported skeletal rotations at the elbow and knee pivots.
+	var articulation_checks := [
+		{"animation": "JARVIS_Arm_Bend_Test", "bone": "forearm.L"},
+		{"animation": "JARVIS_Knee_Bend_Test", "bone": "shin.L"}
+	]
+	for check in articulation_checks:
+		if not _verify_bone_playback(skeletons, players, check.animation, check.bone):
+			return
+
 	print("JARVIS_GODOT_SMOKE_TEST_PASSED")
 	print("Skeletons: ", skeletons.size(), "; bones: ", total_bones)
 	print("Mesh instances: ", meshes.size())
@@ -120,6 +129,31 @@ func _verify_morph_playback(players: Array[AnimationPlayer], meshes: Array[MeshI
 			_fail("Animation " + animation_name + " has no imported morph target " + shape_name)
 			return false
 	_fail("Animation not found for facial playback check: " + animation_name)
+	return false
+
+
+func _verify_bone_playback(skeletons: Array[Skeleton3D], players: Array[AnimationPlayer], animation_name: String, bone_name: String) -> bool:
+	for player in players:
+		for imported_name in player.get_animation_list():
+			if imported_name != animation_name and not imported_name.ends_with("/" + animation_name):
+				continue
+			player.play(imported_name)
+			var animation := player.get_animation(imported_name)
+			player.seek(animation.length * 0.5, true)
+			for skeleton in skeletons:
+				var bone_index := skeleton.find_bone(bone_name)
+				if bone_index < 0:
+					continue
+				var pose_rotation := skeleton.get_bone_pose_rotation(bone_index)
+				var angle := pose_rotation.angle_to(Quaternion.IDENTITY)
+				if angle <= 0.20:
+					_fail(animation_name + " did not rotate " + bone_name + "; angle=" + str(angle))
+					return false
+				print("Joint playback verified: ", animation_name, " -> ", bone_name, " = ", angle, " rad")
+				return true
+			_fail("Bone not found for articulation check: " + bone_name)
+			return false
+	_fail("Animation not found for articulation check: " + animation_name)
 	return false
 
 
