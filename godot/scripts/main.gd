@@ -69,7 +69,7 @@ func _build_immersive_stage() -> void:
 	viewport.add_child(world)
 
 	var camera := Camera3D.new()
-	camera.position = Vector3(0, 0.15, 6.2)
+	camera.position = Vector3(0, 0.15, -6.2)
 	camera.fov = 38.0
 	viewport.add_child(camera)
 	camera.look_at(Vector3(0, 0.1, 0), Vector3.UP)
@@ -81,14 +81,14 @@ func _build_immersive_stage() -> void:
 	viewport.add_child(key_light)
 
 	var rim_light := OmniLight3D.new()
-	rim_light.position = Vector3(2.4, 1.5, 1.8)
+	rim_light.position = Vector3(2.4, 1.5, -2.4)
 	rim_light.light_color = Color("#35cfff")
 	rim_light.light_energy = 1.8
 	rim_light.omni_range = 8.0
 	viewport.add_child(rim_light)
 
 	var warm_light := OmniLight3D.new()
-	warm_light.position = Vector3(-2.2, 0.8, 1.2)
+	warm_light.position = Vector3(-2.2, 0.8, -1.8)
 	warm_light.light_color = Color("#d9b77a")
 	warm_light.light_energy = 0.65
 	warm_light.omni_range = 6.0
@@ -110,7 +110,7 @@ func _add_ambient_particles(viewport: SubViewport) -> void:
 	particles.name = "AmbientDataParticles"
 	particles.amount = 72
 	particles.lifetime = 8.0
-	particles.position = Vector3(0, 0, -1.8)
+	particles.position = Vector3(0, 0, 1.8)
 	var particle_mesh := SphereMesh.new()
 	particle_mesh.radius = 0.012
 	particle_mesh.height = 0.024
