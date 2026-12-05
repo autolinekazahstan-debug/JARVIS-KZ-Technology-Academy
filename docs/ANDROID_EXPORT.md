@@ -22,9 +22,9 @@
 
 Требования соответствуют официальной документации Godot 4.7: OpenJDK 17, Android SDK Platform 35, Build Tools 35.0.1, NDK 28.1.13356709 и CMake 3.10.2.4988404. Для Android также включён обязательный импорт ETC2/ASTC текстур в `godot/project.godot`.
 
-## Почему APK экспорт запускается вручную
+## Когда запускается APK export
 
-Официальный пакет export templates Godot 4.7.2 имеет размер около 1.28 GB. Чтобы не скачивать его на каждом push/PR и не тратить время runner без необходимости, скачивание, SHA-256 проверка и APK export выполняются только при ручном запуске workflow через `workflow_dispatch`.
+Официальный пакет export templates Godot 4.7.2 имеет размер около 1.28 GB. Чтобы не скачивать его на каждом push/PR, Android export запускается только по явному запросу: через `workflow_dispatch` либо push-коммитом с маркером `[build-apk]`. Обычные push пропускают job, а PR выполняет Godot validation без тяжёлого Android export.
 
 Используется официальный файл:
 `Godot_v4.7.2-stable_export_templates.tpz`
@@ -41,7 +41,7 @@ Workflow:
 
 **Через GitHub Actions UI**
 1. Открыть https://github.com/autolinekazahstan-debug/JARVIS-KZ-Technology-Academy/actions/workflows/godot-validation.yml.
-2. Нажать **Run workflow**, выбрать ветку `docs/lock-jarvis-approved-design` и запустить workflow.
+2. Нажать **Run workflow**, выбрать актуальную рабочую ветку (например, `feat/eon-automotive-cockpit-world`) и запустить workflow.
 
 **Через уже подключённый GitHub write-доступ (резервный способ)**
 - Push должен содержать изменение `docs/ANDROID_EXPORT.md` или `godot/**` и commit message с маркером `[build-apk]`.
@@ -81,3 +81,11 @@ Workflow:
 - The existing workflow explicitly supports Android export for a `push` whose commit message contains `[build-apk]`, provided the changed path matches its filters. This document is included in those filters.
 - The next commit records this trigger correction and requests a fresh Godot validation plus ARM64 debug APK export. Record success only after the run completes and the artifact is fetched and inspected.
 - Historical APK evidence above belongs to an earlier project revision. It is not evidence that the current PR #14 automotive cockpit build has been exported or tested.
+
+
+## Current build request — 2026-12-06
+
+- The workflow queue fix is committed as `79dff5ff8ff7f5fefd5223789cc591c990f2b954`: stale validations are superseded by concurrency, and ordinary push events skip the validation job.
+- This commit updates the export instructions and uses the documented `[build-apk]` push trigger to request a fresh ARM64 debug APK for the current automotive PR branch.
+- Expected artifact name: `jarvis-kz-academy-debug-apk` (7-day retention).
+- Do not treat the prior historical APK hashes as evidence for this revision. Verify the new artifact and APK package contents before sharing a download link.
