@@ -128,3 +128,15 @@ Do not add a dependency merely to inflate the stack. Prefer proven components th
 
 
 License exclusion from the deeper audit: the official `yfeng95/DECA` repository has about 2.5k stars and reconstructs expressive 3D heads, but its checked-in LICENSE grants use only for non-commercial research, education, or artistic projects and explicitly prohibits incorporation into a commercial product. It is therefore excluded from JARVIS KZ unless written commercial permission is obtained. High star count never overrides the license gate.
+
+
+## Permanent character core (identity lock)
+
+A dedicated `characters/jarvis-core/` package now defines the canonical JARVIS identity independently of the generator:
+- `identity.json` locks the approved visual references and design invariants.
+- `asset_manifest.json` tracks references, candidate/approved model slots, provenance, hashes and durable storage policy.
+- `runtime_contract.json` defines the stable Godot 4 character actor interface for body, animation, face, lip-sync and motion states.
+- `README.md` defines the quality gate and planned Godot scene layout.
+- `tools/character_core/validate_core.py` verifies both immutable reference files exist and the identity/runtime contract has not drifted.
+
+The character core is the identity container; the Godot scene will be its live game actor. The Academy UI must communicate with the actor through stable parameters/signals and must not own its skeleton or animation state. The master model, Android model, textures, rig, face shapes, armor, motion library and voice profile will be versioned as one character package. CI artifacts with short retention are not permanent storage. Only visually approved, hash-recorded assets may become active runtime assets. No current model has been promoted yet.
