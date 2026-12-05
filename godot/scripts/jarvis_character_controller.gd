@@ -5,8 +5,6 @@ class_name JarvisCharacterController
 ## Assign the approved GLB scene to model_scene in the Inspector when the asset is ready.
 ## The controller deliberately does not generate substitute geometry.
 
-signal state_changed(new_state: State)
-
 enum State {
 	IDLE,
 	GREETING,
@@ -14,6 +12,8 @@ enum State {
 	THINKING,
 	SUCCESS
 }
+
+signal state_changed(new_state: State)
 
 @export var model_scene: PackedScene
 @export_range(0.0, 0.15, 0.005) var hover_amplitude := 0.035
@@ -36,6 +36,7 @@ func _ready() -> void:
 			visual_root.add_child(model)
 		else:
 			push_error("JARVIS model scene root must be Node3D.")
+			model.queue_free()
 	else:
 		push_warning("JARVIS EON model is not assigned yet. No substitute character geometry will be shown.")
 
