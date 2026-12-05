@@ -54,6 +54,8 @@ def main() -> int:
     parser.add_argument("--min-triangles", type=int, default=1000)
     parser.add_argument("--require-textures", action="store_true")
     parser.add_argument("--require-morphs", action="store_true")
+    parser.add_argument("--min-facial-shapes", type=int, default=0)
+    parser.add_argument("--require-visemes", action="store_true")
     args = parser.parse_args()
 
     doc = read_glb(args.glb)
@@ -70,6 +72,17 @@ def main() -> int:
         for primitive in mesh.get("primitives", [])
     ]
     morph_targets = sum(len(p.get("targets", [])) for p in mesh_primitives)
+    facial_shape_names = {
+        name
+        for mesh in doc.get("meshes", [])
+        for name in mesh.get("extras", {}).get("targetNames", [])
+        if isinstance(name, str)
+    }
+    required_visemes = {
+        "viseme_PP", "viseme_FF", "viseme_TH", "viseme_DD", "viseme_kk",
+        "viseme_CH", "viseme_SS", "viseme_nn", "viseme_RR", "viseme_aa",
+        "viseme_E", "viseme_I", "viseme_O", "viseme_U",
+    }
     accessors = doc.get("accessors", [])
     triangle_count = 0
     vertex_count = 0
@@ -105,13 +118,20 @@ def main() -> int:
         checks["textures"] = len(textures) > 0 and len(images) > 0 and texture_sources_valid
     if args.require_morphs:
         checks["facial_morph_targets"] = morph_targets > 0
+    if args.min_facial_shapes:
+        checks["facial_shape_names"] = len(facial_shape_names) >= args.min_facial_shapes
+    if args.require_visemes:
+        checks["speech_visemes"] = required_visemes.issubset(facial_shape_names)
 
     print(f"GLB: {args.glb} ({args.glb.stat().st_size:,} bytes)")
     print(f"Skins: {len(skins)} | joints: {joints}")
     print(f"Animations: {len(animations)} | channels: {channels}")
     print(f"Meshes: {len(mesh_primitives)} | vertices: {vertex_count:,} | triangles: {triangle_count:,}")
     print(f"Materials: {len(materials)} | textures: {len(textures)} | images: {len(images)}")
-    print(f"Morph target sets: {morph_targets}")
+    print(f"Morph target sets: {morph_targets} | named facial shapes: {len(facial_shape_names)}")
+    if args.require_visemes:
+        missing_visemes = sorted(required_visemes - facial_shape_names)
+        print(f"Missing speech visemes: {missing_visemes}")
     for name, passed in checks.items():
         print(f"{'PASS' if passed else 'FAIL'} {name}")
     if not all(checks.values()):
