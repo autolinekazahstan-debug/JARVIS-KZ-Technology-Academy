@@ -85,16 +85,70 @@ func _button(text: String, action: Callable) -> void:
 
 func _jarvis_placeholder() -> void:
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(0, 230)
+	panel.custom_minimum_size = Vector2(0, 360)
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	content.add_child(panel)
-	var label := Label.new()
-	label.text = "JARVIS KZ\nГибридный образ: человеческое лицо + роботизированный костюм\n3D-модель будет подключена после подготовки и проверки ассета."
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.add_theme_font_size_override("font_size", 20)
-	panel.add_child(label)
 
+	if not ResourceLoader.exists("res://assets/jarvis_blockout.glb"):
+		var fallback := Label.new()
+		fallback.text = "JARVIS KZ\\n3D-персонаж подключается при сборке проекта."
+		fallback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		fallback.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		fallback.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		fallback.add_theme_font_size_override("font_size", 20)
+		panel.add_child(fallback)
+		return
+
+	var viewport_container := SubViewportContainer.new()
+	viewport_container.custom_minimum_size = Vector2(0, 360)
+	viewport_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	viewport_container.stretch = true
+	panel.add_child(viewport_container)
+
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(720, 540)
+	viewport.own_world_3d = true
+	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	viewport_container.add_child(viewport)
+
+	var stage := Node3D.new()
+	stage.name = "JarvisStage"
+	viewport.add_child(stage)
+
+	var camera := Camera3D.new()
+	camera.position = Vector3(0.0, 1.05, 3.8)
+	camera.look_at(Vector3(0.0, 1.05, 0.0), Vector3.UP)
+	camera.current = true
+	stage.add_child(camera)
+
+	var key_light := DirectionalLight3D.new()
+	key_light.rotation_degrees = Vector3(-32.0, -25.0, 0.0)
+	key_light.light_energy = 1.35
+	stage.add_child(key_light)
+
+	var fill_light := OmniLight3D.new()
+	fill_light.position = Vector3(-2.0, 1.8, 2.0)
+	fill_light.light_energy = 0.65
+	fill_light.omni_range = 7.0
+	stage.add_child(fill_light)
+
+	var environment := WorldEnvironment.new()
+	var world_environment := Environment.new()
+	world_environment.background_mode = Environment.BG_COLOR
+	world_environment.background_color = Color(0.025, 0.045, 0.09, 1.0)
+	world_environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	world_environment.ambient_light_color = Color(0.55, 0.65, 0.82, 1.0)
+	world_environment.ambient_light_energy = 0.7
+	environment.environment = world_environment
+	stage.add_child(environment)
+
+	var jarvis_scene := load("res://assets/jarvis_blockout.glb") as PackedScene
+	if jarvis_scene == null:
+		push_error("Не удалось загрузить GLB-модель Джарвиса.")
+		return
+	var jarvis := jarvis_scene.instantiate()
+	jarvis.name = "Jarvis3D"
+	stage.add_child(jarvis)
 func _show_welcome() -> void:
 	current_screen = "welcome"
 	_clear_screen()
