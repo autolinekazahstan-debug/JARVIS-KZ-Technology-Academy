@@ -1,0 +1,79 @@
+name: Fetch and prepare EON cosmic video # manual asset pipeline
+
+on:
+  push:
+    branches:
+      - feat/eon-cosmic-video-pipeline
+    paths:
+      - ".github/workflows/fetch-cosmic-video.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  fetch-and-transcode:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out working branch
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: feat/eon-cosmic-video-pipeline
+          fetch-depth: 0
+
+      - name: Install media tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install --upgrade yt-dlp
+
+      - name: Download the selected public Pixabay source
+        shell: bash
+        run: |
+          set -euo pipefail
+          SOURCE_URL="https://pixabay.com/videos/universe-nebula-galaxy-loop-337097/"
+          mkdir -p "$RUNNER_TEMP/eon-source" godot/assets/video
+          yt-dlp --no-playlist --no-warnings --restrict-filenames -f "best[height<=2160]/best" -o "$RUNNER_TEMP/eon-source/source.%(ext)s" "$SOURCE_URL"
+          SOURCE_FILE="$(find "$RUNNER_TEMP/eon-source" -maxdepth 1 -type f ! -name '*.part' -print -quit)"
+          test -n "$SOURCE_FILE"
+          ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height,r_frame_rate -of default=noprint_wrappers=1 "$SOURCE_FILE"
+          echo "SOURCE_FILE=$SOURCE_FILE" >> "$GITHUB_ENV"
+
+      - name: Transcode to Android-friendly offline Ogg Theora
+        shell: bash
+        run: |
+          set -euo pipefail
+          ffmpeg -hide_banner -y -i "$SOURCE_FILE" -map 0:v:0 -an -vf "scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,fps=24" -c:v libtheora -q:v 6 -pix_fmt yuv420p -metadata title="Universe, Nebula, Galaxy" -metadata artist="doktorkleinmusic" godot/assets/video/eon_space_intro.ogv
+          test -s godot/assets/video/eon_space_intro.ogv
+          ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height,r_frame_rate -of default=noprint_wrappers=1 godot/assets/video/eon_space_intro.ogv
+          sha256sum godot/assets/video/eon_space_intro.ogv | tee godot/assets/video/eon_space_intro.ogv.sha256
+          du -h godot/assets/video/eon_space_intro.ogv
+
+      - name: Record source and license
+        shell: bash
+        run: |
+          cat > godot/assets/video/SOURCE_AND_LICENSE.md <<'EOF'
+          # EON cosmic backdrop source
+
+          - Asset: Universe, Nebula, Galaxy
+          - Creator: doktorkleinmusic
+          - Original page: https://pixabay.com/videos/universe-nebula-galaxy-loop-337097/
+          - Source format listed by Pixabay: MP4, 2160 × 3840, 30 FPS
+          - License shown on source page: Pixabay Content License
+          - License summary: https://pixabay.com/service/license-summary/
+          - App asset: eon_space_intro.ogv
+          - Processing: transcoded locally in GitHub Actions to 720 × 1280, 24 FPS, Ogg Theora, no audio.
+          - The app uses the processed video as an embedded offline background. It is not sold or distributed as a standalone stock-video file.
+
+          Verify the full Pixabay license and the source page before release. Keep this attribution/source record with the asset.
+          EOF
+
+      - name: Commit the prepared video asset
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add godot/assets/video/eon_space_intro.ogv godot/assets/video/eon_space_intro.ogv.sha256 godot/assets/video/SOURCE_AND_LICENSE.md
+          git commit -m "assets: add optimized offline EON cosmic video"
+          git push origin HEAD:feat/eon-cosmic-video-pipeline
