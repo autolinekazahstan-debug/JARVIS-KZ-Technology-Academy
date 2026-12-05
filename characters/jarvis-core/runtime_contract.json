@@ -12,7 +12,16 @@
     "Audio"
   ],
   "runtime_parameters": {
-    "motion_state": ["idle", "greeting", "listening", "thinking", "explaining", "speaking", "reacting"],
+    "motion_state": [
+      "idle",
+      "greeting",
+      "listening",
+      "thinking",
+      "presenting",
+      "explaining",
+      "speaking",
+      "reacting"
+    ],
     "look_target": "Vector3",
     "breathing_intensity": "float_0_to_1",
     "expression": "enum_neutral_happy_curiosity_concern_focus",
@@ -30,7 +39,8 @@
     "listening_pose_with_attention",
     "speaking_with_viseme_driven_lips_and_jaw",
     "explaining_gesture_layer",
-    "smooth_state_transitions_without_pose_snapping"
+    "smooth_state_transitions_without_pose_snapping",
+    "clear_side_directed_pointing_gesture_for_direction_selection"
   ],
   "required_signals": [
     "greeting_finished",
