@@ -132,7 +132,7 @@ jobs:
           MOBILE="$(find build/jarvis-android-high -type f -name '*.glb' -print -quit)"
           python tools/ara3d/validate_character.py "$MOBILE" \
             --min-joints 120 --min-animations 2 --min-triangles 50000 \
-            --require-textures --require-morphs
+            --require-textures --require-morphs --min-facial-shapes 34 --require-visemes
 
       - name: Validate balanced Android fallback
         shell: bash
