@@ -110,6 +110,7 @@ def main():
     scene.render.resolution_x = 1200
     scene.render.resolution_y = 1200
     render_view("jarvis-face-closeup.png", face_target, (0.0, -2.8, 0.015), height * 0.38)
+    render_view("jarvis-face-three-quarter.png", face_target, (1.0, -2.55, 0.015), height * 0.38)
     print("JARVIS_CHARACTER_PREVIEWS_RENDERED")
 
 
