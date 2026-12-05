@@ -171,24 +171,31 @@ func _find_animation_player(node: Node) -> AnimationPlayer:
 			return found
 	return null
 
+func _play_first_available_animation(candidates: Array[StringName]) -> bool:
+	if not is_instance_valid(jarvis_animation_player):
+		return false
+	for animation_name in candidates:
+		if jarvis_animation_player.has_animation(animation_name):
+			jarvis_animation_player.play(animation_name)
+			return true
+	return false
+
 func _play_jarvis_animation(greeting: bool) -> void:
 	if not is_instance_valid(jarvis_animation_player):
 		return
-	var greeting_name := StringName("JARVIS_Greeting")
-	var idle_name := StringName("JARVIS_Idle")
-	if greeting and jarvis_animation_player.has_animation(greeting_name):
-		jarvis_animation_player.play(greeting_name)
-	elif jarvis_animation_player.has_animation(idle_name):
-		jarvis_animation_player.play(idle_name)
+	if greeting and _play_first_available_animation([StringName("JARVIS_Greeting"), StringName("Wave")]):
+		return
+	_play_first_available_animation([StringName("JARVIS_Idle"), StringName("Idle")])
 
 func _play_jarvis_presentation() -> void:
-	if is_instance_valid(jarvis_animation_player) and jarvis_animation_player.has_animation(StringName("JARVIS_Point")):
-		jarvis_animation_player.play(StringName("JARVIS_Point"))
-	else:
+	if not _play_first_available_animation([StringName("JARVIS_Point"), StringName("Point")]):
 		_play_jarvis_animation(false)
 
 func _on_jarvis_animation_finished(animation_name: StringName) -> void:
-	if animation_name == StringName("JARVIS_Greeting") or animation_name == StringName("JARVIS_Point"):
+	if animation_name in [
+		StringName("JARVIS_Greeting"), StringName("Wave"),
+		StringName("JARVIS_Point"), StringName("Point")
+	]:
 		_play_jarvis_animation(false)
 
 func _jarvis_placeholder(greeting := false) -> void:
