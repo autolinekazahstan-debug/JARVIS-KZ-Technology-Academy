@@ -22,6 +22,9 @@ func _run_smoke_test() -> void:
 	assert(app.get("opening_darkness").color.a == 1.0, "First frame must be fully dark")
 	assert(app.get("caption") != null, "Caption control should remain available for accessibility evolution")
 	assert(app.get("caption").visible == false, "Spoken dialogue must not be duplicated as lower-screen text")
+	assert(app.get("INTRO_LINES").size() == 10, "The approved first-meeting dialogue must remain split into natural speech phrases")
+	assert(app.get("CLOSING_LINE") != "", "The first-meeting closing invitation is missing")
+	assert(app.get("_tts_next_utterance_id") == 0, "TTS utterance IDs should begin cleanly")
 	assert(app.get("controls") != null, "Accessibility controls are missing")
 	assert(app.get("controls").visible == false, "Controls must not appear over the opening darkness")
 	assert(ProjectSettings.get_setting("audio/general/text_to_speech", false) == true, "Native text-to-speech is not enabled")
@@ -54,5 +57,5 @@ func _run_smoke_test() -> void:
 	app.call("_toggle_sound")
 	assert(app.get("sound_enabled") == true, "Sound preference did not toggle on")
 
-	print("JARVIS KZ first-scene smoke test passed: black opening, 3D stage, EON approach start, accessibility controls, seven spatial holograms, topic selection and first practical lesson.")
+	print("JARVIS KZ first-scene smoke test passed: black opening, 3D stage, segmented dialogue, callback-driven TTS, hidden captions, seven spatial holograms, topic selection and first practical lesson.")
 	quit(0)
