@@ -21,7 +21,7 @@ This folder contains the first source scaffold for JARVIS KZ Technology Academy.
 - Four-step introductory AI lesson.
 - Local completion and sound-preference storage via `user://progress.cfg`.
 - Full-screen Godot 3D stage with cinematic lighting, emissive holographic rings and glow. The runtime loads only `res://assets/jarvis/JARVIS_KZ_ANDROID.glb`; if the approved model is absent, it does not fabricate a character.
-- The Jarvis pointing gesture is an animation integration target: the UI is laid out for a side-directed presentation, but the runtime now looks for the `JARVIS_Point` clip and returns to idle when it finishes. The clip itself must be authored and visually validated on the approved Jarvis rig before the pointing gesture can be claimed as complete.
+- The runtime accepts both canonical aliases (`JARVIS_Idle`, `JARVIS_Greeting`, `JARVIS_Point`) and Ara3D's actual clip names (`Idle`, `Wave`, `Point`). On the academy hub it plays the pointing clip when available, then returns to idle. The clip must still be visually validated on the approved Jarvis rig before the gesture can be claimed as production-ready.
 
 ## Automated validation
 A GitHub Actions workflow is defined at `.github/workflows/godot-validation.yml`. It downloads the official Godot 4.7.2-stable Linux editor, verifies the release asset SHA-256, imports/parses the project headlessly, starts the main scene headlessly, and runs navigation/progress smoke tests. APK export is fail-closed: it requires a manifest-approved Android model, a matching SHA-256, and a push commit explicitly marked `[approved-model-apk]`. Manual workflow dispatch runs validation only.
