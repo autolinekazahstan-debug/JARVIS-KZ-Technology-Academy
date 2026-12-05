@@ -35,7 +35,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          BASE="https://download.blender.org/release/Blender4.2"
+          BASE="https://mirror.blender.org/release/Blender4.2"
           ARCHIVE="blender-4.2.23-linux-x64.tar.xz"
           curl --fail --location --retry 5 --retry-all-errors --retry-delay 5 "$BASE/$ARCHIVE" --output "$RUNNER_TEMP/$ARCHIVE"
           curl --fail --location --retry 5 --retry-all-errors --retry-delay 5 "$BASE/blender-4.2.23.sha256" --output "$RUNNER_TEMP/blender-4.2.23.sha256"
