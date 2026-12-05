@@ -33,7 +33,7 @@ func _run_smoke_test() -> void:
 		assert(jarvis_root != null, "GLB Jarvis model was not instantiated")
 		assert(animation_player != null, "Jarvis GLB has no AnimationPlayer")
 		assert(animation_player is AnimationPlayer, "Jarvis animation controller has the wrong type")
-		var animation_names := animation_player.get_animation_list()
+		var animation_names: PackedStringArray = animation_player.get_animation_list()
 		assert(animation_names.has("JARVIS_Idle") or animation_names.has("Idle"), "Jarvis idle animation is missing")
 		assert(animation_names.has("JARVIS_Greeting") or animation_names.has("Wave"), "Jarvis greeting animation is missing")
 		assert(animation_names.has("JARVIS_Point") or animation_names.has("Point"), "Jarvis presenting/pointing animation is missing")
