@@ -125,3 +125,6 @@ Continue searching public GitHub for high-star, actively maintained, locally run
 - CharacterCreator (`kblood/CharacterCreator`) is a useful research lead for garment fitting, animation, and GLB validation, but currently has very low star count and its current license is GPL-3.0; no direct code import until compatibility and provenance are reviewed.
 
 Do not add a dependency merely to inflate the stack. Prefer proven components that solve a measured gap: facial likeness, skin/hair shading, armor garment fitting, retargeting, and Godot runtime animation. Never execute untrusted repositories in CI; inspect source and pin audited versions/commits first.
+
+
+License exclusion from the deeper audit: the official `yfeng95/DECA` repository has about 2.5k stars and reconstructs expressive 3D heads, but its checked-in LICENSE grants use only for non-commercial research, education, or artistic projects and explicitly prohibits incorporation into a commercial product. It is therefore excluded from JARVIS KZ unless written commercial permission is obtained. High star count never overrides the license gate.
