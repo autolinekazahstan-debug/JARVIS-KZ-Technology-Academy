@@ -19,3 +19,9 @@
 GitHub Actions workflow расположен в `.github/workflows/godot-validation.yml`. Наличие workflow само по себе не доказывает успешную проверку: смотри вкладку Checks и `docs/TECHNICAL_SPIKE.md`.
 
 Android export, установка и тест на физическом устройстве должны быть подтверждены отдельно.
+
+## Runtime-сцена JARVIS EON
+
+Добавлена отдельная сцена scenes/jarvis_character.tscn и контроллер scripts/jarvis_character_controller.gd. Контроллер предоставляет состояния IDLE, GREETING, LISTENING, THINKING и SUCCESS, мягкое парение и микроповороты. Реальную утверждённую GLB-модель можно назначить через поле model_scene.
+
+До появления проверенного GLB сцена намеренно не рисует подмену персонажа. Подробности: docs/JARVIS_RUNTIME_CONTROLLER.md.
