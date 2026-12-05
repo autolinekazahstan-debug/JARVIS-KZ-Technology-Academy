@@ -449,15 +449,10 @@ func _first_launch_sequence() -> void:
 			return
 		await _say(str(spoken_line), _estimate_speech_duration(str(spoken_line)))
 
-	# Each spoken topic gets its own glowing sphere before the next topic begins.
-	for index in range(TRACKS.size()):
-		if not sequence_running:
-			return
-		var orb := _create_hologram(index)
-		var reveal_tween: Tween = _reveal_hologram(orb)
-		await _say(str(TRACKS[index].intro), _estimate_speech_duration(str(TRACKS[index].intro)))
-		if reveal_tween.is_running():
-			await reveal_tween.finished
+	# Present all seven directions in order, not just the first one.
+	await _present_all_topics()
+	if not sequence_running:
+		return
 
 	await _say(CLOSING_LINE, _estimate_speech_duration(CLOSING_LINE))
 	intro_seen = true
@@ -465,6 +460,19 @@ func _first_launch_sequence() -> void:
 	current_screen = "universe"
 	sequence_running = false
 	controls.get_child(0).text = "К темам"
+
+func _present_all_topics() -> void:
+	for index in range(TRACKS.size()):
+		if not sequence_running:
+			return
+		var orb := _create_hologram(index)
+		var reveal_tween: Tween = _reveal_hologram(orb)
+		# The sphere appears with a chime, then EON speaks its description.
+		await _say(str(TRACKS[index].intro), _estimate_speech_duration(str(TRACKS[index].intro)))
+		if reveal_tween.is_running():
+			await reveal_tween.finished
+		if index < TRACKS.size() - 1:
+			await get_tree().create_timer(0.05).timeout
 
 func _estimate_speech_duration(message: String) -> float:
 	# Used only as a safety watchdog; normal progression waits for Android's TTS callback.
@@ -484,7 +492,7 @@ func _say(message: String, fallback_duration: float) -> void:
 	var utterance_id := _tts_next_utterance_id
 	var cancel_generation := _tts_cancel_generation
 	DisplayServer.tts_speak(message, speech_voice, 100, 0.96, 0.94, utterance_id, true)
-	var watchdog_seconds := maxf(fallback_duration + 12.0, 18.0)
+	var watchdog_seconds := maxf(fallback_duration + 3.0, 6.0)
 	var elapsed := 0.0
 	while _tts_last_completed_id < utterance_id and cancel_generation == _tts_cancel_generation:
 		if not is_inside_tree():
@@ -498,7 +506,7 @@ func _say(message: String, fallback_duration: float) -> void:
 		elapsed += 0.1
 
 	if cancel_generation == _tts_cancel_generation and sound_enabled:
-		await get_tree().create_timer(0.16).timeout
+		await get_tree().create_timer(0.05).timeout
 
 func _create_hologram(index: int) -> Node3D:
 	var viewport := get_node("ImmersiveWorld/EONWorldViewport") as SubViewport
