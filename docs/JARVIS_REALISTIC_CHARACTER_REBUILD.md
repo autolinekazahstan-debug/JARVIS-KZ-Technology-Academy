@@ -32,7 +32,7 @@ Run `47552460448` reached Ara3D 0.23.0 and failed before export with `Unknown ch
 
 1. Validate every profile key, enum and nested garment style against the exact pinned CLI schema.
 2. Build high-detail master, high-detail Android primary and medium Android fallback.
-3. Require a full-rig skeleton (at least 120 joints), real mesh/vertex data, at least 50k triangles for high-detail candidates, embedded textures, animation channels and facial morph targets for the primary character.
+3. Require a full-rig skeleton (at least 120 joints), real mesh/vertex data, at least 50k triangles for high-detail candidates, embedded textures, at least 34 named facial blend shapes and all 14 Oculus speech visemes for the master and Android exports.
 4. Render front and three-quarter views with Blender.
 5. Visually compare face, body proportions, hair, skin, clothing silhouette and armor direction against the approved concept.
 6. Fit custom Jarvis armor panels to the body and weight them to the real skeleton. Validate deformations through greeting, idle and locomotion clips.
