@@ -69,3 +69,5 @@ PR: https://github.com/autolinekazahstan-debug/JARVIS-KZ-Technology-Academy/pull
 - GitHub connector не вернул workflow run для последних commit SHA. Поэтому Godot import/runtime остаётся НЕПРОВЕРЕННЫМ. Не считать наличие smoke-test script доказательством успешного импорта.
 - Ссылка на workflow: https://github.com/autolinekazahstan-debug/JARVIS-KZ-Technology-Academy/actions/workflows/jarvis-blender-validation.yml
 - Следующий операционный шаг: пользователь должен авторизоваться в GitHub в доступном браузере, затем workflow можно вручную запустить через Actions → Jarvis Blender blockout validation → Run workflow → branch `feat/jarvis-3d-blockout-pipeline`. После запуска проверить job logs и требовать маркер `JARVIS_GODOT_SMOKE_TEST_PASSED`.
+
+- Дополнительно исправлены path filters workflow: изменения в `godot-smoke/**` теперь запускают проверку и на push, и на pull_request. Commit: `bd0b68c7f321f7bafe36d26e7f1b0f80b4861ab0`. Проверка привязанных workflow runs по SHA пока не вернула run; фактический CI результат не подтверждён.
