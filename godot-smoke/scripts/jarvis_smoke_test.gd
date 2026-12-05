@@ -46,18 +46,24 @@ func _run() -> void:
 			available_animations.append(animation_name)
 
 	for required_name in REQUIRED_ANIMATIONS:
-		var found := false
+		var matched_player: AnimationPlayer = null
+		var matched_animation := ""
 		for player in players:
-			if player.has_animation(required_name):
-				found = true
-				player.play(required_name)
-				await process_frame
-				if not player.is_playing():
-					_fail("Animation did not start playing: " + required_name)
-					return
+			for imported_name in player.get_animation_list():
+				if imported_name == required_name or imported_name.ends_with("/" + required_name):
+					matched_player = player
+					matched_animation = imported_name
+					break
+			if matched_player != null:
 				break
-		if not found:
+		if matched_player == null:
 			_fail("Missing animation " + required_name + ". Imported: " + str(available_animations))
+			return
+
+		matched_player.play(matched_animation)
+		await process_frame
+		if not matched_player.is_playing():
+			_fail("Animation did not start playing: " + matched_animation)
 			return
 
 	print("JARVIS_GODOT_SMOKE_TEST_PASSED")
