@@ -1,6 +1,8 @@
 extends Node3D
 class_name EONThematicWorld
 
+signal cockpit_action_requested(action_id: String)
+
 const TOPIC_NAMES := [
 	"Автомобильные технологии",
 	"Умный дом",
@@ -187,8 +189,18 @@ func _build_automotive_world() -> void:
 	_box(self, "ScreenNavigationRoad", Vector3(0.66, 0.035, 0.018), Vector3(-0.20, 0.98, -0.478), cyan)
 	_box(self, "ScreenNavigationRoadBranch", Vector3(0.035, 0.30, 0.018), Vector3(0.12, 1.10, -0.478), cyan)
 	_sphere(self, "ScreenMapPosition", 0.065, Vector3(-0.20, 0.98, -0.455), amber)
-	for i in range(3):
-		_box(self, "ScreenAppIcon_%d" % i, Vector3(0.16, 0.12, 0.02), Vector3(-0.43 + i * 0.43, 0.70, -0.475), cyan)
+	var screen_actions := [
+		{"id": "wifi", "label": "WI-FI", "x": -0.52},
+		{"id": "bluetooth", "label": "BT", "x": -0.26},
+		{"id": "navigation", "label": "КАРТА", "x": 0.0},
+		{"id": "settings", "label": "НАСТР.", "x": 0.26},
+		{"id": "media", "label": "МЕДИА", "x": 0.52}
+	]
+	for i in range(screen_actions.size()):
+		var action: Dictionary = screen_actions[i]
+		var icon_position := Vector3(float(action.x), 0.70, -0.565)
+		_box(self, "ScreenAppIcon_%d" % i, Vector3(0.19, 0.15, 0.025), icon_position, cyan)
+		_add_cockpit_touchpoint(str(action.id), str(action.label), icon_position + Vector3(0.0, 0.0, -0.035), chrome)
 	_box(self, "ScreenHomeIndicator", Vector3(0.26, 0.018, 0.018), Vector3(0.0, 0.64, -0.475), chrome)
 
 	# Air vents, climate dials and tactile buttons.
@@ -223,6 +235,40 @@ func _build_automotive_world() -> void:
 	_sphere(self, "BluetoothSignal", 0.09, Vector3(0.48, 1.48, -0.43), cyan)
 	_sphere(self, "NavigationSignal", 0.09, Vector3(0.72, 1.48, -0.43), cyan)
 	_sphere(self, "SettingsSignal", 0.09, Vector3(0.96, 1.48, -0.43), cyan)
+
+func _add_cockpit_touchpoint(action_id: String, label_text: String, position: Vector3, material: Material) -> void:
+	var marker := Node3D.new()
+	marker.name = "CockpitTouch_" + action_id.capitalize()
+	marker.position = position
+	add_child(marker)
+	var label := Label3D.new()
+	label.name = "TouchLabel"
+	label.text = label_text
+	label.font_size = 13
+	label.pixel_size = 0.0025
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.no_depth_test = true
+	label.modulate = Color("#f3fcff")
+	marker.add_child(label)
+	var area := Area3D.new()
+	area.name = "TouchArea"
+	area.input_ray_pickable = true
+	area.collision_layer = 1
+	area.collision_mask = 0
+	var collision := CollisionShape3D.new()
+	var shape := SphereShape3D.new()
+	shape.radius = 0.17
+	collision.shape = shape
+	area.add_child(collision)
+	area.input_event.connect(_on_cockpit_touch_input.bind(action_id))
+	marker.add_child(area)
+
+func _on_cockpit_touch_input(_camera: Node, event: InputEvent, _position: Vector3, _normal: Vector3, _shape_index: int, action_id: String) -> void:
+	if event is InputEventScreenTouch and event.pressed:
+		cockpit_action_requested.emit(action_id)
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		cockpit_action_requested.emit(action_id)
+
 func _build_tv_world() -> void:
 	var frame := _material(Color("#151f2b"), Color("#12638e"), 0.5, 0.8)
 	_box(self, "TelevisionFrame", Vector3(4.6, 2.6, 0.22), Vector3(0.0, 0.35, 0.8), frame)
