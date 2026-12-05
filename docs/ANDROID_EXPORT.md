@@ -100,3 +100,18 @@ Changes in the follow-up pass:
 - Smoke tests now require the imported GLB, AnimationPlayer, JARVIS_Greeting/JARVIS_Idle clips, and active playback. A passing navigation-only test is no longer sufficient.
 
 The regenerated APK from this commit is a new candidate for device review, not yet visually accepted. The procedural character is still a blockout and must not be presented as the final approved character design. Real-device and visual review remain required.
+
+
+## Проверка улучшенной Android-сборки — 2026-12-05 (Run #51)
+
+- Workflow run #51 завершился success: https://github.com/autolinekazahstan-debug/JARVIS-KZ-Technology-Academy/actions/runs/47548915545
+- Commit: `3df5dfaff86eb4c6ed82247d01744ba811770ac7`.
+- Все CI steps завершились успешно: генерация GLB, импорт/проверка Godot, headless запуск, Android export, upload APK и smoke tests.
+- Smoke test вывел `JARVIS_3D_ANIMATION_TEST_PASSED: JARVIS_Greeting` и подтвердил активное воспроизведение анимации, навигацию и сохранение прогресса.
+- Artifact ID: `15944950994`; ZIP artifact: 30,944,581 bytes; срок хранения до 2026-12-12 17:38 UTC.
+- Внутренний APK: 31,175,567 bytes; SHA-256: `c963e83b6c89282e19b20ee8ca7b07973cb071887461225e0f513a5f7a85c791`.
+- APK archive inspection confirms `lib/arm64-v8a` and imported GLB scene resource (2,909,422 bytes).
+- Export log reports missing project icon; это не остановило экспорт, но иконку приложения нужно добавить до следующего пользовательского релиза.
+- Headless CI не заменяет установку и визуальную проверку на физическом телефоне. Проверка размера текста, реальной плавности анимации и внешнего вида на устройстве остаётся обязательной. Blockout не считается финальной моделью.
+
+**Статус:** новая debug-сборка технически собрана и прошла headless smoke tests; ожидает ручной проверки на Android-устройстве. Предыдущая сборка Run #47 остаётся отклонённой.
