@@ -187,3 +187,13 @@ The following public, local-first projects were checked for character-pipeline r
 ### Pipeline change from this audit
 
 The high-detail Android GLB now has the same strict facial-shape and all-14-speech-viseme validation gate as the master and medium fallback. A mobile export that drops face shapes or visemes must fail before preview/render and cannot be promoted into the character core.
+
+
+## Face-detail visual QA
+
+The preview renderer now produces dedicated 1200×1200 face portraits in addition to full-body front and three-quarter views:
+- frontal face close-up;
+- three-quarter face close-up;
+- generated separately for master, Android high-detail, and fitted-armor candidates.
+
+The face portraits use a tighter camera target and a higher Eevee sample count than the full-body views. They exist to expose facial identity drift, eye and eyelid quality, hairline defects, skin shading and neck/armor intersections. The workflow fails if any required portrait is missing. These renders are still candidate evidence, not automatic visual approval.
