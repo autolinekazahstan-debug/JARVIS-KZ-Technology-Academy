@@ -145,3 +145,12 @@
 - Перейти от простых примитивов к более анатомически убедительной форме головы и лица, выразительным волосам, сегментированному экзокостюму, механическим сочленениям и деталям спины.
 - Не менять утверждённые пропорции/силуэт и палитру; дополнительные детали должны опираться на основной концепт и turnaround-лист.
 - Сохранять прежний успешный run #49 как baseline, а каждый новый рендер сравнивать с ним и утверждёнными референсами.
+
+
+### Download mirror and CI deduplication
+- Run #59: https://github.com/autolinekazahstan-debug/JARVIS-KZ-Technology-Academy/actions/runs/47522777296 — failure до генерации: официальный download endpoint вернул HTTP 403 на всех 5 попытках. Новый generator/material validator не проверен этим запуском.
+- Проверен каталог официального Blender Download Mirror Service: `mirror.blender.org/release/Blender4.2/`; в нём присутствует Blender 4.2.23 Linux x64 и официальный SHA-256 sidecar. Это официальный сервис зеркалирования Blender, а не случайный сторонний архив. Источник: https://mirror.blender.org/release/Blender4.2/
+- Workflow переключён на `https://mirror.blender.org/release/Blender4.2`, SHA-256 verification сохранена.
+- Чтобы не запускать две дорогие сборки на каждый push в PR-ветке, push trigger удалён; остаются pull_request и workflow_dispatch. Обновления открытого PR продолжают запускать CI автоматически.
+- Workflow changes commit: `6da62525296e57b150066e16610c4bdca8fcb816` (official mirror), затем `1cf44ab911910457c52a068d95970a2a1d258b15` (deduplicate triggers).
+- Run #63 на новой схеме и официальном mirror: https://github.com/autolinekazahstan-debug/JARVIS-KZ-Technology-Academy/actions/runs/47522867886 — ожидает полного завершения.
