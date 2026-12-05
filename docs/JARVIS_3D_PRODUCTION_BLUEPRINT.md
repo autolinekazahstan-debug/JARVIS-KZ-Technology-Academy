@@ -223,3 +223,12 @@ This section is the current handoff checkpoint. Read it before doing more work. 
 - Reuse successful run #40 and #49 as baseline evidence; do not repeat their setup/render work unless code changes require a fresh build.
 - Do not report pending work as complete. No invented APK/artifact links or success claims.
 - Preserve repository privacy, use free/official tooling where possible, and do not run untrusted external code.
+
+## Facial animation export debugging — 2026-12-05
+
+- CI run #75 (47525127992, commit ebd7f316) generated the Blender scene/GLB successfully but failed validation: GLB omitted JARVIS_Expression_Neutral and JARVIS_Expression_Smile; later preview/Godot steps were skipped. This is an export failure, not a Godot failure.
+- Root cause: one Blender Action was repeatedly assigned to two independent shape-key datablocks (face and mouth). Each later assignment replaced the earlier active Action, so the exporter could not emit the intended combined clips. Constant neutral curves were also vulnerable to glTF optimization.
+- Corrective implementation: separate named actions per independent shape-key datablock. Six clips cover face/mouth neutral, smile, and speech-open: JARVIS_Face_Neutral, JARVIS_Face_Smile, JARVIS_Face_SpeechOpen, JARVIS_Mouth_Neutral, JARVIS_Mouth_Smile, JARVIS_Mouth_SpeechOpen. Neutral uses an almost imperceptible keyed pulse so a real morph-weight channel survives export.
+- Blender validator and Godot smoke test now require all six clips and verify morph-weight channels in GLB.
+- Fix commits: generator 137aa1ae21ada9e1092f8f9751fed291101eec21; validator b56ea148d7c1991b87645b665af78040a2f65568; Godot smoke test 8d40af237c4cdb7a5cd309fc117af666f69b62d0.
+- Verification status: run #76 started on intermediate generator commit 137aa1a and does not include the final validator/Godot updates. Wait for CI with head SHA 8d40af237c4cdb7a5cd309fc117af666f69b62d0 before calling this fixed.
