@@ -33,8 +33,10 @@ func _run_smoke_test() -> void:
 		assert(jarvis_root != null, "GLB Jarvis model was not instantiated")
 		assert(animation_player != null, "Jarvis GLB has no AnimationPlayer")
 		assert(animation_player is AnimationPlayer, "Jarvis animation controller has the wrong type")
-		assert(animation_player.get_animation_list().has("JARVIS_Idle"), "Jarvis idle animation is missing")
-		assert(animation_player.get_animation_list().has("JARVIS_Greeting"), "Jarvis greeting animation is missing")
+		var animation_names := animation_player.get_animation_list()
+		assert(animation_names.has("JARVIS_Idle") or animation_names.has("Idle"), "Jarvis idle animation is missing")
+		assert(animation_names.has("JARVIS_Greeting") or animation_names.has("Wave"), "Jarvis greeting animation is missing")
+		assert(animation_names.has("JARVIS_Point") or animation_names.has("Point"), "Jarvis presenting/pointing animation is missing")
 		assert(animation_player.is_playing(), "Jarvis greeting/idle animation did not start")
 		print("JARVIS_3D_ANIMATION_TEST_PASSED: ", animation_player.current_animation)
 	else:
@@ -56,7 +58,9 @@ func _run_smoke_test() -> void:
 	assert(app.get("content").get_node_or_null("HudCanvas/BottomHud/Track_4") != null, "The fifth learning direction is missing")
 	if has_character_asset:
 		assert(app.get("jarvis_animation_player") != null, "Jarvis animation controller missing on home screen")
-		assert(app.get("jarvis_animation_player").is_playing(), "Jarvis idle animation is not playing on home screen")
+		assert(app.get("jarvis_animation_player").is_playing(), "Jarvis idle/presenting animation is not playing on home screen")
+		var current_clip: StringName = app.get("jarvis_animation_player").current_animation
+		assert(current_clip == StringName("JARVIS_Point") or current_clip == StringName("Point") or current_clip == StringName("JARVIS_Idle") or current_clip == StringName("Idle"), "Home screen did not select a supported presenting or idle clip")
 	else:
 		assert(app.get("jarvis_animation_player") == null, "Missing model must not expose a fake animation controller")
 
