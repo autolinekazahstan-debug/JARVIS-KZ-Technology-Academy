@@ -49,3 +49,14 @@
 
 ## Критерий завершения технического этапа
 Есть воспроизводимый успешный запуск проекта в Godot и установленный debug APK, прошедший базовый smoke-test на реальном Android-устройстве. До этого этап считается незавершённым.
+
+## Следующий этап: runtime-каркас персонажа
+
+- Добавлена отдельная сцена godot/scenes/jarvis_character.tscn.
+- Добавлен контроллер godot/scripts/jarvis_character_controller.gd с состояниями IDLE, GREETING, LISTENING, THINKING и SUCCESS, левитацией и мягкими микроповоротами.
+- Контроллер принимает GLB/сцену через экспортируемое поле model_scene; интерфейс не привязан к внутренней структуре будущей модели.
+- Smoke test расширен проверками всех состояний и автоматического возврата временной реакции в IDLE.
+- Реальная модель не добавлена: Dropbox-референс сохранён как источник истины, но его пиксели пока не были импортированы в Godot/3D-инструмент. Не считать этот runtime-каркас готовой 3D-моделью.
+- Проверка этого этапа ожидает запуска GitHub Actions после открытия PR; до результата CI статус теста — не подтверждён.
+
+- GitHub Actions run #90 для PR #8 завершился успешно: https://github.com/autolinekazahstan-debug/JARVIS-KZ-Technology-Academy/actions/runs/47566790230. Успешны official Godot 4.7.2 checksum, editor import/script validation, headless запуск основной сцены и smoke test навигации, локального прогресса и состояний JARVIS EON. Android export в этом run намеренно пропущен: он не запускался по условиям workflow.

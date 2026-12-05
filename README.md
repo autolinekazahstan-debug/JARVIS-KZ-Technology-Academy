@@ -75,6 +75,8 @@ JARVIS KZ Technology Academy — Android-приложение в формате 
 - [Визуальный бриф Джарвиса](docs/JARVIS_CHARACTER_BRIEF.md)
 - [Библиотека визуальных референсов](docs/JARVIS_VISUAL_REFERENCE_LIBRARY.md)
 - [Требования к 3D-ассету и проверке модели](docs/3D_ASSET_PIPELINE.md)
+- [Реестр бесплатного открытого стека и лицензий](docs/OPEN_SOURCE_STACK.md)
+- [Runtime-сцена и поведение JARVIS EON](docs/JARVIS_RUNTIME_CONTROLLER.md)
 - [UX-сценарий и структура экранов](docs/UX_FLOW.md)
 - [Реестр решений и предложений](docs/DECISIONS_AND_IDEAS.md)
 - [Общая дорожная карта](docs/PROJECT_PLAN.md)

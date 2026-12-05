@@ -57,5 +57,27 @@ func _run_smoke_test() -> void:
 	assert(app.get("current_screen") == "settings", "Sound toggle unexpectedly navigated away from settings")
 	assert(app.get("sound_enabled") == true, "Sound preference did not toggle on")
 
-	print("JARVIS KZ smoke test passed: welcome, sound toggle, home, AI track, lesson navigation, completion persistence, settings.")
+	var character_scene: PackedScene = load("res://scenes/jarvis_character.tscn")
+	assert(character_scene != null, "JARVIS EON runtime scene could not be loaded")
+	var character: Node3D = character_scene.instantiate()
+	root.add_child(character)
+	await process_frame
+	assert(character.get("current_state") == 0, "Character did not start in IDLE")
+	character.call("greet")
+	assert(character.get("current_state") == 1, "Greeting state was not entered")
+	character.call("set_listening", true)
+	assert(character.get("current_state") == 2, "Listening state was not entered")
+	character.call("set_listening", false)
+	assert(character.get("current_state") == 0, "Listening state did not stop")
+	character.call("think")
+	assert(character.get("current_state") == 3, "Thinking state was not entered")
+	character.call("celebrate_success")
+	assert(character.get("current_state") == 4, "Success state was not entered")
+	character.call("set_state", 1, 0.01)
+	await create_timer(0.05).timeout
+	assert(character.get("current_state") == 0, "Timed character reaction did not return to IDLE")
+	character.queue_free()
+	await process_frame
+
+	print("JARVIS KZ smoke test passed: welcome, sound toggle, home, AI track, lesson navigation, completion persistence, settings, JARVIS EON runtime states.")
 	quit(0)
