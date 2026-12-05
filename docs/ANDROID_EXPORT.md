@@ -86,3 +86,17 @@ Workflow:
 Проверочный workflow run #47: https://github.com/autolinekazahstan-debug/JARVIS-KZ-Technology-Academy/actions/runs/47547980964
 
 **Проверка APK после интеграции:** выполняется. До завершения run и проверки artifact новый APK не считается собранным.
+
+
+## Mobile UI and live Jarvis animation correction — 2026-12-05
+
+The first Android build was technically exportable but failed the intended visual/product quality bar: typography was too small, the screens were generic, and the 3D character was not being driven by an animation controller. This is recorded as a rejected user-facing build, not an accepted milestone.
+
+Changes in the follow-up pass:
+- Reworked the mobile UI hierarchy with width-scaled typography, larger touch targets, scroll-safe layouts, stronger contrast, and card/button styling.
+- Increased the character stage prominence and adjusted camera framing and lighting.
+- Camera orientation is now set after the camera is attached to the active scene tree, removing the prior Node-not-inside-tree warnings.
+- The GLB AnimationPlayer is discovered recursively and starts JARVIS_Greeting on welcome, then returns to JARVIS_Idle; home screens start the idle clip. Subtle stage motion supplements the rig animation.
+- Smoke tests now require the imported GLB, AnimationPlayer, JARVIS_Greeting/JARVIS_Idle clips, and active playback. A passing navigation-only test is no longer sufficient.
+
+The regenerated APK from this commit is a new candidate for device review, not yet visually accepted. The procedural character is still a blockout and must not be presented as the final approved character design. Real-device and visual review remain required.
