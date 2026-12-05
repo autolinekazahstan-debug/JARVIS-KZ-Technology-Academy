@@ -114,12 +114,35 @@ func _run_smoke_test() -> void:
 	app.call("_close_lesson")
 	assert(app.get("current_screen") == "world", "Closing a lesson must return to its thematic 3D world")
 	var cockpit_action_lessons := {"wifi": 0, "bluetooth": 3, "navigation": 4, "settings": 5, "media": 6}
+	var touch_viewport := app.get("world_viewport") as SubViewport
+	var touch_host := app.get_node("ImmersiveWorld") as SubViewportContainer
+	var touch_camera := app.get("camera") as Camera3D
+	var root_viewport := app.get_viewport()
+	assert(touch_host.mouse_filter == Control.MOUSE_FILTER_STOP, "The SubViewportContainer must receive and forward touchscreen events")
+	assert(Input.is_emulating_mouse_from_touch(), "Android touch input must be converted to mouse events for 3D physics picking")
 	for action_id in cockpit_action_lessons:
-		app.get("active_world").emit_signal("cockpit_action_requested", action_id)
-		assert(app.get("current_screen") == "world_lesson", "Touching an infotainment control must open an in-world practical lesson: " + action_id)
-		assert(app.get("current_lesson") == cockpit_action_lessons[action_id], "Touchscreen action opened the wrong practical lesson: " + action_id)
+		var marker := app.get("active_world").get_node("CockpitTouch_" + action_id.capitalize()) as Node3D
+		assert(marker != null, "The requested cockpit touch marker is missing: " + action_id)
+		assert(not touch_camera.is_position_behind(marker.global_position), "Cockpit control must face the active camera: " + action_id)
+		var viewport_position := touch_camera.unproject_position(marker.global_position)
+		assert(Rect2(Vector2.ZERO, Vector2(touch_viewport.size)).has_point(viewport_position), "Cockpit control must be inside the touch viewport: " + action_id)
+		var host_rect := touch_host.get_global_rect()
+		var root_position := host_rect.position + viewport_position * host_rect.size / Vector2(touch_viewport.size)
+		var tap := InputEventMouseButton.new()
+		tap.position = root_position
+		tap.button_index = MOUSE_BUTTON_LEFT
+		tap.pressed = true
+		root_viewport.push_input(tap, true)
+		await process_frame
+		await physics_frame
+		assert(app.get("current_screen") == "world_lesson", "A real viewport tap must open an in-world practical lesson: " + action_id)
+		assert(app.get("current_lesson") == cockpit_action_lessons[action_id], "Viewport tap opened the wrong practical lesson: " + action_id)
 		assert(app.get("lesson_step") == 0, "Each touchscreen lesson must start at its first step")
+		tap.pressed = false
+		root_viewport.push_input(tap, true)
+		await process_frame
 		app.call("_close_lesson")
+		await process_frame
 	app.call("_return_to_academy")
 	var return_wait := 0.0
 	while app.get("active_world") != null and return_wait < 6.0:
