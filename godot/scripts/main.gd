@@ -1,357 +1,447 @@
 extends Control
 
 const TRACKS := [
-	{"title":"Автомобильные технологии","subtitle":"Магнитолы, прошивки, подключение","icon":"◈","color":Color("#45d7ff"),"intro":"Помогу разобраться с автомобильной электроникой, магнитолами, подключением и настройками."},
-	{"title":"Смартфоны и прошивки","subtitle":"Android, обновления, восстановление","icon":"▣","color":Color("#a78bfa"),"intro":"Разберём прошивку смартфона, обновления, восстановление и безопасные настройки."},
-	{"title":"Телевизоры и Smart TV","subtitle":"Приложения, каналы, настройка","icon":"▤","color":Color("#43e0bd"),"intro":"Помогу настроить Smart TV, приложения, IPTV и подключённые устройства."},
-	{"title":"Искусственный интеллект","subtitle":"Нейросети, агенты, автоматизация","icon":"✧","color":Color("#6da8ff"),"intro":"Покажу, как использовать нейросети, создавать ИИ-агентов и автоматизировать задачи."},
-	{"title":"Приложения и технологии","subtitle":"APK, сайты, цифровые проекты","icon":"⌘","color":Color("#f5c66b"),"intro":"Помогу создать приложение, разобраться с APK, сайтами и цифровыми инструментами."},
-	{"title":"Медиа и творчество","subtitle":"Видео, звук, дизайн","icon":"◉","color":Color("#ff8ca8"),"intro":"Разберём создание видео, обработку звука, изображения и современный дизайн."}
+	{"title":"Автомобильные технологии","intro":"Помогу с автомобильными магнитолами, подключением телефона и настройками."},
+	{"title":"Умный дом","intro":"Разберём подключение и настройку устройств умного дома."},
+	{"title":"Смартфоны и прошивки","intro":"Помогу разобраться со смартфонами, Android и прошивками."},
+	{"title":"Телевизоры и Smart TV","intro":"Покажу, как подключить телевизор к интернету и настроить Smart TV."},
+	{"title":"Искусственный интеллект","intro":"Научимся пользоваться искусственным интеллектом простыми шагами."},
+	{"title":"Приложения и цифровые технологии","intro":"Разберём приложения, APK и полезные цифровые инструменты."},
+	{"title":"Медиа и творчество","intro":"Познакомимся с созданием видео, звука и изображений."}
 ]
 
-var current_screen := "welcome"
-var selected_track := -1
-var sound_enabled := true
-var lesson_completed := false
+const INTRO_TEXT := "Привет! Я Ион. Приятно познакомиться. Я буду вашим проводником в мире современных технологий. Не переживайте, если что-то покажется новым или сложным. Я буду рядом, покажу каждый шаг и объясню всё простыми словами. Мы будем разбираться вместе, в удобном для вас темпе"
+const LESSONS := [
+	{"title":"Подключить магнитолу к Wi-Fi","steps":["Откройте на магнитоле раздел «Настройки».","Найдите пункт «Wi-Fi» и включите его.","Выберите домашнюю сеть и введите пароль."]},
+	{"title":"Подключить телевизор к интернету","steps":["Откройте настройки телевизора.","Перейдите в раздел «Сеть» или «Подключение».","Выберите Wi-Fi, найдите свою сеть и подключитесь."]},
+	{"title":"Начать пользоваться ИИ","steps":["Откройте приложение или сайт помощника с искусственным интеллектом.","Напишите простыми словами, что хотите узнать или сделать.","Прочитайте ответ и уточните вопрос, если нужно."]}
+]
+
 var progress := ConfigFile.new()
-var character: Node3D
+var sound_enabled := true
+var intro_seen := false
 var speech_voice := ""
-var speech_label: Label
-var cards_layer: VBoxContainer
+var character: Node3D
+var camera: Camera3D
+var key_light: DirectionalLight3D
+var rim_light: OmniLight3D
+var caption: Label
+var controls: HBoxContainer
+var holograms: Array[Node3D] = []
+var current_screen := "intro"
+var selected_track := -1
+var current_lesson := -1
+var lesson_step := 0
+var sequence_running := false
 
 func _ready() -> void:
 	_load_progress()
-	_build_immersive_stage()
-	_build_interface()
+	_build_world()
+	_build_overlay()
 	_select_russian_voice()
-	call_deferred("_welcome_sequence")
+	if intro_seen:
+		call_deferred("_returning_visit")
+	else:
+		call_deferred("_first_launch_sequence")
 
 func _load_progress() -> void:
 	var result := progress.load("user://progress.cfg")
 	if result == OK:
-		lesson_completed = progress.get_value("academy", "first_lesson_completed", false)
+		intro_seen = progress.get_value("academy", "intro_seen", false)
 		sound_enabled = progress.get_value("settings", "sound_enabled", true)
 	elif result != ERR_FILE_NOT_FOUND:
 		push_warning("Не удалось прочитать прогресс: %s" % error_string(result))
 
 func _save_progress() -> void:
-	progress.set_value("academy", "first_lesson_completed", lesson_completed)
+	progress.set_value("academy", "intro_seen", intro_seen)
 	progress.set_value("settings", "sound_enabled", sound_enabled)
 	var result := progress.save("user://progress.cfg")
 	if result != OK:
-		push_error("Не удалось сохранить настройки: %s" % error_string(result))
+		push_error("Не удалось сохранить прогресс: %s" % error_string(result))
 
-func _build_immersive_stage() -> void:
-	# Full-screen 3D world: the character is the interface, not a small header illustration.
-	var world_host := SubViewportContainer.new()
-	world_host.name = "ImmersiveWorld"
-	world_host.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	world_host.stretch = true
-	world_host.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(world_host)
+func _build_world() -> void:
+	var host := SubViewportContainer.new()
+	host.name = "ImmersiveWorld"
+	host.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	host.stretch = true
+	host.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(host)
 
 	var viewport := SubViewport.new()
 	viewport.name = "EONWorldViewport"
 	viewport.size = Vector2i(900, 1600)
 	viewport.transparent_bg = false
+	viewport.handle_input_locally = true
+	viewport.physics_object_picking = true
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	world_host.add_child(viewport)
+	host.add_child(viewport)
 
-	var world := WorldEnvironment.new()
+	var environment_node := WorldEnvironment.new()
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_COLOR
-	environment.background_color = Color("#050b18")
+	environment.background_color = Color("#02050d")
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color("#9fcfff")
-	environment.ambient_light_energy = 0.72
+	environment.ambient_light_energy = 0.16
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	world.environment = environment
-	viewport.add_child(world)
+	environment_node.environment = environment
+	viewport.add_child(environment_node)
 
-	var camera := Camera3D.new()
-	camera.position = Vector3(0, 0.15, -6.2)
+	camera = Camera3D.new()
+	camera.name = "EONIntroCamera"
+	camera.position = Vector3(0, 0.12, -8.2)
 	camera.fov = 38.0
+	camera.current = true
 	viewport.add_child(camera)
-	camera.look_at(Vector3(0, 0.1, 0), Vector3.UP)
+	camera.look_at(Vector3(0, 0.05, 0), Vector3.UP)
 
-	var key_light := DirectionalLight3D.new()
-	key_light.rotation_degrees = Vector3(-24, -18, 0)
-	key_light.light_energy = 1.45
+	key_light = DirectionalLight3D.new()
+	key_light.name = "DawnLight"
+	key_light.rotation_degrees = Vector3(-22, -16, 0)
+	key_light.light_color = Color("#d9efff")
+	key_light.light_energy = 0.0
 	key_light.shadow_enabled = true
 	viewport.add_child(key_light)
 
-	var rim_light := OmniLight3D.new()
-	rim_light.position = Vector3(2.4, 1.5, -2.4)
+	rim_light = OmniLight3D.new()
+	rim_light.name = "EONBlueRim"
+	rim_light.position = Vector3(2.2, 1.5, -2.0)
 	rim_light.light_color = Color("#35cfff")
-	rim_light.light_energy = 1.8
-	rim_light.omni_range = 8.0
+	rim_light.light_energy = 0.0
+	rim_light.omni_range = 9.0
 	viewport.add_child(rim_light)
 
 	var warm_light := OmniLight3D.new()
 	warm_light.position = Vector3(-2.2, 0.8, -1.8)
 	warm_light.light_color = Color("#d9b77a")
-	warm_light.light_energy = 0.65
-	warm_light.omni_range = 6.0
+	warm_light.light_energy = 0.22
+	warm_light.omni_range = 7.0
 	viewport.add_child(warm_light)
 
-	_add_ambient_particles(viewport)
+	_add_depth_particles(viewport)
+	_add_distant_architecture(viewport)
 
-	var character_scene: PackedScene = load("res://scenes/jarvis_character.tscn")
-	if character_scene == null:
+	var model_scene: PackedScene = load("res://scenes/jarvis_character.tscn")
+	if model_scene == null:
 		push_error("Не удалось загрузить сцену JARVIS EON")
 		return
-	character = character_scene.instantiate()
-	character.position = Vector3(0, 0.0, 0)
-	character.scale = Vector3(1.42, 1.42, 1.42)
+	character = model_scene.instantiate()
+	character.name = "JARVIS_EON_LeadCharacter"
+	character.position = Vector3(0, 0, 3.6)
+	character.scale = Vector3.ONE * 1.35
 	viewport.add_child(character)
 
-func _add_ambient_particles(viewport: SubViewport) -> void:
+func _add_depth_particles(viewport: SubViewport) -> void:
 	var particles := GPUParticles3D.new()
-	particles.name = "AmbientDataParticles"
-	particles.amount = 72
-	particles.lifetime = 8.0
+	particles.name = "DeepSpaceParticles"
+	particles.amount = 64
+	particles.lifetime = 9.0
 	particles.position = Vector3(0, 0, 1.8)
-	var particle_mesh := SphereMesh.new()
-	particle_mesh.radius = 0.012
-	particle_mesh.height = 0.024
+	var mesh := SphereMesh.new()
+	mesh.radius = 0.012
+	mesh.height = 0.024
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_color = Color("#62cfff")
-	particle_mesh.material = material
-	particles.draw_pass_1 = particle_mesh
+	material.albedo_color = Color("#70d9ff")
+	mesh.material = material
+	particles.draw_pass_1 = mesh
 	var process := ParticleProcessMaterial.new()
 	process.direction = Vector3(0, 1, 0)
 	process.spread = 180.0
 	process.initial_velocity_min = 0.025
-	process.initial_velocity_max = 0.11
-	process.gravity = Vector3(0, 0.018, 0)
+	process.initial_velocity_max = 0.12
+	process.gravity = Vector3(0, 0.012, 0)
 	process.scale_min = 0.35
-	process.scale_max = 1.1
+	process.scale_max = 1.0
 	particles.process_material = process
 	viewport.add_child(particles)
 	particles.emitting = true
 
-func _build_interface() -> void:
-	var shade := ColorRect.new()
-	shade.name = "CinematicShade"
-	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	shade.color = Color(0.015, 0.035, 0.075, 0.20)
-	add_child(shade)
+func _add_distant_architecture(viewport: SubViewport) -> void:
+	for side in [-1.0, 1.0]:
+		var pillar := MeshInstance3D.new()
+		pillar.name = "DistantLightPillar"
+		var box := BoxMesh.new()
+		box.size = Vector3(0.035, 5.0, 0.035)
+		pillar.mesh = box
+		var material := StandardMaterial3D.new()
+		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		material.albedo_color = Color(0.18, 0.68, 0.95, 0.22)
+		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		pillar.material_override = material
+		pillar.position = Vector3(side * 4.0, 0.0, 2.0)
+		viewport.add_child(pillar)
 
-	var safe := MarginContainer.new()
-	safe.name = "SafeInterface"
-	safe.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	safe.add_theme_constant_override("margin_left", 22)
-	safe.add_theme_constant_override("margin_right", 22)
-	safe.add_theme_constant_override("margin_top", 28)
-	safe.add_theme_constant_override("margin_bottom", 24)
-	add_child(safe)
+func _build_overlay() -> void:
+	var black := ColorRect.new()
+	black.name = "OpeningDarkness"
+	black.color = Color.BLACK
+	black.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	black.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(black)
 
-	var layout := VBoxContainer.new()
-	layout.add_theme_constant_override("separation", 10)
-	safe.add_child(layout)
+	var layer := CanvasLayer.new()
+	layer.name = "CinematicCaptions"
+	add_child(layer)
 
-	var top := HBoxContainer.new()
-	top.alignment = BoxContainer.ALIGNMENT_CENTER
-	layout.add_child(top)
-	var brand := Label.new()
-	brand.text = "J A R V I S   K Z"
-	brand.add_theme_font_size_override("font_size", 15)
-	brand.add_theme_color_override("font_color", Color("#c4e8ff"))
-	top.add_child(brand)
-	var top_spacer := Control.new()
-	top_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top.add_child(top_spacer)
-	var status := Label.new()
-	status.text = "● СИСТЕМА АКТИВНА"
-	status.add_theme_font_size_override("font_size", 10)
-	status.add_theme_color_override("font_color", Color("#70e8d0"))
-	top.add_child(status)
+	caption = Label.new()
+	caption.name = "EONCaption"
+	caption.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	caption.anchor_left = 0.08
+	caption.anchor_right = 0.92
+	caption.anchor_top = 0.78
+	caption.anchor_bottom = 0.94
+	caption.offset_left = 0
+	caption.offset_right = 0
+	caption.offset_top = 0
+	caption.offset_bottom = 0
+	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	caption.add_theme_font_size_override("font_size", 22)
+	caption.add_theme_color_override("font_color", Color("#eef8ff"))
+	caption.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
+	caption.add_theme_constant_override("shadow_offset_x", 1)
+	caption.add_theme_constant_override("shadow_offset_y", 2)
+	caption.modulate.a = 0.0
+	layer.add_child(caption)
 
-	var center_space := Control.new()
-	center_space.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	layout.add_child(center_space)
+	controls = HBoxContainer.new()
+	controls.name = "AccessibilityControls"
+	controls.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	controls.anchor_left = 1.0
+	controls.anchor_right = 1.0
+	controls.anchor_top = 0.0
+	controls.anchor_bottom = 0.0
+	controls.offset_left = -220
+	controls.offset_right = -18
+	controls.offset_top = 18
+	controls.offset_bottom = 68
+	controls.alignment = BoxContainer.ALIGNMENT_END
+	controls.visible = false
+	layer.add_child(controls)
 
-	var greeting_panel := PanelContainer.new()
-	greeting_panel.name = "GreetingGlass"
-	greeting_panel.add_theme_stylebox_override("panel", _glass_style(Color("#4fcfff"), 0.16))
-	layout.add_child(greeting_panel)
+	var skip := Button.new()
+	skip.text = "Пропустить"
+	skip.custom_minimum_size = Vector2(122, 46)
+	skip.pressed.connect(_skip_intro)
+	controls.add_child(skip)
 
-	var greeting_column := VBoxContainer.new()
-	greeting_column.add_theme_constant_override("separation", 5)
-	greeting_panel.add_child(greeting_column)
-
-	var eyebrow := Label.new()
-	eyebrow.text = "ВАШ ЦИФРОВОЙ ПОМОЩНИК"
-	eyebrow.add_theme_font_size_override("font_size", 10)
-	eyebrow.add_theme_color_override("font_color", Color("#72d9ff"))
-	greeting_column.add_child(eyebrow)
-
-	speech_label = Label.new()
-	speech_label.text = "Здравствуйте. Я Джарвис."
-	speech_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	speech_label.add_theme_font_size_override("font_size", 21)
-	speech_label.add_theme_color_override("font_color", Color("#f2f8ff"))
-	greeting_column.add_child(speech_label)
-
-	var prompt := Label.new()
-	prompt.text = "Выберите направление, и я проведу вас по шагам."
-	prompt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	prompt.add_theme_font_size_override("font_size", 13)
-	prompt.add_theme_color_override("font_color", Color("#b5c9df"))
-	greeting_column.add_child(prompt)
-
-	var section_title := Label.new()
-	section_title.text = "ЧЕМ Я МОГУ ПОМОЧЬ?"
-	section_title.add_theme_font_size_override("font_size", 11)
-	section_title.add_theme_color_override("font_color", Color("#86a9c8"))
-	layout.add_child(section_title)
-
-	cards_layer = VBoxContainer.new()
-	cards_layer.add_theme_constant_override("separation", 8)
-	layout.add_child(cards_layer)
-	_build_track_cards()
-
-	var bottom := HBoxContainer.new()
-	bottom.alignment = BoxContainer.ALIGNMENT_CENTER
-	layout.add_child(bottom)
-	var mic_button := Button.new()
-	mic_button.text = "◉   ГОВОРИТЬ С ДЖАРВИСОМ"
-	mic_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	mic_button.custom_minimum_size = Vector2(0, 48)
-	mic_button.add_theme_font_size_override("font_size", 13)
-	mic_button.add_theme_stylebox_override("normal", _button_style(Color("#164b69"), 0.94))
-	mic_button.add_theme_stylebox_override("pressed", _button_style(Color("#247da0"), 1.0))
-	mic_button.add_theme_color_override("font_color", Color.WHITE)
-	mic_button.pressed.connect(_on_voice_button)
-	bottom.add_child(mic_button)
-
-	var settings := Button.new()
-	settings.text = "⚙"
-	settings.custom_minimum_size = Vector2(48, 48)
-	settings.add_theme_font_size_override("font_size", 19)
-	settings.add_theme_stylebox_override("normal", _button_style(Color("#14263b"), 0.9))
-	settings.pressed.connect(_toggle_sound)
-	bottom.add_child(settings)
-
-func _build_track_cards() -> void:
-	for child in cards_layer.get_children():
-		child.queue_free()
-	for i in range(TRACKS.size()):
-		var index := i
-		var track: Dictionary = TRACKS[index]
-		var card := Button.new()
-		card.custom_minimum_size = Vector2(0, 58)
-		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		card.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		card.text = "%s   %s\n       %s" % [track.icon, track.title, track.subtitle]
-		card.add_theme_font_size_override("font_size", 14)
-		card.add_theme_color_override("font_color", Color("#eef7ff"))
-		card.add_theme_stylebox_override("normal", _button_style(track.color, 0.14))
-		card.add_theme_stylebox_override("hover", _button_style(track.color, 0.24))
-		card.add_theme_stylebox_override("pressed", _button_style(track.color, 0.34))
-		card.pressed.connect(func(): _open_track(index))
-		cards_layer.add_child(card)
-
-func _glass_style(accent: Color, alpha: float) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.035, 0.085, 0.14, 0.84)
-	style.border_color = Color(accent.r, accent.g, accent.b, 0.52)
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(18)
-	style.content_margin_left = 16
-	style.content_margin_right = 16
-	style.content_margin_top = 12
-	style.content_margin_bottom = 12
-	return style
-
-func _button_style(accent: Color, alpha: float) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(accent.r, accent.g, accent.b, alpha)
-	style.border_color = Color(accent.r, accent.g, accent.b, minf(alpha + 0.42, 0.82))
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(13)
-	style.content_margin_left = 12
-	style.content_margin_right = 12
-	style.content_margin_top = 6
-	style.content_margin_bottom = 6
-	return style
+	var sound := Button.new()
+	sound.text = "Звук: вкл."
+	sound.custom_minimum_size = Vector2(92, 46)
+	sound.pressed.connect(_toggle_sound)
+	controls.add_child(sound)
 
 func _select_russian_voice() -> void:
 	if not ProjectSettings.get_setting("audio/general/text_to_speech", false):
 		return
 	var voices := DisplayServer.tts_get_voices_for_language("ru")
-	if voices.size() > 0:
+	if not voices.is_empty():
 		speech_voice = voices[0]
 	else:
 		for voice_info in DisplayServer.tts_get_voices():
-			var language := str(voice_info.get("language", "")).to_lower()
-			if language.begins_with("ru"):
+			if str(voice_info.get("language", "")).to_lower().begins_with("ru"):
 				speech_voice = str(voice_info.get("id", ""))
 				break
 
-func _welcome_sequence() -> void:
-	if character != null and character.has_method("greet"):
+func _first_launch_sequence() -> void:
+	if sequence_running:
+		return
+	sequence_running = true
+	current_screen = "intro"
+	controls.visible = false
+	caption.text = ""
+	caption.modulate.a = 0.0
+
+	# The scene starts in absolute darkness; the world is revealed by actual lights.
+	var light_tween := create_tween().set_parallel(true)
+	light_tween.tween_property(key_light, "light_energy", 1.35, 3.2)
+	light_tween.tween_property(rim_light, "light_energy", 1.55, 3.2)
+	await light_tween.finished
+
+	# EON travels forward through world space, not by scaling a flat image.
+	var approach := create_tween().set_parallel(true)
+	approach.tween_property(character, "position", Vector3(0, 0, 0.0), 4.0).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	approach.tween_property(camera, "position", Vector3(0, 0.12, -7.4), 4.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	await approach.finished
+	if character.has_method("greet"):
 		character.call("greet")
-	await get_tree().create_timer(0.7).timeout
-	_speak("Здравствуйте. Я Джарвис, ваш интеллектуальный помощник. Расскажите, что хотите сделать, или выберите направление. Я помогу разобраться шаг за шагом.")
+	await get_tree().create_timer(0.55).timeout
 
-func _speak(message: String) -> void:
-	speech_label.text = message
+	controls.visible = true
+	await _say(INTRO_TEXT, 9.5)
+	await _say("Я могу помочь с автомобильными магнитолами, смартфонами, Wi-Fi, телевизорами, умным домом и искусственным интеллектом.", 5.8)
+
+	for index in range(TRACKS.size()):
+		if not sequence_running:
+			return
+		var panel := _create_hologram(index)
+		await _reveal_hologram(panel)
+		await _say(str(TRACKS[index].title), 1.35)
+
+	await _say("Можем вместе подключить магнитолу к Wi-Fi, настроить телевизор или разобраться, как пользоваться искусственным интеллектом. Выберите тему, и я буду рядом на каждом шаге.", 6.5)
+	intro_seen = true
+	_save_progress()
+	current_screen = "universe"
+	sequence_running = false
+
+func _say(message: String, duration: float) -> void:
+	caption.text = message
+	var fade_in := create_tween()
+	fade_in.tween_property(caption, "modulate:a", 1.0, 0.28)
 	if sound_enabled and not speech_voice.is_empty():
-		DisplayServer.tts_speak(message, speech_voice, 100, 0.96, 0.94, 0, true)
+		DisplayServer.tts_speak(message, speech_voice, 100, 0.96, 1.0, 0, true)
+	await get_tree().create_timer(duration).timeout
+	if not is_inside_tree():
+		return
+	var fade_out := create_tween()
+	fade_out.tween_property(caption, "modulate:a", 0.0, 0.22)
+	await fade_out.finished
 
-func _on_voice_button() -> void:
-	_speak("Голосовое управление появится в следующем этапе. Пока выберите тему на экране, и я покажу понятный маршрут.")
+func _create_hologram(index: int) -> Node3D:
+	var viewport := get_node("ImmersiveWorld/EONWorldViewport") as SubViewport
+	var angle := deg_to_rad(-132.0 + float(index) * 44.0)
+	var panel := Node3D.new()
+	panel.name = "Hologram_%02d" % index
+	var target := Vector3(sin(angle) * 2.7, cos(angle) * 1.45, 1.0 + absf(sin(angle)) * 0.25)
+	panel.position = target + Vector3(0, 0, 3.0)
+	panel.scale = Vector3.ONE * 0.72
+	viewport.add_child(panel)
+
+	var frame := MeshInstance3D.new()
+	frame.name = "HologramGlass"
+	var quad := QuadMesh.new()
+	quad.size = Vector2(1.72, 0.82)
+	frame.mesh = quad
+	var glass := StandardMaterial3D.new()
+	glass.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	glass.albedo_color = Color(0.035, 0.34, 0.52, 0.52)
+	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glass.emission_enabled = true
+	glass.emission = Color("#1b9dcc")
+	glass.emission_energy_multiplier = 0.65
+	glass.cull_mode = BaseMaterial3D.CULL_DISABLED
+	frame.material_override = glass
+	panel.add_child(frame)
+
+	var title := Label3D.new()
+	title.name = "HologramTitle"
+	title.text = str(TRACKS[index].title)
+	title.font_size = 34
+	title.pixel_size = 0.004
+	title.modulate = Color("#e5f8ff")
+	title.outline_size = 5
+	title.outline_modulate = Color("#126080")
+	title.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	title.position = Vector3(0, 0, -0.025)
+	title.no_depth_test = true
+	panel.add_child(title)
+
+	var area := Area3D.new()
+	area.name = "TouchTarget"
+	area.input_ray_pickable = true
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(1.8, 0.9, 0.12)
+	collision.shape = shape
+	area.add_child(collision)
+	area.input_event.connect(_on_hologram_input_event.bind(index))
+	panel.add_child(area)
+	holograms.append(panel)
+	return panel
+
+func _reveal_hologram(panel: Node3D) -> void:
+	var destination := panel.position - Vector3(0, 0, 3.0)
+	var tween := create_tween().set_parallel(true)
+	tween.tween_property(panel, "position", destination, 0.9).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(panel, "scale", Vector3.ONE, 0.9).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	await tween.finished
+
+func _on_hologram_input_event(_camera: Node, event: InputEvent, _position: Vector3, _normal: Vector3, _shape_index: int, index: int) -> void:
+	if event is InputEventScreenTouch and event.pressed:
+		_open_track(index)
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		_open_track(index)
 
 func _open_track(index: int) -> void:
 	selected_track = index
 	current_screen = "track"
-	var track: Dictionary = TRACKS[index]
-	_speak(str(track.intro))
-	_show_track_detail(track)
+	sequence_running = false
+	for panel in holograms:
+		if is_instance_valid(panel):
+			panel.queue_free()
+	holograms.clear()
+	var title := str(TRACKS[index].title)
+	if index == 0:
+		_show_lesson(0)
+	elif index == 3:
+		_show_lesson(1)
+	elif index == 4:
+		_show_lesson(2)
+	else:
+		_say("Давайте разберём тему «%s». Я буду объяснять всё последовательно и простыми словами." % title, 3.2)
+	_show_topic_or_lesson(title)
 
-func _show_track_detail(track: Dictionary) -> void:
-	for child in cards_layer.get_children():
-		child.queue_free()
-	var heading := Label.new()
-	heading.text = str(track.title)
-	heading.add_theme_font_size_override("font_size", 17)
-	heading.add_theme_color_override("font_color", Color("#ffffff"))
-	cards_layer.add_child(heading)
-	var intro := Label.new()
-	intro.text = str(track.intro)
-	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	intro.add_theme_font_size_override("font_size", 13)
-	intro.add_theme_color_override("font_color", Color("#c5d9ed"))
-	cards_layer.add_child(intro)
-	var first := Button.new()
-	first.text = "Начать разбор"
-	first.custom_minimum_size = Vector2(0, 48)
-	first.add_theme_stylebox_override("normal", _button_style(track.color, 0.3))
-	first.pressed.connect(func(): _speak("Хорошо. Сначала уточним вашу задачу. Опишите устройство или технологию, с которой нужна помощь."))
-	cards_layer.add_child(first)
-	var back := Button.new()
-	back.text = "← Все направления"
-	back.custom_minimum_size = Vector2(0, 42)
-	back.add_theme_stylebox_override("normal", _button_style(Color("#42617c"), 0.2))
-	back.pressed.connect(_return_home)
-	cards_layer.add_child(back)
+func _show_topic_or_lesson(title: String) -> void:
+	if current_lesson >= 0:
+		return
+	_say("Вы выбрали направление «%s». Скоро здесь появятся подробные практические уроки. Сейчас мы подготовим для вас понятный маршрут." % title, 4.0)
 
-func _return_home() -> void:
-	current_screen = "welcome"
-	selected_track = -1
-	speech_label.text = "Я рядом. Выберите тему, и мы начнём."
-	_build_track_cards()
+func _show_lesson(index: int) -> void:
+	current_lesson = index
+	lesson_step = 0
+	_present_lesson_step()
+
+func _present_lesson_step() -> void:
+	if current_lesson < 0 or current_lesson >= LESSONS.size():
+		return
+	var lesson: Dictionary = LESSONS[current_lesson]
+	var steps: Array = lesson.steps
+	if lesson_step >= steps.size():
+		_say("Отлично. Мы прошли этот этап. Если хотите, можем повторить любой шаг.", 3.0)
+		return
+	_say("%s. Шаг %d из %d. %s" % [lesson.title, lesson_step + 1, steps.size(), steps[lesson_step]], 5.0)
+
+func _skip_intro() -> void:
+	if not sequence_running:
+		return
+	sequence_running = false
+	if sound_enabled:
+		DisplayServer.tts_stop()
+	for panel in holograms:
+		if is_instance_valid(panel):
+			panel.queue_free()
+	holograms.clear()
+	for index in range(TRACKS.size()):
+		var panel := _create_hologram(index)
+		panel.position -= Vector3(0, 0, 3.0)
+	current_screen = "universe"
+	intro_seen = true
+	_save_progress()
+	caption.text = "Я Ион. Выберите голограмму, и мы начнём."
+	caption.modulate.a = 1.0
+
+func _returning_visit() -> void:
+	# Returning users get a short welcome, not the full cinematic again.
+	key_light.light_energy = 1.35
+	rim_light.light_energy = 1.55
+	character.position = Vector3.ZERO
+	controls.visible = true
+	current_screen = "universe"
+	for index in range(TRACKS.size()):
+		var panel := _create_hologram(index)
+		panel.position -= Vector3(0, 0, 3.0)
+	await _say("С возвращением! Я Ион. Продолжим изучать технологии вместе.", 3.4)
+	caption.text = "Выберите голограмму, и я помогу разобраться."
+	caption.modulate.a = 1.0
 
 func _toggle_sound() -> void:
 	sound_enabled = not sound_enabled
-	_save_progress()
 	if not sound_enabled:
 		DisplayServer.tts_stop()
-	else:
-		_speak("Голосовое сопровождение включено.")
+	controls.get_child(1).text = "Звук: вкл." if sound_enabled else "Звук: выкл."
+	_save_progress()
 
 func _exit_tree() -> void:
 	DisplayServer.tts_stop()
