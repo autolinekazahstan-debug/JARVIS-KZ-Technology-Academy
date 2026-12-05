@@ -179,8 +179,14 @@ func _play_jarvis_animation(greeting: bool) -> void:
 	elif jarvis_animation_player.has_animation(idle_name):
 		jarvis_animation_player.play(idle_name)
 
+func _play_jarvis_presentation() -> void:
+	if is_instance_valid(jarvis_animation_player) and jarvis_animation_player.has_animation(StringName("JARVIS_Point")):
+		jarvis_animation_player.play(StringName("JARVIS_Point"))
+	else:
+		_play_jarvis_animation(false)
+
 func _on_jarvis_animation_finished(animation_name: StringName) -> void:
-	if animation_name == StringName("JARVIS_Greeting"):
+	if animation_name == StringName("JARVIS_Greeting") or animation_name == StringName("JARVIS_Point"):
 		_play_jarvis_animation(false)
 
 func _jarvis_placeholder(greeting := false) -> void:
@@ -506,7 +512,7 @@ func _show_immersive_landing(show_tracks: bool) -> void:
 		utility_row.add_child(progress_button)
 		utility_row.add_child(settings_button)
 		if is_instance_valid(jarvis_animation_player):
-			_play_jarvis_animation(false)
+			_play_jarvis_presentation()
 	else:
 		var start_button := _immersive_button("Начать обучение  →", _show_home, 0.0, "StartLearningButton")
 		start_button.custom_minimum_size.y = 72
