@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -23,8 +24,22 @@ def main() -> int:
         raise ValueError("Android Jarvis model approval_state must be 'approved'")
     if active.get("path") != EXPECTED_PATH:
         raise ValueError(f"Android model path must be {EXPECTED_PATH!r}")
-    if not active.get("version"):
-        raise ValueError("approved Android model must declare a version")
+    required_metadata = (
+        "version",
+        "source_commit",
+        "generator_and_version",
+        "license_and_provenance",
+        "validation_report",
+        "visual_review",
+    )
+    for field in required_metadata:
+        if not active.get(field):
+            raise ValueError(f"approved Android model is missing required metadata: {field}")
+
+    if not isinstance(active["validation_report"], dict) or active["validation_report"].get("status") != "passed":
+        raise ValueError("Android model validation_report.status must be 'passed'")
+    if not isinstance(active["visual_review"], dict) or active["visual_review"].get("status") != "approved":
+        raise ValueError("Android model visual_review.status must be 'approved'")
 
     expected_sha = active.get("sha256", "")
     if not re.fullmatch(r"[0-9a-f]{64}", expected_sha):
@@ -38,9 +53,29 @@ def main() -> int:
     if digest != expected_sha:
         raise ValueError(f"Android model SHA-256 mismatch: expected {expected_sha}, got {digest}")
 
+    validator = ROOT / "tools" / "ara3d" / "validate_character.py"
+    subprocess.run(
+        [
+            sys.executable,
+            str(validator),
+            str(model_path),
+            "--min-joints", "120",
+            "--min-animations", "2",
+            "--min-triangles", "50000",
+            "--require-textures",
+            "--require-morphs",
+            "--min-facial-shapes", "34",
+            "--require-visemes",
+        ],
+        check=True,
+        cwd=ROOT,
+    )
+
     print(f"APPROVED_JARVIS_ANDROID_MODEL: {EXPECTED_PATH}")
     print(f"Version: {active['version']}")
     print(f"SHA-256: {digest}")
+    print("Visual review: approved")
+    print("Structural validation: passed")
     print("APK export gate: PASS")
     return 0
 
