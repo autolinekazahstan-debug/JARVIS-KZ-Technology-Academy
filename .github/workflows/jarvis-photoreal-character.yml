@@ -176,6 +176,10 @@ jobs:
           test -s build/previews/armor-master/jarvis-three-quarter.png
           test -s build/previews/armor-android/jarvis-front.png
           test -s build/previews/armor-android/jarvis-three-quarter.png
+          test -s build/previews/master/jarvis-face-closeup.png
+          test -s build/previews/android/jarvis-face-closeup.png
+          test -s build/previews/armor-master/jarvis-face-closeup.png
+          test -s build/previews/armor-android/jarvis-face-closeup.png
 
       - name: Record build evidence
         if: always()
