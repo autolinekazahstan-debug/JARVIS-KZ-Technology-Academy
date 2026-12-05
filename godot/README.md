@@ -23,3 +23,6 @@
 GitHub Actions workflow: `.github/workflows/godot-validation.yml`. Он проверяет импорт, скрипты, основную сцену и smoke test. При push с маркером `[build-apk]` workflow также устанавливает Android SDK/NDK, экспортирует ARM64 debug APK и публикует артефакт.
 
 Headless CI не заменяет визуальный тест на реальном Android-устройстве.
+
+
+Сборка текущей phone-first версии: workflow запускается коммитом с маркером `[build-apk]`.
