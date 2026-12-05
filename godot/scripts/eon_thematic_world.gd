@@ -250,6 +250,17 @@ func _add_cockpit_touchpoint(action_id: String, label_text: String, position: Ve
 	label.no_depth_test = true
 	label.modulate = Color("#f3fcff")
 	marker.add_child(label)
+	var halo := MeshInstance3D.new()
+	halo.name = "TouchHalo"
+	var halo_mesh := TorusMesh.new()
+	halo_mesh.inner_radius = 0.105
+	halo_mesh.outer_radius = 0.12
+	halo_mesh.rings = 20
+	halo_mesh.ring_segments = 8
+	halo.mesh = halo_mesh
+	halo.material_override = material
+	halo.rotation_degrees.x = 90.0
+	marker.add_child(halo)
 	var area := Area3D.new()
 	area.name = "TouchArea"
 	area.input_ray_pickable = true
@@ -262,6 +273,15 @@ func _add_cockpit_touchpoint(action_id: String, label_text: String, position: Ve
 	area.add_child(collision)
 	area.input_event.connect(_on_cockpit_touch_input.bind(action_id))
 	marker.add_child(area)
+
+
+func highlight_cockpit_control(action_id: String) -> void:
+	var marker := get_node_or_null("CockpitTouch_" + action_id.capitalize()) as Node3D
+	if marker == null:
+		return
+	var pulse := create_tween()
+	pulse.tween_property(marker, "scale", Vector3.ONE * 1.28, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	pulse.tween_property(marker, "scale", Vector3.ONE, 0.24).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 func _on_cockpit_touch_input(_camera: Node, event: InputEvent, _position: Vector3, _normal: Vector3, _shape_index: int, action_id: String) -> void:
 	if event is InputEventScreenTouch and event.pressed:
