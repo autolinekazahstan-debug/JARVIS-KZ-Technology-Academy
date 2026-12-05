@@ -20,22 +20,23 @@ This folder contains the first source scaffold for JARVIS KZ Technology Academy.
 - Direction detail screen.
 - Four-step introductory AI lesson.
 - Local completion and sound-preference storage via `user://progress.cfg`.
-- Full-screen Godot 3D stage with cinematic lighting, emissive holographic rings and glow; the approved character GLB is loaded when present. If it is absent, the stage does not fabricate a character.
+- Full-screen Godot 3D stage with cinematic lighting, emissive holographic rings and glow. The runtime loads only `res://assets/jarvis/JARVIS_KZ_ANDROID.glb`; if the approved model is absent, it does not fabricate a character.
 - The Jarvis pointing gesture is an animation integration target: the UI is laid out for a side-directed presentation, but the runtime now looks for the `JARVIS_Point` clip and returns to idle when it finishes. The clip itself must be authored and visually validated on the approved Jarvis rig before the pointing gesture can be claimed as complete.
 
 ## Automated validation
-A GitHub Actions workflow is defined at `.github/workflows/godot-validation.yml`. It downloads the official Godot 4.7.2-stable Linux editor, verifies the release asset SHA-256, imports/parses the project headlessly, and starts the main scene headlessly. A defined workflow is not proof of a successful run; check the PR's Checks tab and `docs/TECHNICAL_SPIKE.md` for verified run status.
+A GitHub Actions workflow is defined at `.github/workflows/godot-validation.yml`. It downloads the official Godot 4.7.2-stable Linux editor, verifies the release asset SHA-256, imports/parses the project headlessly, starts the main scene headlessly, and runs navigation/progress smoke tests. APK export is fail-closed: it requires a manifest-approved Android model, a matching SHA-256, and a push commit explicitly marked `[approved-model-apk]`. Manual workflow dispatch runs validation only.
 
 ## Engine integration status
 - Godot 4.7.2-stable has already been exported into a debug APK by GitHub Actions run #42; the verified artifact details are recorded in `docs/TECHNICAL_SPIKE.md`.
-- The engine is integrated, but the final photorealistic Jarvis character is not yet accepted or integrated into the distributable APK.
+- The engine is integrated, but the generated Ara3D candidate failed visual review and is not accepted or integrated into the distributable APK.
+- The previous automatic blockout-model APK path has been removed. A placeholder/blockout model can no longer be silently packaged as the approved Jarvis character.
 - Keep the approved character identity, face shapes, visemes and animation contract independent from the academy UI.
 
 ## Important limitations
 - The character placeholder is not a 3D model.
 - No voice engine, audio playback, speech recognition, or lip-sync is connected yet.
 - The sound setting currently stores a preference only; it does not play audio.
-- Android export templates, Android SDK setup, APK export, and device testing have not yet been completed.
+- A production Android export is deliberately blocked until the approved high-detail Android GLB is committed, registered in `characters/jarvis-core/asset_manifest.json`, and its SHA-256 is verified.
 - This scaffold has not been parsed or run by the Godot editor in the current environment because the Godot executable is unavailable here.
 
 Do not describe this scaffold as a finished app or a tested APK.
