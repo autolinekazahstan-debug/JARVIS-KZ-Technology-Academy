@@ -92,7 +92,19 @@ part("Abdominal lower segment",(0,-0.16,1.16),(0.32,0.07,0.08),GRAPHITE,"pelvis"
 part("Neck guard",(0,-0.09,1.86),(0.25,0.10,0.10),GRAPHITE,"neck")
 part("Pelvis armor",(0,0,1.05),(0.48,0.30,0.25),GRAPHITE,"pelvis")
 part("Neck",(0,0,1.85),(0.16,0.16,0.18),SILVER,"neck","cylinder")
-part("Human face",(0,-0.015,2.04),(0.30,0.24,0.34),SKIN,"head","sphere")
+face=part("Human face",(0,-0.015,2.04),(0.30,0.24,0.34),SKIN,"head","sphere")
+# Exportable facial morph targets: subtle smile and jaw movement.
+face_basis=face.shape_key_add(name="Basis")
+face_smile=face.shape_key_add(name="FaceSmile")
+face_jaw=face.shape_key_add(name="FaceJawOpen")
+for index, vertex in enumerate(face_basis.data):
+    x,y,z=vertex.co
+    if z < -0.015 and abs(x) > 0.025:
+        weight=min(1.0,abs(x)/0.10)
+        face_smile.data[index].co.z += 0.012*weight
+    if z < -0.02:
+        weight=min(1.0,(-z-0.02)/0.10)
+        face_jaw.data[index].co.z -= 0.018*weight
 part("Jaw and chin",(0,-0.045,1.965),(0.20,0.15,0.105),SKIN,"head","sphere")
 part("Hair crown",(0,0.015,2.205),(0.31,0.255,0.145),HAIR,"head","sphere")
 part("Hair front lock",(0.015,-0.108,2.16),(0.105,0.035,0.035),HAIR,"head","sphere")
@@ -107,7 +119,16 @@ for side,sign in (("L",1),("R",-1)):
     part("Hair temple "+side,(0.137*sign,-0.018,2.145),(0.045,0.19,0.13),HAIR,"head","sphere")
 part("Nose bridge",(0,-0.139,2.035),(0.045,0.045,0.075),SKIN,"head","sphere")
 part("Nose tip",(0,-0.159,2.012),(0.052,0.038,0.035),SKIN,"head","sphere")
-part("Mouth",(0,-0.153,1.985),(0.085,0.014,0.012),GRAPHITE,"head")
+mouth=part("Mouth",(0,-0.153,1.985),(0.085,0.014,0.012),GRAPHITE,"head")
+mouth_basis=mouth.shape_key_add(name="Basis")
+mouth_open=mouth.shape_key_add(name="MouthOpen")
+mouth_smile=mouth.shape_key_add(name="MouthSmile")
+for index, vertex in enumerate(mouth_basis.data):
+    x,y,z=vertex.co
+    if z < 0:
+        mouth_open.data[index].co.z -= 0.025
+    if abs(x) > 0.02:
+        mouth_smile.data[index].co.z += 0.010
 part("Smile left corner",(-0.047,-0.151,1.99),(0.018,0.012,0.014),SKIN,"head","sphere")
 part("Smile right corner",(0.047,-0.151,1.99),(0.018,0.012,0.014),SKIN,"head","sphere")
 for side,sign in (("L",1),("R",-1)):
