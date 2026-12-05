@@ -110,3 +110,14 @@
 - Ручной dispatch через GitHub Actions UI не выполнен: GitHub потребовал вход, но форма авторизации истекла. CI run не создан.
 - Пока нет лога Godot import/runtime, успешность импорта GLB и воспроизведения анимаций не подтверждена.
 - Для продолжения требуется авторизованный запуск workflow в GitHub Actions на ветке `feat/jarvis-3d-blockout-pipeline`; критерий успеха — явный `JARVIS_GODOT_SMOKE_TEST_PASSED`.
+
+
+## Результат Godot smoke-test — 2026-12-05
+
+- Run #40: https://github.com/autolinekazahstan-debug/JARVIS-KZ-Technology-Academy/actions/runs/47521739984 — success.
+- Godot 4.7.2 импортировал GLB; runtime smoke-test завершился маркером `JARVIS_GODOT_SMOKE_TEST_PASSED`.
+- Подтверждено: 1 Skeleton3D, 18 bones, 43 MeshInstance3D, 1 AnimationPlayer, actions `JARVIS_Greeting` и `JARVIS_Idle`.
+- Blender validation тоже прошла: `JARVIS_BLOCKOUT_VALIDATION_PASSED`.
+- Artifact ID `15933741886`; ZIP SHA-256 `5c70a21b051b4c87510c56d00d94ee1a02b6d6a84586604e6f5c0dd56cc26daf`; срок хранения до 2027-01-04 12:50:30 UTC. Архив скачан и hash сверён с GitHub digest.
+- Доказан только структурный импорт и запуск анимаций в Godot. Визуальная приёмка против концепта, production skinning, мимика, Android performance и APK всё ещё не подтверждены.
+- Следующий этап: визуальная приёмка, затем улучшение модели и отдельная проверка материалов/деформаций без изменения канона.
