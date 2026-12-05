@@ -997,6 +997,7 @@ func _on_cockpit_action_requested(action_id: String) -> void:
 		"media": 6
 	}
 	if lesson_by_action.has(action_id):
+		active_world.call("highlight_cockpit_control", action_id)
 		_show_lesson(int(lesson_by_action[action_id]))
 
 func _show_topic_or_lesson(title: String) -> void:
