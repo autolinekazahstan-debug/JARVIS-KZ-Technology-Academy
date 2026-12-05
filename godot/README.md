@@ -15,12 +15,13 @@ This folder contains the first source scaffold for JARVIS KZ Technology Academy.
 
 ## Current implementation
 - Portrait-oriented 720 × 1280 prototype configuration.
-- Welcome and home screens.
-- Five learning-direction cards.
+- Immersive, full-screen 3D welcome and academy hub. The 3D stage fills the portrait viewport; dialogue and controls are layered as a compact HUD instead of a small character window above a long scrolling page.
+- Five selectable glass-style direction panels, arranged as a holographic overlay with cyan/gold visual accents and subtle depth/rotation.
 - Direction detail screen.
 - Four-step introductory AI lesson.
 - Local completion and sound-preference storage via `user://progress.cfg`.
-- Text placeholder reserved for the approved Jarvis hybrid character.
+- Full-screen Godot 3D stage with cinematic lighting, emissive holographic rings and glow; the approved character GLB is loaded when present. If it is absent, the stage does not fabricate a character.
+- The Jarvis pointing gesture is an animation integration target: the UI is laid out for a side-directed presentation, but a real hand/arm pointing motion must come from an authored and validated character animation clip.
 
 ## Automated validation
 A GitHub Actions workflow is defined at `.github/workflows/godot-validation.yml`. It downloads the official Godot 4.7.2-stable Linux editor, verifies the release asset SHA-256, imports/parses the project headlessly, and starts the main scene headlessly. A defined workflow is not proof of a successful run; check the PR's Checks tab and `docs/TECHNICAL_SPIKE.md` for verified run status.
