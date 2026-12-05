@@ -717,7 +717,7 @@ func _enter_thematic_world(index: int) -> void:
 	world_viewport.add_child(active_world)
 	var portal: Node3D = portal_controller.call("create_portal", world_viewport, Vector3(0.0, 0.0, -2.35))
 	_play_cinematic_sfx("whoosh_player")
-	await portal_controller.call("transition_to_world", camera, character, portal, active_world, Vector3(0.0, 0.0, 0.0))
+	await portal_controller.call("transition_to_world", camera, character, portal, active_world, Vector3(0.0, 0.0, 0.0), opening_darkness)
 	current_screen = "world"
 	controls.get_child(0).text = "В академию"
 	lesson_controls.visible = false
@@ -915,7 +915,7 @@ func _return_to_academy() -> void:
 			orb.queue_free()
 	world_holograms.clear()
 	_play_cinematic_sfx("whoosh_player")
-	await portal_controller.call("return_to_academy", camera, character, active_world, Vector3.ZERO)
+	await portal_controller.call("return_to_academy", camera, character, active_world, Vector3.ZERO, opening_darkness)
 	active_world = null
 	current_screen = "universe"
 	controls.get_child(0).text = "К темам"
