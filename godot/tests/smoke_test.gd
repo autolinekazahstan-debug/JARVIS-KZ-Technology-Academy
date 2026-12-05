@@ -57,7 +57,10 @@ func _run_smoke_test() -> void:
 		assert(app.has_node(sound_name), "Dedicated portal transition sound is missing: " + sound_name)
 		var sound_player := app.get_node(sound_name) as AudioStreamPlayer
 		assert(sound_player.stream is AudioStreamWAV, "Portal transition sound must be bundled as offline WAV data")
-		assert((sound_player.stream as AudioStreamWAV).data.size() > 12000, "Portal transition sound must contain generated PCM audio")
+		var sound_stream := sound_player.stream as AudioStreamWAV
+		assert(sound_stream.data.size() > 12000, "Portal transition sound must contain generated PCM audio")
+		assert(sound_stream.stereo, "Portal transition sound must preserve stereo movement")
+		assert(sound_stream.mix_rate == 24000, "Portal transition audio must use the optimized 24 kHz mix rate")
 
 	var character: Node3D = app.get("character")
 	assert(character.position.z > 3.0, "EON must begin in the depth of the scene")
