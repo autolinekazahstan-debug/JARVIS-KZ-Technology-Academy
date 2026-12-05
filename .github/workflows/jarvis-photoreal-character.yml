@@ -11,6 +11,8 @@ on:
       - "tools/ara3d/validate_profile.py"
       - "tools/ara3d/render_character_preview.py"
       - "tools/ara3d/build_jarvis_armor.py"
+      - "characters/jarvis-core/**"
+      - "tools/character_core/**"
       - ".github/workflows/jarvis-photoreal-character.yml"
 
 permissions:
@@ -64,6 +66,12 @@ jobs:
           mkdir -p "$RUNNER_TEMP/blender"
           tar -xJf "$RUNNER_TEMP/$ARCHIVE" -C "$RUNNER_TEMP/blender" --strip-components=1
           echo "BLENDER_BIN=$RUNNER_TEMP/blender/blender" >> "$GITHUB_ENV"
+
+      - name: Validate canonical JARVIS character core
+        shell: bash
+        run: |
+          set -euo pipefail
+          python tools/character_core/validate_core.py
 
       - name: Validate profile against the pinned Ara3D CLI schema
         shell: bash
