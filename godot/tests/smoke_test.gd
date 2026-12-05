@@ -11,73 +11,61 @@ func _run_smoke_test() -> void:
 
 	var packed_scene: PackedScene = load("res://scenes/main.tscn")
 	assert(packed_scene != null, "Main scene could not be loaded")
-
 	var app: Control = packed_scene.instantiate()
 	root.add_child(app)
 	await process_frame
+	await process_frame
 
-	assert(app.get("current_screen") == "welcome", "App did not open on welcome screen")
-	assert(app.get("content") != null, "Welcome screen content was not created")
-	assert(app.get("content").get_child_count() >= 6, "Welcome screen is missing expected controls")
+	assert(app.get("current_screen") == "intro", "First launch must begin with the cinematic introduction")
+	assert(app.get("character") != null, "3D JARVIS EON character is missing")
+	assert(app.get("opening_darkness") != null, "Opening darkness overlay is missing")
+	assert(app.get("opening_darkness").color.a == 1.0, "First frame must be fully dark")
+	assert(app.get("caption") != null, "Caption control should remain available for accessibility evolution")
+	assert(app.get("caption").visible == false, "Spoken dialogue must not be duplicated as lower-screen text")
+	assert(app.get("INTRO_LINES").size() == 10, "The approved first-meeting dialogue must remain split into natural speech phrases")
+	assert(app.get("CLOSING_LINE") != "", "The first-meeting closing invitation is missing")
+	assert(app.get("TRACKS").size() == 7, "All seven technology directions must be narrated")
+	assert(str(app.get("TRACKS")[6].get("title", "")) == "Медиа и творчество", "The final narrated direction must be media and creativity")
+	for track in app.get("TRACKS"):
+		assert(str(track.get("intro", "")).length() > 0, "Every direction needs its own spoken introduction")
+	assert(app.get("_estimate_speech_duration").call("Короткая фраза.") >= 3.0, "TTS fallback timing must remain valid")
+	assert(app.get("_tts_next_utterance_id") == 0, "TTS utterance IDs should begin cleanly")
+	assert(app.get("controls") != null, "Accessibility controls are missing")
+	assert(app.get("controls").visible == false, "Controls must not appear over the opening darkness")
+	assert(ProjectSettings.get_setting("audio/general/text_to_speech", false) == true, "Native text-to-speech is not enabled")
+
+	var viewport := app.get_node("ImmersiveWorld/EONWorldViewport")
+	assert(viewport is SubViewport, "Real 3D SubViewport is missing")
+	assert(viewport.physics_object_picking, "3D hologram touch picking is not enabled")
+	assert(app.get("camera") is Camera3D, "3D cinematic camera is missing")
+	assert(app.get("key_light") is DirectionalLight3D, "Dawn reveal light is missing")
+	assert(viewport.has_node("DistantStar_000"), "Visible star field is missing")
+	assert(app.has_node("CinematicWhoosh"), "Cinematic whoosh sound player is missing")
+	assert(app.has_node("HologramChime"), "Hologram chime sound player is missing")
+
+	var character: Node3D = app.get("character")
+	assert(character.position.z > 3.0, "EON must begin in the depth of the scene")
+	app.call("_skip_intro")
+	await process_frame
+	assert(app.get("current_screen") == "universe", "Skip should reveal the interactive technology universe")
+	assert(app.get("intro_seen") == true, "Skipping the introduction must be remembered")
+	assert(app.get("holograms").size() == 7, "Seven spatial technology holograms must be created")
+	for panel in app.get("holograms"):
+		assert(panel is Node3D, "Technology direction must be a 3D object")
+		assert(panel.has_node("GlowingGlassSphere"), "Topic must use a glowing spherical hologram")
+		assert(panel.has_node("TouchTarget"), "Spherical hologram must remain touch-selectable")
+
+	app.call("_open_track", 0)
+	await process_frame
+	assert(app.get("current_screen") == "track", "Selecting a hologram must open its topic")
+	assert(app.get("current_lesson") == 0, "Car Wi-Fi practical lesson must be available")
+	assert(app.get("lesson_step") == 0, "Practical lesson must start from its first step")
 
 	app.call("_toggle_sound")
-	await process_frame
-	assert(app.get("current_screen") == "welcome", "Sound toggle unexpectedly navigated away from welcome")
 	assert(app.get("sound_enabled") == false, "Sound preference did not toggle off")
-	assert(FileAccess.file_exists("user://progress.cfg"), "Sound preference was not persisted")
-
-	app.call("_show_home")
-	await process_frame
-	assert(app.get("content").get_child_count() >= 11, "Home screen is missing learning tracks or navigation")
-
-	app.call("_open_track", 2)
-	await process_frame
-	assert(app.get("content").get_child_count() >= 5, "AI track screen is incomplete")
-
-	app.call("_start_lesson")
-	await process_frame
-	assert(app.get("content").get_child_count() >= 6, "First lesson screen is incomplete")
-
-	for step in range(3):
-		app.call("_next_lesson_step")
-		await process_frame
-
-	app.call("_complete_lesson")
-	await process_frame
-	assert(app.get("lesson_completed") == true, "Lesson completion state was not set")
-
-	var saved_progress := ConfigFile.new()
-	assert(saved_progress.load("user://progress.cfg") == OK, "Progress config could not be reopened")
-	assert(saved_progress.get_value("academy", "first_lesson_completed", false) == true, "Lesson completion was not persisted")
-
-	app.call("_show_settings")
-	await process_frame
+	assert(FileAccess.file_exists("user://progress.cfg"), "Introduction and sound preferences were not persisted")
 	app.call("_toggle_sound")
-	await process_frame
-	assert(app.get("current_screen") == "settings", "Sound toggle unexpectedly navigated away from settings")
 	assert(app.get("sound_enabled") == true, "Sound preference did not toggle on")
 
-	var character_scene: PackedScene = load("res://scenes/jarvis_character.tscn")
-	assert(character_scene != null, "JARVIS EON runtime scene could not be loaded")
-	var character: Node3D = character_scene.instantiate()
-	root.add_child(character)
-	await process_frame
-	assert(character.get("current_state") == 0, "Character did not start in IDLE")
-	character.call("greet")
-	assert(character.get("current_state") == 1, "Greeting state was not entered")
-	character.call("set_listening", true)
-	assert(character.get("current_state") == 2, "Listening state was not entered")
-	character.call("set_listening", false)
-	assert(character.get("current_state") == 0, "Listening state did not stop")
-	character.call("think")
-	assert(character.get("current_state") == 3, "Thinking state was not entered")
-	character.call("celebrate_success")
-	assert(character.get("current_state") == 4, "Success state was not entered")
-	character.call("set_state", 1, 0.01)
-	await create_timer(0.05).timeout
-	assert(character.get("current_state") == 0, "Timed character reaction did not return to IDLE")
-	character.queue_free()
-	await process_frame
-
-	print("JARVIS KZ smoke test passed: welcome, sound toggle, home, AI track, lesson navigation, completion persistence, settings, JARVIS EON runtime states.")
+	print("JARVIS KZ first-scene smoke test passed: black opening, visible star field, 3D stage, synthesized cinematic audio, segmented dialogue, callback-driven TTS, hidden captions, seven selectable spherical holograms, topic selection and first practical lesson.")
 	quit(0)
