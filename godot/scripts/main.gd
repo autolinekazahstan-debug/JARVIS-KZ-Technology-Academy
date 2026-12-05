@@ -1,19 +1,26 @@
 extends Control
 
 const TRACKS := [
-	{"title": "Автомобильные технологии", "description": "Android-магнитолы, настройки и полезные приложения."},
-	{"title": "Умный дом", "description": "Smart TV, проекторы, домашние серверы и Windows."},
-	{"title": "Искусственный интеллект", "description": "ChatGPT, голосовые помощники и ИИ-агенты."},
-	{"title": "Создание приложений", "description": "Первые APK, сайты и цифровые проекты."},
-	{"title": "Медиа и творчество", "description": "Видео, фотографии, дизайн и социальные сети."}
+	{"title": "Автомобильные технологии", "description": "Android-магнитолы, настройки и полезные приложения.", "symbol": "01"},
+	{"title": "Умный дом", "description": "Телевизоры, проекторы и домашние серверы.", "symbol": "02"},
+	{"title": "Искусственный интеллект", "description": "ChatGPT, голосовые помощники и ИИ-агенты.", "symbol": "03"},
+	{"title": "Создание приложений", "description": "Первые APK, сайты и цифровые проекты.", "symbol": "04"},
+	{"title": "Медиа и творчество", "description": "Видео, фотографии, дизайн и цифровое творчество.", "symbol": "05"}
 ]
 
 const LESSON_STEPS := [
-	{"title": "Шаг 1. Объясни задачу", "body": "Хороший запрос начинается с понятной цели. Напиши, что именно ты хочешь получить от ИИ."},
-	{"title": "Шаг 2. Добавь контекст", "body": "Расскажи, для кого нужен результат, на каком устройстве ты работаешь и какие есть ограничения."},
-	{"title": "Шаг 3. Укажи формат", "body": "Попроси ответить списком, пошаговой инструкцией или коротким объяснением."},
-	{"title": "Шаг 4. Уточняй", "body": "Если ответ непонятен, попроси объяснить проще или привести пример. Проверяй важные факты."}
+	{"title": "Сформулируй задачу", "body": "Начни с понятной цели. Напиши, что именно ты хочешь получить от искусственного интеллекта."},
+	{"title": "Добавь контекст", "body": "Расскажи, для кого нужен результат, на каком устройстве работаешь и какие есть ограничения."},
+	{"title": "Выбери формат", "body": "Попроси ответить списком, пошаговой инструкцией или коротким объяснением с примерами."},
+	{"title": "Уточняй результат", "body": "Если ответ непонятен, попроси объяснить проще. Важные факты всегда проверяй."}
 ]
+
+const BG := Color("#071321")
+const PANEL := Color("#10243A")
+const PANEL_LIGHT := Color("#17334D")
+const CYAN := Color("#42D9F5")
+const TEXT_MAIN := Color("#F3F8FC")
+const TEXT_MUTED := Color("#B8C9D8")
 
 var current_track := 2
 var lesson_step := 0
@@ -22,10 +29,22 @@ var lesson_completed := false
 var current_screen := "welcome"
 var progress := ConfigFile.new()
 var content: VBoxContainer
+var jarvis_stage: Node3D
+var jarvis_root: Node3D
+var jarvis_animation_player: AnimationPlayer
+var jarvis_idle_time := 0.0
+var ui_width := 720.0
 
 func _ready() -> void:
 	_load_progress()
 	_show_welcome()
+
+func _process(delta: float) -> void:
+	if is_instance_valid(jarvis_stage):
+		jarvis_idle_time += delta
+		jarvis_stage.rotation.y = sin(jarvis_idle_time * 0.32) * 0.055
+	if is_instance_valid(jarvis_root):
+		jarvis_root.position.y = sin(jarvis_idle_time * 1.25) * 0.025
 
 func _load_progress() -> void:
 	var load_error := progress.load("user://progress.cfg")
@@ -44,126 +63,292 @@ func _save_progress() -> Error:
 	return save_error
 
 func _clear_screen() -> void:
+	jarvis_stage = null
+	jarvis_root = null
+	jarvis_animation_player = null
 	for child in get_children():
 		child.queue_free()
+
+	var viewport_size := get_viewport_rect().size
+	ui_width = maxf(320.0, viewport_size.x)
+	var background := ColorRect.new()
+	background.color = BG
+	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(background)
+
 	var scroll := ScrollContainer.new()
 	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(scroll)
+
 	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 28)
-	margin.add_theme_constant_override("margin_right", 28)
-	margin.add_theme_constant_override("margin_top", 36)
-	margin.add_theme_constant_override("margin_bottom", 36)
+	var side_margin := int(clampf(ui_width * 0.055, 18.0, 38.0))
+	margin.add_theme_constant_override("margin_left", side_margin)
+	margin.add_theme_constant_override("margin_right", side_margin)
+	margin.add_theme_constant_override("margin_top", 24)
+	margin.add_theme_constant_override("margin_bottom", 34)
+	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(margin)
+
 	content = VBoxContainer.new()
 	content.add_theme_constant_override("separation", 18)
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	margin.add_child(content)
 
+func _eyebrow(text: String) -> void:
+	var label := Label.new()
+	label.text = text.to_upper()
+	label.add_theme_color_override("font_color", CYAN)
+	label.add_theme_font_size_override("font_size", int(clampf(ui_width * 0.027, 15.0, 19.0)))
+	content.add_child(label)
+
 func _title(text: String) -> void:
 	var label := Label.new()
 	label.text = text
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.add_theme_font_size_override("font_size", 34)
+	label.add_theme_color_override("font_color", TEXT_MAIN)
+	label.add_theme_font_size_override("font_size", int(clampf(ui_width * 0.058, 30.0, 43.0)))
+	label.add_theme_constant_override("line_spacing", 5)
 	content.add_child(label)
 
 func _body(text: String) -> void:
 	var label := Label.new()
 	label.text = text
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.add_theme_font_size_override("font_size", 22)
+	label.add_theme_color_override("font_color", TEXT_MUTED)
+	label.add_theme_font_size_override("font_size", int(clampf(ui_width * 0.034, 19.0, 25.0)))
+	label.add_theme_constant_override("line_spacing", 7)
 	content.add_child(label)
 
-func _button(text: String, action: Callable) -> void:
+func _button_style(color: Color, border_color: Color = Color.TRANSPARENT) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = color
+	style.border_color = border_color
+	style.set_border_width_all(1 if border_color.a > 0.0 else 0)
+	style.set_corner_radius_all(18)
+	style.content_margin_left = 20
+	style.content_margin_right = 20
+	style.content_margin_top = 15
+	style.content_margin_bottom = 15
+	return style
+
+func _button(text: String, action: Callable, secondary := false) -> void:
 	var button := Button.new()
 	button.text = text
-	button.custom_minimum_size = Vector2(0, 68)
+	button.custom_minimum_size = Vector2(0, maxf(68.0, ui_width * 0.105))
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.add_theme_font_size_override("font_size", 22)
+	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	button.add_theme_font_size_override("font_size", int(clampf(ui_width * 0.034, 19.0, 24.0)))
+	button.add_theme_color_override("font_color", TEXT_MAIN)
+	button.add_theme_color_override("font_hover_color", TEXT_MAIN)
+	button.add_theme_stylebox_override("normal", _button_style(PANEL_LIGHT if secondary else Color("#087D9B"), Color("#28506B") if secondary else CYAN))
+	button.add_theme_stylebox_override("hover", _button_style(Color("#20506A") if secondary else Color("#1099B8"), CYAN))
+	button.add_theme_stylebox_override("pressed", _button_style(Color("#0B4058")))
 	button.pressed.connect(action)
 	content.add_child(button)
 
-func _jarvis_placeholder() -> void:
+func _card_label(text: String) -> void:
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(0, 230)
-	content.add_child(panel)
+	panel.add_theme_stylebox_override("panel", _button_style(PANEL, Color("#25445D")))
 	var label := Label.new()
-	label.text = "JARVIS KZ\nГибридный образ: человеческое лицо + роботизированный костюм\n3D-модель будет подключена после подготовки и проверки ассета."
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.text = text
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.add_theme_font_size_override("font_size", 20)
+	label.add_theme_color_override("font_color", TEXT_MUTED)
+	label.add_theme_font_size_override("font_size", int(clampf(ui_width * 0.032, 18.0, 23.0)))
+	label.add_theme_constant_override("line_spacing", 6)
 	panel.add_child(label)
+	content.add_child(panel)
+
+func _find_animation_player(node: Node) -> AnimationPlayer:
+	if node is AnimationPlayer:
+		return node as AnimationPlayer
+	for child in node.get_children():
+		var found := _find_animation_player(child)
+		if found != null:
+			return found
+	return null
+
+func _play_jarvis_animation(greeting: bool) -> void:
+	if not is_instance_valid(jarvis_animation_player):
+		return
+	var greeting_name := StringName("JARVIS_Greeting")
+	var idle_name := StringName("JARVIS_Idle")
+	if greeting and jarvis_animation_player.has_animation(greeting_name):
+		jarvis_animation_player.play(greeting_name)
+	elif jarvis_animation_player.has_animation(idle_name):
+		jarvis_animation_player.play(idle_name)
+
+func _on_jarvis_animation_finished(animation_name: StringName) -> void:
+	if animation_name == StringName("JARVIS_Greeting"):
+		_play_jarvis_animation(false)
+
+func _jarvis_placeholder(greeting := false) -> void:
+	var panel := PanelContainer.new()
+	var stage_height := int(clampf(get_viewport_rect().size.y * 0.37, 290.0, 500.0))
+	panel.custom_minimum_size = Vector2(0, stage_height)
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	panel.add_theme_stylebox_override("panel", _button_style(Color("#0B1D30"), Color("#23506B")))
+	content.add_child(panel)
+
+	if not ResourceLoader.exists("res://assets/jarvis_blockout.glb"):
+		var fallback := Label.new()
+		fallback.text = "JARVIS KZ\n3D-персонаж будет доступен после импорта модели."
+		fallback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		fallback.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		fallback.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		fallback.add_theme_color_override("font_color", TEXT_MUTED)
+		fallback.add_theme_font_size_override("font_size", 20)
+		panel.add_child(fallback)
+		return
+
+	var viewport_container := SubViewportContainer.new()
+	viewport_container.custom_minimum_size = Vector2(0, stage_height)
+	viewport_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	viewport_container.stretch = true
+	panel.add_child(viewport_container)
+
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(900, 900)
+	viewport.own_world_3d = true
+	viewport.transparent_bg = true
+	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	viewport_container.add_child(viewport)
+
+	jarvis_stage = Node3D.new()
+	jarvis_stage.name = "JarvisStage"
+	viewport.add_child(jarvis_stage)
+
+	var camera := Camera3D.new()
+	camera.position = Vector3(0.0, 1.15, 4.15)
+	jarvis_stage.add_child(camera)
+	camera.look_at(Vector3(0.0, 1.12, 0.0), Vector3.UP)
+	camera.current = true
+	camera.fov = 34.0
+
+	var key_light := DirectionalLight3D.new()
+	key_light.rotation_degrees = Vector3(-32.0, -25.0, 0.0)
+	key_light.light_energy = 1.5
+	jarvis_stage.add_child(key_light)
+
+	var fill_light := OmniLight3D.new()
+	fill_light.position = Vector3(-2.0, 1.8, 2.0)
+	fill_light.light_energy = 0.8
+	fill_light.omni_range = 7.0
+	jarvis_stage.add_child(fill_light)
+
+	var rim_light := OmniLight3D.new()
+	rim_light.position = Vector3(1.8, 2.1, -1.5)
+	rim_light.light_color = CYAN
+	rim_light.light_energy = 1.1
+	rim_light.omni_range = 6.0
+	jarvis_stage.add_child(rim_light)
+
+	var environment := WorldEnvironment.new()
+	var world_environment := Environment.new()
+	world_environment.background_mode = Environment.BG_COLOR
+	world_environment.background_color = Color("#0B1D30")
+	world_environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	world_environment.ambient_light_color = Color("#9BBAD0")
+	world_environment.ambient_light_energy = 0.8
+	environment.environment = world_environment
+	jarvis_stage.add_child(environment)
+
+	var jarvis_scene := load("res://assets/jarvis_blockout.glb") as PackedScene
+	if jarvis_scene == null:
+		push_error("Не удалось загрузить GLB-модель Джарвиса.")
+		return
+	jarvis_root = jarvis_scene.instantiate() as Node3D
+	jarvis_root.name = "Jarvis3D"
+	jarvis_stage.add_child(jarvis_root)
+	jarvis_animation_player = _find_animation_player(jarvis_root)
+	if jarvis_animation_player != null:
+		jarvis_animation_player.animation_finished.connect(_on_jarvis_animation_finished)
+	_play_jarvis_animation(greeting)
 
 func _show_welcome() -> void:
 	current_screen = "welcome"
 	_clear_screen()
-	_jarvis_placeholder()
-	_title("JARVIS KZ Technology Academy")
-	_body("Привет! Я Джарвис, твой помощник. Здесь мы будем разбираться в современных технологиях простыми шагами. Начнём с того, что интересно именно тебе.")
-	_button("Начать", _show_home)
-	_button("Пропустить приветствие", _show_home)
-	_button("Звук: " + ("включён" if sound_enabled else "выключен"), _toggle_sound)
+	_eyebrow("ТВОЯ ТЕХНОЛОГИЧЕСКАЯ АКАДЕМИЯ")
+	_jarvis_placeholder(true)
+	_title("Привет! Я Джарвис.")
+	_body("Помогу освоить технологии с нуля. Объясняю простым языком, показываю на примерах и сопровождаю на каждом шаге.")
+	_button("Начать обучение", _show_home)
+	_button("Пропустить приветствие", _show_home, true)
+	_button("Звук: " + ("включён" if sound_enabled else "выключен"), _toggle_sound, true)
 
 func _show_home() -> void:
+	current_screen = "home"
 	_clear_screen()
-	_title("Добро пожаловать в JARVIS KZ")
-	_body("Осваивай технологии шаг за шагом. Чему хочешь научиться?")
-	_jarvis_placeholder()
+	_eyebrow("JARVIS KZ • ТЕХНОЛОГИЧЕСКАЯ АКАДЕМИЯ")
+	_title("Выбирай, чему научиться")
+	_body("Пять направлений. Понятные уроки. Практика в своём темпе.")
+	_jarvis_placeholder(false)
 	for i in range(TRACKS.size()):
 		var index := i
-		_button(str(TRACKS[i].title), func(): _open_track(index))
+		_button(str(TRACKS[i].symbol) + "   " + str(TRACKS[i].title), func(): _open_track(index), true)
 	_button("Я новичок — помоги выбрать", func(): _open_track(2))
-	_button("Мой прогресс", _show_progress)
-	_button("Настройки", _show_settings)
+	_button("Мой прогресс", _show_progress, true)
+	_button("Настройки", _show_settings, true)
 
 func _open_track(index: int) -> void:
 	current_track = index
 	_show_track()
 
 func _show_track() -> void:
+	current_screen = "track"
 	_clear_screen()
+	_eyebrow("НАПРАВЛЕНИЕ " + str(current_track + 1).pad_zeros(2))
 	_title(str(TRACKS[current_track].title))
 	_body(str(TRACKS[current_track].description))
 	if current_track == 2:
-		_body("Доступный урок: Как правильно задавать вопросы ИИ на телефоне.")
+		_card_label("Первый урок · Как правильно задавать вопросы искусственному интеллекту")
 		_button("Начать первый урок", _start_lesson)
 	else:
-		_body("Материалы готовятся. Этот раздел появится в следующем обновлении.")
-	_button("Назад на главную", _show_home)
+		_card_label("Учебная программа этого направления готовится. Раздел появится в следующем обновлении.")
+	_button("Назад на главную", _show_home, true)
 
 func _start_lesson() -> void:
 	lesson_step = 0
 	_show_lesson()
 
 func _show_lesson() -> void:
+	current_screen = "lesson"
 	_clear_screen()
-	_title("Урок: Как правильно задавать вопросы ИИ")
+	_eyebrow("ПРАКТИЧЕСКИЙ УРОК")
+	_title("Как общаться с ИИ")
 	_body("Шаг %d из %d" % [lesson_step + 1, LESSON_STEPS.size()])
+	var progress_bar := ProgressBar.new()
+	progress_bar.max_value = LESSON_STEPS.size()
+	progress_bar.value = lesson_step + 1
+	progress_bar.show_percentage = false
+	progress_bar.custom_minimum_size.y = 12
+	content.add_child(progress_bar)
 	_title(str(LESSON_STEPS[lesson_step].title))
-	_body(str(LESSON_STEPS[lesson_step].body))
+	_card_label(str(LESSON_STEPS[lesson_step].body))
 	if lesson_step > 0:
-		_button("Назад", _previous_lesson_step)
+		_button("Назад", _previous_lesson_step, true)
 	if lesson_step < LESSON_STEPS.size() - 1:
-		_button("Далее", _next_lesson_step)
+		_button("Следующий шаг", _next_lesson_step)
 	else:
-		_body("Практика: попроси ИИ составить простой план обучения новой технологии на 7 дней. Укажи свою цель и попроси объяснять каждый шаг простыми словами.")
+		_card_label("Практика: попроси ИИ составить план обучения новой технологии на 7 дней. Укажи свою цель и попроси объяснять каждый шаг простыми словами.")
 		_button("Завершить урок", _complete_lesson)
-	_button("На главную", _show_home)
+	_button("На главную", _show_home, true)
 
 func _next_lesson_step() -> void:
 	lesson_step += 1
 	_show_lesson()
 
 func _previous_lesson_step() -> void:
-	lesson_step = max(0, lesson_step - 1)
+	lesson_step = maxi(0, lesson_step - 1)
 	_show_lesson()
 
 func _complete_lesson() -> void:
 	lesson_completed = true
 	var save_error := _save_progress()
 	_clear_screen()
-	_title("Урок завершён!")
+	_eyebrow("ОБУЧЕНИЕ")
+	_title("Первый урок пройден!")
 	if save_error == OK:
 		_body("Отличная работа. Прогресс сохранён на этом устройстве.")
 	else:
@@ -171,19 +356,22 @@ func _complete_lesson() -> void:
 	_button("Вернуться на главную", _show_home)
 
 func _show_progress() -> void:
+	current_screen = "progress"
 	_clear_screen()
+	_eyebrow("ТВОИ РЕЗУЛЬТАТЫ")
 	_title("Мой прогресс")
-	_body("Первый урок: " + ("Завершён" if lesson_completed else "Пока не завершён"))
+	_card_label("Первый урок: " + ("Завершён ✓" if lesson_completed else "Пока не завершён"))
 	_body("Прогресс хранится локально на этом устройстве.")
-	_button("Назад", _show_home)
+	_button("Назад", _show_home, true)
 
 func _show_settings() -> void:
 	current_screen = "settings"
 	_clear_screen()
+	_eyebrow("ПЕРСОНАЛИЗАЦИЯ")
 	_title("Настройки")
-	_body("Звук: " + ("включён" if sound_enabled else "выключен"))
+	_card_label("Звук: " + ("включён" if sound_enabled else "выключен"))
 	_button("Переключить звук", _toggle_sound)
-	_button("Назад", _show_home)
+	_button("Назад", _show_home, true)
 
 func _toggle_sound() -> void:
 	sound_enabled = not sound_enabled

@@ -15,10 +15,23 @@ func _run_smoke_test() -> void:
 	var app: Control = packed_scene.instantiate()
 	root.add_child(app)
 	await process_frame
+	await process_frame
 
 	assert(app.get("current_screen") == "welcome", "App did not open on welcome screen")
 	assert(app.get("content") != null, "Welcome screen content was not created")
 	assert(app.get("content").get_child_count() >= 6, "Welcome screen is missing expected controls")
+
+	var jarvis_stage = app.get("jarvis_stage")
+	var jarvis_root = app.get("jarvis_root")
+	var animation_player = app.get("jarvis_animation_player")
+	assert(jarvis_stage != null, "3D Jarvis stage was not created")
+	assert(jarvis_root != null, "GLB Jarvis model was not instantiated")
+	assert(animation_player != null, "Jarvis GLB has no AnimationPlayer")
+	assert(animation_player is AnimationPlayer, "Jarvis animation controller has the wrong type")
+	assert(animation_player.get_animation_list().has("JARVIS_Idle"), "Jarvis idle animation is missing")
+	assert(animation_player.get_animation_list().has("JARVIS_Greeting"), "Jarvis greeting animation is missing")
+	assert(animation_player.is_playing(), "Jarvis greeting/idle animation did not start")
+	print("JARVIS_3D_ANIMATION_TEST_PASSED: ", animation_player.current_animation)
 
 	app.call("_toggle_sound")
 	await process_frame
@@ -29,6 +42,8 @@ func _run_smoke_test() -> void:
 	app.call("_show_home")
 	await process_frame
 	assert(app.get("content").get_child_count() >= 11, "Home screen is missing learning tracks or navigation")
+	assert(app.get("jarvis_animation_player") != null, "Jarvis animation controller missing on home screen")
+	assert(app.get("jarvis_animation_player").is_playing(), "Jarvis idle animation is not playing on home screen")
 
 	app.call("_open_track", 2)
 	await process_frame
@@ -57,5 +72,5 @@ func _run_smoke_test() -> void:
 	assert(app.get("current_screen") == "settings", "Sound toggle unexpectedly navigated away from settings")
 	assert(app.get("sound_enabled") == true, "Sound preference did not toggle on")
 
-	print("JARVIS KZ smoke test passed: welcome, sound toggle, home, AI track, lesson navigation, completion persistence, settings.")
+	print("JARVIS KZ smoke test passed: responsive screens, live 3D model animation, welcome, sound toggle, home, AI track, lesson navigation, completion persistence, settings.")
 	quit(0)
