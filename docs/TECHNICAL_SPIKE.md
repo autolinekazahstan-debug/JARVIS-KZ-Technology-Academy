@@ -25,6 +25,12 @@
 - Добавлены Android debug preset (`godot/export_presets.cfg`) и ручной APK export workflow path. Полный export templates архив официального Godot 4.7.2 имеет размер около 1.28 GB, поэтому он скачивается только при `workflow_dispatch`, а не на каждом push/PR.
 - Инструкция: `docs/ANDROID_EXPORT.md`. APK ещё не экспортирован; наличие preset/workflow не считать готовой сборкой.
 
+## Первый Android export: выявленные ошибки и исправления
+- Первая попытка дошла до успешной загрузки и SHA-256 проверки официальных export templates (1.28 GB), а также установки NDK 28.1.13356709 и CMake.
+- Godot отклонил экспорт: min/target SDK были переопределены при выключенном Gradle build; также не был включён обязательный импорт ETC2/ASTC.
+- Исправлено: min/target overrides удалены из Android preset, `rendering/textures/vram_compression/import_etc2_astc=true` добавлено в `godot/project.godot`.
+- Предыдущая попытка не создала APK. Следующий push-trigger с маркером `[build-apk]` повторит экспорт после этих исправлений.
+
 ## Что не подтверждено
 - Локально в текущей рабочей среде Godot executable отсутствует. Обход через GitHub Actions выполнен: editor import/parse и headless запуск главной сцены прошли успешно на официальном Godot 4.7.2.
 - Проект не запускался на Android.
