@@ -70,7 +70,9 @@ def add_plate(name, center, rx, rz, material, hints, body_bvh, body_center, arma
     # A dense elliptical patch is projected onto the nearest body surface.
     # This avoids floating primitive cubes and follows the actual generated anatomy.
     verts, faces = [], []
-    rings, segments = 9, 40
+    # Keep the fitted shells smooth enough for review while avoiding thousands of
+    # expensive BVH nearest-surface queries per panel on hosted CPU runners.
+    rings, segments = 6, 24
     center = Vector(center)
 
     def project(x, z):
@@ -161,12 +163,15 @@ def main():
             evaluated = obj.evaluated_get(depsgraph)
             evaluated_mesh = evaluated.to_mesh()
             try:
-                before = set(body_bm.verts)
+                # BMesh appends the imported vertices. Index the appended range
+                # directly instead of rebuilding/scanning a set of every prior vertex
+                # for each mesh (which becomes quadratic on dense character exports).
+                first_new_vertex = len(body_bm.verts)
                 body_bm.from_mesh(evaluated_mesh)
-                added = [vert for vert in body_bm.verts if vert not in before]
+                body_bm.verts.ensure_lookup_table()
                 matrix = evaluated.matrix_world
-                for vert in added:
-                    vert.co = matrix @ vert.co
+                for index in range(first_new_vertex, len(body_bm.verts)):
+                    body_bm.verts[index].co = matrix @ body_bm.verts[index].co
             finally:
                 evaluated.to_mesh_clear()
         body_bm.verts.ensure_lookup_table()
