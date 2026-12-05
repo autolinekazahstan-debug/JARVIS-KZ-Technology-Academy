@@ -96,6 +96,11 @@ func _run_smoke_test() -> void:
 	for cockpit_node in ["SteeringWheelRim", "InfotainmentScreen", "FrontSeatBack", "AirVentFrame", "GearSelectorKnob"]:
 		assert(app.get("active_world").has_node(cockpit_node), "The automotive world must expose detailed cockpit geometry: " + cockpit_node)
 	assert(app.get("world_holograms").size() == 4, "The automotive world must expose four contextual subtopics")
+	assert(app.get("active_world").has_signal("cockpit_action_requested"), "Automotive world must expose a signal for real touchscreen interactions")
+	for hotspot_name in ["CockpitTouch_Wifi", "CockpitTouch_Bluetooth", "CockpitTouch_Navigation", "CockpitTouch_Settings", "CockpitTouch_Media"]:
+		assert(app.get("active_world").has_node(hotspot_name + "/TouchArea/CollisionShape3D"), "Infotainment touchscreen hotspot is missing: " + hotspot_name)
+		var hotspot_area := app.get("active_world").get_node(hotspot_name + "/TouchArea") as Area3D
+		assert(hotspot_area.input_ray_pickable, "Infotainment hotspot must accept touch ray picking")
 	assert(app.get("world_holograms")[0].has_node("SubtopicCore"), "World subtopics must have luminous energy cores")
 	assert(app.get("world_holograms")[0].has_node("SubtopicOrbit_0") and app.get("world_holograms")[0].has_node("SubtopicOrbit_1"), "World subtopics must use animated energy orbits")
 	app.call("_open_world_subtopic", 0, 0)
@@ -105,6 +110,13 @@ func _run_smoke_test() -> void:
 	assert(app.get("lesson_step") == 0, "Practical lesson must start from its first step")
 	app.call("_close_lesson")
 	assert(app.get("current_screen") == "world", "Closing a lesson must return to its thematic 3D world")
+	var cockpit_action_lessons := {"wifi": 0, "bluetooth": 3, "navigation": 4, "settings": 5, "media": 6}
+	for action_id in cockpit_action_lessons:
+		app.get("active_world").emit_signal("cockpit_action_requested", action_id)
+		assert(app.get("current_screen") == "world_lesson", "Touching an infotainment control must open an in-world practical lesson: " + action_id)
+		assert(app.get("current_lesson") == cockpit_action_lessons[action_id], "Touchscreen action opened the wrong practical lesson: " + action_id)
+		assert(app.get("lesson_step") == 0, "Each touchscreen lesson must start at its first step")
+		app.call("_close_lesson")
 	app.call("_return_to_academy")
 	var return_wait := 0.0
 	while app.get("active_world") != null and return_wait < 6.0:
