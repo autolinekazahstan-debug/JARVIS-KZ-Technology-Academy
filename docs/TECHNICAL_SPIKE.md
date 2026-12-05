@@ -18,10 +18,10 @@
 ## Обход отсутствия локального Godot
 - Добавлен `.github/workflows/godot-validation.yml`: workflow скачивает официальный Godot 4.7.2-stable для Linux, сверяет SHA-256 из метаданных официального GitHub Release и выполняет headless import/parse и краткий запуск главной сцены.
 - Workflow ограничен чтением репозитория (`contents: read`), сторонние сборочные плагины не используются; `actions/checkout` закреплён по полному commit SHA.
-- Проверка GitHub Actions подтвердила 15 запусков на ветке: все 15 завершились успешно. Run #15 (pull_request) на commit `c92acaaac1e0bf6a420ed01a536defccd2a62b80` прошёл все шаги, включая SHA-256 официального Godot 4.7.2, editor import/parse, headless запуск главной сцены и отдельный тест экранов/локального прогресса. Логи теста содержат `JARVIS KZ smoke test passed`. Это не подтверждает Android export или тест на устройстве.
+- Проверка GitHub Actions подтвердила 26 запусков на ветке: все 26 завершились успешно. Run #15 (pull_request) на commit `c92acaaac1e0bf6a420ed01a536defccd2a62b80` прошёл все шаги, включая SHA-256 официального Godot 4.7.2, editor import/parse, headless запуск главной сцены и отдельный тест экранов/локального прогресса. Логи теста содержат `JARVIS KZ smoke test passed`. Это не подтверждает Android export или тест на устройстве.
 
 ## Подготовка Android export
-- На GitHub-hosted runner подтверждены OpenJDK 17, Android SDK Platform 35, Build Tools 35.0.1 и platform-tools; отсутствующий NDK 28.1.13356709 будет установлен официальным sdkmanager в ручном export job.
+- На GitHub-hosted runner подтверждены OpenJDK 17, Android SDK Platform 35, Build Tools 35.0.1 и platform-tools; отсутствующий NDK 28.1.13356709 и CMake будут установлены официальным sdkmanager в ручном export job. Успешный диагностический run #17 это подтвердил.
 - Добавлены Android debug preset (`godot/export_presets.cfg`) и ручной APK export workflow path. Полный export templates архив официального Godot 4.7.2 имеет размер около 1.28 GB, поэтому он скачивается только при `workflow_dispatch`, а не на каждом push/PR.
 - Инструкция: `docs/ANDROID_EXPORT.md`. APK ещё не экспортирован; наличие preset/workflow не считать готовой сборкой.
 
