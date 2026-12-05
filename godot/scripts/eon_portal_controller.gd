@@ -14,7 +14,7 @@ func _set_state(next_state: PortalState) -> void:
 	state = next_state
 	state_changed.emit(PortalState.keys()[state])
 
-func create_portal(parent: Node3D, world_position: Vector3) -> Node3D:
+func create_portal(parent: Node, world_position: Vector3) -> Node3D:
 	if is_instance_valid(active_portal):
 		active_portal.queue_free()
 	var portal := Node3D.new()
@@ -127,7 +127,7 @@ func return_to_academy(camera: Camera3D, character: Node3D, world: Node3D, acade
 	if state != PortalState.IDLE:
 		return
 	_set_state(PortalState.RETURNING)
-	var return_portal := create_portal(get_parent() as Node3D, Vector3(0.0, 0.0, -2.4))
+	var return_portal := create_portal(get_parent(), Vector3(0.0, 0.0, -2.4))
 	var opening := create_tween()
 	opening.tween_property(return_portal, "scale", Vector3.ONE, 0.45)
 	await opening.finished
