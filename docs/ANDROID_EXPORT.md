@@ -72,3 +72,12 @@ Workflow:
 Наличие export preset и workflow не означает, что APK уже собран. **APK собран успешно.** Push-trigger `[build-apk]` запустил run #42: https://github.com/autolinekazahstan-debug/JARVIS-KZ-Technology-Academy/actions/runs/47514153512. Godot 4.7.2 выполнил Android export, подписал и проверил APK. Создан artifact `jarvis-kz-academy-debug-apk`, 28,037,094 байт (ZIP артефакта); внутри APK размером 28,259,004 байт. SHA-256 APK: `c24d604aa002a990d9c87f11ab1a918ce52b54d843d5bd304583e533927a77cb`. Артефакт GitHub хранится до 2026-12-12 11:23 UTC. APK также скачан из artifact и проверен локально как Android package; `unzip -t` не обнаружил повреждений.
 
 **Статус:** debug APK собран, но ещё не установлен и не протестирован на физическом Android-устройстве. В нём пока текстовая заглушка вместо 3D-модели, а аудио/голос не подключены.
+
+
+## Current automotive-stage build attempt — 2026-12-06
+
+- The current automotive implementation is on the draft PR #14 branch, stacked on PR #13. Do not merge either PR as part of this build attempt.
+- A baseline-preservation commit was created on the PR #14 branch, but it did not trigger Actions because `docs/IMPLEMENTATION_BASELINE.md` is not included in the workflow's push path filters.
+- The existing workflow explicitly supports Android export for a `push` whose commit message contains `[build-apk]`, provided the changed path matches its filters. This document is included in those filters.
+- The next commit records this trigger correction and requests a fresh Godot validation plus ARM64 debug APK export. Record success only after the run completes and the artifact is fetched and inspected.
+- Historical APK evidence above belongs to an earlier project revision. It is not evidence that the current PR #14 automotive cockpit build has been exported or tested.
