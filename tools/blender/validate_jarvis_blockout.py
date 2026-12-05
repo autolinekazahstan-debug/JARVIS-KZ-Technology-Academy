@@ -20,6 +20,12 @@ for action_name in EXPECTED_ACTIONS:
         f"{action_name} contains no usable keyed motion"
     )
 meshes = [obj for obj in bpy.data.objects if obj.type == "MESH"]
+face_obj = bpy.data.objects.get("Human face")
+mouth_obj = bpy.data.objects.get("Mouth")
+assert face_obj is not None and face_obj.data.shape_keys is not None, "Human face shape keys are missing"
+assert mouth_obj is not None and mouth_obj.data.shape_keys is not None, "Mouth shape keys are missing"
+assert {"FaceSmile", "FaceJawOpen"}.issubset({key.name for key in face_obj.data.shape_keys.key_blocks}), "Required face morph targets are missing"
+assert {"MouthOpen", "MouthSmile"}.issubset({key.name for key in mouth_obj.data.shape_keys.key_blocks}), "Required mouth morph targets are missing"
 assert len(meshes) >= 20, f"Expected at least 20 mesh parts, found {len(meshes)}"
 EXPECTED_MATERIALS = {
     "Jarvis | graphite composite",
@@ -62,6 +68,21 @@ with open(glb_path, "rb") as stream:
     assert chunk_type == 0x4E4F534A, "First GLB chunk is not JSON"
     gltf = json.loads(stream.read(chunk_length).decode("utf-8").rstrip(" \t\r\n\0"))
 animations = {item.get("name", "") for item in gltf.get("animations", [])}
+gltf_morph_targets = {
+    name
+    for mesh in gltf.get("meshes", [])
+    for name in mesh.get("extras", {}).get("targetNames", [])
+}
+primitive_target_count = sum(
+    len(primitive.get("targets", []))
+    for mesh in gltf.get("meshes", [])
+    for primitive in mesh.get("primitives", [])
+)
+assert primitive_target_count >= 4, f"Expected at least four exported facial morph targets, found {primitive_target_count}"
+assert {"FaceSmile", "FaceJawOpen", "MouthOpen", "MouthSmile"}.issubset(gltf_morph_targets), (
+    "Required facial morph target names missing from GLB: "
+    + ", ".join(sorted({"FaceSmile", "FaceJawOpen", "MouthOpen", "MouthSmile"} - gltf_morph_targets))
+)
 assert len(gltf.get("meshes", [])) >= 1, "GLB contains no meshes"
 assert len(gltf.get("skins", [])) >= 1, "GLB contains no skin/armature"
 assert len(gltf.get("materials", [])) >= len(EXPECTED_MATERIALS), (
@@ -81,5 +102,5 @@ print(f"Actions in .blend: {sorted(EXPECTED_ACTIONS)}")
 print(f"GLB meshes: {len(gltf.get('meshes', []))}; skins: {len(gltf.get('skins', []))}")
 print(f"Blender materials assigned: {sorted(assigned_materials)}")
 print(f"GLB materials: {len(gltf.get('materials', []))}")
-print(f"GLB animations: {sorted(animations)}")
+print(f"GLB animations: {sorted(animations)}")\nprint(f"GLB facial morph targets: {sorted(gltf_morph_targets)}")
 print(f"GLB size: {os.path.getsize(glb_path)} bytes")
