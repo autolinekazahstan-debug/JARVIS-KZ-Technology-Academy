@@ -449,11 +449,12 @@ func _make_portal_transition_sfx(kind: String) -> AudioStreamWAV:
 	var bytes := PackedByteArray()
 	bytes.resize(samples * 4)
 	var low_noise := 0.0
+	var noise_rng := RandomNumberGenerator.new()
+	noise_rng.seed = 49201 + kind.hash()
 	for i in range(samples):
 		var t := float(i) / float(rate)
 		var p := float(i) / float(samples)
-		var noise_seed := sin(float(i) * 12.9898 + 0.37) * sin(float(i) * 78.233 + 1.91)
-		var noise := noise_seed
+		var noise := noise_rng.randf_range(-1.0, 1.0)
 		low_noise = lerpf(low_noise, noise, 0.075)
 		var airy_noise := noise - low_noise
 		var value := 0.0
