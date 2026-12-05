@@ -1,0 +1,22 @@
+; JARVIS KZ Technology Academy - first Godot 4 prototype
+config_version=5
+
+[application]
+config/name="JARVIS KZ Technology Academy"
+run/main_scene="res://scenes/main.tscn"
+
+[display]
+window/size/viewport_width=720
+window/size/viewport_height=1280
+window/handheld/orientation=1
+window/stretch/mode="canvas_items"
+
+[rendering]
+renderer/rendering_method="mobile"
+renderer/rendering_method.mobile="mobile"
+textures/default_filters/use_nearest_mipmap_filter=false
+environment/defaults/default_clear_color=Color(0.025, 0.045, 0.09, 1)
+
+[rendering]
+
+textures/vram_compression/import_etc2_astc=true
