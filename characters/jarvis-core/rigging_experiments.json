@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "character_id": "jarvis-kz",
+  "policy": {
+    "experiments_are_noncanonical": true,
+    "never_overwrite_active_rig": true,
+    "never_overwrite_approved_model": true,
+    "run_only_on_duplicate_candidate": true,
+    "do_not_add_gpu_checkpoints_to_android_apk": true,
+    "do_not_run_untrusted_code_in_standard_ci": true,
+    "human_review_required_before_promotion": true
+  },
+  "experiments": [
+    {
+      "id": "unirig-skeleton-skinning-comparison",
+      "repository": "https://github.com/VAST-AI-Research/UniRig",
+      "reviewed_commit": "6793c6640ff01c8fb389f3993434124bb43d2933",
+      "code_license": "MIT",
+      "approximate_github_stars_at_review": 2500,
+      "purpose": "Independent experimental skeleton and skinning prediction for comparison against the Ara3D full-body rig",
+      "status": "audited_not_yet_executed",
+      "checkpoint_source": "https://huggingface.co/VAST-AI/UniRig",
+      "api_key_required": false,
+      "hardware": {
+        "requires_nvidia_cuda_gpu": true,
+        "documented_minimum_vram_gb": 8,
+        "normal_android_runtime": false
+      },
+      "known_constraints": [
+        "Research pipeline with PyTorch, Blender, Open3D and additional dependencies",
+        "Published model/checkpoint release is progressive and must be rechecked before each experiment",
+        "Rigging output depends on input mesh quality and may require manual skeleton correction",
+        "Cannot create the approved face identity, skin appearance, hair, wardrobe or performance animation",
+        "Must run on a duplicate mesh and export a separate candidate"
+      ],
+      "planned_comparison": [
+        "bone hierarchy and semantic naming",
+        "joint placement against anatomy landmarks",
+        "weight distribution around shoulders, elbows, hips, knees and fingers",
+        "deformation in A-pose, greeting pose and arm-raise test",
+        "GLB export compatibility with Godot"
+      ],
+      "promotion_rule": "Keep Ara3D as current baseline unless the UniRig candidate passes visual deformation review and improves the existing rig without losing facial rig, visemes or animation compatibility."
+    },
+    {
+      "id": "skintokens-tokenrig-followup",
+      "repository": "https://github.com/VAST-AI-Research/SkinTokens",
+      "code_license": "MIT",
+      "approximate_github_stars_at_review": 748,
+      "status": "research_only",
+      "checkpoint_source": "https://huggingface.co/VAST-AI/SkinTokens",
+      "api_key_required": false,
+      "approximate_checkpoint_size_gb": 1.6,
+      "documented_minimum_vram_gb": 14,
+      "reason_not_selected_for_immediate_integration": "GPU-heavy successor research; too expensive for the current standard pipeline and does not solve identity, face, skin, hair or acting."
+    }
+  ]
+}

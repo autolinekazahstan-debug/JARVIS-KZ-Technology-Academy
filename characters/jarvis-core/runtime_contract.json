@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "character_id": "jarvis-kz",
+  "engine": "Godot 4",
+  "scene_root": "JarvisCore",
+  "root_type": "Node3D",
+  "required_children": [
+    "VisualRoot",
+    "AnimationTree",
+    "FaceController",
+    "LipSyncController",
+    "Audio"
+  ],
+  "runtime_parameters": {
+    "motion_state": [
+      "idle",
+      "greeting",
+      "listening",
+      "thinking",
+      "presenting",
+      "explaining",
+      "speaking",
+      "reacting"
+    ],
+    "look_target": "Vector3",
+    "breathing_intensity": "float_0_to_1",
+    "expression": "enum_neutral_happy_curiosity_concern_focus",
+    "speech_viseme": "enum_sil_A_E_I_O_U_M_B_P_F_V_L_R",
+    "speech_weight": "float_0_to_1",
+    "blink": "trigger",
+    "gaze_shift": "trigger"
+  },
+  "required_motion_behaviors": [
+    "subtle_idle_breathing",
+    "natural_blinking_with_nonuniform_intervals",
+    "small_eye_and_head_gaze_shifts",
+    "micro_expressions",
+    "greeting_pose_and_transition_to_idle",
+    "listening_pose_with_attention",
+    "speaking_with_viseme_driven_lips_and_jaw",
+    "explaining_gesture_layer",
+    "smooth_state_transitions_without_pose_snapping",
+    "clear_side_directed_pointing_gesture_for_direction_selection"
+  ],
+  "required_signals": [
+    "greeting_finished",
+    "listening_started",
+    "speaking_started",
+    "speaking_finished",
+    "motion_state_changed",
+    "asset_load_failed"
+  ],
+  "integration_rules": {
+    "academy_ui_must_not_own_character_skeleton_or_animation_state": true,
+    "character_core_owns_model_rig_face_and_motion": true,
+    "ui_communicates_through_public_parameters_and_signals": true,
+    "model_swap_must_not_change_public_runtime_interface": true,
+    "fallback_must_preserve_identity_and_animation_contract": true
+  },
+  "performance_requirements": {
+    "measure_on_real_android_device": true,
+    "use_lod_only_after_visual_quality_comparison": true,
+    "prefer_gpu_instancing_and_compressed_textures_where_supported": true,
+    "never_remove_face_animation_to_hit_performance_without_review": true
+  },
+  "animation_aliases": {
+    "idle": [
+      "JARVIS_Idle",
+      "Idle"
+    ],
+    "greeting": [
+      "JARVIS_Greeting",
+      "Wave"
+    ],
+    "presenting": [
+      "JARVIS_Point",
+      "Point"
+    ],
+    "speaking": [
+      "JARVIS_Talk",
+      "Talk"
+    ]
+  }
+}
