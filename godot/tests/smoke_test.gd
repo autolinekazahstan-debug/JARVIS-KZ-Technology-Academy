@@ -53,6 +53,11 @@ func _run_smoke_test() -> void:
 	assert(viewport.has_node("DistantStar_000"), "Visible star field is missing")
 	assert(app.has_node("CinematicWhoosh"), "Cinematic whoosh sound player is missing")
 	assert(app.has_node("HologramChime"), "Hologram chime sound player is missing")
+	for sound_name in ["PortalOpeningSound", "PortalTravelSound", "PortalArrivalSound", "PortalReturnSound"]:
+		assert(app.has_node(sound_name), "Dedicated portal transition sound is missing: " + sound_name)
+		var sound_player := app.get_node(sound_name) as AudioStreamPlayer
+		assert(sound_player.stream is AudioStreamWAV, "Portal transition sound must be bundled as offline WAV data")
+		assert((sound_player.stream as AudioStreamWAV).data.size() > 12000, "Portal transition sound must contain generated PCM audio")
 
 	var character: Node3D = app.get("character")
 	assert(character.position.z > 3.0, "EON must begin in the depth of the scene")
