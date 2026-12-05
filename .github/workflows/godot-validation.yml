@@ -5,6 +5,7 @@ on:
     branches:
       - docs/lock-jarvis-approved-design
       - feat/jarvis-3d-blockout-pipeline
+      - feat/jarvis-photoreal-character-pipeline
     paths:
       - "godot/**"
       - ".github/workflows/godot-validation.yml"
