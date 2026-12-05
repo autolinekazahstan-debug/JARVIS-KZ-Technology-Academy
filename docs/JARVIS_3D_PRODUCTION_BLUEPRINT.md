@@ -101,3 +101,12 @@
 3. После успешного импорта сделать визуальную проверку против утверждённого concept sheet.
 4. Улучшать лицо, броню, PBR, риг и деформации без изменения канона.
 5. Зафиксировать результаты в handoff и PR #2. PR остаётся open + draft; не сливать без прямого разрешения.
+
+
+## Операционный статус запуска Godot CI
+
+- Дублированный upload-artifact step удалён: commit `27a8b0cae6b5762963a86ca1888011e40e84121d`.
+- Smoke-test script учитывает возможный префикс AnimationLibrary в именах импортированных анимаций: commit `60cfdb17942d07ffdb5b2786bf656ee79dfdece3`.
+- Ручной dispatch через GitHub Actions UI не выполнен: GitHub потребовал вход, но форма авторизации истекла. CI run не создан.
+- Пока нет лога Godot import/runtime, успешность импорта GLB и воспроизведения анимаций не подтверждена.
+- Для продолжения требуется авторизованный запуск workflow в GitHub Actions на ветке `feat/jarvis-3d-blockout-pipeline`; критерий успеха — явный `JARVIS_GODOT_SMOKE_TEST_PASSED`.
