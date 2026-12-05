@@ -5,7 +5,7 @@
 - Добавлен `godot/export_presets.cfg` с отдельным Android debug preset.
 - Пакет: `kz.jarvis.technologyacademy`.
 - Имя приложения: `JARVIS KZ Technology Academy`.
-- Минимальный SDK: 24 (Android 7.0), целевой SDK: 35.
+- Версии min/target SDK не переопределяются в preset: Godot сообщает, что эти параметры доступны только при включённом Gradle build. Для первого debug APK используются значения официального стандартного Android template.
 - Для первого тестового APK включена только архитектура ARM64.
 - Релизный keystore и пароли не добавляются в репозиторий; сборка предназначена только для debug-проверки.
 - `.gitignore` исключает локальные `.godot/`, `build/`, APK/AAB и локальные export credentials.
@@ -20,7 +20,7 @@
 - Android Build Tools 35.0.1 присутствуют.
 - NDK 28.1.13356709 отсутствовал на стандартном runner; workflow устанавливает его и CMake официальным `sdkmanager`.
 
-Требования соответствуют официальной документации Godot 4.7: OpenJDK 17, Android SDK Platform 35, Build Tools 35.0.1, NDK 28.1.13356709 и CMake 3.10.2.4988404.
+Требования соответствуют официальной документации Godot 4.7: OpenJDK 17, Android SDK Platform 35, Build Tools 35.0.1, NDK 28.1.13356709 и CMake 3.10.2.4988404. Для Android также включён обязательный импорт ETC2/ASTC текстур в `godot/project.godot`.
 
 ## Почему APK экспорт запускается вручную
 
@@ -58,6 +58,14 @@ Workflow:
 - Проверить запуск, масштабирование портретного UI, навигацию, звук-переключатель и локальное сохранение.
 - Проверить разрешения и поведение на целевых версиях Android.
 - Не считать APK полностью готовым, пока не проверен на устройстве.
+
+## Последняя попытка и исправления
+
+Первый ручной export дошёл до скачивания и SHA-256 проверки 1.28 GB официальных export templates и установки NDK/CMake, но Godot отклонил preset по двум пунктам:
+- min/target SDK нельзя задавать, пока отключён Gradle build;
+- для Android обязателен импорт ETC2/ASTC.
+
+Исправлено: SDK overrides удалены, включён `rendering/textures/vram_compression/import_etc2_astc=true`. Следующий push с маркером `[build-apk]` повторит export. Предыдущая попытка не создала APK.
 
 ## Ограничения
 
