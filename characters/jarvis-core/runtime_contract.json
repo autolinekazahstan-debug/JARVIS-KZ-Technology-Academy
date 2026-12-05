@@ -62,5 +62,23 @@
     "use_lod_only_after_visual_quality_comparison": true,
     "prefer_gpu_instancing_and_compressed_textures_where_supported": true,
     "never_remove_face_animation_to_hit_performance_without_review": true
+  },
+  "animation_aliases": {
+    "idle": [
+      "JARVIS_Idle",
+      "Idle"
+    ],
+    "greeting": [
+      "JARVIS_Greeting",
+      "Wave"
+    ],
+    "presenting": [
+      "JARVIS_Point",
+      "Point"
+    ],
+    "speaking": [
+      "JARVIS_Talk",
+      "Talk"
+    ]
   }
 }
