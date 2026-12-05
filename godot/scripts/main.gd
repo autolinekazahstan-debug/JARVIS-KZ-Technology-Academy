@@ -94,7 +94,7 @@ func _build_world() -> void:
 	host.name = "ImmersiveWorld"
 	host.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	host.stretch = true
-	host.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	host.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(host)
 
 	var viewport := SubViewport.new()
