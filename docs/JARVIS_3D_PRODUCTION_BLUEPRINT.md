@@ -154,3 +154,24 @@
 - Чтобы не запускать две дорогие сборки на каждый push в PR-ветке, push trigger удалён; остаются pull_request и workflow_dispatch. Обновления открытого PR продолжают запускать CI автоматически.
 - Workflow changes commit: `6da62525296e57b150066e16610c4bdca8fcb816` (official mirror), затем `1cf44ab911910457c52a068d95970a2a1d258b15` (deduplicate triggers).
 - Run #63 на новой схеме и официальном mirror: https://github.com/autolinekazahstan-debug/JARVIS-KZ-Technology-Academy/actions/runs/47522867886 — ожидает полного завершения.
+
+
+## Facial expression morph-target foundation — 2026-12-05
+
+### Implemented in the current PR branch
+- The editable Blender blockout now defines face morph targets: `FaceSmile` and `FaceJawOpen`.
+- The mouth mesh now defines `MouthOpen` and `MouthSmile`.
+- Blender validation checks the source shape keys and verifies that at least four morph targets are exported in the GLB.
+- The isolated Godot 4.7.2 smoke test checks that all four named morph targets survive import.
+
+### Verification boundary
+- Code changes are committed, but the new Blender/GLB/Godot checks are **pending CI** until a new successful Actions run reports all validation markers.
+- These are foundational deformation controls, not a finished facial rig. They are not yet driven by voice/lip-sync, and facial animation clips are not yet authored.
+- Do not claim lip-sync, blinking, realistic facial expression, or production-quality face deformation from these shape keys alone.
+- Preserve the approved human-face + robotic-suit concept. The morph targets are subtle controls and do not authorize changing the character's appearance.
+
+### Next gated steps
+1. Run the Blender + Godot validation workflow and inspect the logs for shape-key export/import failures.
+2. Inspect the newly rendered previews against the approved concept sheet before accepting any visual changes.
+3. If imported targets pass, add animation curves for neutral-to-smile and mouth-open test clips, then validate playback in Godot.
+4. Only after those tests, plan viseme mapping and connect it to the selected Russian voice pipeline.
