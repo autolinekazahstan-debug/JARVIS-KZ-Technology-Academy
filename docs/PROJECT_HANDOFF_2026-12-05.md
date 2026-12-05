@@ -113,3 +113,19 @@ PR: https://github.com/autolinekazahstan-debug/JARVIS-KZ-Technology-Academy/pull
 - Run #58 (PR event) на commit `a572b579d5fa8d07d12f18aa43fabdf7028a5863` проходил генерацию и material validation; на последней проверке выполнялся preview render.
 - Run #59 на commit `546e1854b3d765b7ca9cca82dfbf4990672803c9` проверяет расширенный набор из пяти ракурсов.
 - Не объявлять новый modeling pass принятым до успешного CI, скачивания artifact и визуального просмотра всех пяти PNG.
+
+
+## Run #58 — обновлённая геометрия и проверка материалов
+
+- Run #58 success: https://github.com/autolinekazahstan-debug/JARVIS-KZ-Technology-Academy/actions/runs/47522694840
+- Artifact ID `15934065103`; ZIP SHA-256 `887322a0268f67ac3cf314f71fe2aa160804e9e4f388ded2ae39caff6fd9a553`; локальная проверка совпала с GitHub digest.
+- Новый генератор создал 66 mesh parts (ранее 43), 1 skin, 18 bones, 2 actions.
+- Blender validator подтвердил все шесть обязательных материалов и их назначение; в GLB присутствуют 6 материалов.
+- Godot 4.7.2 импортировал GLB и выдал `JARVIS_GODOT_SMOKE_TEST_PASSED`: 66 MeshInstance3D, 18 bones, 2 animations.
+- Артефакт run #58 содержит только два ракурса, поскольку был создан до расширения renderer до пяти views.
+- Визуальный осмотр run #58 выявил слишком выпуклые элементы волос/глаз/челюсти. Следующий commit `2cb5e4e8a0c36e72ebe3a86bb380ac533cc7174c` уменьшил выступающие детали лица, удалил лишние hair clumps, смягчил торс и пересмотрел roughness/metallic материалов.
+- Commit `546e1854b3d765b7ca9cca82dfbf4990672803c9` добавил пять ракурсов: front, three-quarter, profile, back, back-three-quarter.
+- Официальный Blender mirror service `mirror.blender.org` заменил нестабильный download endpoint; SHA-256 manifest verification сохранена.
+- Текущий контрольный запуск на актуальном коде: run #66, commit `2cb5e4e8a0c36e72ebe3a86bb380ac533cc7174c`: https://github.com/autolinekazahstan-debug/JARVIS-KZ-Technology-Academy/actions/runs/47522987127
+- Run #65 проверяет пятиракурсный preview на предыдущем facial pass: https://github.com/autolinekazahstan-debug/JARVIS-KZ-Technology-Academy/actions/runs/47522909610
+- Оба запуска на момент checkpoint ещё выполнялись. Не считать последний facial refinement и пятиракурсную проверку принятыми до успешных логов, артефакта и просмотра изображений.
