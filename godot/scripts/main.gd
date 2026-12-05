@@ -429,6 +429,13 @@ func _clear_immersive_screen() -> void:
 	content.mouse_filter = Control.MOUSE_FILTER_PASS
 	add_child(content)
 
+	var hud_canvas := Control.new()
+	hud_canvas.name = "HudCanvas"
+	hud_canvas.custom_minimum_size = Vector2(720, 1280)
+	hud_canvas.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hud_canvas.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	content.add_child(hud_canvas)
+
 func _show_immersive_landing(show_tracks: bool) -> void:
 	_clear_immersive_screen()
 	current_screen = "home" if show_tracks else "welcome"
@@ -441,7 +448,7 @@ func _show_immersive_landing(show_tracks: bool) -> void:
 	top.anchor_bottom = 0.20
 	top.offset_top = 10
 	top.add_theme_constant_override("separation", 8)
-	content.add_child(top)
+	content.get_node("HudCanvas").add_child(top)
 
 	var eyebrow := _overlay_label("JARVIS KZ  /  ТЕХНОЛОГИЧЕСКАЯ АКАДЕМИЯ", 14, CYAN)
 	top.add_child(eyebrow)
@@ -456,7 +463,7 @@ func _show_immersive_landing(show_tracks: bool) -> void:
 	bottom.anchor_bottom = 0.985
 	bottom.offset_bottom = -18
 	bottom.add_theme_constant_override("separation", 12)
-	content.add_child(bottom)
+	content.get_node("HudCanvas").add_child(bottom)
 
 	var speech_panel := PanelContainer.new()
 	speech_panel.name = "JarvisDialogue"
