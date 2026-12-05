@@ -6,6 +6,7 @@ on:
       - docs/lock-jarvis-approved-design
       - feat/jarvis-3d-reconstruction-pipeline
       - feat/immersive-eon-companion-home
+      - feat/eon-front-energy-orbs
     paths:
       - "godot/**"
       - ".github/workflows/godot-validation.yml"
