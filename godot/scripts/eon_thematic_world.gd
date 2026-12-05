@@ -303,8 +303,8 @@ func show_cockpit_guide(action_id: String, guide_origin: Vector3) -> void:
 	beam_material.emission_energy_multiplier = 2.8
 	beam.material_override = beam_material
 	beam.position = (guide_origin + target) * 0.5
-	beam.basis = Basis(Vector3.UP, direction.normalized())
-	beam.scale = Vector3.ONE * Vector3(1.0, direction.length(), 1.0)
+	beam.basis = Basis(Quaternion(Vector3.UP, direction.normalized()))
+	beam.scale = Vector3(1.0, direction.length(), 1.0)
 	add_child(beam)
 	var fade := create_tween()
 	fade.tween_property(beam, "scale", Vector3(0.001, direction.length(), 0.001), 0.65)
