@@ -37,11 +37,18 @@ Workflow:
 
 ## Как запустить APK export
 
-1. Открыть GitHub Actions: https://github.com/autolinekazahstan-debug/JARVIS-KZ-Technology-Academy/actions/workflows/godot-validation.yml
-2. Нажать **Run workflow**.
-3. Выбрать ветку `docs/lock-jarvis-approved-design`.
-4. Запустить workflow.
-5. После успешного завершения открыть run и скачать artifact `jarvis-kz-academy-debug-apk`.
+Есть два способа:
+
+**Через GitHub Actions UI**
+1. Открыть https://github.com/autolinekazahstan-debug/JARVIS-KZ-Technology-Academy/actions/workflows/godot-validation.yml.
+2. Нажать **Run workflow**, выбрать ветку `docs/lock-jarvis-approved-design` и запустить workflow.
+
+**Через уже подключённый GitHub write-доступ (резервный способ)**
+- Push должен содержать изменение `docs/ANDROID_EXPORT.md` или `godot/**` и commit message с маркером `[build-apk]`.
+- Workflow проверяет этот маркер и выполняет Android export только для такого push. Обычные push/PR не скачивают тяжёлый Android export templates архив.
+- Этот способ не обходит права GitHub: он использует уже разрешённую запись в рабочую ветку через GitHub connector.
+
+После успешного завершения открыть run и скачать artifact `jarvis-kz-academy-debug-apk`.
 
 Артефакт хранится 7 дней. Это debug APK для установки и проверки, не релизная сборка и не опубликованное приложение.
 
@@ -54,4 +61,4 @@ Workflow:
 
 ## Ограничения
 
-Наличие export preset и workflow не означает, что APK уже собран. На данный момент экспортный шаг ещё не запускался вручную: Browser Use открыл страницу workflow, но GitHub потребовал авторизацию и не показал кнопку Run workflow. Без входа пользователя запустить workflow нельзя. Файл APK и артефакт не подтверждены.
+Наличие export preset и workflow не означает, что APK уже собран. Публичная страница GitHub Actions в браузере потребовала авторизацию, поэтому запуск кнопкой Run workflow был недоступен. Добавлен резервный push-trigger `[build-apk]` через уже подключённый GitHub write-доступ. Фактический результат экспорта будет записан после завершения этого запуска. До появления успешного run и artifact APK не считается собранным.
