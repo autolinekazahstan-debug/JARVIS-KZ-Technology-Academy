@@ -15,6 +15,12 @@ on:
       - "tools/character_core/**"
       - ".github/workflows/jarvis-photoreal-character.yml"
 
+# The model/armor/render stages are CPU-heavy. Keep only the newest branch run
+# active so old commits do not compete for the same hosted runner resources.
+concurrency:
+  group: jarvis-photoreal-character-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
