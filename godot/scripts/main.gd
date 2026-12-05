@@ -171,32 +171,14 @@ func _find_animation_player(node: Node) -> AnimationPlayer:
 			return found
 	return null
 
-func _play_first_available_animation(candidates: Array[StringName]) -> bool:
-	if not is_instance_valid(jarvis_animation_player):
-		return false
-	for animation_name in candidates:
-		if jarvis_animation_player.has_animation(animation_name):
-			jarvis_animation_player.play(animation_name)
-			return true
-	return false
-
 func _play_jarvis_animation(greeting: bool) -> void:
-	if not is_instance_valid(jarvis_animation_player):
+	if not is_instance_valid(jarvis_root):
 		return
-	if greeting and _play_first_available_animation([StringName("JARVIS_Greeting"), StringName("Wave")]):
-		return
-	_play_first_available_animation([StringName("JARVIS_Idle"), StringName("Idle")])
+	jarvis_root.call("set_motion_state", "greeting" if greeting else "idle")
 
 func _play_jarvis_presentation() -> void:
-	if not _play_first_available_animation([StringName("JARVIS_Point"), StringName("Point")]):
-		_play_jarvis_animation(false)
-
-func _on_jarvis_animation_finished(animation_name: StringName) -> void:
-	if animation_name in [
-		StringName("JARVIS_Greeting"), StringName("Wave"),
-		StringName("JARVIS_Point"), StringName("Point")
-	]:
-		_play_jarvis_animation(false)
+	if is_instance_valid(jarvis_root):
+		jarvis_root.call("set_motion_state", "presenting")
 
 func _jarvis_placeholder(greeting := false) -> void:
 	var panel := PanelContainer.new()
@@ -428,14 +410,17 @@ func _clear_immersive_screen() -> void:
 	_hologram_ring("HoloRingVertical", 1.78, 0.009, Color("#2386B7"), 0.72, Vector3(8.0, 0.0, 0.0))
 
 	if ResourceLoader.exists(JARVIS_MODEL_PATH):
-		var jarvis_scene := load(JARVIS_MODEL_PATH) as PackedScene
-		if jarvis_scene != null:
-			jarvis_root = jarvis_scene.instantiate() as Node3D
-			jarvis_root.name = "Jarvis3D"
+		var core_scene := load("res://scenes/characters/jarvis_core.tscn") as PackedScene
+		if core_scene != null:
+			jarvis_root = core_scene.instantiate() as Node3D
+			jarvis_root.name = "JarvisCore"
 			jarvis_stage.add_child(jarvis_root)
-			jarvis_animation_player = _find_animation_player(jarvis_root)
-			if jarvis_animation_player != null:
-				jarvis_animation_player.animation_finished.connect(_on_jarvis_animation_finished)
+			var model_loaded: bool = jarvis_root.call("load_model", JARVIS_MODEL_PATH)
+			if model_loaded:
+				jarvis_animation_player = jarvis_root.call("get_animation_player") as AnimationPlayer
+			else:
+				jarvis_root.queue_free()
+				jarvis_root = null
 
 	content = VBoxContainer.new()
 	content.name = "ImmersiveOverlay"
