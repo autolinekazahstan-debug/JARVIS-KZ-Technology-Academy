@@ -62,6 +62,15 @@ func _run_smoke_test() -> void:
 	var character: Node3D = character_scene.instantiate()
 	root.add_child(character)
 	await process_frame
+	var visual_root: Node3D = character.get_node("VisualRoot")
+	assert(visual_root.get_child_count() == 1, "Approved JARVIS EON model was not instantiated")
+	var model: Node3D = visual_root.get_child(0)
+	assert(model.get_child_count() >= 30, "JARVIS EON procedural model is missing geometry")
+	var mesh_count := 0
+	for model_part in model.get_children():
+		if model_part is MeshInstance3D:
+			mesh_count += 1
+	assert(mesh_count >= 25, "JARVIS EON model has too few visible mesh parts")
 	assert(character.get("current_state") == 0, "Character did not start in IDLE")
 	character.call("greet")
 	assert(character.get("current_state") == 1, "Greeting state was not entered")
