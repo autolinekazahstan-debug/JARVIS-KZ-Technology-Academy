@@ -259,3 +259,10 @@ This section is the current handoff checkpoint. Read it before doing more work. 
 - New modeling pass committed as `3e69bde15df205cc117cb5d2adba9e7f6cdd9a08`: gently tapered human-face base silhouette, cheek contours, refined jaw/chin, layered hair silhouette, nose/lip details, clavicle/rib/neck armor segmentation, forearm cuffs, and knee light details. Existing armature, morph names, animation tracks and approved concept asset are preserved.
 - This pass is **pending CI and visual inspection**. Do not call the character visually approved or production-ready until the new five-view artifact is downloaded and compared against the approved concept. The current pass intentionally remains an editable procedural refinement, not a replacement concept.
 - Next gate: verify the CI run triggered by commit `3e69bde`; inspect Blender validation, all five preview renders, GLB animation/morph channels, and Godot facial playback. If green, inspect the five views before deciding whether to refine topology/materials further.
+
+
+### 6. Двусторонняя проверка суставов (этап начат)
+- После успешного Godot smoke run `47545874743` подтверждены реальные повороты `forearm.L` (0.956 rad) и `shin.L` (0.483 rad), а также четыре facial morph playback.
+- Artifact `15944215281` содержит 93 mesh parts, 18 костей, 10 actions и пять preview renders.
+- Следующая итерация добавляет 12 регрессионных клипов: плечо, локоть, запястье, бедро, колено и голеностоп слева и справа. Godot обязан проверять фактический угол каждой кости, а Blender validator — наличие всех bilateral bones/actions.
+- Это проверка вращения костей, не финальное подтверждение skin deformation или качества геометрии в крайних позах. После CI нужен осмотр pose renders и переход к непрерывному skinning для гибких частей.
