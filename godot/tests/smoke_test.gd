@@ -49,9 +49,9 @@ func _run_smoke_test() -> void:
 
 	app.call("_show_home")
 	await process_frame
-	assert(app.get("content").get_node_or_null("BottomHud/TrackGrid") != null, "Immersive home is missing the holographic direction grid")
-	assert(app.get("content").get_node("BottomHud/TrackGrid").get_child_count() == 4, "The first four learning directions are missing")
-	assert(app.get("content").get_node_or_null("BottomHud/Track_4") != null, "The fifth learning direction is missing")
+	assert(app.get("content").get_node_or_null("HudCanvas/BottomHud/TrackGrid") != null, "Immersive home is missing the holographic direction grid")
+	assert(app.get("content").get_node("HudCanvas/BottomHud/TrackGrid").get_child_count() == 4, "The first four learning directions are missing")
+	assert(app.get("content").get_node_or_null("HudCanvas/BottomHud/Track_4") != null, "The fifth learning direction is missing")
 	if has_character_asset:
 		assert(app.get("jarvis_animation_player") != null, "Jarvis animation controller missing on home screen")
 		assert(app.get("jarvis_animation_player").is_playing(), "Jarvis idle animation is not playing on home screen")
