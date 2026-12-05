@@ -19,6 +19,7 @@ var current_track := 2
 var lesson_step := 0
 var sound_enabled := true
 var lesson_completed := false
+var current_screen := "welcome"
 var progress := ConfigFile.new()
 var content: VBoxContainer
 
@@ -89,6 +90,7 @@ func _jarvis_placeholder() -> void:
 	panel.add_child(label)
 
 func _show_welcome() -> void:
+	current_screen = "welcome"
 	_clear_screen()
 	_jarvis_placeholder()
 	_title("JARVIS KZ Technology Academy")
@@ -167,6 +169,7 @@ func _show_progress() -> void:
 	_button("Назад", _show_home)
 
 func _show_settings() -> void:
+	current_screen = "settings"
 	_clear_screen()
 	_title("Настройки")
 	_body("Звук: " + ("включён" if sound_enabled else "выключен"))
@@ -176,5 +179,7 @@ func _show_settings() -> void:
 func _toggle_sound() -> void:
 	sound_enabled = not sound_enabled
 	_save_progress()
-	if get_child_count() > 0:
+	if current_screen == "welcome":
+		_show_welcome()
+	elif current_screen == "settings":
 		_show_settings()
