@@ -514,76 +514,113 @@ func _create_hologram(index: int) -> Node3D:
 	_play_cinematic_sfx("chime_player")
 	var orb := Node3D.new()
 	orb.name = "TopicOrb_%02d" % index
-	var target := Vector3(sin(angle) * 1.65, cos(angle) * 1.75, 1.1 + absf(sin(angle)) * 0.3)
+	# Negative Z is the camera side. Keep every topic in front of EON, never behind him.
+	var target := Vector3(sin(angle) * 1.35, cos(angle) * 1.42, -1.65)
 	orb.position = target + Vector3(0, 0, 3.0)
+	orb.set_meta("float_phase", float(index) * 0.82)
+	orb.set_meta("base_y", target.y)
 	orb.scale = Vector3.ONE * 0.08
 	viewport.add_child(orb)
 
 	var shell := MeshInstance3D.new()
 	shell.name = "GlowingGlassSphere"
 	var sphere := SphereMesh.new()
-	sphere.radius = 0.62
-	sphere.height = 1.24
-	sphere.radial_segments = 40
-	sphere.rings = 24
+	sphere.radius = 0.44
+	sphere.height = 0.88
+	sphere.radial_segments = 48
+	sphere.rings = 28
 	shell.mesh = sphere
-	var glass := StandardMaterial3D.new()
-	glass.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
-	glass.albedo_color = Color(0.12, 0.66, 0.92, 0.32)
-	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	glass.emission_enabled = true
-	glass.emission = Color("#29caff")
-	glass.emission_energy_multiplier = 1.35
-	glass.metallic = 0.28
-	glass.roughness = 0.16
+	# Fresnel-lit energy glass: a restrained transparent shell with a bright rim.
+	var glass := ShaderMaterial.new()
+	glass.shader = Shader.new()
+	glass.shader.code = """
+shader_type spatial;
+render_mode blend_mix, depth_draw_alpha_prepass, cull_back;
+uniform vec3 shell_tint : source_color = vec3(0.08, 0.55, 0.88);
+uniform vec3 rim_tint : source_color = vec3(0.24, 0.82, 1.0);
+void fragment() {
+	float facing = clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0);
+	float fresnel = pow(1.0 - facing, 2.8);
+	float wave = 0.5 + 0.5 * sin(TIME * 1.4 + VERTEX.y * 8.0);
+	ALBEDO = mix(shell_tint, rim_tint, fresnel * 0.72);
+	METALLIC = 0.28;
+	ROUGHNESS = 0.16;
+	ALPHA = clamp(0.035 + fresnel * 0.34 + wave * 0.025, 0.035, 0.42);
+	EMISSION = rim_tint * (0.12 + fresnel * 1.7 + wave * 0.08);
+}
+"""
 	shell.material_override = glass
 	orb.add_child(shell)
 
 	var core := MeshInstance3D.new()
 	core.name = "LuminousCore"
 	var core_mesh := SphereMesh.new()
-	core_mesh.radius = 0.39
-	core_mesh.height = 0.78
+	core_mesh.radius = 0.22
+	core_mesh.height = 0.44
 	core_mesh.radial_segments = 32
 	core_mesh.rings = 20
 	core.mesh = core_mesh
 	var core_material := StandardMaterial3D.new()
 	core_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	core_material.albedo_color = Color(0.18, 0.76, 1.0, 0.32)
+	core_material.albedo_color = Color(0.18, 0.76, 1.0, 0.42)
 	core_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	core_material.emission_enabled = true
-	core_material.emission = Color("#55ddff")
-	core_material.emission_energy_multiplier = 2.0
+	core_material.emission = Color("#7cecff")
+	core_material.emission_energy_multiplier = 3.2
 	core.material_override = core_material
 	orb.add_child(core)
 
-	for ring_index in range(2):
+	# Three thin, differently tilted energy loops create a contained ball-lightning effect.
+	for ring_index in range(3):
 		var ring := MeshInstance3D.new()
 		ring.name = "OrbOrbit_%d" % ring_index
 		var torus := TorusMesh.new()
-		torus.inner_radius = 0.66 + float(ring_index) * 0.08
-		torus.outer_radius = 0.685 + float(ring_index) * 0.08
+		torus.inner_radius = 0.43 + float(ring_index) * 0.055
+		torus.outer_radius = 0.447 + float(ring_index) * 0.055
+		torus.rings = 32
+		torus.ring_segments = 8
 		ring.mesh = torus
 		var ring_material := StandardMaterial3D.new()
 		ring_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		ring_material.albedo_color = Color("#65ddff")
+		ring_material.albedo_color = Color("#8cecff")
 		ring_material.emission_enabled = true
 		ring_material.emission = Color("#24bfff")
-		ring_material.emission_energy_multiplier = 1.7
+		ring_material.emission_energy_multiplier = 2.6
 		ring.material_override = ring_material
-		ring.rotation_degrees = Vector3(25.0 + ring_index * 55.0, 0, 18.0 * ring_index)
+		ring.rotation_degrees = Vector3(24.0 + ring_index * 53.0, 18.0 * ring_index, 32.0 * ring_index)
 		orb.add_child(ring)
+
+	# Tiny hot points around the shell suggest electrical sparks without heavy particles.
+	for spark_index in range(6):
+		var spark := MeshInstance3D.new()
+		spark.name = "EnergySpark_%d" % spark_index
+		var spark_mesh := SphereMesh.new()
+		spark_mesh.radius = 0.018
+		spark_mesh.height = 0.036
+		spark_mesh.radial_segments = 8
+		spark_mesh.rings = 5
+		spark.mesh = spark_mesh
+		var spark_material := StandardMaterial3D.new()
+		spark_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		spark_material.albedo_color = Color("#d8fbff")
+		spark_material.emission_enabled = true
+		spark_material.emission = Color("#8cecff")
+		spark_material.emission_energy_multiplier = 4.0
+		spark.material_override = spark_material
+		var spark_angle := TAU * float(spark_index) / 6.0
+		spark.position = Vector3(cos(spark_angle) * 0.39, sin(spark_angle * 1.7) * 0.27, sin(spark_angle) * 0.39)
+		orb.add_child(spark)
 
 	var title := Label3D.new()
 	title.name = "HologramTitle"
 	title.text = str(TRACKS[index].title)
-	title.font_size = 24
-	title.pixel_size = 0.0038
+	title.font_size = 22
+	title.pixel_size = 0.0035
 	title.modulate = Color("#effbff")
 	title.outline_size = 7
 	title.outline_modulate = Color("#075477")
 	title.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	title.position = Vector3(0, -0.88, 0)
+	title.position = Vector3(0, -0.64, 0)
 	title.no_depth_test = true
 	orb.add_child(title)
 
@@ -592,7 +629,7 @@ func _create_hologram(index: int) -> Node3D:
 	area.input_ray_pickable = true
 	var collision := CollisionShape3D.new()
 	var shape := SphereShape3D.new()
-	shape.radius = 0.9
+	shape.radius = 0.68
 	collision.shape = shape
 	area.add_child(collision)
 	area.input_event.connect(_on_hologram_input_event.bind(index))
@@ -601,17 +638,36 @@ func _create_hologram(index: int) -> Node3D:
 	var glow := OmniLight3D.new()
 	glow.name = "OrbGlow"
 	glow.light_color = Color("#37cfff")
-	glow.light_energy = 0.85
-	glow.omni_range = 2.6
+	glow.light_energy = 0.72
+	glow.omni_range = 1.7
 	orb.add_child(glow)
 	holograms.append(orb)
 	return orb
+
+func _process(delta: float) -> void:
+	if current_screen != "universe":
+		return
+	var clock := float(Time.get_ticks_msec()) / 1000.0
+	for orb in holograms:
+		if not is_instance_valid(orb):
+			continue
+		var phase := float(orb.get_meta("float_phase", 0.0))
+		orb.position.y = float(orb.get_meta("base_y", orb.position.y)) + sin(clock * 1.25 + phase) * 0.035
+		var core := orb.get_node_or_null("LuminousCore") as Node3D
+		if core != null:
+			var pulse := 1.0 + sin(clock * 2.8 + phase) * 0.09
+			core.scale = Vector3.ONE * pulse
+		for ring_index in range(3):
+			var ring := orb.get_node_or_null("OrbOrbit_%d" % ring_index) as Node3D
+			if ring != null:
+				ring.rotation.y += delta * (0.42 if ring_index % 2 == 0 else -0.31)
+				ring.rotation.z += delta * (0.22 if ring_index == 1 else -0.16)
 
 func _reveal_hologram(orb: Node3D) -> Tween:
 	var destination := orb.position - Vector3(0, 0, 3.0)
 	var tween := create_tween().set_parallel(true)
 	tween.tween_property(orb, "position", destination, 0.72).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tween.tween_property(orb, "scale", Vector3.ONE, 0.82).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	tween.tween_property(orb, "scale", Vector3.ONE * 0.78, 0.82).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 	return tween
 
 func _on_hologram_input_event(_camera: Node, event: InputEvent, _position: Vector3, _normal: Vector3, _shape_index: int, index: int) -> void:

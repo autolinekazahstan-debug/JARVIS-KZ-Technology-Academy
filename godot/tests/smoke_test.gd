@@ -53,7 +53,13 @@ func _run_smoke_test() -> void:
 	for panel in app.get("holograms"):
 		assert(panel is Node3D, "Technology direction must be a 3D object")
 		assert(panel.has_node("GlowingGlassSphere"), "Topic must use a glowing spherical hologram")
+		assert(panel.has_node("LuminousCore"), "Energy sphere must have a luminous central core")
+		assert(panel.has_node("OrbOrbit_0") and panel.has_node("OrbOrbit_1") and panel.has_node("OrbOrbit_2"), "Energy sphere must have three orbiting arcs")
+		assert(panel.has_node("EnergySpark_0"), "Energy sphere must include small electrical sparks")
 		assert(panel.has_node("TouchTarget"), "Spherical hologram must remain touch-selectable")
+		assert(panel.position.z < character.position.z, "Technology spheres must be in front of EON, on the camera side")
+		var shell_mesh := (panel.get_node("GlowingGlassSphere") as MeshInstance3D).mesh as SphereMesh
+		assert(shell_mesh.radius <= 0.45, "Technology spheres must be smaller than the previous oversized version")
 
 	app.call("_open_track", 0)
 	await process_frame
