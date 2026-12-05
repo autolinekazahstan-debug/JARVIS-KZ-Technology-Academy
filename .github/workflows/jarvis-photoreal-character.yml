@@ -139,9 +139,13 @@ jobs:
         run: |
           set -euo pipefail
           MASTER="$(find build/jarvis-master -type f -name '*.glb' -print -quit)"
-          "$BLENDER_BIN" --background --python tools/ara3d/render_character_preview.py -- "$MASTER" build/previews
-          test -s build/previews/jarvis-front.png
-          test -s build/previews/jarvis-three-quarter.png
+          ANDROID="$(find build/jarvis-android-high -type f -name '*.glb' -print -quit)"
+          "$BLENDER_BIN" --background --python tools/ara3d/render_character_preview.py -- "$MASTER" build/previews/master
+          "$BLENDER_BIN" --background --python tools/ara3d/render_character_preview.py -- "$ANDROID" build/previews/android
+          test -s build/previews/master/jarvis-front.png
+          test -s build/previews/master/jarvis-three-quarter.png
+          test -s build/previews/android/jarvis-front.png
+          test -s build/previews/android/jarvis-three-quarter.png
 
       - name: Record build evidence
         if: always()
