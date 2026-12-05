@@ -61,6 +61,9 @@ scene.camera = camera
 views = [
     ("jarvis-front.png", (0.0, -7.0, 2.15)),
     ("jarvis-three-quarter.png", (3.8, -6.2, 2.55)),
+    ("jarvis-profile.png", (7.0, 0.0, 2.15)),
+    ("jarvis-back.png", (0.0, 7.0, 2.15)),
+    ("jarvis-back-three-quarter.png", (-3.8, 6.2, 2.55)),
 ]
 for filename, location in views:
     camera.location = location
