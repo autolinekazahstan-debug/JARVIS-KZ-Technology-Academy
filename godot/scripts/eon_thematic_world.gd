@@ -275,6 +275,41 @@ func _add_cockpit_touchpoint(action_id: String, label_text: String, position: Ve
 	marker.add_child(area)
 
 
+
+func show_cockpit_guide(action_id: String, guide_origin: Vector3) -> void:
+	var marker := get_node_or_null("CockpitTouch_" + action_id.capitalize()) as Node3D
+	if marker == null:
+		return
+	var old_beam := get_node_or_null("GuideBeam")
+	if old_beam != null:
+		old_beam.queue_free()
+	var target := marker.global_position
+	var direction := target - guide_origin
+	if direction.length_squared() < 0.0001:
+		return
+	var beam := MeshInstance3D.new()
+	beam.name = "GuideBeam"
+	var beam_mesh := CylinderMesh.new()
+	beam_mesh.top_radius = 0.012
+	beam_mesh.bottom_radius = 0.012
+	beam_mesh.height = 1.0
+	beam.mesh = beam_mesh
+	var beam_material := StandardMaterial3D.new()
+	beam_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	beam_material.albedo_color = Color(0.25, 0.82, 1.0, 0.72)
+	beam_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	beam_material.emission_enabled = true
+	beam_material.emission = Color("#38cfff")
+	beam_material.emission_energy_multiplier = 2.8
+	beam.material_override = beam_material
+	beam.position = (guide_origin + target) * 0.5
+	beam.basis = Basis(Vector3.UP, direction.normalized())
+	beam.scale = Vector3.ONE * Vector3(1.0, direction.length(), 1.0)
+	add_child(beam)
+	var fade := create_tween()
+	fade.tween_property(beam, "scale", Vector3(0.001, direction.length(), 0.001), 0.65)
+	fade.tween_callback(Callable(beam, "queue_free"))
+
 func highlight_cockpit_control(action_id: String) -> void:
 	var marker := get_node_or_null("CockpitTouch_" + action_id.capitalize()) as Node3D
 	if marker == null:
