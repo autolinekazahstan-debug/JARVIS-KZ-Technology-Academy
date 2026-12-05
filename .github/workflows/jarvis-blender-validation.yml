@@ -37,8 +37,8 @@ jobs:
           set -euo pipefail
           BASE="https://download.blender.org/release/Blender4.2"
           ARCHIVE="blender-4.2.23-linux-x64.tar.xz"
-          curl --fail --location --retry 3 "$BASE/$ARCHIVE" --output "$RUNNER_TEMP/$ARCHIVE"
-          curl --fail --location --retry 3 "$BASE/blender-4.2.23.sha256" --output "$RUNNER_TEMP/blender-4.2.23.sha256"
+          curl --fail --location --retry 5 --retry-all-errors --retry-delay 5 "$BASE/$ARCHIVE" --output "$RUNNER_TEMP/$ARCHIVE"
+          curl --fail --location --retry 5 --retry-all-errors --retry-delay 5 "$BASE/blender-4.2.23.sha256" --output "$RUNNER_TEMP/blender-4.2.23.sha256"
           (cd "$RUNNER_TEMP" && sha256sum --ignore-missing --check blender-4.2.23.sha256)
           mkdir -p "$RUNNER_TEMP/blender"
           tar -xJf "$RUNNER_TEMP/$ARCHIVE" -C "$RUNNER_TEMP/blender" --strip-components=1
@@ -86,8 +86,8 @@ jobs:
           set -euo pipefail
           BASE="https://github.com/godotengine/godot/releases/download/4.7.2-stable"
           ARCHIVE="Godot_v4.7.2-stable_linux.x86_64.zip"
-          curl --fail --location --retry 3 "$BASE/$ARCHIVE" --output "$RUNNER_TEMP/$ARCHIVE"
-          curl --fail --location --retry 3 "$BASE/SHA512-SUMS.txt" --output "$RUNNER_TEMP/SHA512-SUMS.txt"
+          curl --fail --location --retry 5 --retry-all-errors --retry-delay 5 "$BASE/$ARCHIVE" --output "$RUNNER_TEMP/$ARCHIVE"
+          curl --fail --location --retry 5 --retry-all-errors --retry-delay 5 "$BASE/SHA512-SUMS.txt" --output "$RUNNER_TEMP/SHA512-SUMS.txt"
           (cd "$RUNNER_TEMP" && grep -F "  $ARCHIVE" SHA512-SUMS.txt > godot-checksum.txt && sha512sum --check godot-checksum.txt)
           mkdir -p "$RUNNER_TEMP/godot"
           unzip -q "$RUNNER_TEMP/$ARCHIVE" -d "$RUNNER_TEMP/godot"
