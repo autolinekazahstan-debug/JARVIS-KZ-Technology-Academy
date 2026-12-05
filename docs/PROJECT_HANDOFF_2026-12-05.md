@@ -71,3 +71,24 @@ PR: https://github.com/autolinekazahstan-debug/JARVIS-KZ-Technology-Academy/pull
 - Следующий операционный шаг: пользователь должен авторизоваться в GitHub в доступном браузере, затем workflow можно вручную запустить через Actions → Jarvis Blender blockout validation → Run workflow → branch `feat/jarvis-3d-blockout-pipeline`. После запуска проверить job logs и требовать маркер `JARVIS_GODOT_SMOKE_TEST_PASSED`.
 
 - Дополнительно исправлены path filters workflow: изменения в `godot-smoke/**` теперь запускают проверку и на push, и на pull_request. Commit: `bd0b68c7f321f7bafe36d26e7f1b0f80b4861ab0`. Проверка привязанных workflow runs по SHA пока не вернула run; фактический CI результат не подтверждён.
+
+
+## Godot 4.7.2 smoke-test — УСПЕШНО (2026-12-05)
+
+- GitHub Actions run #40: https://github.com/autolinekazahstan-debug/JARVIS-KZ-Technology-Academy/actions/runs/47521739984
+- Workflow job завершился с conclusion `success`; все шаги, включая импорт GLB, runtime smoke test и загрузку артефакта, завершились успешно.
+- В `godot-import.log` импорт GLB завершён с `[ DONE ]`, без ошибок импорта.
+- В `godot-smoke.log` присутствует `JARVIS_GODOT_SMOKE_TEST_PASSED`.
+- Подтверждено в Godot 4.7.2: 1 Skeleton3D, 18 bones, 43 MeshInstance3D, 1 AnimationPlayer; обе анимации `JARVIS_Greeting` и `JARVIS_Idle` обнаружены.
+- Blender validator также выдал `JARVIS_BLOCKOUT_VALIDATION_PASSED`: 43 meshes, 1 skin, обе анимации в GLB.
+- Artifact ID: `15933741886`; ZIP size 777,566 bytes; SHA-256 `5c70a21b051b4c87510c56d00d94ee1a02b6d6a84586604e6f5c0dd56cc26daf`; expires 2027-01-04 12:50:30 UTC.
+- ZIP скачан и SHA-256 локально перепроверен; содержит .blend, .glb и четыре лога (Blender build/validation, Godot import/smoke).
+- Этот результат подтверждает структурный импорт GLB и запуск обеих анимаций в Godot. Он НЕ подтверждает визуальное соответствие концепту, production-качество геометрии/скиннинга, мимику, производительность Android или готовность APK.
+
+### Следующий этап после успешного smoke-test
+
+1. Выполнить визуальную приёмку модели против утверждённого concept sheet.
+2. Улучшать геометрию лица, волосы, броню, пропорции и материалы без изменения утверждённого визуального канона.
+3. Добавить тесты материалов и назначения материалов mesh parts в Blender/GLB validation.
+4. Отдельно проверить деформации суставов и выразительность Greeting; smoke-test не является визуальной проверкой.
+5. Сохранять PR #2 открытым и draft; не сливать без прямого разрешения пользователя.
