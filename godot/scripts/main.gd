@@ -1,5 +1,7 @@
 extends Control
 
+signal tts_utterance_finished(utterance_id: int)
+
 const TRACKS := [
 	{"title":"Автомобильные технологии","intro":"Помогу с автомобильными магнитолами, подключением телефона и настройками."},
 	{"title":"Умный дом","intro":"Разберём подключение и настройку устройств умного дома."},
@@ -10,7 +12,19 @@ const TRACKS := [
 	{"title":"Медиа и творчество","intro":"Познакомимся с созданием видео, звука и изображений."}
 ]
 
-const INTRO_TEXT := "Привет! Я Ион. Рад нашему знакомству. Я твой персональный проводник в мире современных технологий. Я могу помочь тебе разобраться с телефоном, автомобильной магнитолой, телевизором, умным домом и искусственным интеллектом. Неважно, знакомы ли тебе эти технологии или ты только начинаешь с ними разбираться. Я не буду торопить тебя и перегружать сложными словами. Мы будем двигаться шаг за шагом. Я покажу, куда нажать, объясню, что должно произойти, и помогу, если что-то не получится. А ещё я буду учиться понимать, какие задачи тебе интересны, чтобы со временем помогать всё лучше. Ну что, с чего начнём наше знакомство?"
+const INTRO_LINES := [
+	"Привет! Я Ион.",
+	"Рад нашему знакомству.",
+	"Я твой персональный проводник в мире современных технологий.",
+	"Я могу помочь тебе разобраться с телефоном, автомобильной магнитолой, телевизором, умным домом и искусственным интеллектом.",
+	"Неважно, знакомы ли тебе эти технологии или ты только начинаешь с ними разбираться.",
+	"Я не буду торопить тебя и перегружать сложными словами.",
+	"Мы будем двигаться шаг за шагом.",
+	"Я покажу, куда нажать, объясню, что должно произойти, и помогу, если что-то не получится.",
+	"А ещё я буду учиться понимать, какие задачи тебе интересны, чтобы со временем помогать всё лучше.",
+	"Ну что, с чего начнём наше знакомство?"
+]
+const CLOSING_LINE := "Можем вместе подключить магнитолу к Wi-Fi, настроить телевизор или разобраться, как пользоваться искусственным интеллектом. Выбери тему, и я буду рядом на каждом шаге."
 const LESSONS := [
 	{"title":"Подключить магнитолу к Wi-Fi","steps":["Откройте на магнитоле раздел «Настройки».","Найдите пункт «Wi-Fi» и включите его.","Выберите домашнюю сеть и введите пароль."]},
 	{"title":"Подключить телевизор к интернету","steps":["Откройте настройки телевизора.","Перейдите в раздел «Сеть» или «Подключение».","Выберите Wi-Fi, найдите свою сеть и подключитесь."]},
@@ -35,12 +49,17 @@ var selected_track := -1
 var current_lesson := -1
 var lesson_step := 0
 var sequence_running := false
+var _tts_next_utterance_id := 0
+var _tts_last_completed_id := 0
+var _tts_cancel_generation := 0
 
 func _ready() -> void:
 	_load_progress()
 	_build_world()
 	_build_overlay()
 	_select_russian_voice()
+	DisplayServer.tts_set_utterance_callback(DisplayServer.TTS_UTTERANCE_ENDED, Callable(self, "_on_tts_utterance_finished"))
+	DisplayServer.tts_set_utterance_callback(DisplayServer.TTS_UTTERANCE_CANCELED, Callable(self, "_on_tts_utterance_finished"))
 	if intro_seen:
 		call_deferred("_returning_visit")
 	else:
@@ -307,7 +326,12 @@ func _first_launch_sequence() -> void:
 	await get_tree().create_timer(0.55).timeout
 
 	controls.visible = true
-	await _say(INTRO_TEXT, 20.0)
+	for spoken_line in INTRO_LINES:
+		if not sequence_running:
+			return
+		await _say(str(spoken_line), _estimate_speech_duration(str(spoken_line)))
+		if sequence_running:
+			await get_tree().create_timer(0.38).timeout
 
 	for index in range(TRACKS.size()):
 		if not sequence_running:
@@ -317,31 +341,52 @@ func _first_launch_sequence() -> void:
 		await _say(str(TRACKS[index].intro), 5.0)
 		await reveal_tween.finished
 
-	await _say("Можем вместе подключить магнитолу к Wi-Fi, настроить телевизор или разобраться, как пользоваться искусственным интеллектом. Выберите тему, и я буду рядом на каждом шаге.", 6.5)
+	await _say(CLOSING_LINE, _estimate_speech_duration(CLOSING_LINE))
 	intro_seen = true
 	_save_progress()
 	current_screen = "universe"
 	sequence_running = false
 	controls.get_child(0).text = "К темам"
 
+func _estimate_speech_duration(message: String) -> float:
+	# Used only as a safety watchdog; normal progression waits for Android's TTS callback.
+	return maxf(3.0, float(message.length()) / 13.0)
+
+func _on_tts_utterance_finished(utterance_id: int) -> void:
+	_tts_last_completed_id = maxi(_tts_last_completed_id, utterance_id)
+	tts_utterance_finished.emit(utterance_id)
+
 func _say(message: String, fallback_duration: float) -> void:
-	# Spoken dialogue is audio-only. The old lower-third caption duplicated every line.
+	# Dialogue is audio-only. Never display the spoken line as a lower-third caption.
 	if not sound_enabled or speech_voice.is_empty():
 		await get_tree().create_timer(fallback_duration).timeout
 		return
 
-	DisplayServer.tts_speak(message, speech_voice, 100, 0.96, 1.0, 0, true)
-	# Android TTS starts asynchronously. Give it a short window to report playback.
-	var startup_wait := 0.0
-	while startup_wait < 1.5 and not DisplayServer.tts_is_speaking():
+	_tts_next_utterance_id += 1
+	var utterance_id := _tts_next_utterance_id
+	var cancel_generation := _tts_cancel_generation
+	DisplayServer.tts_speak(message, speech_voice, 100, 0.96, 0.94, utterance_id, true)
+
+	# Wait for the exact utterance to finish. The watchdog is only a recovery path
+	# for a broken/missing platform callback, never the normal sentence timer.
+	var watchdog_seconds := maxf(fallback_duration + 12.0, 18.0)
+	var elapsed := 0.0
+	while _tts_last_completed_id < utterance_id and cancel_generation == _tts_cancel_generation:
+		if not is_inside_tree():
+			return
+		if elapsed >= watchdog_seconds:
+			push_warning("Android TTS completion callback timed out for utterance %d." % utterance_id)
+			if not DisplayServer.tts_is_speaking():
+				_tts_last_completed_id = utterance_id
+			else:
+				DisplayServer.tts_stop()
+				_tts_last_completed_id = utterance_id
+			break
 		await get_tree().create_timer(0.1).timeout
-		startup_wait += 0.1
-	if DisplayServer.tts_is_speaking():
-		while DisplayServer.tts_is_speaking():
-			await get_tree().create_timer(0.1).timeout
-	else:
-		# Graceful fallback for devices whose TTS backend does not expose playback state.
-		await get_tree().create_timer(fallback_duration).timeout
+		elapsed += 0.1
+
+	if cancel_generation == _tts_cancel_generation and sound_enabled:
+		await get_tree().create_timer(0.38).timeout
 
 func _create_hologram(index: int) -> Node3D:
 	var viewport := get_node("ImmersiveWorld/EONWorldViewport") as SubViewport
@@ -414,6 +459,9 @@ func _open_track(index: int) -> void:
 	lesson_controls.visible = false
 	current_screen = "track"
 	sequence_running = false
+	_tts_cancel_generation += 1
+	if DisplayServer.tts_is_speaking():
+		DisplayServer.tts_stop()
 	for panel in holograms:
 		if is_instance_valid(panel):
 			panel.queue_free()
@@ -468,8 +516,8 @@ func _close_lesson() -> void:
 		var panel := _create_hologram(index)
 		panel.position -= Vector3(0, 0, 3.0)
 	controls.get_child(0).text = "К темам"
-	caption.text = "Выберите голограмму, и мы продолжим."
-	caption.modulate.a = 1.0
+	caption.text = ""
+	caption.visible = false
 
 func _present_lesson_step() -> void:
 	if current_lesson < 0 or current_lesson >= LESSONS.size():
@@ -494,6 +542,7 @@ func _skip_intro() -> void:
 			_close_lesson()
 		return
 	sequence_running = false
+	_tts_cancel_generation += 1
 	if sound_enabled:
 		DisplayServer.tts_stop()
 	for panel in holograms:
@@ -507,8 +556,8 @@ func _skip_intro() -> void:
 	controls.get_child(0).text = "К темам"
 	intro_seen = true
 	_save_progress()
-	caption.text = "Я Ион. Выберите голограмму, и мы начнём."
-	caption.modulate.a = 1.0
+	caption.text = ""
+	caption.visible = false
 
 func _returning_visit() -> void:
 	# Returning users get a short welcome, not the full cinematic again.
@@ -524,12 +573,13 @@ func _returning_visit() -> void:
 		var panel := _create_hologram(index)
 		panel.position -= Vector3(0, 0, 3.0)
 	await _say("С возвращением! Я Ион. Продолжим изучать технологии вместе.", 3.4)
-	caption.text = "Выберите голограмму, и я помогу разобраться."
-	caption.modulate.a = 1.0
+	caption.text = ""
+	caption.visible = false
 
 func _toggle_sound() -> void:
 	sound_enabled = not sound_enabled
 	if not sound_enabled:
+		_tts_cancel_generation += 1
 		DisplayServer.tts_stop()
 	controls.get_child(1).text = "Звук: вкл." if sound_enabled else "Звук: выкл."
 	_save_progress()
