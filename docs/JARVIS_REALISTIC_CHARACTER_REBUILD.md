@@ -93,3 +93,20 @@ The next character-art pass must prioritize, in this order:
 
 Resume from the successful artifact of Run `47553457132`; do not repeat the already-passing Ara3D install/schema/export/structural-validation work unless the pinned generator/profile changes or a regression is observed. The immediate next task is **custom Jarvis identity + realistic fitted armor**, followed by visual review. The current generic preview is a diagnostic baseline only. Keep PR #4 as draft; do not merge or replace production assets without explicit user approval.
 
+## Next stage started — fitted Jarvis armor prototype
+
+A new Blender stage has been added in `tools/ara3d/build_jarvis_armor.py`. It imports the Ara3D human GLB, builds a BVH surface from the actual mesh, projects separate elliptical armor-shell patches onto the body surface, gives them shell thickness and machined bevels, assigns each panel to the nearest matching deform bone, and exports a **separate** armor-candidate GLB. The original Ara3D exports are not overwritten.
+
+The candidate design pass includes:
+- layered graphite ceramic/composite and brushed titanium chest, abdomen and pelvis plates;
+- separate shoulder, forearm, thigh, knee and shin plates;
+- restrained cyan chest inlay and champagne-gold sternum trim;
+- individual named meshes and skeletal attachment for later editing.
+
+The workflow now generates both master and Android-high armor candidates, validates their GLB structure, and renders separate front/three-quarter previews. The original unarmored candidate is still preserved in the same artifact for direct comparison.
+
+**Limitations are explicit:** this is a first procedural fit prototype, not final custom concept art. It does not yet sculpt the approved face, create bespoke high-resolution skin/hair textures, add a full custom rear/side exosuit shell, or prove deformation quality under animation. Bone selection uses name hints with nearest-deform-bone fallback; it must be visually inspected and tested in motion. No automatic visual approval and no APK integration are allowed at this stage.
+
+### Current work item
+Run the new armor workflow and inspect its rendered candidate. If panels float, intersect, deform incorrectly or obscure the human silhouette, fix the fitting/weighting and rerun. Only after the armor fit is credible should the next pass tackle custom face identity, skin/hair detail and close-up portrait lighting against the approved reference. Keep the high-detail Android candidate as the eventual target and the medium model as fallback only.
+
