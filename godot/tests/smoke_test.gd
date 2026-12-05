@@ -25,6 +25,7 @@ func _run_smoke_test() -> void:
 	assert(app.get("INTRO_LINES").size() == 10, "The approved first-meeting dialogue must remain split into natural speech phrases")
 	assert(app.get("CLOSING_LINE") != "", "The first-meeting closing invitation is missing")
 	assert(app.get("TRACKS").size() == 7, "All seven technology directions must be narrated")
+	assert(str(app.get("TRACKS")[6].get("title", "")) == "Медиа и творчество", "The final narrated direction must be media and creativity")
 	for track in app.get("TRACKS"):
 		assert(str(track.get("intro", "")).length() > 0, "Every direction needs its own spoken introduction")
 	assert(app.get("_estimate_speech_duration").call("Короткая фраза.") >= 3.0, "TTS fallback timing must remain valid")
