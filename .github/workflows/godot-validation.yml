@@ -10,6 +10,8 @@ on:
       - "godot/**"
       - ".github/workflows/godot-validation.yml"
       - "docs/ANDROID_EXPORT.md"
+      - "characters/jarvis-core/asset_manifest.json"
+      - "tools/character_core/validate_release_asset.py"
   pull_request:
     branches:
       - main
@@ -17,6 +19,11 @@ on:
       - "godot/**"
       - ".github/workflows/godot-validation.yml"
   workflow_dispatch:
+
+# Keep one validation/export run per branch; stale runs should not compete for runners.
+concurrency:
+  group: godot-validation-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -46,33 +53,6 @@ jobs:
           chmod +x "$GODOT_BIN"
           "$GODOT_BIN" --version
           echo "GODOT_BIN=$GODOT_BIN" >> "$GITHUB_ENV"
-
-      - name: Download and verify Blender 4.2.23 LTS
-        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apk]'))
-        shell: bash
-        run: |
-          set -euo pipefail
-          BASE="https://mirror.blender.org/release/Blender4.2"
-          ARCHIVE="blender-4.2.23-linux-x64.tar.xz"
-          curl --fail --location --retry 5 --retry-all-errors --retry-delay 5 "$BASE/$ARCHIVE" --output "$RUNNER_TEMP/$ARCHIVE"
-          curl --fail --location --retry 5 --retry-all-errors --retry-delay 5 "$BASE/blender-4.2.23.sha256" --output "$RUNNER_TEMP/blender-4.2.23.sha256"
-          (cd "$RUNNER_TEMP" && sha256sum --ignore-missing --check blender-4.2.23.sha256)
-          mkdir -p "$RUNNER_TEMP/blender"
-          tar -xJf "$RUNNER_TEMP/$ARCHIVE" -C "$RUNNER_TEMP/blender" --strip-components=1
-          test -x "$RUNNER_TEMP/blender/blender"
-
-      - name: Generate and install Jarvis GLB into Android app
-        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apk]'))
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/jarvis-build" godot/assets
-          cd "$RUNNER_TEMP/jarvis-build"
-          "$RUNNER_TEMP/blender/blender" --background --factory-startup --python "$GITHUB_WORKSPACE/tools/blender/build_jarvis_blockout.py" 2>&1 | tee "$RUNNER_TEMP/jarvis-blender-build.log"
-          test -s jarvis_blockout.glb
-          cp jarvis_blockout.glb "$GITHUB_WORKSPACE/godot/assets/jarvis_blockout.glb"
-          test -s "$GITHUB_WORKSPACE/godot/assets/jarvis_blockout.glb"
-          echo "JARVIS_GLTF_INSTALLED: $(stat -c%s "$GITHUB_WORKSPACE/godot/assets/jarvis_blockout.glb") bytes"
 
       - name: Import project and validate scripts
         shell: bash
@@ -113,8 +93,15 @@ jobs:
             find "$SDK_ROOT/cmdline-tools" -maxdepth 3 -type f -name sdkmanager -print 2>/dev/null || true
           fi
 
+      - name: Verify approved Jarvis Android model
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[approved-model-apk]')
+        shell: bash
+        run: |
+          set -euo pipefail
+          python tools/character_core/validate_release_asset.py
+
       - name: Prepare Android SDK and Godot export templates
-        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apk]'))
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[approved-model-apk]')
         shell: bash
         env:
           TEMPLATES_URL: https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_export_templates.tpz
@@ -142,7 +129,7 @@ jobs:
           cp -a "$RUNNER_TEMP/godot-templates/templates/." "$HOME/.local/share/godot/export_templates/4.7.2.stable/"
 
       - name: Export Android debug APK
-        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apk]'))
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[approved-model-apk]')
         shell: bash
         run: |
           set -euo pipefail
@@ -150,7 +137,7 @@ jobs:
           test -s "$RUNNER_TEMP/JARVIS-KZ-Technology-Academy-debug.apk"
 
       - name: Upload debug APK artifact
-        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apk]'))
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[approved-model-apk]')
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: jarvis-kz-academy-debug-apk
