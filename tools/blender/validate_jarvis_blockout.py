@@ -9,9 +9,16 @@ import bpy
 EXPECTED_ACTIONS = {"JARVIS_Idle", "JARVIS_Greeting"}
 rig = bpy.data.objects.get("JARVIS_RIG")
 assert rig is not None and rig.type == "ARMATURE", "JARVIS_RIG armature is missing"
-assert EXPECTED_ACTIONS.issubset(set(bpy.data.actions.keys())), (
-    "Missing actions: " + ", ".join(sorted(EXPECTED_ACTIONS - set(bpy.data.actions.keys())))
+actions = {action.name: action for action in bpy.data.actions}
+assert EXPECTED_ACTIONS.issubset(set(actions)), (
+    "Missing actions: " + ", ".join(sorted(EXPECTED_ACTIONS - set(actions)))
 )
+for action_name in EXPECTED_ACTIONS:
+    action = actions[action_name]
+    assert len(action.fcurves) > 0, f"{action_name} contains no animation curves"
+    assert any(len(curve.keyframe_points) >= 2 for curve in action.fcurves), (
+        f"{action_name} contains no usable keyed motion"
+    )
 meshes = [obj for obj in bpy.data.objects if obj.type == "MESH"]
 assert len(meshes) >= 20, f"Expected at least 20 mesh parts, found {len(meshes)}"
 assert all(any(mod.type == "ARMATURE" and mod.object == rig for mod in obj.modifiers) for obj in meshes), (
@@ -36,7 +43,14 @@ with open(glb_path, "rb") as stream:
 animations = {item.get("name", "") for item in gltf.get("animations", [])}
 assert len(gltf.get("meshes", [])) >= 1, "GLB contains no meshes"
 assert len(gltf.get("skins", [])) >= 1, "GLB contains no skin/armature"
-assert len(animations) >= 2, f"Expected at least two exported animations, found: {sorted(animations)}"
+assert EXPECTED_ACTIONS.issubset(animations), (
+    "Required animations missing from GLB: "
+    + ", ".join(sorted(EXPECTED_ACTIONS - animations))
+)
+for animation in gltf.get("animations", []):
+    if animation.get("name") in EXPECTED_ACTIONS:
+        assert animation.get("channels"), f"{animation.get('name')} has no animation channels"
+        assert animation.get("samplers"), f"{animation.get('name')} has no animation samplers"
 print("JARVIS_BLOCKOUT_VALIDATION_PASSED")
 print(f"Blender meshes: {len(meshes)}")
 print(f"Actions in .blend: {sorted(EXPECTED_ACTIONS)}")
