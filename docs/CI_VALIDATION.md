@@ -42,4 +42,4 @@
 
 ## Текущий статус
 
-Workflow добавлен в ветку PR №1 и повторно прочитан из GitHub. Проверка статуса по SHA коммита не вернула workflow runs. Следовательно, запуск и результат пока неизвестны; нельзя считать CI успешным. Если Actions отключён для репозитория или событие не стартовало, потребуется проверить настройки/состояние Actions в GitHub UI и запустить workflow после того, как он станет доступен.
+Workflow добавлен в ветку PR №1 и повторно прочитан из GitHub. GitHub Actions фактически запустил workflow 11 раз на рабочей ветке; все 11 запусков завершились `success`, без failed runs. Последний run #11: https://github.com/autolinekazahstan-debug/JARVIS-KZ-Technology-Academy/actions/runs/47512759804. В нём подтверждены скачивание и SHA-256 проверка Godot 4.7.2, headless import/editor parse и headless запуск главной сцены. Это не является Android export, APK или тестом на физическом устройстве.
