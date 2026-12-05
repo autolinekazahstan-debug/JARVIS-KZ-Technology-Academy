@@ -1,5 +1,7 @@
 extends SceneTree
 
+const JARVIS_MODEL_PATH := "res://assets/jarvis/JARVIS_KZ_ANDROID.glb"
+
 func _initialize() -> void:
 	call_deferred("_run_smoke_test")
 
@@ -25,7 +27,7 @@ func _run_smoke_test() -> void:
 	var jarvis_stage = app.get("jarvis_stage")
 	var jarvis_root = app.get("jarvis_root")
 	var animation_player = app.get("jarvis_animation_player")
-	var has_character_asset := ResourceLoader.exists("res://assets/jarvis_blockout.glb")
+	var has_character_asset := ResourceLoader.exists(JARVIS_MODEL_PATH)
 	if has_character_asset:
 		assert(jarvis_stage != null, "3D Jarvis stage was not created")
 		assert(jarvis_root != null, "GLB Jarvis model was not instantiated")
