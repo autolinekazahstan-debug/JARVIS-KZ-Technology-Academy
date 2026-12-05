@@ -16,6 +16,9 @@ This folder contains the first source scaffold for JARVIS KZ Technology Academy.
 - Local completion and sound-preference storage via `user://progress.cfg`.
 - Text placeholder reserved for the approved Jarvis hybrid character.
 
+## Automated validation
+A GitHub Actions workflow is defined at `.github/workflows/godot-validation.yml`. It downloads the official Godot 4.7.2-stable Linux editor, verifies the release asset SHA-256, imports/parses the project headlessly, and starts the main scene headlessly. A defined workflow is not proof of a successful run; check the PR's Checks tab and `docs/TECHNICAL_SPIKE.md` for verified run status.
+
 ## Important limitations
 - The character placeholder is not a 3D model.
 - No voice engine, audio playback, speech recognition, or lip-sync is connected yet.
