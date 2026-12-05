@@ -140,3 +140,50 @@ A dedicated `characters/jarvis-core/` package now defines the canonical JARVIS i
 - `tools/character_core/validate_core.py` verifies both immutable reference files exist and the identity/runtime contract has not drifted.
 
 The character core is the identity container; the Godot scene will be its live game actor. The Academy UI must communicate with the actor through stable parameters/signals and must not own its skeleton or animation state. The master model, Android model, textures, rig, face shapes, armor, motion library and voice profile will be versioned as one character package. CI artifacts with short retention are not permanent storage. Only visually approved, hash-recorded assets may become active runtime assets. No current model has been promoted yet.
+
+
+## Open-source technology audit — 2026-12-05
+
+The following public, local-first projects were checked for character-pipeline relevance. Stars are approximate snapshots and change over time; code license and asset/model-weight license are assessed separately.
+
+### Selected for the next experimental rigging lane: UniRig
+
+- Repository: https://github.com/VAST-AI-Research/UniRig
+- Approximately 2.5k GitHub stars; MIT code license.
+- Purpose: predicts a skeleton and skinning weights from a mesh. Useful as an independent rig/weight candidate and QA comparison, not as a replacement for the approved Jarvis identity or the current 164-joint Ara3D output.
+- The published inference checkpoint is hosted publicly on Hugging Face and does not require an API key. It is a large model; practical inference requires a CUDA-capable NVIDIA GPU (the project documentation states at least 8 GB VRAM).
+- Important limitation: the repository is being released progressively; the authors describe the current checkpoint/release scope and point to SkinTokens as successor. Predicted skeleton quality depends on the input mesh and must be manually reviewed. It cannot create a face identity, skin detail, hair or believable animation by itself.
+- Integration decision: keep it as an optional, manually invoked build-time experiment after the approved body mesh exists. Run on a duplicate candidate only, compare skeleton topology and weights against Ara3D, and never overwrite the canonical rig automatically. Do not add its GPU stack or multi-gigabyte checkpoints to the Android APK or normal CI.
+
+### Successor research candidate: SkinTokens / TokenRig
+
+- Repository: https://github.com/VAST-AI-Research/SkinTokens
+- Approximately 700–750 stars in the current public snapshots; MIT code license.
+- Public checkpoints are around 1.6 GB total and require an NVIDIA GPU with at least 14 GB VRAM, Python 3.11, CUDA 12.1+, PyTorch and additional dependencies.
+- This is promising for rigging and skin-weight prediction, but it is not a character generator and cannot solve identity, face likeness, skin, hair or acting. It is too heavy for standard hosted CI and Android runtime.
+- Integration decision: research-only for now. Consider a local optional comparison lane when suitable GPU hardware is available; no automatic production dependency.
+
+### Lip-sync reference: OpenFaceFX
+
+- Repository: https://github.com/OpenFaceFX/OpenFaceFX
+- MIT, Python 3.9+, NumPy-only runtime; approximately 26 stars in the current GitHub result. Project marks itself alpha.
+- Provides phoneme-to-viseme mapping, coarticulation and sparse animation curves. Useful as a design reference for the JARVIS speech-face pipeline.
+- It expects timestamped phonemes from Montreal Forced Aligner or uses a dependency-free duration-based approximation. The naive mode is not accurate enough to claim production Russian lip-sync.
+- Integration decision: do not add a low-star alpha package as a runtime dependency. Preserve the stable 14-viseme character contract and implement/validate our own engine adapter; later compare it against OpenFaceFX tracks using real Russian speech samples.
+
+### Human generator data: MakeHuman / MPFB2
+
+- MakeHuman core mesh, targets and system assets are CC0; MPFB2 code is GPL-3.0. MPFB2 has approximately 829 stars, below the preferred 1k threshold.
+- Ara3D already builds on the same MakeHuman CC0 asset family. MPFB2 is a possible Blender-native sculpt/build aid, but introducing a second human-generation path now would duplicate the current pipeline without solving the missing approved face likeness.
+- Decision: reuse CC0 asset provenance where verified; do not add MPFB2 as a new dependency at this stage.
+
+### Excluded or not selected
+
+- MB-Lab has roughly 2k stars, but its repository states the 1.8.1 release is final and development moved to CharMorph; its README lists known animation-import and hair-shader issues. Popularity alone does not make it a safer production base.
+- DECA remains excluded due to its non-commercial restriction for product incorporation without permission.
+- Rigify is bundled with Blender and is a mature GPL rigging add-on. It may be used by an artist during manual Blender rig refinement, but its control-rig constraints are not automatically equivalent to a clean runtime deform rig for Godot.
+- No candidate repository is executed in CI merely because it is popular. Review source, pin commits, verify code and model/data licenses, and isolate experimental outputs.
+
+### Pipeline change from this audit
+
+The high-detail Android GLB now has the same strict facial-shape and all-14-speech-viseme validation gate as the master and medium fallback. A mobile export that drops face shapes or visemes must fail before preview/render and cannot be promoted into the character core.
