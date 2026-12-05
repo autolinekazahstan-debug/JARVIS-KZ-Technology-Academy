@@ -40,6 +40,18 @@
 - успешную установку APK;
 - производительность 3D-персонажа на смартфоне.
 
+## Тест экранов и сохранения прогресса
+
+Добавлен `godot/tests/smoke_test.gd`, который автоматически проверяет:
+- запуск на приветственном экране;
+- переключение звука без нежелательного перехода на другой экран;
+- открытие главного экрана и всех пяти направлений;
+- открытие направления ИИ и прохождение четырёх шагов урока;
+- сохранение завершения урока в `user://progress.cfg` и повторное чтение сохранённого значения;
+- переключение звука в настройках без потери текущего экрана.
+
+Последний подтверждённый run #15: https://github.com/autolinekazahstan-debug/JARVIS-KZ-Technology-Academy/actions/runs/47512921049. Все шаги завершились success, а лог содержит `JARVIS KZ smoke test passed`.
+
 ## Текущий статус
 
-Workflow добавлен в ветку PR №1 и повторно прочитан из GitHub. GitHub Actions фактически запустил workflow 11 раз на рабочей ветке; все 11 запусков завершились `success`, без failed runs. Последний run #11: https://github.com/autolinekazahstan-debug/JARVIS-KZ-Technology-Academy/actions/runs/47512759804. В нём подтверждены скачивание и SHA-256 проверка Godot 4.7.2, headless import/editor parse и headless запуск главной сцены. Это не является Android export, APK или тестом на физическом устройстве.
+Workflow добавлен в ветку PR №1 и повторно прочитан из GitHub. GitHub Actions фактически запустил workflow 15 раз на рабочей ветке; все 15 запусков завершились `success`, без failed runs. Последний run #11: https://github.com/autolinekazahstan-debug/JARVIS-KZ-Technology-Academy/actions/runs/47512759804. В нём подтверждены скачивание и SHA-256 проверка Godot 4.7.2, headless import/editor parse и headless запуск главной сцены. Это не является Android export, APK или тестом на физическом устройстве.
