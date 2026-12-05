@@ -1,0 +1,139 @@
+name: Jarvis Ara3D retarget proof
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feat/jarvis-ara3d-retarget-poc
+    paths:
+      - "tools/ara3d/**"
+      - ".github/workflows/jarvis-ara3d-retarget-poc.yml"
+      - "tools/blender/**"
+
+permissions:
+  contents: read
+
+jobs:
+  retarget-proof:
+    name: Test Ara3D against the approved Jarvis pipeline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      ARA3D_VERSION: "0.23.0"
+      ARA3D_CACHE: ${{ github.workspace }}/.ara3d-cache
+    steps:
+      - name: Check out project
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "20"
+
+      - name: Cache Ara3D character data
+        uses: actions/cache@v4
+        with:
+          path: .ara3d-cache
+          key: ara3d-data-${{ env.ARA3D_VERSION }}
+
+      - name: Download and verify Blender 4.2.23 LTS
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE="https://mirror.blender.org/release/Blender4.2"
+          ARCHIVE="blender-4.2.23-linux-x64.tar.xz"
+          curl --fail --location --retry 5 --retry-all-errors --retry-delay 5 "$BASE/$ARCHIVE" --output "$RUNNER_TEMP/$ARCHIVE"
+          curl --fail --location --retry 5 --retry-all-errors --retry-delay 5 "$BASE/blender-4.2.23.sha256" --output "$RUNNER_TEMP/blender-4.2.23.sha256"
+          (cd "$RUNNER_TEMP" && sha256sum --ignore-missing --check blender-4.2.23.sha256)
+          mkdir -p "$RUNNER_TEMP/blender"
+          tar -xJf "$RUNNER_TEMP/$ARCHIVE" -C "$RUNNER_TEMP/blender" --strip-components=1
+          test -x "$RUNNER_TEMP/blender/blender"
+          echo "BLENDER_BIN=$RUNNER_TEMP/blender/blender" >> "$GITHUB_ENV"
+
+      - name: Generate the current Jarvis source GLB
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/jarvis-source/previews
+          cd build/jarvis-source
+          "$BLENDER_BIN" --background --factory-startup --python "$GITHUB_WORKSPACE/tools/blender/build_jarvis_blockout.py" 2>&1 | tee blender-build.log
+          test -s jarvis_blockout.glb
+          "$BLENDER_BIN" --background jarvis_blockout.blend --python "$GITHUB_WORKSPACE/tools/blender/render_jarvis_preview.py" -- "$PWD/previews" 2>&1 | tee preview.log
+          grep -F "JARVIS_PREVIEW_RENDERING_PASSED" preview.log
+
+      - name: Attempt Ara3D animation retargeting onto Jarvis
+        id: retarget
+        shell: bash
+        run: |
+          set -uo pipefail
+          mkdir -p build/ara3d-jarvis
+          set +e
+          npx --yes "ara3d@$ARA3D_VERSION" export \
+            --model build/jarvis-source/jarvis_blockout.glb \
+            --detail high \
+            --animations idle,walk,run,talk,wave,point \
+            --formats glb \
+            --out build/ara3d-jarvis 2>&1 | tee build/ara3d-jarvis/retarget.log
+          status=${PIPESTATUS[0]}
+          set -e
+          if [ "$status" -eq 0 ] && find build/ara3d-jarvis -maxdepth 2 -type f -name '*.glb' -print -quit | grep -q .; then
+            echo "result=retargeted" >> "$GITHUB_OUTPUT"
+            echo "ARA3D_JARVIS_RETARGET=SUCCESS" | tee build/ara3d-jarvis/status.txt
+          else
+            echo "result=blocked" >> "$GITHUB_OUTPUT"
+            echo "ARA3D_JARVIS_RETARGET=BLOCKED" | tee build/ara3d-jarvis/status.txt
+            echo "The current provisional Jarvis rig was not accepted by Ara3D. This is an integration result, not a reason to replace the approved design." | tee -a build/ara3d-jarvis/status.txt
+          fi
+
+      - name: Build a separate Ara3D animation benchmark
+        if: steps.retarget.outputs.result == 'blocked'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/ara3d-reference
+          npx --yes "ara3d@$ARA3D_VERSION" export \
+            --preset "The Soldier" \
+            --detail high \
+            --animations idle,walk,run,talk,wave,point \
+            --formats glb \
+            --out build/ara3d-reference 2>&1 | tee build/ara3d-reference/export.log
+          echo "REFERENCE_ONLY_NOT_JARVIS" > build/ara3d-reference/STATUS.txt
+
+      - name: Validate exported GLB structure and motion data
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${{ steps.retarget.outputs.result }}" = "retargeted" ]; then
+            python tools/ara3d/validate_glb.py build/ara3d-jarvis --min-animations 4
+          else
+            python tools/ara3d/validate_glb.py build/ara3d-reference --min-animations 4
+          fi
+
+      - name: Record integration outcome
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p build
+          {
+            echo "Ara3D version: $ARA3D_VERSION"
+            echo "Jarvis retarget result: ${{ steps.retarget.outputs.result || 'not-run' }}"
+            echo "Reference export is a benchmark only and must never replace the approved Jarvis concept."
+            echo "Approved concept: assets/character/jarvis-approved-concept.webp"
+          } > build/ARA3D_INTEGRATION_RESULT.txt
+
+      - name: Upload retarget proof and previews
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: jarvis-ara3d-retarget-proof
+          path: |
+            build/jarvis-source/jarvis_blockout.glb
+            build/jarvis-source/jarvis_blockout.blend
+            build/jarvis-source/blender-build.log
+            build/jarvis-source/preview.log
+            build/jarvis-source/previews/*.png
+            build/ara3d-jarvis/**
+            build/ara3d-reference/**
+            build/ARA3D_INTEGRATION_RESULT.txt
+          if-no-files-found: warn
+          retention-days: 14
