@@ -1,0 +1,75 @@
+name: Jarvis Blender blockout validation
+
+on:
+  push:
+    branches:
+      - feat/jarvis-3d-blockout-pipeline
+    paths:
+      - "tools/blender/**"
+      - ".github/workflows/jarvis-blender-validation.yml"
+      - "docs/JARVIS_3D_PRODUCTION_BLUEPRINT.md"
+  pull_request:
+    branches:
+      - docs/lock-jarvis-approved-design
+    paths:
+      - "tools/blender/**"
+      - ".github/workflows/jarvis-blender-validation.yml"
+      - "docs/JARVIS_3D_PRODUCTION_BLUEPRINT.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-validate:
+    name: Build editable scene and validate GLB
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Download and verify official Blender 4.2.23 LTS
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE="https://download.blender.org/release/Blender4.2"
+          ARCHIVE="blender-4.2.23-linux-x64.tar.xz"
+          curl --fail --location --retry 3 "$BASE/$ARCHIVE" --output "$RUNNER_TEMP/$ARCHIVE"
+          curl --fail --location --retry 3 "$BASE/blender-4.2.23.sha256" --output "$RUNNER_TEMP/blender-4.2.23.sha256"
+          (cd "$RUNNER_TEMP" && sha256sum --ignore-missing --check blender-4.2.23.sha256)
+          mkdir -p "$RUNNER_TEMP/blender"
+          tar -xJf "$RUNNER_TEMP/$ARCHIVE" -C "$RUNNER_TEMP/blender" --strip-components=1
+          BLENDER_BIN="$RUNNER_TEMP/blender/blender"
+          test -x "$BLENDER_BIN"
+          "$BLENDER_BIN" --version
+          echo "BLENDER_BIN=$BLENDER_BIN" >> "$GITHUB_ENV"
+
+      - name: Generate native Blender scene and GLB
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/jarvis-blockout
+          cd build/jarvis-blockout
+          "$BLENDER_BIN" --background --factory-startup --python "$GITHUB_WORKSPACE/tools/blender/build_jarvis_blockout.py" 2>&1 | tee blender-build.log
+          test -s jarvis_blockout.blend
+          test -s jarvis_blockout.glb
+
+      - name: Validate rig, actions, and exported GLB
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd build/jarvis-blockout
+          "$BLENDER_BIN" --background jarvis_blockout.blend --python "$GITHUB_WORKSPACE/tools/blender/validate_jarvis_blockout.py" -- jarvis_blockout.glb 2>&1 | tee blender-validation.log
+
+      - name: Upload Blender scene, GLB, and validation logs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: jarvis-blender-blockout-\${{ github.run_number }}
+          path: |
+            build/jarvis-blockout/jarvis_blockout.blend
+            build/jarvis-blockout/jarvis_blockout.glb
+            build/jarvis-blockout/blender-build.log
+            build/jarvis-blockout/blender-validation.log
+          if-no-files-found: error
+          retention-days: 30
