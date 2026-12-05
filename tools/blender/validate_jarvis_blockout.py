@@ -24,6 +24,18 @@ face_obj = bpy.data.objects.get("Human face")
 mouth_obj = bpy.data.objects.get("Mouth")
 assert face_obj is not None and face_obj.data.shape_keys is not None, "Human face shape keys are missing"
 assert mouth_obj is not None and mouth_obj.data.shape_keys is not None, "Mouth shape keys are missing"
+FACE_EXPRESSION_ACTIONS = {"JARVIS_Face_Neutral", "JARVIS_Face_Smile", "JARVIS_Face_SpeechOpen"}
+MOUTH_EXPRESSION_ACTIONS = {"JARVIS_Mouth_Neutral", "JARVIS_Mouth_Smile", "JARVIS_Mouth_SpeechOpen"}
+face_tracks = {track.name for track in face_obj.data.shape_keys.animation_data.nla_tracks}
+mouth_tracks = {track.name for track in mouth_obj.data.shape_keys.animation_data.nla_tracks}
+assert FACE_EXPRESSION_ACTIONS.issubset(face_tracks), (
+    "Face shape-key actions are not stashed on NLA tracks: "
+    + ", ".join(sorted(FACE_EXPRESSION_ACTIONS - face_tracks))
+)
+assert MOUTH_EXPRESSION_ACTIONS.issubset(mouth_tracks), (
+    "Mouth shape-key actions are not stashed on NLA tracks: "
+    + ", ".join(sorted(MOUTH_EXPRESSION_ACTIONS - mouth_tracks))
+)
 assert {"FaceSmile", "FaceJawOpen"}.issubset({key.name for key in face_obj.data.shape_keys.key_blocks}), "Required face morph targets are missing"
 assert {"MouthOpen", "MouthSmile"}.issubset({key.name for key in mouth_obj.data.shape_keys.key_blocks}), "Required mouth morph targets are missing"
 assert len(meshes) >= 20, f"Expected at least 20 mesh parts, found {len(meshes)}"
