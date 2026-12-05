@@ -57,6 +57,7 @@ func _ready() -> void:
 	_load_progress()
 	_build_world()
 	_build_overlay()
+	_build_cinematic_audio()
 	_select_russian_voice()
 	DisplayServer.tts_set_utterance_callback(DisplayServer.TTS_UTTERANCE_ENDED, Callable(self, "_on_tts_utterance_finished"))
 	DisplayServer.tts_set_utterance_callback(DisplayServer.TTS_UTTERANCE_CANCELED, Callable(self, "_on_tts_utterance_finished"))
@@ -179,16 +180,67 @@ func _add_depth_particles(viewport: SubViewport) -> void:
 	particles.emitting = true
 
 func _add_distant_architecture(viewport: SubViewport) -> void:
+	# Broad, visible nebula clouds made from soft emissive spheres behind EON.
+	for cloud_data in [
+		{"position": Vector3(-2.8, 2.4, 4.2), "scale": Vector3(3.8, 2.6, 0.35), "color": Color(0.035, 0.22, 0.58, 0.22)},
+		{"position": Vector3(2.7, -1.8, 4.8), "scale": Vector3(3.4, 2.8, 0.32), "color": Color(0.12, 0.055, 0.34, 0.18)},
+		{"position": Vector3(0.0, 4.2, 6.0), "scale": Vector3(5.0, 1.5, 0.28), "color": Color(0.025, 0.30, 0.48, 0.16)}
+	]:
+		var cloud := MeshInstance3D.new()
+		cloud.name = "NebulaCloud"
+		var cloud_mesh := SphereMesh.new()
+		cloud_mesh.radius = 1.0
+		cloud_mesh.height = 2.0
+		cloud_mesh.radial_segments = 48
+		cloud_mesh.rings = 24
+		cloud.mesh = cloud_mesh
+		cloud.scale = cloud_data.scale
+		cloud.position = cloud_data.position
+		var cloud_material := StandardMaterial3D.new()
+		cloud_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		cloud_material.albedo_color = cloud_data.color
+		cloud_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		cloud_material.emission_enabled = true
+		cloud_material.emission = cloud_data.color
+		cloud_material.emission_energy_multiplier = 1.8
+		cloud.material_override = cloud_material
+		viewport.add_child(cloud)
+
+	# Distant star field: visible even before the reveal lights turn on.
+	var star_material := StandardMaterial3D.new()
+	star_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	star_material.albedo_color = Color("#a8eaff")
+	star_material.emission_enabled = true
+	star_material.emission = Color("#4bcaff")
+	star_material.emission_energy_multiplier = 2.4
+	for i in range(150):
+		var star := MeshInstance3D.new()
+		star.name = "DistantStar_%03d" % i
+		var star_mesh := SphereMesh.new()
+		var radius := randf_range(0.012, 0.035)
+		star_mesh.radius = radius
+		star_mesh.height = radius * 2.0
+		star_mesh.radial_segments = 6
+		star_mesh.rings = 4
+		star.mesh = star_mesh
+		star.material_override = star_material
+		star.position = Vector3(randf_range(-6.0, 6.0), randf_range(-9.0, 9.0), randf_range(3.0, 8.0))
+		viewport.add_child(star)
+
+	# Tall luminous structures establish depth and scale around the character.
 	for side in [-1.0, 1.0]:
 		var pillar := MeshInstance3D.new()
 		pillar.name = "DistantLightPillar"
 		var box := BoxMesh.new()
-		box.size = Vector3(0.035, 5.0, 0.035)
+		box.size = Vector3(0.055, 7.5, 0.055)
 		pillar.mesh = box
 		var material := StandardMaterial3D.new()
 		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		material.albedo_color = Color(0.18, 0.68, 0.95, 0.22)
+		material.albedo_color = Color(0.10, 0.62, 0.96, 0.55)
 		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		material.emission_enabled = true
+		material.emission = Color("#168dff")
+		material.emission_energy_multiplier = 1.6
 		pillar.material_override = material
 		pillar.position = Vector3(side * 4.0, 0.0, 2.0)
 		viewport.add_child(pillar)
@@ -286,6 +338,69 @@ func _build_overlay() -> void:
 	close_lesson.pressed.connect(_close_lesson)
 	lesson_controls.add_child(close_lesson)
 
+func _build_cinematic_audio() -> void:
+	var whoosh_player := AudioStreamPlayer.new()
+	whoosh_player.name = "CinematicWhoosh"
+	whoosh_player.volume_db = -7.0
+	add_child(whoosh_player)
+	whoosh_player.stream = _make_sweep_sfx(0.78, 170.0, 55.0, 0.34)
+	set_meta("whoosh_player", whoosh_player)
+
+	var chime_player := AudioStreamPlayer.new()
+	chime_player.name = "HologramChime"
+	chime_player.volume_db = -12.0
+	add_child(chime_player)
+	chime_player.stream = _make_chime_sfx()
+	set_meta("chime_player", chime_player)
+
+func _make_sweep_sfx(duration: float, start_hz: float, end_hz: float, noise_mix: float) -> AudioStreamWAV:
+	var rate := 22050
+	var samples := int(duration * rate)
+	var bytes := PackedByteArray()
+	bytes.resize(samples * 2)
+	for i in range(samples):
+		var t := float(i) / float(rate)
+		var progress := float(i) / float(samples)
+		var envelope := pow(1.0 - progress, 1.7) * minf(1.0, progress * 12.0)
+		var frequency := lerpf(start_hz, end_hz, progress)
+		var phase := TAU * (start_hz * t + (end_hz - start_hz) * t * progress * 0.5)
+		var tonal := sin(phase) * 0.42
+		var noise := sin(float(i) * 12.9898) * cos(float(i) * 0.137)
+		var value := clampf((tonal + noise * noise_mix) * envelope * 0.48, -1.0, 1.0)
+		bytes.encode_s16(i * 2, int(value * 32767.0))
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = rate
+	stream.stereo = false
+	stream.data = bytes
+	return stream
+
+func _make_chime_sfx() -> AudioStreamWAV:
+	var rate := 22050
+	var duration := 0.48
+	var samples := int(duration * rate)
+	var bytes := PackedByteArray()
+	bytes.resize(samples * 2)
+	for i in range(samples):
+		var t := float(i) / float(rate)
+		var envelope := exp(-t * 7.5)
+		var tone := sin(TAU * 880.0 * t) * 0.55 + sin(TAU * 1320.0 * t) * 0.24
+		var value := clampf(tone * envelope * 0.42, -1.0, 1.0)
+		bytes.encode_s16(i * 2, int(value * 32767.0))
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = rate
+	stream.stereo = false
+	stream.data = bytes
+	return stream
+
+func _play_cinematic_sfx(player_key: String) -> void:
+	if not sound_enabled:
+		return
+	var player := get_meta(player_key) as AudioStreamPlayer
+	if player != null:
+		player.play()
+
 func _select_russian_voice() -> void:
 	if not ProjectSettings.get_setting("audio/general/text_to_speech", false):
 		return
@@ -307,20 +422,23 @@ func _first_launch_sequence() -> void:
 	caption.text = ""
 	caption.modulate.a = 0.0
 
-	# The scene starts in absolute darkness; the world is revealed by actual lights.
+	# Reveal the star field and nebula first, then bring EON forward through it.
+	_play_cinematic_sfx("whoosh_player")
 	var light_tween := create_tween().set_parallel(true)
-	light_tween.tween_property(key_light, "light_energy", 1.35, 3.2)
-	light_tween.tween_property(rim_light, "light_energy", 1.55, 3.2)
-	await light_tween.finished
+	light_tween.tween_property(key_light, "light_energy", 1.35, 2.2)
+	light_tween.tween_property(rim_light, "light_energy", 1.55, 2.2)
 	var reveal := create_tween()
-	reveal.tween_property(opening_darkness, "color:a", 0.0, 2.4)
+	reveal.tween_property(opening_darkness, "color:a", 0.0, 2.0)
 	await reveal.finished
+	await light_tween.finished
 
-	# EON travels forward through world space, not by scaling a flat image.
+	# The approach has its own soft air-sweep accent and visible world-space travel.
+	_play_cinematic_sfx("whoosh_player")
 	var approach := create_tween().set_parallel(true)
 	approach.tween_property(character, "position", Vector3(0, 0, 0.0), 4.0).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	approach.tween_property(camera, "position", Vector3(0, 0.12, -7.4), 4.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	await approach.finished
+	_play_cinematic_sfx("chime_player")
 	if character.has_method("greet"):
 		character.call("greet")
 	await get_tree().create_timer(0.55).timeout
@@ -366,9 +484,6 @@ func _say(message: String, fallback_duration: float) -> void:
 	var utterance_id := _tts_next_utterance_id
 	var cancel_generation := _tts_cancel_generation
 	DisplayServer.tts_speak(message, speech_voice, 100, 0.96, 0.94, utterance_id, true)
-
-	# Wait for the exact utterance to finish. The watchdog is only a recovery path
-	# for a broken/missing platform callback, never the normal sentence timer.
 	var watchdog_seconds := maxf(fallback_duration + 12.0, 18.0)
 	var elapsed := 0.0
 	while _tts_last_completed_id < utterance_id and cancel_generation == _tts_cancel_generation:
@@ -376,18 +491,19 @@ func _say(message: String, fallback_duration: float) -> void:
 			return
 		if elapsed >= watchdog_seconds:
 			push_warning("Android TTS completion callback timed out for utterance %d." % utterance_id)
-			if not DisplayServer.tts_is_speaking():
-				_tts_last_completed_id = utterance_id
-			else:
-				DisplayServer.tts_stop()
-				_tts_last_completed_id = utterance_id
+			DisplayServer.tts_stop()
+			_tts_last_completed_id = utterance_id
 			break
 		await get_tree().create_timer(0.1).timeout
 		elapsed += 0.1
 
-	if cancel_generation == _ttfunc _create_hologram(index: int) -> Node3D:
+	if cancel_generation == _tts_cancel_generation and sound_enabled:
+		await get_tree().create_timer(0.16).timeout
+
+func _create_hologram(index: int) -> Node3D:
 	var viewport := get_node("ImmersiveWorld/EONWorldViewport") as SubViewport
 	var angle := deg_to_rad(-132.0 + float(index) * 44.0)
+	_play_cinematic_sfx("chime_player")
 	var orb := Node3D.new()
 	orb.name = "TopicOrb_%02d" % index
 	var target := Vector3(sin(angle) * 1.65, cos(angle) * 1.75, 1.1 + absf(sin(angle)) * 0.3)
@@ -395,7 +511,6 @@ func _say(message: String, fallback_duration: float) -> void:
 	orb.scale = Vector3.ONE * 0.08
 	viewport.add_child(orb)
 
-	# Luminous glass sphere with orbital rings, not a flat rectangular card.
 	var shell := MeshInstance3D.new()
 	shell.name = "GlowingGlassSphere"
 	var sphere := SphereMesh.new()
@@ -406,11 +521,11 @@ func _say(message: String, fallback_duration: float) -> void:
 	shell.mesh = sphere
 	var glass := StandardMaterial3D.new()
 	glass.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
-	glass.albedo_color = Color(0.12, 0.66, 0.92, 0.22)
+	glass.albedo_color = Color(0.12, 0.66, 0.92, 0.32)
 	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	glass.emission_enabled = true
 	glass.emission = Color("#29caff")
-	glass.emission_energy_multiplier = 1.15
+	glass.emission_energy_multiplier = 1.35
 	glass.metallic = 0.28
 	glass.roughness = 0.16
 	shell.material_override = glass
@@ -426,11 +541,11 @@ func _say(message: String, fallback_duration: float) -> void:
 	core.mesh = core_mesh
 	var core_material := StandardMaterial3D.new()
 	core_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	core_material.albedo_color = Color(0.18, 0.76, 1.0, 0.20)
+	core_material.albedo_color = Color(0.18, 0.76, 1.0, 0.32)
 	core_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	core_material.emission_enabled = true
 	core_material.emission = Color("#55ddff")
-	core_material.emission_energy_multiplier = 1.8
+	core_material.emission_energy_multiplier = 2.0
 	core.material_override = core_material
 	orb.add_child(core)
 
@@ -446,7 +561,7 @@ func _say(message: String, fallback_duration: float) -> void:
 		ring_material.albedo_color = Color("#65ddff")
 		ring_material.emission_enabled = true
 		ring_material.emission = Color("#24bfff")
-		ring_material.emission_energy_multiplier = 1.5
+		ring_material.emission_energy_multiplier = 1.7
 		ring.material_override = ring_material
 		ring.rotation_degrees = Vector3(25.0 + ring_index * 55.0, 0, 18.0 * ring_index)
 		orb.add_child(ring)
@@ -478,10 +593,9 @@ func _say(message: String, fallback_duration: float) -> void:
 	var glow := OmniLight3D.new()
 	glow.name = "OrbGlow"
 	glow.light_color = Color("#37cfff")
-	glow.light_energy = 0.65
-	glow.omni_range = 2.2
+	glow.light_energy = 0.85
+	glow.omni_range = 2.6
 	orb.add_child(glow)
-
 	holograms.append(orb)
 	return orb
 
@@ -490,9 +604,6 @@ func _reveal_hologram(orb: Node3D) -> Tween:
 	var tween := create_tween().set_parallel(true)
 	tween.tween_property(orb, "position", destination, 0.72).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.tween_property(orb, "scale", Vector3.ONE, 0.82).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
-	return tween
-
-ector3.ONE, 0.9).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	return tween
 
 func _on_hologram_input_event(_camera: Node, event: InputEvent, _position: Vector3, _normal: Vector3, _shape_index: int, index: int) -> void:
