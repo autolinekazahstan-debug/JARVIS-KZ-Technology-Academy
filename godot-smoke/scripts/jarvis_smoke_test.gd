@@ -91,8 +91,18 @@ func _run() -> void:
 
 	# Verify actual imported skeletal rotations at the elbow and knee pivots.
 	var articulation_checks := [
-		{"animation": "JARVIS_Arm_Bend_Test", "bone": "forearm.L"},
-		{"animation": "JARVIS_Knee_Bend_Test", "bone": "shin.L"}
+		{"animation": "JARVIS_Shoulder_L_Bend_Test", "bone": "upper_arm.L"},
+		{"animation": "JARVIS_Shoulder_R_Bend_Test", "bone": "upper_arm.R"},
+		{"animation": "JARVIS_Elbow_L_Bend_Test", "bone": "forearm.L"},
+		{"animation": "JARVIS_Elbow_R_Bend_Test", "bone": "forearm.R"},
+		{"animation": "JARVIS_Wrist_L_Bend_Test", "bone": "hand.L"},
+		{"animation": "JARVIS_Wrist_R_Bend_Test", "bone": "hand.R"},
+		{"animation": "JARVIS_Hip_L_Bend_Test", "bone": "thigh.L"},
+		{"animation": "JARVIS_Hip_R_Bend_Test", "bone": "thigh.R"},
+		{"animation": "JARVIS_Knee_L_Bend_Test", "bone": "shin.L"},
+		{"animation": "JARVIS_Knee_R_Bend_Test", "bone": "shin.R"},
+		{"animation": "JARVIS_Ankle_L_Bend_Test", "bone": "foot.L"},
+		{"animation": "JARVIS_Ankle_R_Bend_Test", "bone": "foot.R"}
 	]
 	for check in articulation_checks:
 		if not _verify_bone_playback(skeletons, players, check.animation, check.bone):
