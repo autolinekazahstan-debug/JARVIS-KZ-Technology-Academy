@@ -25,7 +25,6 @@
     "shoes": "combat_boots",
     "accessories": ["tactical_vest", "arm_guards", "neon_accents", "earpiece"],
     "outfitTint": "#202832",
-    "outfitPattern": "solid",
     "detail": "high",
     "rig": "full",
     "faceBones": true,
