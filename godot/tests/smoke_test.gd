@@ -99,6 +99,7 @@ func _run_smoke_test() -> void:
 		assert(app.get("active_world").has_node(cockpit_node), "The automotive world must expose detailed cockpit geometry: " + cockpit_node)
 	assert(app.get("world_holograms").size() == 4, "The automotive world must expose four contextual subtopics")
 	assert(app.get("active_world").has_signal("cockpit_action_requested"), "Automotive world must expose a signal for real touchscreen interactions")
+	assert(app.get("active_world").has_method("show_cockpit_guide"), "EON must be able to point out the selected cockpit control with a holographic guide")
 	for hotspot_name in ["CockpitTouch_Wifi", "CockpitTouch_Bluetooth", "CockpitTouch_Navigation", "CockpitTouch_Settings", "CockpitTouch_Media"]:
 		assert(app.get("active_world").has_node(hotspot_name + "/TouchArea/CollisionShape3D"), "Infotainment touchscreen hotspot is missing: " + hotspot_name)
 		var hotspot_area := app.get("active_world").get_node(hotspot_name + "/TouchArea") as Area3D
