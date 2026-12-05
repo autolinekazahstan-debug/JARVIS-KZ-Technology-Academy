@@ -21,6 +21,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
+      # Keep the generator pinned; profile validation reads this exact CLI schema before export.
       ARA3D_VERSION: "0.23.0"
       ARA3D_CACHE: ${{ github.workspace }}/.ara3d-cache
       LIBGL_ALWAYS_SOFTWARE: "1"
