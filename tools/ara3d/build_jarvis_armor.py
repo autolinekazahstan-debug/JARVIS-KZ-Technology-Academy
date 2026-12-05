@@ -71,32 +71,42 @@ def add_plate(name, center, rx, rz, material, hints, body_bvh, body_center, arma
     verts, faces = [], []
     rings, segments = 9, 40
     center = Vector(center)
-    for ring in range(rings + 1):
+
+    def project(x, z):
+        probe = Vector((x, center.y, z))
+        nearest = body_bvh.find_nearest(probe)
+        if nearest is None:
+            surface = probe
+            normal = Vector((0.0, front_sign, 0.0))
+        else:
+            surface, normal, _, _ = nearest
+            if front_sign < 0 and normal.y > 0:
+                normal.negate()
+            elif front_sign > 0 and normal.y < 0:
+                normal.negate()
+        return tuple(surface + normal.normalized() * 0.012)
+
+    verts.append(project(center.x, center.z))
+    for ring in range(1, rings + 1):
         radius = ring / rings
         for seg in range(segments):
             angle = (2.0 * math.pi * seg) / segments
             x = center.x + math.cos(angle) * rx * radius
             z = center.z + math.sin(angle) * rz * radius
-            probe = Vector((x, center.y, z))
-            nearest = body_bvh.find_nearest(probe)
-            if nearest is None:
-                surface = probe
-                normal = Vector((0.0, front_sign, 0.0))
-            else:
-                surface, normal, _, _ = nearest
-                # Keep the panel on the requested front/back side of the body.
-                if front_sign < 0 and normal.y > 0:
-                    normal.negate()
-                elif front_sign > 0 and normal.y < 0:
-                    normal.negate()
-            verts.append(tuple(surface + normal.normalized() * 0.012))
-    for ring in range(rings):
+            verts.append(project(x, z))
+
+    # Fan from a single center vertex, then concentric quad rings.
+    for seg in range(segments):
+        faces.append((0, 1 + seg, 1 + (seg + 1) % segments))
+    for ring in range(rings - 1):
+        inner = 1 + ring * segments
+        outer = inner + segments
         for seg in range(segments):
-            a = ring * segments + seg
-            b = ring * segments + (seg + 1) % segments
-            c = (ring + 1) * segments + (seg + 1) % segments
-            d = (ring + 1) * segments + seg
-            faces.append((a, b, c, d))
+            a = inner + seg
+            b = inner + (seg + 1) % segments
+            c = outer + (seg + 1) % segments
+            d = outer + seg
+            faces.append((a, d, c, b))
 
     mesh = bpy.data.meshes.new(name + " fitted shell")
     mesh.from_pydata(verts, [], faces)
