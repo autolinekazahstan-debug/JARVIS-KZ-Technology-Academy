@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "character_id": "jarvis-kz",
+  "manifest_revision": "1.0.0",
+  "storage_policy": {
+    "approved_assets_are_immutable": true,
+    "candidates_are_never_active_by_default": true,
+    "record_sha256_for_every_binary": true,
+    "short_lived_ci_artifacts_are_not_permanent_storage": true,
+    "approved_release_must_have_durable_location": true
+  },
+  "references": [
+    {
+      "id": "jarvis-approved-concept",
+      "path": "assets/character/jarvis-approved-concept.webp",
+      "role": "canonical_identity_reference",
+      "approval": "approved",
+      "replaceable": false
+    },
+    {
+      "id": "jarvis-greeting-pose",
+      "path": "assets/jarvis/poses/jarvis-greeting-pose.webp",
+      "role": "canonical_greeting_pose_reference",
+      "approval": "approved",
+      "replaceable": false
+    }
+  ],
+  "active_assets": {
+    "master_model": null,
+    "android_model": null,
+    "body_rig": null,
+    "face_rig": null,
+    "armor": null,
+    "materials": null,
+    "animation_library": null,
+    "voice_profile": null
+  },
+  "candidates": [
+    {
+      "id": "ara3d-high-detail-character",
+      "source": "Ara3D Gen 0.23.0",
+      "approval": "candidate_not_visually_approved",
+      "source_profile": "characters/jarvis-kz.ara-character.json",
+      "notes": "Structural checks have passed in earlier runs; appearance does not yet satisfy the approved Jarvis identity."
+    },
+    {
+      "id": "fitted-armor-prototype",
+      "source": "tools/ara3d/build_jarvis_armor.py",
+      "approval": "experimental_candidate",
+      "notes": "Separate fitted armor prototype; requires geometry, material, skinning and animation deformation review."
+    }
+  ],
+  "required_asset_metadata": [
+    "version",
+    "path_or_durable_url",
+    "sha256",
+    "source_commit",
+    "generator_and_version",
+    "license_and_provenance",
+    "approval_state",
+    "validation_report",
+    "visual_review"
+  ]
+}
