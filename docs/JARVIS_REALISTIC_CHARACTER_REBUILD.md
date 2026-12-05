@@ -1,6 +1,6 @@
 # JARVIS KZ — realistic character rebuild
 
-Status: candidate-generation pipeline added; not yet visually accepted or installed in the Godot runtime.
+Status: candidate-generation pipeline added; first export attempt exposed a CLI/profile compatibility error. The unsupported `outfitPattern` field was removed from the profile. The corrected export has not yet been rerun; no model is visually accepted or installed in the Godot runtime.
 
 ## Why the old model is rejected
 
@@ -20,7 +20,7 @@ The previous Blender script builds the visible body from primitive spheres and c
 
 Jarvis remains the approved human-faced AI mentor wearing a premium graphite/titanium exosuit with restrained cyan light and warm gold accents. Preserve the approved concept sheet and the two separately stored reference poses. The generic Ara3D preset is only a procedural starting point for a realistic human base; it is not the final Jarvis design and must not replace the concept.
 
-## Quality gates
+## Build history and current blocker\n\n- Run `47552460448` reached Ara3D 0.23.0 and failed at the first master export with `Unknown character parameter: outfitPattern`. Blender download/checksum and profile JSON checks passed; no GLB was produced.\n- Removed the rejected field in commit `042c950141d4a1177c3af233f45222b203558293`. The profile remains high detail with the full rig and face bones.\n- Strengthened `tools/ara3d/validate_character.py` in commit `e067cdc5cf0d214cde88f2f14ec07fef7a0f0742`: it now validates all GLB chunk boundaries, vertex data, and triangle counts even when primitives omit index buffers.\n- The corrected commit has not yet been associated with a new Actions run in the available run lookup. Export success is therefore unverified.\n\n## Quality gates
 
 1. Generate and validate high-detail and Android-detail GLBs.
 2. Inspect front and three-quarter renders against the approved concept.
