@@ -24,7 +24,7 @@ assert len(meshes) >= 20, f"Expected at least 20 mesh parts, found {len(meshes)}
 assert all(any(mod.type == "ARMATURE" and mod.object == rig for mod in obj.modifiers) for obj in meshes), (
     "One or more mesh parts are not connected to JARVIS_RIG"
 )
-assert bpy.context.scene.frame_start == 1 and bpy.context.scene.frame_end >= 48, "Unexpected animation range"
+assert all(obj.parent == rig for obj in meshes), (\n    "One or more skinned mesh parts are not parented to JARVIS_RIG"\n)\nassert bpy.context.scene.frame_start == 1 and bpy.context.scene.frame_end >= 48, "Unexpected animation range"
 
 args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 glb_path = args[0] if args else os.path.join(os.path.dirname(bpy.data.filepath), "jarvis_blockout.glb")
