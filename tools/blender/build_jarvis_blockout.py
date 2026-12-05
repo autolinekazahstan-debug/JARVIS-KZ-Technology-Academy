@@ -68,6 +68,9 @@ def part(name, loc, scale, material, bone_name, shape="cube", bevel=0.04):
     o.data.materials.append(material)
     vg=o.vertex_groups.new(name=bone_name); vg.add(list(range(len(o.data.vertices))),1.0,'REPLACE')
     mod=o.modifiers.new("Jarvis skeleton","ARMATURE"); mod.object=arm
+    # glTF expects skinned meshes to be children of their armature object.
+    # The armature has identity transforms, so parenting preserves the blockout pose.
+    o.parent=arm
     return o
 
 # Human face remains exposed; all forms are provisional blockout geometry.
