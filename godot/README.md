@@ -1,29 +1,21 @@
-# Godot prototype
+# Прототип Godot
 
-This folder contains the first source scaffold for JARVIS KZ Technology Academy.
+Проект использует Godot 4.7.x и ориентирован на Android.
 
-## Open locally
-1. Install the official Godot 4.7.2-stable editor (the current stable baseline selected for this project). Do not use 4.8 release candidates for the MVP validation.
-2. Open `project.godot` from this folder.
-3. Run the main scene.
+## Текущая реализация
 
-## Current implementation
-- Portrait-oriented 720 × 1280 prototype configuration.
-- Welcome and home screens.
-- Five learning-direction cards.
-- Direction detail screen.
-- Four-step introductory AI lesson.
-- Local completion and sound-preference storage via `user://progress.cfg`.
-- Text placeholder reserved for the approved Jarvis hybrid character.
+- Портретная конфигурация 720 × 1280.
+- Приветственный экран и главный экран.
+- Пять карточек направлений обучения.
+- Экран направления и демонстрационный вводный урок.
+- Локальное сохранение прогресса и настройки звука.
 
-## Automated validation
-A GitHub Actions workflow is defined at `.github/workflows/godot-validation.yml`. It downloads the official Godot 4.7.2-stable Linux editor, verifies the release asset SHA-256, imports/parses the project headlessly, and starts the main scene headlessly. A defined workflow is not proof of a successful run; check the PR's Checks tab and `docs/TECHNICAL_SPIKE.md` for verified run status.
+## Персонаж
 
-## Important limitations
-- The character placeholder is not a 3D model.
-- No voice engine, audio playback, speech recognition, or lip-sync is connected yet.
-- The sound setting currently stores a preference only; it does not play audio.
-- Android export templates, Android SDK setup, APK export, and device testing have not yet been completed.
-- This scaffold has not been parsed or run by the Godot editor in the current environment because the Godot executable is unavailable here.
+Канонический персонаж — JARVIS EON: негуманоидный парящий робот. В текущем каркасе используется заглушка; готовая 3D-модель ещё не подключена. См. `docs/JARVIS_VISUAL_REFERENCE.md`.
 
-Do not describe this scaffold as a finished app or a tested APK.
+## Проверка
+
+GitHub Actions workflow расположен в `.github/workflows/godot-validation.yml`. Наличие workflow само по себе не доказывает успешную проверку: смотри вкладку Checks и `docs/TECHNICAL_SPIKE.md`.
+
+Android export, установка и тест на физическом устройстве должны быть подтверждены отдельно.
