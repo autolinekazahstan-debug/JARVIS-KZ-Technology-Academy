@@ -8,6 +8,7 @@ on:
     paths:
       - "characters/jarvis-kz.ara-character.json"
       - "tools/ara3d/validate_character.py"
+      - "tools/ara3d/validate_profile.py"
       - "tools/ara3d/render_character_preview.py"
       - ".github/workflows/jarvis-photoreal-character.yml"
 
@@ -18,7 +19,7 @@ jobs:
   build-character:
     name: Build and inspect realistic Jarvis character
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 60
     env:
       ARA3D_VERSION: "0.23.0"
       ARA3D_CACHE: ${{ github.workspace }}/.ara3d-cache
@@ -30,7 +31,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
       - name: Set up Node.js 20
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        uses: actions/setup-node@49933ea5288caeca8642d1e84ecaf3f7d6820020 # v4.4.0
         with:
           node-version: "20"
 
@@ -62,17 +63,20 @@ jobs:
           tar -xJf "$RUNNER_TEMP/$ARCHIVE" -C "$RUNNER_TEMP/blender" --strip-components=1
           echo "BLENDER_BIN=$RUNNER_TEMP/blender/blender" >> "$GITHUB_ENV"
 
-      - name: Validate Jarvis character definition
+      - name: Validate profile against the pinned Ara3D CLI schema
         shell: bash
         run: |
           set -euo pipefail
-          node -e "const c=require('./characters/jarvis-kz.ara-character.json'); if(c.kind!=='ara-character'||c.version!==1||!c.params||c.params.name!=='JARVIS KZ'||c.params.detail!=='high'||c.params.rig!=='full'||c.params.faceBones!==true) process.exit(1); console.log('JARVIS_PROFILE_VALID');"
+          mkdir -p build
+          npx --yes "ara3d@$ARA3D_VERSION" schema character > build/ara3d-character-schema.json
+          python tools/ara3d/validate_profile.py \
+            characters/jarvis-kz.ara-character.json \
+            build/ara3d-character-schema.json
 
       - name: Build high-detail master character
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p build
           npx --yes "ara3d@$ARA3D_VERSION" export \
             --params characters/jarvis-kz.ara-character.json \
             --detail high --formats glb,fbx \
@@ -80,7 +84,18 @@ jobs:
             --out build/jarvis-master 2>&1 | tee build-master.log
           test -n "$(find build/jarvis-master -type f -name '*.glb' -print -quit)"
 
-      - name: Build Android-optimized character
+      - name: Build high-detail Android character
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx --yes "ara3d@$ARA3D_VERSION" export \
+            --params characters/jarvis-kz.ara-character.json \
+            --detail high --formats glb \
+            --animations idle,emotes \
+            --out build/jarvis-android-high 2>&1 | tee build-android-high.log
+          test -n "$(find build/jarvis-android-high -type f -name '*.glb' -print -quit)"
+
+      - name: Build balanced Android fallback
         shell: bash
         run: |
           set -euo pipefail
@@ -88,24 +103,37 @@ jobs:
             --params characters/jarvis-kz.ara-character.json \
             --detail medium --formats glb \
             --animations idle,emotes \
-            --out build/jarvis-android 2>&1 | tee build-android.log
-          test -n "$(find build/jarvis-android -type f -name '*.glb' -print -quit)"
+            --out build/jarvis-android-medium 2>&1 | tee build-android-medium.log
+          test -n "$(find build/jarvis-android-medium -type f -name '*.glb' -print -quit)"
 
-      - name: Validate master GLB anatomy, rig, face and animation
+      - name: Validate high-detail master anatomy, rig, face and animation
         shell: bash
         run: |
           set -euo pipefail
           MASTER="$(find build/jarvis-master -type f -name '*.glb' -print -quit)"
-          python tools/ara3d/validate_character.py "$MASTER" --min-joints 50 --min-animations 4 --require-textures --require-morphs
+          python tools/ara3d/validate_character.py "$MASTER" \
+            --min-joints 120 --min-animations 4 --min-triangles 50000 \
+            --require-textures --require-morphs
 
-      - name: Validate Android GLB
+      - name: Validate high-detail Android character
         shell: bash
         run: |
           set -euo pipefail
-          MOBILE="$(find build/jarvis-android -type f -name '*.glb' -print -quit)"
-          python tools/ara3d/validate_character.py "$MOBILE" --min-joints 50 --min-animations 2 --require-textures
+          MOBILE="$(find build/jarvis-android-high -type f -name '*.glb' -print -quit)"
+          python tools/ara3d/validate_character.py "$MOBILE" \
+            --min-joints 120 --min-animations 2 --min-triangles 50000 \
+            --require-textures --require-morphs
 
-      - name: Render master character previews
+      - name: Validate balanced Android fallback
+        shell: bash
+        run: |
+          set -euo pipefail
+          MOBILE="$(find build/jarvis-android-medium -type f -name '*.glb' -print -quit)"
+          python tools/ara3d/validate_character.py "$MOBILE" \
+            --min-joints 120 --min-animations 2 --min-triangles 10000 \
+            --require-textures
+
+      - name: Render high-detail master previews
         shell: bash
         run: |
           set -euo pipefail
@@ -121,12 +149,14 @@ jobs:
           mkdir -p build
           {
             echo "Ara3D version: $ARA3D_VERSION"
-            echo "Character profile: characters/jarvis-kz.ara-character.json"
-            echo "Master detail: high"
-            echo "Android detail: medium"
-            echo "Rig: full; facial bones enabled"
-            echo "Approved concept remains the visual authority; this output is a realistic base character pending armor fit and visual review."
-            echo "This workflow does not build an APK or replace any production runtime asset."
+            echo "Profile: characters/jarvis-kz.ara-character.json"
+            echo "Master: high detail; full rig; facial bones and morph-target gate"
+            echo "Android primary: high detail; idle and emote animations"
+            echo "Android fallback: medium detail for lower-performance devices"
+            echo "Profile is validated against the schema emitted by the pinned CLI before export."
+            echo "Approved concept and separate pose references remain the visual authority."
+            echo "Generated outputs remain candidates until rendered previews are visually approved."
+            echo "This workflow does not replace the runtime asset or claim APK integration."
           } > build/JARVIS_CHARACTER_BUILD_RESULT.txt
 
       - name: Upload character models and previews
@@ -136,10 +166,13 @@ jobs:
           name: jarvis-photoreal-character-candidate
           path: |
             build/jarvis-master/**
-            build/jarvis-android/**
+            build/jarvis-android-high/**
+            build/jarvis-android-medium/**
             build/previews/**
             build-master.log
-            build-android.log
+            build-android-high.log
+            build-android-medium.log
+            build/ara3d-character-schema.json
             build/JARVIS_CHARACTER_BUILD_RESULT.txt
           if-no-files-found: warn
           retention-days: 14
