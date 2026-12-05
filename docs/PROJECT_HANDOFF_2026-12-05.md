@@ -31,7 +31,7 @@ PR: https://github.com/autolinekazahstan-debug/JARVIS-KZ-Technology-Academy/pull
 - Коммит `9771ab3bfb2d28840506bc3e6d2d566ed299d893` не устранил буквальные escape-последовательности полностью.
 - Коммит `51e6722c8e58a9b5e8186480db460b76c1ab3dfe` добавил `--python-exit-code 1`. Это сработало: следующий run #? (ID `47519588761`) теперь честно завершился failure на SyntaxError в validator, а не ложно зелёным.
 - Исправление валидатора окончательно сделано в commit `68602b7072aead82ee2fd1708cf0698ea493f27c`: повреждённая строка заменена корректным многострочным Python assertion.
-- Новый CI run для commit `68602b7072aead82ee2fd1708cf0698ea493f27c` должен быть проверен. Только его validation log может подтвердить исправление.
+- Исправленный CI run #25 для commit `68602b7072aead82ee2fd1708cf0698ea493f27c` проверен: в логе есть `JARVIS_BLOCKOUT_VALIDATION_PASSED`, SyntaxError/traceback в validation step отсутствуют.
 
 ## Текущее состояние на момент handoff
 - Последний commit с исправлением валидатора: `68602b7072aead82ee2fd1708cf0698ea493f27c`.
@@ -41,8 +41,8 @@ PR: https://github.com/autolinekazahstan-debug/JARVIS-KZ-Technology-Academy/pull
 - Подтверждено: 43 Blender meshes; 43 GLB meshes; 1 skin; actions `JARVIS_Greeting` и `JARVIS_Idle` присутствуют в .blend и GLB; GLB размер 1,992,172 bytes.
 - Artifact ID `15931719742`; SHA-256 ZIP `8aa8ab7d6aff39d4ce404a84e46ef995a242242805deff2526d46cdd029573e8`; хранится до 2027-01-04 12:26:54 UTC.
 - Этот успех подтверждает структурную генерацию и проверку Blender/GLB, но не визуальную приёмку и не импорт в Godot.
-- Нет подтверждённого артефакта, прошедшего исправленный validator.
-- Нет подтверждённого импорта GLB в Godot 4.7.2.
+- Артефакт run #25 подтверждён и скачан; локальный SHA-256 совпал с digest GitHub.
+- Импорт GLB в Godot 4.7.2 пока не подтверждён. Для проверки создан отдельный проект `godot-smoke/` и headless smoke-test script.
 - Нет проверки внешнего вида на соответствие concept sheet.
 - Нет production skinning, high-poly, shape keys/мимики и Android-профилирования.
 - APK не следует объявлять готовым на основании Blender CI.
