@@ -73,3 +73,22 @@ A character version is not accepted unless all are true:
 ## Current checkpoint
 
 Ara3D Gen 0.23.0 is the pinned candidate generator. The fitted-armor prototype is experimental. No generated face or armor preview has been visually approved, and no new APK should be treated as a product build until the above gates are met.
+
+
+## APK packaging policy: quality over minimum size
+
+The user explicitly prioritizes a visually convincing, fully animated JARVIS over a tiny APK. Do not impose an arbitrary small APK size budget and do not strip identity-critical assets merely to reduce package size.
+
+Package locally in the Android application where technically feasible:
+- approved high-detail Android character GLB and required textures/material maps;
+- full body rig and facial rig / morph targets;
+- essential animation clips (idle, greeting, listening, thinking, explaining, speaking, reactions);
+- hair, eye and skin assets required for the approved look;
+- Russian voice assets when licensing and storage permit, plus phoneme/viseme data;
+- runtime controllers and shaders.
+
+Keep a high-quality master source package separate from the Android-optimized runtime package. Optimization is allowed only when visual and motion quality remain demonstrably acceptable. Use measured texture compression, mesh LODs and animation compression, but never remove facial motion, reduce the face to a generic substitute, or replace the approved character with a low-detail proxy solely to hit an arbitrary size target.
+
+No fixed APK ceiling is defined. Report actual APK/AAB size, installed size, download size, RAM/VRAM use, startup time, frame time and thermal behavior. Large package size is acceptable if it delivers a materially better offline experience and remains installable and stable on the target Android device class. Split delivery or asset downloads may be considered only if the user later approves that trade-off; offline-first packaged assets are preferred for the core character.
+
+APK release gate: install on a real Android device, verify all required character assets are present locally, launch without fetching missing core assets, verify full-body and facial animation, and inspect visual quality. A successful build alone is not acceptance.
