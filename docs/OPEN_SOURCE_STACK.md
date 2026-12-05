@@ -28,8 +28,8 @@
 - Лицензия кода: Apache-2.0.
 - Upstream подтверждает Android ARM64/ARM32, Kotlin/Java, локальный ASR, TTS, VAD и keyword spotting.
 - В репозитории есть Android-примеры ASR, keyword spotting, TTS и VAD, а также инструкции по воспроизводимым F-Droid сборкам.
-- Вывод для JARVIS: главный кандидат для офлайн-распознавания русского языка, wake-word pipeline и озвучки. Нужно отдельно выбрать и проверить конкретные русские модели: лицензия и размер модели не автоматически совпадают с лицензией библиотеки.
-- Статус: upstream README, LICENSE и android/README.md проверены; интеграция в APK ещё не выполнена.
+- Русский ASR подтверждён в официальном каталоге: GigaAM-v2 Russian (2025-04-19) и GigaAM Russian (2024-10-24); есть примеры распознавания с микрофона и VAD. Официальный каталог также содержит русскую TTS-модель vits-piper-ru_RU-ruslan-medium: один голос, 22 050 Hz, модель около 63 MB, есть ARM64 Android TTS Engine APK для sherpa-onnx v2.0.3. Источники: https://k2-fsa.github.io/sherpa/onnx/index.html и https://k2-fsa.github.io/sherpa/onnx/tts/all/Russian/vits-piper-ru_RU-ruslan-medium.html.
+- Важная лицензия голоса: каталог Piper Voices показывает MIT для репозитория, но MODEL_CARD Ruslan указывает исходный датасет Ruslan Corpus с CC BY-NC-SA 4.0. Для коммерческого распространения это нельзя считать автоматически разрешённым. Нужна отдельная проверка условий датасета/модели и коммерческого сценария; пока голос Ruslan не утверждён для релизного APK. Источник: https://huggingface.co/rhasspy/piper-voices/tree/main/ru/ru_RU/ruslan/medium.
 
 ### 3. Orbit Animated Character — образец Godot GLB pipeline
 
