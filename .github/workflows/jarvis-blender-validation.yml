@@ -1,6 +1,13 @@
 name: Jarvis Blender blockout validation
 
 on:
+  push:
+    branches:
+      - feat/jarvis-3d-blockout-pipeline
+    paths:
+      - "tools/blender/**"
+      - "godot-smoke/**"
+      - ".github/workflows/jarvis-blender-validation.yml"
   pull_request:
     branches:
       - docs/lock-jarvis-approved-design
