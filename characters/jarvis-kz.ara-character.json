@@ -7,7 +7,7 @@
     "seed": 4272026,
     "gender": 1,
     "age": 0.56,
-    "muscle": 0.60,
+    "muscle": 0.6,
     "weight": 0.46,
     "height": 0.58,
     "proportions": 0.56,
@@ -42,24 +42,17 @@
         "color2": "#303B48"
       },
       "tactical_vest": {
-        "pattern": "solid",
         "color": "#151C25",
         "color2": "#B9954B"
       },
       "arm_guards": {
-        "pattern": "solid",
+        "pattern": "leather",
         "color": "#252F3A",
         "color2": "#B9954B"
       },
       "neon_accents": {
-        "pattern": "solid",
         "color": "#20DDF2",
         "color2": "#20DDF2"
-      },
-      "gloves": {
-        "pattern": "solid",
-        "color": "#151A21",
-        "color2": "#303B48"
       }
     },
     "detail": "high",
