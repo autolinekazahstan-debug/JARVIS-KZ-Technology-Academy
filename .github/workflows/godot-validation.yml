@@ -25,18 +25,20 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  cleanup:
-    name: Cancel obsolete queued builds
+  validate:
+    # Build only on an explicit APK-request commit or manual dispatch.
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apk]'))
+    name: Parse and headless smoke test
     runs-on: ubuntu-22.04
-    timeout-minutes: 10
+    timeout-minutes: 60
     steps:
-      - name: Cancel older queued or pending runs on this branch
+      - name: Cancel obsolete runs for this branch
         uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea # v7
         with:
           script: |
             const workflowId = "godot-validation.yml";
             const branch = context.ref.replace("refs/heads/", "");
-            const statuses = ["queued", "pending"];
+            const statuses = ["queued", "pending", "in_progress"];
             const obsolete = new Map();
 
             for (const status of statuses) {
@@ -50,13 +52,14 @@ jobs:
               });
 
               for (const run of runs) {
-                if (run.id !== context.runId) obsolete.set(run.id, run);
+                // Only cancel earlier runs. Never cancel this run or a newer build.
+                if (run.id < context.runId) obsolete.set(run.id, run);
               }
             }
 
-            core.info(`Found ${obsolete.size} obsolete queued/pending run(s) on ${branch}.`);
+            core.info(`Found ${obsolete.size} older queued/pending/running run(s) on ${branch}.`);
             for (const run of obsolete.values()) {
-              core.info(`Cancelling run #${run.run_number} (id ${run.id}, sha ${run.head_sha}).`);
+              core.info(`Cancelling stale run #${run.run_number} (id ${run.id}, sha ${run.head_sha}).`);
               await github.rest.actions.cancelWorkflowRun({
                 owner: context.repo.owner,
                 repo: context.repo.repo,
@@ -64,8 +67,8 @@ jobs:
               });
             }
 
-  validate:
-    needs: cleanup
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
     # Build and validate only on an explicit APK-request commit or manual dispatch.
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apk]'))
     name: Parse and headless smoke test
