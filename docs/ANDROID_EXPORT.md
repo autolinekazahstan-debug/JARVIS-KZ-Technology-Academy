@@ -22,9 +22,9 @@
 
 Требования соответствуют официальной документации Godot 4.7: OpenJDK 17, Android SDK Platform 35, Build Tools 35.0.1, NDK 28.1.13356709 и CMake 3.10.2.4988404. Для Android также включён обязательный импорт ETC2/ASTC текстур в `godot/project.godot`.
 
-## Почему APK экспорт запускается вручную
+## Когда запускается APK export
 
-Официальный пакет export templates Godot 4.7.2 имеет размер около 1.28 GB. Чтобы не скачивать его на каждом push/PR и не тратить время runner без необходимости, скачивание, SHA-256 проверка и APK export выполняются только при ручном запуске workflow через `workflow_dispatch`.
+Официальный пакет export templates Godot 4.7.2 имеет размер около 1.28 GB. Чтобы не скачивать его на каждом push/PR, Android export запускается только по явному запросу: через `workflow_dispatch` либо push-коммитом с маркером `[build-apk]`. Обычные push пропускают job, а PR выполняет Godot validation без тяжёлого Android export.
 
 Используется официальный файл:
 `Godot_v4.7.2-stable_export_templates.tpz`
@@ -41,7 +41,7 @@ Workflow:
 
 **Через GitHub Actions UI**
 1. Открыть https://github.com/autolinekazahstan-debug/JARVIS-KZ-Technology-Academy/actions/workflows/godot-validation.yml.
-2. Нажать **Run workflow**, выбрать ветку `docs/lock-jarvis-approved-design` и запустить workflow.
+2. Нажать **Run workflow**, выбрать актуальную рабочую ветку (например, `feat/eon-automotive-cockpit-world`) и запустить workflow.
 
 **Через уже подключённый GitHub write-доступ (резервный способ)**
 - Push должен содержать изменение `docs/ANDROID_EXPORT.md` или `godot/**` и commit message с маркером `[build-apk]`.
@@ -72,3 +72,20 @@ Workflow:
 Наличие export preset и workflow не означает, что APK уже собран. **APK собран успешно.** Push-trigger `[build-apk]` запустил run #42: https://github.com/autolinekazahstan-debug/JARVIS-KZ-Technology-Academy/actions/runs/47514153512. Godot 4.7.2 выполнил Android export, подписал и проверил APK. Создан artifact `jarvis-kz-academy-debug-apk`, 28,037,094 байт (ZIP артефакта); внутри APK размером 28,259,004 байт. SHA-256 APK: `c24d604aa002a990d9c87f11ab1a918ce52b54d843d5bd304583e533927a77cb`. Артефакт GitHub хранится до 2026-12-12 11:23 UTC. APK также скачан из artifact и проверен локально как Android package; `unzip -t` не обнаружил повреждений.
 
 **Статус:** debug APK собран, но ещё не установлен и не протестирован на физическом Android-устройстве. В нём пока текстовая заглушка вместо 3D-модели, а аудио/голос не подключены.
+
+
+## Current automotive-stage build attempt — 2026-12-06
+
+- The current automotive implementation is on the draft PR #14 branch, stacked on PR #13. Do not merge either PR as part of this build attempt.
+- A baseline-preservation commit was created on the PR #14 branch, but it did not trigger Actions because `docs/IMPLEMENTATION_BASELINE.md` is not included in the workflow's push path filters.
+- The existing workflow explicitly supports Android export for a `push` whose commit message contains `[build-apk]`, provided the changed path matches its filters. This document is included in those filters.
+- The next commit records this trigger correction and requests a fresh Godot validation plus ARM64 debug APK export. Record success only after the run completes and the artifact is fetched and inspected.
+- Historical APK evidence above belongs to an earlier project revision. It is not evidence that the current PR #14 automotive cockpit build has been exported or tested.
+
+
+## Current build request — 2026-12-06
+
+- The workflow queue fix is committed as `79dff5ff8ff7f5fefd5223789cc591c990f2b954`: stale validations are superseded by concurrency, and ordinary push events skip the validation job.
+- This commit updates the export instructions and uses the documented `[build-apk]` push trigger to request a fresh ARM64 debug APK for the current automotive PR branch.
+- Expected artifact name: `jarvis-kz-academy-debug-apk` (7-day retention).
+- Do not treat the prior historical APK hashes as evidence for this revision. Verify the new artifact and APK package contents before sharing a download link.

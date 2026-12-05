@@ -26,9 +26,13 @@ const INTRO_LINES := [
 ]
 const CLOSING_LINE := "Можем вместе подключить магнитолу к Wi-Fi, настроить телевизор или разобраться, как пользоваться искусственным интеллектом. Выбери тему, и я буду рядом на каждом шаге."
 const LESSONS := [
-	{"title":"Подключить магнитолу к Wi-Fi","steps":["Откройте на магнитоле раздел «Настройки».","Найдите пункт «Wi-Fi» и включите его.","Выберите домашнюю сеть и введите пароль."]},
+	{"title":"Подключить магнитолу к Wi-Fi","steps":["На экране магнитолы откройте «Настройки».","Перейдите в раздел «Сеть» или «Wi-Fi».","Включите Wi-Fi. Подождите, пока появится список сетей.","Выберите название своей домашней сети.","Введите пароль и нажмите «Подключить».","Убедитесь, что рядом с сетью появился статус подключения."]},
 	{"title":"Подключить телевизор к интернету","steps":["Откройте настройки телевизора.","Перейдите в раздел «Сеть» или «Подключение».","Выберите Wi-Fi, найдите свою сеть и подключитесь."]},
-	{"title":"Начать пользоваться ИИ","steps":["Откройте приложение или сайт помощника с искусственным интеллектом.","Напишите простыми словами, что хотите узнать или сделать.","Прочитайте ответ и уточните вопрос, если нужно."]}
+	{"title":"Начать пользоваться ИИ","steps":["Откройте приложение или сайт помощника с искусственным интеллектом.","Напишите простыми словами, что хотите узнать или сделать.","Прочитайте ответ и уточните вопрос, если нужно."]},
+	{"title":"Подключить телефон к магнитоле по Bluetooth","steps":["На магнитоле откройте раздел Bluetooth и включите обнаружение устройств.","На телефоне откройте «Настройки» и выберите Bluetooth.","Включите Bluetooth на телефоне и дождитесь появления названия магнитолы.","Нажмите на название магнитолы в списке доступных устройств.","Если на обоих экранах появится код, подтвердите совпадение.","После сопряжения выберите Bluetooth как источник звука."]},
+	{"title":"Настроить навигацию на магнитоле","steps":["Подключите магнитолу к интернету через Wi-Fi или мобильную точку доступа.","Откройте приложение навигации.","Разрешите доступ к геопозиции, если приложение его запрашивает.","Введите адрес или название места назначения.","Проверьте маршрут и нажмите «Начать». Не настраивайте маршрут во время движения."]},
+	{"title":"Разобраться с настройками магнитолы","steps":["Откройте главный экран магнитолы и найдите значок «Настройки».","В разделе «Экран» настройте яркость и режим отображения.","В разделе «Звук» проверьте громкость и баланс каналов.","В разделе «Подключения» проверьте Wi-Fi и Bluetooth.","Меняйте по одному параметру и проверяйте результат. Не меняйте неизвестные системные настройки."]},
+	{"title":"Включить музыку и выбрать источник","steps":["Откройте приложение музыки на магнитоле.","Выберите доступный источник: Bluetooth, USB или локальные файлы.","Если используете Bluetooth, сначала подключите телефон.","Выберите композицию и нажмите воспроизведение.","Настройте комфортную громкость до начала движения."]}
 ]
 
 var progress := ConfigFile.new()
@@ -90,7 +94,7 @@ func _build_world() -> void:
 	host.name = "ImmersiveWorld"
 	host.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	host.stretch = true
-	host.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	host.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(host)
 
 	var viewport := SubViewport.new()
@@ -840,6 +844,8 @@ func _enter_thematic_world(index: int) -> void:
 	active_world = Node3D.new()
 	active_world.set_script(world_script)
 	active_world.call("configure", index)
+	if index == 0:
+		active_world.connect("cockpit_action_requested", Callable(self, "_on_cockpit_action_requested"))
 	active_world.visible = false
 	world_viewport.add_child(active_world)
 	var portal: Node3D = portal_controller.call("create_portal", world_viewport, Vector3(0.0, 0.0, -2.35))
@@ -965,14 +971,36 @@ func _open_world_subtopic(topic_index: int, subtopic_index: int) -> void:
 	for orb in world_holograms:
 		if is_instance_valid(orb):
 			orb.visible = false
-	if (topic_index == 0 and subtopic_index == 0) or (topic_index == 3 and subtopic_index == 0):
-		_show_lesson(0 if topic_index == 0 else 1)
+	if topic_index == 0:
+		var car_lessons := [0, 3, 4, 5]
+		_show_lesson(car_lessons[clampi(subtopic_index, 0, car_lessons.size() - 1)])
+	elif topic_index == 3 and subtopic_index == 0:
+		_show_lesson(1)
 	elif topic_index == 4 and subtopic_index == 0:
 		_show_lesson(2)
 	else:
 		var topics := _world_subtopics(topic_index)
 		var chosen := topics[subtopic_index]
 		_show_topic_or_lesson(chosen)
+
+func _on_cockpit_action_requested(action_id: String) -> void:
+	if current_screen != "world" or selected_track != 0:
+		return
+	for orb in world_holograms:
+		if is_instance_valid(orb):
+			orb.visible = false
+	var lesson_by_action := {
+		"wifi": 0,
+		"bluetooth": 3,
+		"navigation": 4,
+		"settings": 5,
+		"media": 6
+	}
+	if lesson_by_action.has(action_id):
+		active_world.call("highlight_cockpit_control", action_id)
+		if is_instance_valid(character):
+			active_world.call("show_cockpit_guide", action_id, character.global_position + Vector3(0.58, 0.12, 0.0))
+		_show_lesson(int(lesson_by_action[action_id]))
 
 func _show_topic_or_lesson(title: String) -> void:
 	if current_lesson >= 0:
