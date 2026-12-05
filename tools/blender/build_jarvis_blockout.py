@@ -47,9 +47,10 @@ bone("neck",(0,0,1.78),(0,0,1.91),"chest")
 bone("head",(0,0,1.91),(0,0,2.22),"neck")
 for side,sign in (("L",1),("R",-1)):
     x=0.28*sign
-    bone("upper_arm."+side,(x,0,1.68),(x*1.65,0,1.40),"chest")
-    bone("forearm."+side,(x*1.65,0,1.40),(x*1.95,0,1.12),"upper_arm."+side)
-    bone("hand."+side,(x*1.95,0,1.12),(x*2.08,0,1.02),"forearm."+side)
+    # Joint pivots are aligned to the centers of the visible armor segments.
+    bone("upper_arm."+side,(0.43*sign,0,1.68),(0.65*sign,0,1.43),"chest")
+    bone("forearm."+side,(0.65*sign,0,1.43),(0.76*sign,0,1.22),"upper_arm."+side)
+    bone("hand."+side,(0.76*sign,0,1.22),(0.84*sign,0,1.05),"forearm."+side)
     bone("thigh."+side,(0.13*sign,0,0.98),(0.15*sign,0,0.56),"pelvis")
     bone("shin."+side,(0.15*sign,0,0.56),(0.15*sign,0,0.12),"thigh."+side)
     bone("foot."+side,(0.15*sign,0,0.12),(0.15*sign,0.28,0.06),"shin."+side)
@@ -164,14 +165,17 @@ for side,sign in (("L",1),("R",-1)):
     part("Shoulder outer armor "+side,(0.47*sign,-0.04,1.70),(0.20,0.22,0.15),GRAPHITE,"upper_arm."+side,"sphere")
     part("Shoulder cyan marker "+side,(0.47*sign,-0.166,1.70),(0.11,0.018,0.025),CYAN,"upper_arm."+side)
     part("Upper arm "+side,(0.55*sign,0,1.43),(0.19,0.20,0.39),GRAPHITE,"upper_arm."+side)
-    part("Elbow "+side,(0.70*sign,0,1.39),(0.20,0.22,0.16),GOLD,"forearm."+side,"sphere")
+    part("Elbow "+side,(0.65*sign,0,1.43),(0.15,0.17,0.15),GOLD,"forearm."+side,"sphere")
+    part("Elbow pivot cap "+side,(0.65*sign,-0.095,1.43),(0.075,0.035,0.075),SILVER,"forearm."+side,"sphere")
     part("Forearm "+side,(0.76*sign,0,1.22),(0.18,0.20,0.34),SILVER,"forearm."+side)
     part("Forearm graphite inset "+side,(0.76*sign,-0.105,1.22),(0.095,0.025,0.25),GRAPHITE,"forearm."+side)
     part("Forearm upper cuff "+side,(0.76*sign,-0.012,1.36),(0.205,0.22,0.075),GRAPHITE,"forearm."+side,"sphere")
     part("Forearm wrist cuff "+side,(0.81*sign,-0.012,1.085),(0.19,0.21,0.065),GOLD,"hand."+side,"sphere")
     part("Hand "+side,(0.84*sign,0,1.05),(0.16,0.15,0.18),GRAPHITE,"hand."+side,"sphere")
     part("Thigh "+side,(0.14*sign,0,0.78),(0.22,0.25,0.40),GRAPHITE,"thigh."+side)
-    part("Knee "+side,(0.15*sign,-0.02,0.55),(0.23,0.27,0.16),SILVER,"shin."+side,"sphere")
+    part("Hip pivot cover "+side,(0.14*sign,-0.145,0.98),(0.12,0.035,0.12),SILVER,"thigh."+side,"sphere")
+    part("Knee "+side,(0.15*sign,-0.02,0.56),(0.23,0.27,0.16),SILVER,"shin."+side,"sphere")
+    part("Knee pivot core "+side,(0.15*sign,-0.155,0.56),(0.105,0.035,0.105),GOLD,"shin."+side,"sphere")
     part("Knee cyan inset "+side,(0.15*sign,-0.159,0.56),(0.075,0.018,0.025),CYAN,"shin."+side)
     part("Shin "+side,(0.15*sign,0,0.32),(0.19,0.22,0.38),GRAPHITE,"shin."+side)
     part("Boot "+side,(0.15*sign,0.12,0.09),(0.22,0.38,0.16),SILVER,"foot."+side)
@@ -195,6 +199,17 @@ def key_action(name, frames):
 
 key_action("JARVIS_Idle",[(1,{"chest":(0,0,0)}),(24,{"chest":(0.012,0,0)}),(48,{"chest":(0,0,0)})])
 key_action("JARVIS_Greeting",[(1,{"upper_arm.L":(0,0,0),"forearm.L":(0,0,0)}),(12,{"upper_arm.L":(-0.15,0,0.85),"forearm.L":(0,0,0.45)}),(24,{"upper_arm.L":(-0.15,0,0.85),"forearm.L":(0,0,0.95)}),(36,{"upper_arm.L":(-0.15,0,0.85),"forearm.L":(0,0,0.35)}),(48,{"upper_arm.L":(0,0,0),"forearm.L":(0,0,0)})])
+# Dedicated joint articulation clips provide deterministic regression tests.
+key_action("JARVIS_Arm_Bend_Test",[
+    (1,{"forearm.L":(0,0,0)}),
+    (12,{"forearm.L":(0,0,0.72)}),
+    (24,{"forearm.L":(0,0,0)}),
+])
+key_action("JARVIS_Knee_Bend_Test",[
+    (1,{"shin.L":(0,0,0)}),
+    (12,{"shin.L":(0.48,0,0)}),
+    (24,{"shin.L":(0,0,0)}),
+])
 
 # Shape-key animation lives on each mesh's own Key datablock.
 # Give face and mouth distinct actions: Blender cannot share one active action
