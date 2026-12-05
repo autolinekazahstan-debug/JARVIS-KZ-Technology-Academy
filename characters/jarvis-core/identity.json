@@ -45,7 +45,15 @@
     "primary_platform": "Android",
     "rendering_target": "mobile_optimized_3d",
     "master_model_detail": "high",
-    "android_model_detail": "high_with_measured_lod_fallback"
+    "android_model_detail": "high_with_measured_lod_fallback",
+    "apk_policy": {
+      "priority": "visual_fidelity_and_complete_character_over_minimum_package_size",
+      "fixed_apk_size_limit_mb": null,
+      "offline_core_character_assets": true,
+      "allow_large_apk": true,
+      "do_not_strip_identity_critical_assets": true,
+      "real_device_install_and_animation_test_required": true
+    }
   },
   "approval_policy": {
     "structural_ci_pass_is_not_visual_approval": true,
