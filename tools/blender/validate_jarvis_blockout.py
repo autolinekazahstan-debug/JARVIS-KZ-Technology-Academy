@@ -6,10 +6,19 @@ import sys
 
 import bpy
 
-EXPECTED_ACTIONS = {"JARVIS_Idle", "JARVIS_Greeting", "JARVIS_Arm_Bend_Test", "JARVIS_Knee_Bend_Test", "JARVIS_Face_Neutral", "JARVIS_Face_Smile", "JARVIS_Face_SpeechOpen", "JARVIS_Mouth_Neutral", "JARVIS_Mouth_Smile", "JARVIS_Mouth_SpeechOpen"}
+JOINT_TEST_ACTIONS = {
+    "JARVIS_" + joint + "_" + side + "_Bend_Test"
+    for joint in ("Shoulder", "Elbow", "Wrist", "Hip", "Knee", "Ankle")
+    for side in ("L", "R")
+}
+EXPECTED_ACTIONS = {"JARVIS_Idle", "JARVIS_Greeting", *JOINT_TEST_ACTIONS, "JARVIS_Face_Neutral", "JARVIS_Face_Smile", "JARVIS_Face_SpeechOpen", "JARVIS_Mouth_Neutral", "JARVIS_Mouth_Smile", "JARVIS_Mouth_SpeechOpen"}
 rig = bpy.data.objects.get("JARVIS_RIG")
 assert rig is not None and rig.type == "ARMATURE", "JARVIS_RIG armature is missing"
-REQUIRED_BONES = {"upper_arm.L", "forearm.L", "hand.L", "thigh.L", "shin.L", "foot.L"}
+REQUIRED_BONES = {
+    bone + "." + side
+    for bone in ("upper_arm", "forearm", "hand", "thigh", "shin", "foot")
+    for side in ("L", "R")
+}
 available_bones = {bone.name for bone in rig.data.bones}
 assert REQUIRED_BONES.issubset(available_bones), (
     "Required articulated bones missing: " + ", ".join(sorted(REQUIRED_BONES - available_bones))
