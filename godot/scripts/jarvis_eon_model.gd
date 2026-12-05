@@ -135,22 +135,46 @@ func _ellipsoid(node_name: String, position: Vector3, radii: Vector3, material: 
 	return instance
 
 func _tube(node_name: String, points: PackedVector3Array, radius: float, material: Material) -> void:
-	for index in range(points.size() - 1):
-		var start := points[index]
-		var finish := points[index + 1]
-		var direction := finish - start
-		var length := direction.length()
-		if length < 0.0001:
+	if points.size() < 2:
+		return
+	var rings: Array[PackedVector3Array] = []
+	const SIDES := 8
+	for index in range(points.size()):
+		var tangent := points[mini(index + 1, points.size() - 1)] - points[maxi(index - 1, 0)]
+		if tangent.length_squared() < 0.000001:
 			continue
-		var segment := MeshInstance3D.new()
-		segment.name = node_name
-		var cylinder := CylinderMesh.new()
-		cylinder.top_radius = radius
-		cylinder.bottom_radius = radius
-		cylinder.height = length
-		cylinder.radial_segments = 8
-		segment.mesh = cylinder
-		segment.position = (start + finish) * 0.5
-		segment.quaternion = Quaternion(Vector3.UP, direction.normalized())
-		segment.material_override = material
-		add_child(segment)
+		tangent = tangent.normalized()
+		var reference := Vector3.UP
+		if absf(reference.dot(tangent)) > 0.9:
+			reference = Vector3.RIGHT
+		var axis_u := tangent.cross(reference).normalized()
+		var axis_v := tangent.cross(axis_u).normalized()
+		var ring := PackedVector3Array()
+		for side_index in range(SIDES):
+			var angle := TAU * float(side_index) / float(SIDES)
+			ring.append(points[index] + radius * (cos(angle) * axis_u + sin(angle) * axis_v))
+		rings.append(ring)
+	if rings.size() < 2:
+		return
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for ring_index in range(rings.size() - 1):
+		for side_index in range(SIDES):
+			var next_side := (side_index + 1) % SIDES
+			var a := rings[ring_index][side_index]
+			var b := rings[ring_index][next_side]
+			var c := rings[ring_index + 1][next_side]
+			var d := rings[ring_index + 1][side_index]
+			surface.add_vertex(a)
+			surface.add_vertex(b)
+			surface.add_vertex(c)
+			surface.add_vertex(a)
+			surface.add_vertex(c)
+			surface.add_vertex(d)
+	surface.index()
+	surface.generate_normals()
+	var instance := MeshInstance3D.new()
+	instance.name = node_name
+	instance.mesh = surface.commit()
+	instance.material_override = material
+	add_child(instance)
