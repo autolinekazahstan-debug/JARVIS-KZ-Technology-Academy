@@ -57,11 +57,14 @@ bpy.ops.object.mode_set(mode='OBJECT')
 arm.show_in_front=True
 
 def part(name, loc, scale, material, bone_name, shape="cube", bevel=0.04):
-    if shape=="sphere": bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=16, location=loc)
-    elif shape=="cylinder": bpy.ops.mesh.primitive_cylinder_add(vertices=24, radius=1, depth=1, location=loc)
+    if shape=="sphere": bpy.ops.mesh.primitive_uv_sphere_add(segments=48, ring_count=32, location=loc)
+    elif shape=="cylinder": bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=1, depth=1, location=loc)
     else: bpy.ops.mesh.primitive_cube_add(size=1, location=loc)
     o=bpy.context.object; o.name=name; o.dimensions=scale
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    if shape in ("sphere", "cylinder"):
+        for polygon in o.data.polygons:
+            polygon.use_smooth=True
     if shape=="cube" and bevel:
         mod=o.modifiers.new("Soft armor edges","BEVEL"); mod.width=bevel; mod.segments=3
         o.modifiers.new("Weighted corner normals","WEIGHTED_NORMAL")
@@ -76,29 +79,48 @@ def part(name, loc, scale, material, bone_name, shape="cube", bevel=0.04):
 # Human face remains exposed; all forms are provisional blockout geometry.
 part("Torso armor",(0,0,1.55),(0.66,0.34,0.58),GRAPHITE,"chest")
 part("Chest titanium plate",(0,-0.185,1.60),(0.38,0.045,0.28),SILVER,"chest")
-part("JARVIS cyan core",(0,-0.22,1.60),(0.10,0.025,0.10),CYAN,"chest","sphere")
-part("Gold chest insignia",(0,-0.225,1.42),(0.12,0.025,0.035),GOLD,"chest")
+part("Left pectoral armor",(-0.205,-0.19,1.69),(0.20,0.055,0.22),SILVER,"chest")
+part("Right pectoral armor",(0.205,-0.19,1.69),(0.20,0.055,0.22),SILVER,"chest")
+part("Upper chest collar",(0,-0.17,1.84),(0.46,0.09,0.075),SILVER,"chest")
+part("Chest lower armor",(0,-0.18,1.43),(0.42,0.055,0.10),GRAPHITE,"chest")
+part("JARVIS cyan core",(0,-0.25,1.60),(0.10,0.025,0.10),CYAN,"chest","sphere")
+part("Gold chest insignia",(0,-0.245,1.42),(0.12,0.025,0.035),GOLD,"chest")
+part("Left chest cyan tracer",(-0.25,-0.225,1.58),(0.018,0.014,0.18),CYAN,"chest")
+part("Right chest cyan tracer",(0.25,-0.225,1.58),(0.018,0.014,0.18),CYAN,"chest")
+part("Abdominal upper segment",(0,-0.17,1.27),(0.36,0.075,0.10),SILVER,"spine")
+part("Abdominal lower segment",(0,-0.16,1.16),(0.32,0.07,0.08),GRAPHITE,"pelvis")
+part("Neck guard",(0,-0.09,1.86),(0.25,0.10,0.10),GRAPHITE,"neck")
 part("Pelvis armor",(0,0,1.05),(0.48,0.30,0.25),GRAPHITE,"pelvis")
 part("Neck",(0,0,1.85),(0.16,0.16,0.18),SILVER,"neck","cylinder")
-part("Human face",(0,-0.015,2.04),(0.28,0.24,0.32),SKIN,"head","sphere")
-part("Hair",(0,0.015,2.19),(0.29,0.25,0.12),HAIR,"head","sphere")
+part("Human face",(0,-0.015,2.04),(0.30,0.24,0.34),SKIN,"head","sphere")
+part("Jaw and chin",(0,-0.095,1.965),(0.22,0.17,0.13),SKIN,"head","sphere")
+part("Hair crown",(0,0.015,2.205),(0.31,0.255,0.145),HAIR,"head","sphere")
+part("Hair front sweep",(0,-0.105,2.17),(0.27,0.09,0.075),HAIR,"head","sphere")
+part("Hair left fringe",(-0.105,-0.115,2.145),(0.12,0.075,0.09),HAIR,"head","sphere")
+part("Hair right fringe",(0.09,-0.115,2.15),(0.13,0.075,0.085),HAIR,"head","sphere")
 # Readable friendly human facial landmarks for the first proportion pass.
 for side,sign in (("L",1),("R",-1)):
     part("Ear "+side,(0.145*sign,-0.005,2.045),(0.055,0.075,0.105),SKIN,"head","sphere")
-    part("Eye socket "+side,(0.071*sign,-0.128,2.075),(0.052,0.026,0.038),GRAPHITE,"head","sphere")
-    part("Eye "+side,(0.071*sign,-0.148,2.075),(0.034,0.014,0.026),SILVER,"head","sphere")
-    part("Iris "+side,(0.071*sign,-0.158,2.075),(0.016,0.009,0.018),CYAN,"head","sphere")
-    part("Eyebrow "+side,(0.071*sign,-0.139,2.119),(0.064,0.018,0.014),HAIR,"head")
+    part("Eye socket "+side,(0.076*sign,-0.13,2.075),(0.060,0.027,0.043),GRAPHITE,"head","sphere")
+    part("Eye "+side,(0.076*sign,-0.151,2.075),(0.043,0.016,0.030),SILVER,"head","sphere")
+    part("Iris "+side,(0.076*sign,-0.163,2.075),(0.019,0.010,0.021),CYAN,"head","sphere")
+    part("Pupil "+side,(0.076*sign,-0.170,2.075),(0.008,0.006,0.012),GRAPHITE,"head","sphere")
+    part("Eyebrow "+side,(0.076*sign,-0.142,2.122),(0.070,0.018,0.014),HAIR,"head")
     part("Hair temple "+side,(0.137*sign,-0.018,2.145),(0.045,0.19,0.13),HAIR,"head","sphere")
 part("Nose bridge",(0,-0.139,2.035),(0.045,0.045,0.075),SKIN,"head","sphere")
 part("Nose tip",(0,-0.159,2.012),(0.052,0.038,0.035),SKIN,"head","sphere")
-part("Mouth",(0,-0.137,1.982),(0.082,0.018,0.018),GRAPHITE,"head")
+part("Mouth",(0,-0.153,1.985),(0.085,0.014,0.012),GRAPHITE,"head")
+part("Smile left corner",(-0.047,-0.151,1.99),(0.018,0.012,0.014),SKIN,"head","sphere")
+part("Smile right corner",(0.047,-0.151,1.99),(0.018,0.012,0.014),SKIN,"head","sphere")
 for side,sign in (("L",1),("R",-1)):
     x=0.43*sign
     part("Shoulder "+side,(x,0,1.68),(0.27,0.34,0.25),SILVER,"upper_arm."+side,"sphere")
+    part("Shoulder outer armor "+side,(0.47*sign,-0.04,1.70),(0.22,0.24,0.17),GRAPHITE,"upper_arm."+side,"sphere")
+    part("Shoulder cyan marker "+side,(0.47*sign,-0.166,1.70),(0.11,0.018,0.025),CYAN,"upper_arm."+side)
     part("Upper arm "+side,(0.55*sign,0,1.43),(0.19,0.20,0.39),GRAPHITE,"upper_arm."+side)
     part("Elbow "+side,(0.70*sign,0,1.39),(0.20,0.22,0.16),GOLD,"forearm."+side,"sphere")
     part("Forearm "+side,(0.76*sign,0,1.22),(0.18,0.20,0.34),SILVER,"forearm."+side)
+    part("Forearm graphite inset "+side,(0.76*sign,-0.105,1.22),(0.095,0.025,0.25),GRAPHITE,"forearm."+side)
     part("Hand "+side,(0.84*sign,0,1.05),(0.16,0.15,0.18),GRAPHITE,"hand."+side,"sphere")
     part("Thigh "+side,(0.14*sign,0,0.78),(0.22,0.25,0.40),GRAPHITE,"thigh."+side)
     part("Knee "+side,(0.15*sign,-0.02,0.55),(0.23,0.27,0.16),SILVER,"shin."+side,"sphere")
