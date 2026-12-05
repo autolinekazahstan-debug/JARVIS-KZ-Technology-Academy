@@ -166,39 +166,54 @@ def key_action(name, frames):
 key_action("JARVIS_Idle",[(1,{"chest":(0,0,0)}),(24,{"chest":(0.012,0,0)}),(48,{"chest":(0,0,0)})])
 key_action("JARVIS_Greeting",[(1,{"upper_arm.L":(0,0,0),"forearm.L":(0,0,0)}),(12,{"upper_arm.L":(-0.15,0,0.85),"forearm.L":(0,0,0.45)}),(24,{"upper_arm.L":(-0.15,0,0.85),"forearm.L":(0,0,0.95)}),(36,{"upper_arm.L":(-0.15,0,0.85),"forearm.L":(0,0,0.35)}),(48,{"upper_arm.L":(0,0,0),"forearm.L":(0,0,0)})])
 
-# Facial expression clips animate the exported shape-key values, not the head bones.
-# A shared action on both Key datablocks keeps face and mouth curves in one GLB clip.
-face_keys=face.data.shape_keys
-mouth_keys=mouth.data.shape_keys
-def key_expression_action(name, frames):
+# Shape-key animation lives on each mesh's own Key datablock.
+# Give face and mouth distinct actions: Blender cannot share one active action
+# across two independent Key datablocks without the later assignment replacing
+# the earlier one.
+def key_shape_action(key_data, name, frames):
+    key_data.animation_data_create()
     action=bpy.data.actions.new(name)
-    face_keys.animation_data_create()
-    mouth_keys.animation_data_create()
-    face_keys.animation_data.action=action
-    mouth_keys.animation_data.action=action
+    key_data.animation_data.action=action
     for frame, values in frames:
         bpy.context.scene.frame_set(frame)
         for key_name, value in values.items():
-            key_blocks=face_keys.key_blocks if key_name in face_keys.key_blocks else mouth_keys.key_blocks
-            key_block=key_blocks[key_name]
+            key_block=key_data.key_blocks[key_name]
             key_block.value=value
             key_block.keyframe_insert(data_path="value",frame=frame,group="Facial expression")
     action.use_fake_user=True
     return action
 
-key_expression_action("JARVIS_Expression_Neutral",[
-    (1,{"FaceSmile":0.0,"FaceJawOpen":0.0,"MouthOpen":0.0,"MouthSmile":0.0}),
-    (24,{"FaceSmile":0.0,"FaceJawOpen":0.0,"MouthOpen":0.0,"MouthSmile":0.0}),
+face_keys=face.data.shape_keys
+mouth_keys=mouth.data.shape_keys
+key_shape_action(face_keys,"JARVIS_Face_Neutral",[
+    (1,{"FaceSmile":0.0,"FaceJawOpen":0.0}),
+    (12,{"FaceSmile":0.01,"FaceJawOpen":0.0}),
+    (24,{"FaceSmile":0.0,"FaceJawOpen":0.0}),
 ])
-key_expression_action("JARVIS_Expression_Smile",[
-    (1,{"FaceSmile":0.0,"MouthSmile":0.0}),
-    (12,{"FaceSmile":0.8,"MouthSmile":0.75}),
-    (24,{"FaceSmile":0.0,"MouthSmile":0.0}),
+key_shape_action(face_keys,"JARVIS_Face_Smile",[
+    (1,{"FaceSmile":0.0}),
+    (12,{"FaceSmile":0.8}),
+    (24,{"FaceSmile":0.0}),
 ])
-key_expression_action("JARVIS_Expression_SpeechOpen",[
-    (1,{"FaceJawOpen":0.0,"MouthOpen":0.0}),
-    (8,{"FaceJawOpen":0.85,"MouthOpen":1.0}),
-    (16,{"FaceJawOpen":0.0,"MouthOpen":0.0}),
+key_shape_action(face_keys,"JARVIS_Face_SpeechOpen",[
+    (1,{"FaceJawOpen":0.0}),
+    (8,{"FaceJawOpen":0.85}),
+    (16,{"FaceJawOpen":0.0}),
+])
+key_shape_action(mouth_keys,"JARVIS_Mouth_Neutral",[
+    (1,{"MouthSmile":0.0,"MouthOpen":0.0}),
+    (12,{"MouthSmile":0.01,"MouthOpen":0.0}),
+    (24,{"MouthSmile":0.0,"MouthOpen":0.0}),
+])
+key_shape_action(mouth_keys,"JARVIS_Mouth_Smile",[
+    (1,{"MouthSmile":0.0}),
+    (12,{"MouthSmile":0.75}),
+    (24,{"MouthSmile":0.0}),
+])
+key_shape_action(mouth_keys,"JARVIS_Mouth_SpeechOpen",[
+    (1,{"MouthOpen":0.0}),
+    (8,{"MouthOpen":1.0}),
+    (16,{"MouthOpen":0.0}),
 ])
 
 # Keep the armature active and save a native editable scene.
