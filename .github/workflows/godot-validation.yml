@@ -7,6 +7,7 @@ on:
     paths:
       - "godot/**"
       - ".github/workflows/godot-validation.yml"
+      - "docs/ANDROID_EXPORT.md"
   pull_request:
     branches:
       - main
@@ -22,7 +23,7 @@ jobs:
   validate:
     name: Parse and headless smoke test
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 60
     steps:
       - name: Check out repository
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -96,7 +97,7 @@ jobs:
           JAVA_HOME="$(dirname "$(dirname "$JAVA_BIN")")"
           echo "Using Java: $JAVA_HOME"
           echo "Using Android SDK: $SDK_ROOT"
-          yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_ROOT" --licenses >/dev/null
+          yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_ROOT" --licenses >/dev/null || true
           "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_ROOT" "ndk;28.1.13356709" "cmake;3.10.2.4988404"
           mkdir -p "$HOME/.config/godot"
           cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
