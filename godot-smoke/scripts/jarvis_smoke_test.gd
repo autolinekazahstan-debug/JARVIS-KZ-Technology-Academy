@@ -77,6 +77,18 @@ func _run() -> void:
 			_fail("Animation did not start playing: " + matched_animation)
 			return
 
+	# Verify that facial clips change actual imported blend-shape weights,
+	# not merely that AnimationPlayer accepts their names.
+	var facial_checks := [
+		{"animation": "JARVIS_Face_Smile", "shape": "FaceSmile"},
+		{"animation": "JARVIS_Face_SpeechOpen", "shape": "FaceJawOpen"},
+		{"animation": "JARVIS_Mouth_Smile", "shape": "MouthSmile"},
+		{"animation": "JARVIS_Mouth_SpeechOpen", "shape": "MouthOpen"}
+	]
+	for check in facial_checks:
+		if not _verify_morph_playback(players, meshes, check.animation, check.shape):
+			return
+
 	print("JARVIS_GODOT_SMOKE_TEST_PASSED")
 	print("Skeletons: ", skeletons.size(), "; bones: ", total_bones)
 	print("Mesh instances: ", meshes.size())
@@ -84,6 +96,32 @@ func _run() -> void:
 	print("Animations: ", available_animations)
 	print("Facial morph targets: ", found_morph_targets)
 	quit(0)
+
+
+func _verify_morph_playback(players: Array[AnimationPlayer], meshes: Array[MeshInstance3D], animation_name: String, shape_name: String) -> bool:
+	for player in players:
+		for imported_name in player.get_animation_list():
+			if imported_name != animation_name and not imported_name.ends_with("/" + animation_name):
+				continue
+			var animation := player.get_animation(imported_name)
+			player.play(imported_name)
+			player.seek(animation.length * 0.5, true)
+			for mesh_instance in meshes:
+				if mesh_instance.mesh == null:
+					continue
+				for shape_index in range(mesh_instance.mesh.get_blend_shape_count()):
+					if mesh_instance.mesh.get_blend_shape_name(shape_index) == shape_name:
+						var weight := mesh_instance.get_blend_shape_value(shape_index)
+						if weight <= 0.4:
+							_fail(animation_name + " did not deform " + shape_name + "; weight=" + str(weight))
+							return false
+						print("Facial playback verified: ", animation_name, " -> ", shape_name, " = ", weight)
+						return true
+			_fail("Animation " + animation_name + " has no imported morph target " + shape_name)
+			return false
+	_fail("Animation not found for facial playback check: " + animation_name)
+	return false
+
 
 func _collect_nodes(node: Node, skeletons: Array[Skeleton3D], players: Array[AnimationPlayer], meshes: Array[MeshInstance3D]) -> void:
 	if node is Skeleton3D:
