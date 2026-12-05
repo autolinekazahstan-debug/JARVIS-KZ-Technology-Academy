@@ -6,7 +6,7 @@ import sys
 
 import bpy
 
-EXPECTED_ACTIONS = {"JARVIS_Idle", "JARVIS_Greeting", "JARVIS_Expression_Neutral", "JARVIS_Expression_Smile", "JARVIS_Expression_SpeechOpen"}
+EXPECTED_ACTIONS = {"JARVIS_Idle", "JARVIS_Greeting", "JARVIS_Face_Neutral", "JARVIS_Face_Smile", "JARVIS_Face_SpeechOpen", "JARVIS_Mouth_Neutral", "JARVIS_Mouth_Smile", "JARVIS_Mouth_SpeechOpen"}
 rig = bpy.data.objects.get("JARVIS_RIG")
 assert rig is not None and rig.type == "ARMATURE", "JARVIS_RIG armature is missing"
 actions = {action.name: action for action in bpy.data.actions}
@@ -97,9 +97,12 @@ for animation in gltf.get("animations", []):
         assert animation.get("channels"), f"{animation.get('name')} has no animation channels"
         assert animation.get("samplers"), f"{animation.get('name')} has no animation samplers"
 EXPRESSION_ACTIONS = {
-    "JARVIS_Expression_Neutral",
-    "JARVIS_Expression_Smile",
-    "JARVIS_Expression_SpeechOpen",
+    "JARVIS_Face_Neutral",
+    "JARVIS_Face_Smile",
+    "JARVIS_Face_SpeechOpen",
+    "JARVIS_Mouth_Neutral",
+    "JARVIS_Mouth_Smile",
+    "JARVIS_Mouth_SpeechOpen",
 }
 for expression_name in EXPRESSION_ACTIONS:
     expression = next(item for item in gltf.get("animations", []) if item.get("name") == expression_name)
