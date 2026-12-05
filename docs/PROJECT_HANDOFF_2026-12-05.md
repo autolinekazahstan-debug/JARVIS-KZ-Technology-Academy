@@ -1,0 +1,54 @@
+# JARVIS KZ Technology Academy — handoff checkpoint
+
+Дата фиксации: 2026-12-05
+Репозиторий: https://github.com/autolinekazahstan-debug/JARVIS-KZ-Technology-Academy
+Рабочая ветка: `feat/jarvis-3d-blockout-pipeline`
+PR: https://github.com/autolinekazahstan-debug/JARVIS-KZ-Technology-Academy/pull/2
+
+Этот файл — точка возврата. Перед продолжением читать его и актуальный [3D production blueprint](JARVIS_3D_PRODUCTION_BLUEPRINT.md). Не восстанавливать этап по переписке и не считать незавершённые проверки пройденными.
+
+## Неизменяемые решения
+- Визуальный канон Джарвиса утверждён и не меняется без прямого согласования.
+- Источник истины: `assets/character/jarvis-approved-concept.webp`.
+- Джарвис: живое доброжелательное человеческое лицо, тёмные волосы, роботизированный тёмно-графитовый/чёрный костюм, серебряная броня, голубые световые детали и золотые акценты.
+- Нельзя подменять лицо шлемом/безликой механической головой или делать обычного человека без роботизированного костюма.
+- PR #2 оставлять open + draft. Не сливать без прямого разрешения пользователя.
+- Не менять видимость репозитория, secrets, permissions и не запускать непроверенный сторонний код.
+- Бесплатные/open-source инструменты в приоритете; проверять лицензии.
+- Blender blockout — только техническая заготовка, не финальная модель.
+
+## Что уже записано в GitHub
+- `tools/blender/build_jarvis_blockout.py`: генератор редактируемой сцены, provisional rig, actions Idle/Greeting, экспорт GLB; добавлены ранние ориентиры лица.
+- `tools/blender/validate_jarvis_blockout.py`: проверка рига, mesh parts, actions и структуры GLB; исправляется и усиливается после анализа CI.
+- `.github/workflows/jarvis-blender-validation.yml`: скачивание официального Blender 4.2.23 LTS, проверка SHA-256, генерация, валидация, загрузка артефактов.
+- `docs/JARVIS_3D_PRODUCTION_BLUEPRINT.md`: подробные этапы производства, критерии приёмки и фактический статус.
+- `docs/OPEN_SOURCE_3D_TOOLCHAIN_AUDIT.md`: аудит инструментов и лицензий.
+- `docs/PROJECT_STRATEGY.md`: общая стратегия проекта.
+
+## Важная история CI, чтобы не повторять ошибку
+- Run #14: https://github.com/autolinekazahstan-debug/JARVIS-KZ-Technology-Academy/actions/runs/47518815557 завершился success. Он подтвердил генерацию `.blend` и GLB, но выполнялся до усиления проверки parenting.
+- Run #18: https://github.com/autolinekazahstan-debug/JARVIS-KZ-Technology-Academy/actions/runs/47519175447 формально завершился success, но его лог содержал SyntaxError в валидаторе: проверка parenting была вставлена с буквальными `\\n`. Поэтому зелёный статус run #18 НЕ доказывает прохождение валидации. Артефакт run #18 ID `15931863404` нельзя считать принятой моделью.
+- Исправление валидатора: commit `9771ab3bfb2d28840506bc3e6d2d566ed299d893`.
+- Усиление workflow: commit `51e6722c8e58a9b5e8186480db460b76c1ab3dfe`, добавлен `--python-exit-code 1`, чтобы Python-ошибка Blender делала шаг CI неуспешным.
+- После этих изменений должен появиться новый CI run. Только его validation log может подтвердить исправление.
+
+## Текущее состояние на момент handoff
+- Последний подтверждённый commit: `51e6722c8e58a9b5e8186480db460b76c1ab3dfe`.
+- CI для этого последнего commit: ожидается/проверить через GitHub Actions; не объявлять успешным заранее.
+- Нет подтверждённого артефакта, прошедшего исправленный validator.
+- Нет подтверждённого импорта GLB в Godot 4.7.2.
+- Нет проверки внешнего вида на соответствие concept sheet.
+- Нет production skinning, high-poly, shape keys/мимики и Android-профилирования.
+- APK не следует объявлять готовым на основании Blender CI.
+
+## Следующие действия — строго по порядку
+1. Проверить последний GitHub Actions run для ветки и commit `51e6722c8e58a9b5e8186480db460b76c1ab3dfe`.
+2. Открыть логи шага validation. Требовать явную строку `JARVIS_BLOCKOUT_VALIDATION_PASSED`; проверить, что отсутствуют SyntaxError/traceback и что parenting всех mesh parts действительно проходит.
+3. Если CI падает — диагностировать точный лог, исправить на этой ветке и повторить. Если CI зелёный, но validation marker отсутствует, считать проверку неподтверждённой.
+4. Скачать артефакт успешного запуска и зафиксировать ID, размер и SHA-256 в этом checkpoint и blueprint.
+5. Создать отдельную тестовую сцену Godot 4.7.2; проверить импорт GLB, armature, материалы и actions `JARVIS_Idle`/ `JARVIS_Greeting`.
+6. Сделать визуальную проверку против утверждённого concept sheet, затем улучшать лицо, броню, PBR, риг и деформации, не меняя канон.
+7. После доказательной проверки обновить PR #2. Не сливать.
+
+## Критерии готовности
+Называть 3D-персонажа готовым только после визуального соответствия концепту, качественного skinning/деформаций, проверенных Idle/Greeting в Blender и Godot, проверки материалов, лицевой мимики по плану и тестирования производительности на целевом Android-устройстве. CI success сам по себе не равен готовому персонажу.
