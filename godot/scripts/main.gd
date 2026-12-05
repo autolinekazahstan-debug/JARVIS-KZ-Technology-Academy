@@ -845,7 +845,7 @@ func _enter_thematic_world(index: int) -> void:
 	active_world.set_script(world_script)
 	active_world.call("configure", index)
 	if index == 0:
-		active_world.cockpit_action_requested.connect(_on_cockpit_action_requested)
+		active_world.connect("cockpit_action_requested", Callable(self, "_on_cockpit_action_requested"))
 	active_world.visible = false
 	world_viewport.add_child(active_world)
 	var portal: Node3D = portal_controller.call("create_portal", world_viewport, Vector3(0.0, 0.0, -2.35))
