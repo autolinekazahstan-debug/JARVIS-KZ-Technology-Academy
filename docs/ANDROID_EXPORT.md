@@ -1,0 +1,57 @@
+# Android debug APK export
+
+## Что подготовлено
+
+- Добавлен `godot/export_presets.cfg` с отдельным Android debug preset.
+- Пакет: `kz.jarvis.technologyacademy`.
+- Имя приложения: `JARVIS KZ Technology Academy`.
+- Минимальный SDK: 24 (Android 7.0), целевой SDK: 35.
+- Для первого тестового APK включена только архитектура ARM64.
+- Релизный keystore и пароли не добавляются в репозиторий; сборка предназначена только для debug-проверки.
+- `.gitignore` исключает локальные `.godot/`, `build/`, APK/AAB и локальные export credentials.
+
+## Среда GitHub Actions
+
+Проверка runner подтвердила:
+- OpenJDK 17 доступен.
+- Android SDK root: `/usr/local/lib/android/sdk`.
+- Android platform-tools присутствуют.
+- Android Platform 35 присутствует.
+- Android Build Tools 35.0.1 присутствуют.
+- NDK 28.1.13356709 отсутствовал на стандартном runner; workflow устанавливает его и CMake официальным `sdkmanager`.
+
+Требования соответствуют официальной документации Godot 4.7: OpenJDK 17, Android SDK Platform 35, Build Tools 35.0.1, NDK 28.1.13356709 и CMake 3.10.2.4988404.
+
+## Почему APK экспорт запускается вручную
+
+Официальный пакет export templates Godot 4.7.2 имеет размер около 1.28 GB. Чтобы не скачивать его на каждом push/PR и не тратить время runner без необходимости, скачивание, SHA-256 проверка и APK export выполняются только при ручном запуске workflow через `workflow_dispatch`.
+
+Используется официальный файл:
+`Godot_v4.7.2-stable_export_templates.tpz`
+
+SHA-256:
+`f298490b8d44d934be425a5a65a51bf15f422428b229a06a6e11d9ffea248011`
+
+Workflow:
+`.github/workflows/godot-validation.yml`
+
+## Как запустить APK export
+
+1. Открыть GitHub Actions: https://github.com/autolinekazahstan-debug/JARVIS-KZ-Technology-Academy/actions/workflows/godot-validation.yml
+2. Нажать **Run workflow**.
+3. Выбрать ветку `docs/lock-jarvis-approved-design`.
+4. Запустить workflow.
+5. После успешного завершения открыть run и скачать artifact `jarvis-kz-academy-debug-apk`.
+
+Артефакт хранится 7 дней. Это debug APK для установки и проверки, не релизная сборка и не опубликованное приложение.
+
+## Что ещё потребуется после экспорта
+
+- Установить APK на реальное Android-устройство и пройти ручной тест.
+- Проверить запуск, масштабирование портретного UI, навигацию, звук-переключатель и локальное сохранение.
+- Проверить разрешения и поведение на целевых версиях Android.
+- Не считать APK полностью готовым, пока не проверен на устройстве.
+
+## Ограничения
+
+Наличие export preset и workflow не означает, что APK уже собран. На данный момент экспортный шаг ещё не запускался вручную; файл APK и артефакт не подтверждены.
