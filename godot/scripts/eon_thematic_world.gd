@@ -67,6 +67,20 @@ func _cylinder(parent: Node3D, node_name: String, radius: float, height: float, 
 	parent.add_child(item)
 	return item
 
+func _torus(parent: Node3D, node_name: String, inner_radius: float, outer_radius: float, position: Vector3, material: Material) -> MeshInstance3D:
+	var item := MeshInstance3D.new()
+	item.name = node_name
+	var mesh := TorusMesh.new()
+	mesh.inner_radius = inner_radius
+	mesh.outer_radius = outer_radius
+	mesh.rings = 32
+	mesh.ring_segments = 12
+	item.mesh = mesh
+	item.position = position
+	item.material_override = material
+	parent.add_child(item)
+	return item
+
 func _build_environment() -> void:
 	var floor_material := _material(Color("#071321"), Color("#063c61"), 0.35, 0.55)
 	_box(self, "WorldFloor", Vector3(18.0, 0.18, 18.0), Vector3(0.0, -2.15, 1.0), floor_material)
@@ -107,25 +121,108 @@ func _add_lighting() -> void:
 	add_child(rim)
 
 func _build_automotive_world() -> void:
-	var body := _material(Color("#172b3b"), Color("#0b5e8d"), 0.55, 0.78)
-	var glass := _material(Color("#071522"), Color("#168dca"), 0.8, 0.3)
-	var rubber := _material(Color("#05080d"), Color.BLACK, 0.0, 0.0)
-	var metal := _material(Color("#8799a8"), Color("#3d9bc8"), 0.22, 0.9)
-	_box(self, "VehicleLowerBody", Vector3(5.2, 0.72, 2.15), Vector3(0.0, -0.95, 1.0), body)
-	_box(self, "VehicleCabin", Vector3(3.0, 1.15, 1.82), Vector3(0.0, -0.12, 1.1), glass)
-	for side in [-1.0, 1.0]:
-		for axle in [-1.65, 1.65]:
-			var wheel := _cylinder(self, "VehicleWheel", 0.53, 0.28, Vector3(axle, -1.15, 0.0 + side * 1.12), rubber)
-			wheel.rotation_degrees.z = 90.0
-			var hub := _cylinder(self, "WheelHub", 0.23, 0.3, Vector3(axle, -1.15, 0.0 + side * 1.12), metal)
-			hub.rotation_degrees.z = 90.0
-	_box(self, "Dashboard", Vector3(3.7, 0.42, 0.72), Vector3(0.0, 0.62, -0.12), body)
-	_box(self, "InfotainmentScreenFrame", Vector3(1.45, 0.9, 0.12), Vector3(0.0, 1.18, -0.48), metal)
-	_box(self, "InfotainmentScreen", Vector3(1.27, 0.72, 0.05), Vector3(0.0, 1.18, -0.39), _material(Color("#04101d"), Color("#16bfff"), 2.1))
-	_sphere(self, "BluetoothSignal", 0.12, Vector3(-0.44, 1.2, -0.32), _material(Color("#55dfff"), Color("#2ccfff"), 3.0))
-	_sphere(self, "NavigationSignal", 0.12, Vector3(0.0, 1.2, -0.32), _material(Color("#55dfff"), Color("#2ccfff"), 3.0))
-	_sphere(self, "SettingsSignal", 0.12, Vector3(0.44, 1.2, -0.32), _material(Color("#55dfff"), Color("#2ccfff"), 3.0))
+	# Cockpit-first composition: the viewer looks into an open, detailed cabin.
+	var body := _material(Color("#111d29"), Color("#092f49"), 0.22, 0.82)
+	var leather := _material(Color("#171c23"), Color("#111c28"), 0.08, 0.12)
+	var trim := _material(Color("#28323b"), Color("#142c3b"), 0.12, 0.18)
+	var glass := _material(Color("#061522"), Color("#0b4268"), 0.35, 0.48)
+	var rubber := _material(Color("#05070a"))
+	var metal := _material(Color("#8498a8"), Color("#3d9bc8"), 0.18, 0.92)
+	var chrome := _material(Color("#b6c7d2"), Color("#68cfff"), 0.28, 0.96)
+	var display := _material(Color("#020a14"), Color("#087fca"), 1.15, 0.12)
+	var cyan := _material(Color("#38cfff"), Color("#18aaff"), 2.2, 0.35)
+	var amber := _material(Color("#f1ad54"), Color("#ff8a26"), 1.0, 0.2)
 
+	# Exterior silhouette and wheels.
+	_box(self, "VehicleLowerBody", Vector3(5.4, 0.62, 2.35), Vector3(0.0, -1.38, 1.05), body)
+	for side in [-1.0, 1.0]:
+		for axle in [-1.72, 1.72]:
+			var wheel := _cylinder(self, "VehicleWheel", 0.49, 0.30, Vector3(axle, -1.30, 1.05 + side * 1.18), rubber)
+			wheel.rotation_degrees.z = 90.0
+			var hub := _cylinder(self, "WheelHub", 0.22, 0.32, Vector3(axle, -1.30, 1.05 + side * 1.18), metal)
+			hub.rotation_degrees.z = 90.0
+
+	# Open cabin shell, doors, floor and windshield frame.
+	_box(self, "CabinFloor", Vector3(4.25, 0.16, 2.55), Vector3(0.0, -1.02, 0.42), leather)
+	_box(self, "LeftDoorInner", Vector3(0.24, 1.48, 2.25), Vector3(-2.03, -0.18, 0.62), trim)
+	_box(self, "RightDoorInner", Vector3(0.24, 1.48, 2.25), Vector3(2.03, -0.18, 0.62), trim)
+	_box(self, "WindshieldHeader", Vector3(4.0, 0.20, 0.24), Vector3(0.0, 2.18, 0.98), body)
+	_box(self, "LeftWindshieldPillar", Vector3(0.18, 2.35, 0.22), Vector3(-1.92, 1.05, 0.92), metal)
+	_box(self, "RightWindshieldPillar", Vector3(0.18, 2.35, 0.22), Vector3(1.92, 1.05, 0.92), metal)
+	_box(self, "RearCabinGlass", Vector3(3.55, 1.0, 0.045), Vector3(0.0, 1.45, 1.42), glass)
+
+	# Separate seat cushions, backs, bolsters and headrests.
+	for seat_side in [-1.0, 1.0]:
+		var sx := seat_side * 0.92
+		var back := _box(self, "FrontSeatBack", Vector3(1.18, 1.62, 0.46), Vector3(sx, -0.02, 1.38), trim)
+		back.rotation_degrees.x = -7.0
+		_box(self, "FrontSeatCushion", Vector3(1.22, 0.34, 1.12), Vector3(sx, -0.78, 0.92), leather)
+		_box(self, "SeatHeadrest", Vector3(0.72, 0.46, 0.34), Vector3(sx, 1.0, 1.40), leather)
+		_box(self, "SeatSideBolster", Vector3(0.16, 1.15, 0.50), Vector3(sx - 0.53, -0.02, 1.32), leather)
+		_box(self, "SeatSideBolster", Vector3(0.16, 1.15, 0.50), Vector3(sx + 0.53, -0.02, 1.32), leather)
+
+	# Layered dashboard and instrument cluster.
+	_box(self, "DashboardUpper", Vector3(4.15, 0.48, 0.82), Vector3(0.0, 0.76, -0.18), trim)
+	_box(self, "DashboardLower", Vector3(3.92, 0.56, 0.70), Vector3(0.0, 0.30, -0.04), body)
+	_box(self, "DashboardMetalTrim", Vector3(3.82, 0.055, 0.055), Vector3(0.0, 0.62, -0.56), chrome)
+	_box(self, "InstrumentHood", Vector3(1.12, 0.38, 0.55), Vector3(-1.28, 1.02, -0.36), body)
+	_box(self, "InstrumentDisplay", Vector3(0.88, 0.28, 0.035), Vector3(-1.28, 1.04, -0.065), display)
+	for i in range(3):
+		_box(self, "InstrumentGauge_%d" % i, Vector3(0.18, 0.035, 0.018), Vector3(-1.52 + i * 0.24, 1.04, -0.035), cyan)
+
+	# Steering wheel with rim, spokes, hub and illuminated buttons.
+	var rim := _torus(self, "SteeringWheelRim", 0.34, 0.43, Vector3(-1.30, 0.12, -0.72), rubber)
+	rim.rotation_degrees.x = 90.0
+	_sphere(self, "SteeringWheelHub", 0.19, Vector3(-1.30, 0.12, -0.69), body)
+	_box(self, "SteeringSpokeTop", Vector3(0.10, 0.30, 0.09), Vector3(-1.30, 0.43, -0.70), metal)
+	_box(self, "SteeringSpokeLeft", Vector3(0.31, 0.09, 0.09), Vector3(-1.52, -0.02, -0.70), metal)
+	_box(self, "SteeringSpokeRight", Vector3(0.31, 0.09, 0.09), Vector3(-1.08, -0.02, -0.70), metal)
+	_sphere(self, "SteeringButtonLeft", 0.055, Vector3(-1.55, 0.02, -0.62), cyan)
+	_sphere(self, "SteeringButtonRight", 0.055, Vector3(-1.05, 0.02, -0.62), cyan)
+
+	# Infotainment display with map route, status bar and app shortcuts.
+	_box(self, "InfotainmentScreenFrame", Vector3(1.48, 0.98, 0.18), Vector3(0.0, 1.03, -0.63), chrome)
+	_box(self, "InfotainmentScreen", Vector3(1.34, 0.82, 0.045), Vector3(0.0, 1.03, -0.51), display)
+	_box(self, "ScreenStatusBar", Vector3(1.18, 0.045, 0.018), Vector3(0.0, 1.37, -0.478), cyan)
+	_box(self, "ScreenNavigationRoad", Vector3(0.66, 0.035, 0.018), Vector3(-0.20, 0.98, -0.478), cyan)
+	_box(self, "ScreenNavigationRoadBranch", Vector3(0.035, 0.30, 0.018), Vector3(0.12, 1.10, -0.478), cyan)
+	_sphere(self, "ScreenMapPosition", 0.065, Vector3(-0.20, 0.98, -0.455), amber)
+	for i in range(3):
+		_box(self, "ScreenAppIcon_%d" % i, Vector3(0.16, 0.12, 0.02), Vector3(-0.43 + i * 0.43, 0.70, -0.475), cyan)
+	_box(self, "ScreenHomeIndicator", Vector3(0.26, 0.018, 0.018), Vector3(0.0, 0.64, -0.475), chrome)
+
+	# Air vents, climate dials and tactile buttons.
+	for vx in [-1.05, 1.05]:
+		_box(self, "AirVentFrame", Vector3(0.66, 0.28, 0.10), Vector3(vx, 1.05, -0.58), metal)
+		for slat in range(4):
+			_box(self, "AirVentSlat", Vector3(0.54, 0.025, 0.035), Vector3(vx, 0.96 + slat * 0.06, -0.50), rubber)
+		_sphere(self, "ClimateDial", 0.105, Vector3(vx, 0.48, -0.49), chrome)
+		_sphere(self, "ClimateDialCenter", 0.045, Vector3(vx, 0.48, -0.385), cyan)
+	for i in range(3):
+		_sphere(self, "ClimateButton_%d" % i, 0.055, Vector3(-0.30 + i * 0.30, 0.48, -0.49), amber if i == 1 else cyan)
+
+	# Center tunnel, selector, cup holders and pedals.
+	_box(self, "CenterTunnel", Vector3(1.05, 0.30, 1.62), Vector3(0.0, -0.72, 0.30), body)
+	_box(self, "GearSelectorBase", Vector3(0.52, 0.12, 0.48), Vector3(0.0, -0.49, -0.08), metal)
+	var lever := _cylinder(self, "GearSelectorStem", 0.055, 0.42, Vector3(0.0, -0.25, -0.08), chrome)
+	lever.rotation_degrees.x = -18.0
+	_sphere(self, "GearSelectorKnob", 0.13, Vector3(0.0, -0.04, -0.14), trim)
+	for cx in [-0.30, 0.30]:
+		_cylinder(self, "CupHolder", 0.13, 0.055, Vector3(cx, -0.52, 0.60), rubber)
+	_box(self, "DriverFootwell", Vector3(1.18, 0.12, 0.82), Vector3(-1.30, -0.96, -0.10), rubber)
+	_box(self, "BrakePedal", Vector3(0.24, 0.32, 0.08), Vector3(-1.55, -0.66, -0.32), metal)
+	_box(self, "AcceleratorPedal", Vector3(0.18, 0.38, 0.08), Vector3(-1.22, -0.64, -0.32), metal)
+
+	# Door handles, ambient light strips, speaker details and status beacons.
+	for side in [-1.0, 1.0]:
+		_box(self, "DoorHandle", Vector3(0.09, 0.10, 0.42), Vector3(side * 1.88, -0.06, -0.30), chrome)
+		_box(self, "DoorAmbientStrip", Vector3(0.035, 0.045, 1.35), Vector3(side * 1.88, 0.38, 0.54), cyan)
+		for row in range(5):
+			_sphere(self, "DoorSpeakerDot", 0.025, Vector3(side * 1.88, -0.62 + row * 0.11, 0.88), metal)
+	_box(self, "WindshieldLowerTrim", Vector3(3.92, 0.10, 0.18), Vector3(0.0, 1.82, 0.72), metal)
+	_sphere(self, "BluetoothSignal", 0.09, Vector3(0.48, 1.48, -0.43), cyan)
+	_sphere(self, "NavigationSignal", 0.09, Vector3(0.72, 1.48, -0.43), cyan)
+	_sphere(self, "SettingsSignal", 0.09, Vector3(0.96, 1.48, -0.43), cyan)
 func _build_tv_world() -> void:
 	var frame := _material(Color("#151f2b"), Color("#12638e"), 0.5, 0.8)
 	_box(self, "TelevisionFrame", Vector3(4.6, 2.6, 0.22), Vector3(0.0, 0.35, 0.8), frame)
