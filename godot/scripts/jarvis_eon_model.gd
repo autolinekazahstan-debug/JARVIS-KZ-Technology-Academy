@@ -351,3 +351,5 @@ func _tube(node_name: String, points: PackedVector3Array, radius: float, materia
 	instance.mesh = surface.commit()
 	instance.material_override = material
 	add_child(instance)
+
+# Visual acceptance checkpoint: prominent projected Kazakh ornaments are required in the Android build.
