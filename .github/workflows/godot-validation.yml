@@ -139,6 +139,30 @@ jobs:
             find "$SDK_ROOT/cmdline-tools" -maxdepth 3 -type f -name sdkmanager -print 2>/dev/null || true
           fi
 
+      - name: Test navigation and local progress persistence
+        shell: bash
+        run: |
+          set -euo pipefail
+          LOG="$RUNNER_TEMP/godot-smoke-test.log"
+          timeout --signal=TERM --kill-after=5s 90s "$GODOT_BIN" --headless --path godot --script res://tests/smoke_test.gd > "$LOG" 2>&1 &
+          TEST_PID=$!
+          while kill -0 "$TEST_PID" 2>/dev/null; do
+            if grep -Eq "SCRIPT ERROR|Parse Error|Assertion failed" "$LOG"; then
+              cat "$LOG"
+              kill "$TEST_PID" 2>/dev/null || true
+              wait "$TEST_PID" 2>/dev/null || true
+              echo "Godot smoke test reported an error; stopped immediately instead of waiting for timeout."
+              exit 1
+            fi
+            sleep 1
+          done
+          set +e
+          wait "$TEST_PID"
+          TEST_STATUS=$?
+          set -e
+          cat "$LOG"
+          exit "$TEST_STATUS"
+
       - name: Prepare Android SDK and Godot export templates
         if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apk]'))
         shell: bash
@@ -183,27 +207,3 @@ jobs:
           path: ${{ runner.temp }}/JARVIS-KZ-Technology-Academy-debug.apk
           if-no-files-found: error
           retention-days: 7
-
-      - name: Test navigation and local progress persistence
-        shell: bash
-        run: |
-          set -euo pipefail
-          LOG="$RUNNER_TEMP/godot-smoke-test.log"
-          timeout --signal=TERM --kill-after=5s 90s "$GODOT_BIN" --headless --path godot --script res://tests/smoke_test.gd > "$LOG" 2>&1 &
-          TEST_PID=$!
-          while kill -0 "$TEST_PID" 2>/dev/null; do
-            if grep -Eq "SCRIPT ERROR|Parse Error|Assertion failed" "$LOG"; then
-              cat "$LOG"
-              kill "$TEST_PID" 2>/dev/null || true
-              wait "$TEST_PID" 2>/dev/null || true
-              echo "Godot smoke test reported an error; stopped immediately instead of waiting for timeout."
-              exit 1
-            fi
-            sleep 1
-          done
-          set +e
-          wait "$TEST_PID"
-          TEST_STATUS=$?
-          set -e
-          cat "$LOG"
-          exit "$TEST_STATUS"
