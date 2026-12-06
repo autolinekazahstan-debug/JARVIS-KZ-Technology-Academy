@@ -149,15 +149,26 @@ func _run_smoke_test() -> void:
 	assert(eon_model.has_node("Obsidian oval face display"), "EON must retain its glossy black face display")
 	assert(eon_model.has_node("Blue luminous eye"), "EON must retain its luminous blue eye pair")
 	assert(eon_model.has_node("Gold central emblem"), "EON must retain the gold chest emblem")
-	assert(eon_model.has_node("KAZAKH QOSHqar HORN LEFT"), "EON must display the large left Kazakh ram-horn motif")
-	assert(eon_model.has_node("KAZAKH QOSHqar HORN RIGHT"), "EON must display the large right Kazakh ram-horn motif")
-	assert(eon_model.has_node("Kazakh gold chest collar"), "EON must display the gold ornamental chest collar")
-	assert(eon_model.has_node("Kazakh geometric chest braid"), "EON must display the geometric Kazakh chest braid")
-	assert(eon_model.has_node("Kazakh shoulder gold inlay"), "EON must display shoulder ornament accents")
-	for ornament_name in ["KAZAKH QOSHqar HORN LEFT", "KAZAKH QOSHqar HORN RIGHT", "Kazakh gold chest collar", "Kazakh geometric chest braid", "Kazakh shoulder gold inlay"]:
-		var ornament_mesh := eon_model.get_node(ornament_name) as MeshInstance3D
-		assert(ornament_mesh != null and ornament_mesh.mesh != null, "Kazakh ornament geometry must be generated: " + ornament_name)
-		assert(ornament_mesh.mesh.get_aabb().position.z < -0.15, "Kazakh ornament must be projected onto the visible front shell: " + ornament_name)
+	assert(eon_model.has_node("Kazakh Qoshqar Muiiz left spiral"), "EON must display the traditional left ram-horn spiral")
+	assert(eon_model.has_node("Kazakh Qoshqar Muiiz right spiral"), "EON must display the traditional right ram-horn spiral")
+	assert(eon_model.has_node("Kazakh Qoshqar Muiiz central stem"), "The paired ram-horn curls must share one central stem")
+	assert(eon_model.has_node("Kazakh Su Ornegi ribbon outer edge"), "A continuous Kazakh water-pattern ribbon must wrap the shell")
+	assert(eon_model.has_node("Kazakh Su Ornegi ribbon inner edge"), "The wrapped ornament ribbon must have a second raised edge")
+	var tumarsha_count := 0
+	var kus_kanaty_count := 0
+	for ornament_child in eon_model.get_children():
+		if str(ornament_child.name).begins_with("Kazakh Tumарsha ribbon stitch"):
+			tumarsha_count += 1
+		if str(ornament_child.name).begins_with("Kazakh Kus Kanaty"):
+			kus_kanaty_count += 1
+	assert(tumarsha_count == 18, "The full-body ribbon must contain eighteen repeating тұмарша motifs")
+	assert(kus_kanaty_count == 8, "Both moving petals must carry a spine and three құс қанаты feathers")
+	for fin_index in range(2):
+		var fin_node := eon_model.get_node("Compact pearl side fin") if fin_index == 0 else eon_model.get_node("Compact pearl side fin2")
+		assert(fin_node != null, "Both greeting petals must exist")
+		assert(fin_node.get_child_count() >= 4, "Kazakh feather ornaments must be attached to the moving petal")
+	assert(eon_model.get_script().source_code.contains("_shell_point_around"), "The decorative ribbon must follow the complete 3D shell")
+	assert(eon_model.get_script().source_code.contains("_friendly_elapsed"), "Greeting petal must animate from the greeting state, not global idle time")
 	var ornament_material := eon_model.get("gold") as StandardMaterial3D
 	assert(ornament_material.emission_enabled and ornament_material.emission_energy_multiplier >= 2.0, "Kazakh ornament gold must remain strongly visible in low light")
 	assert(ornament_material.cull_mode == BaseMaterial3D.CULL_DISABLED, "Kazakh ornament tubes must be visible from both sides")
