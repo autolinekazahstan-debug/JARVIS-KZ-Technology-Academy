@@ -56,7 +56,7 @@ func _run_smoke_test() -> void:
 		world_probe.call("configure", topic_index)
 		assert(world_probe.has_node(expected_world_nodes[topic_index]), "Each technology direction must build its own 3D environment")
 		if topic_index == 0:
-			for cockpit_node in ["CabinFloor", "LeftDoorInner", "RightDoorInner", "FrontSeatBack", "FrontSeatCushion", "SteeringWheelRim", "InstrumentDisplay", "InfotainmentScreen", "AirVentFrame", "ClimateDial", "GearSelectorKnob", "BrakePedal", "AcceleratorPedal"]:
+			for cockpit_node in ["VehicleHood", "VehicleRearDeck", "VehicleFrontBumper", "VehicleFrontGrille", "VehicleRoof", "VehicleSideGlass", "VehicleWheelArchFront", "CabinFloor", "LeftDoorInner", "RightDoorInner", "FrontSeatBack", "FrontSeatCushion", "SteeringWheelRim", "InstrumentDisplay", "InfotainmentScreen", "AirVentFrame", "ClimateDial", "GearSelectorKnob", "BrakePedal", "AcceleratorPedal"]:
 				assert(world_probe.has_node(cockpit_node), "Detailed automotive cockpit component is missing: " + cockpit_node)
 			assert((world_probe.get_node("SteeringWheelRim") as MeshInstance3D).mesh is TorusMesh, "Steering wheel must use a real ring mesh")
 			# Keep touchscreen collision paths stable across Godot node auto-naming changes.
