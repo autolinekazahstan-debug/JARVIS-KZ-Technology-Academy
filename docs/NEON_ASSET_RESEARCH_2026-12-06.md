@@ -11,7 +11,7 @@
 ## TEYES source reference
 
 Official product listing and specification reference:
-- https://www.teyes.com.au/products/universal-cc3-for-toyota-volkswagen-hyundai-kia-renault-suzuki-honda-audi-lada-car-radio-multimedia-video-player-navigation-stereo-gps-android-10-no-2din-2-din
+- https://www.teyes.com.au/products/universal-cc3-for-toyota-volkswagen-hyundai-kia-renault-suzuki-honda-audi-lada-nissan-car-radio-multimedia-video-player-navigation-stereo-gps-android-10-no-2din-2-din
 - Official product image used only as a visual reference: https://www.teyes.com.au/cdn/shop/files/5_4e4185ae-7a88-4da6-b8c7-9cefbb1ef14f_2048x.jpg?v=1775422294
 - The official listing identifies a 9.5-inch CC3 2K unit, 2000 × 1200 display, and 228 × 130 mm face dimensions.
 
