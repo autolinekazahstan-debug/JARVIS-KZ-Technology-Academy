@@ -850,6 +850,15 @@ func _enter_thematic_world(index: int) -> void:
 	world_viewport.add_child(active_world)
 	var portal: Node3D = portal_controller.call("create_portal", world_viewport, Vector3(0.0, 0.0, -2.35))
 	await portal_controller.call("transition_to_world", camera, character, portal, active_world, Vector3(0.0, 0.0, 0.0), opening_darkness)
+	if index == 0:
+		# Portrait-phone composition: reveal the cabin, then move to a readable infotainment close-up.
+		var cockpit_focus := create_tween().set_parallel(true)
+		cockpit_focus.tween_property(camera, "position", Vector3(0.0, 0.18, -5.8), 1.05).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+		cockpit_focus.tween_property(camera, "fov", 48.0, 1.05).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+		await cockpit_focus.finished
+		camera.look_at(Vector3(0.0, 0.10, -0.25), Vector3.UP)
+		character.position = Vector3(1.48, -0.48, 0.55)
+		character.scale = Vector3.ONE * 0.82
 	current_screen = "world"
 	controls.get_child(0).text = "В академию"
 	lesson_controls.visible = false
