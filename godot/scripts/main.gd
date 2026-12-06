@@ -134,15 +134,14 @@ func _build_world() -> void:
 	# This gives the pearl shell, obsidian face and gold trim a real environment
 	# to reflect, rather than leaving their glossy surfaces visually flat.
 	var cinematic_sky := Sky.new()
-	var sky_material := ProceduralSkyMaterial.new()
-	sky_material.sky_top_color = Color("#030817")
-	sky_material.sky_horizon_color = Color("#173b68")
-	sky_material.ground_bottom_color = Color("#02040c")
-	sky_material.ground_horizon_color = Color("#0b1930")
-	sky_material.sky_curve = 0.22
-	sky_material.ground_curve = 0.28
-	sky_material.energy_multiplier = 0.72
-	cinematic_sky.sky_material = sky_material
+	cinematic_sky.process_mode = Sky.PROCESS_MODE_REALTIME
+	var nebula_shader := load("res://shaders/neon_cosmic_nebula.gdshader") as Shader
+	if nebula_shader == null:
+		push_error("Не удалось загрузить анимированный shader космической туманности NEON")
+		return
+	var nebula_material := ShaderMaterial.new()
+	nebula_material.shader = nebula_shader
+	cinematic_sky.sky_material = nebula_material
 	environment.background_mode = Environment.BG_SKY
 	environment.sky = cinematic_sky
 	environment.background_color = Color("#02050d")
@@ -228,7 +227,6 @@ func _build_world() -> void:
 	viewport.add_child(gold_kicker_spot)
 	gold_kicker_spot.look_at(Vector3(0.0, -0.1, 3.6), Vector3.UP)
 
-	_add_depth_particles(viewport)
 	_add_distant_architecture(viewport)
 
 	var model_scene: PackedScene = load("res://scenes/jarvis_character.tscn")
@@ -240,6 +238,9 @@ func _build_world() -> void:
 	character.position = Vector3(0, 0, 3.6)
 	character.scale = Vector3.ONE * 1.35
 	viewport.add_child(character)
+	# The approved photo currently contains the original NEON. Show it intact rather
+	# than overlaying a second robot until the old figure has been cleanly removed.
+	character.visible = not viewport.get_meta("approved_reference_contains_robot", false)
 
 
 func _sync_world_viewport_size() -> void:
@@ -422,92 +423,85 @@ func _add_lobby_sphere(parent: Node, node_name: String, position: Vector3, radiu
 	parent.add_child(instance)
 	return instance
 
-func _add_depth_particles(viewport: SubViewport) -> void:
-	var particles := GPUParticles3D.new()
-	particles.name = "DeepSpaceParticles"
-	particles.amount = 64
-	particles.lifetime = 9.0
-	particles.position = Vector3(0, 0, 1.8)
-	var mesh := SphereMesh.new()
-	mesh.radius = 0.012
-	mesh.height = 0.024
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_color = Color("#70d9ff")
-	mesh.material = material
-	particles.draw_pass_1 = mesh
-	var process := ParticleProcessMaterial.new()
-	process.direction = Vector3(0, 1, 0)
-	process.spread = 180.0
-	process.initial_velocity_min = 0.025
-	process.initial_velocity_max = 0.12
-	process.gravity = Vector3(0, 0.012, 0)
-	process.scale_min = 0.35
-	process.scale_max = 1.0
-	particles.process_material = process
-	viewport.add_child(particles)
-	particles.emitting = true
-
 func _add_distant_architecture(viewport: SubViewport) -> void:
-	# NEON's approved blue-and-gold academy lobby, built as real offline 3D geometry.
-	# [validate-only] compile and smoke-test the updated scene before requesting an APK.
-	_build_academy_lobby(viewport)
+	# The approved room photo is the only accepted interior source. Never silently
+	# replace it with the old procedural lobby or a particle/starfield simulation.
+	const reference_path := "res://assets/reference/NEON_APPROVED_VISUAL_REFERENCE.webp"
+	if ResourceLoader.exists(reference_path):
+		var reference_texture := load(reference_path) as Texture2D
+		if reference_texture != null:
+			var backdrop := MeshInstance3D.new()
+			backdrop.name = "ApprovedInteriorReference"
+			var quad := QuadMesh.new()
+			quad.size = Vector2(11.0, 10.05)
+			backdrop.mesh = quad
+			backdrop.position = Vector3(0.0, 0.0, 7.8)
+			var reference_material := StandardMaterial3D.new()
+			reference_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			reference_material.albedo_texture = reference_texture
+			reference_material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			reference_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+			backdrop.material_override = reference_material
+			viewport.add_child(backdrop)
+			viewport.set_meta("approved_reference_contains_robot", true)
+			return
 
-	# A light foreground dust layer adds depth above the wallpaper.
-	var dust := GPUParticles3D.new()
-	dust.name = "CosmicForegroundDust"
-	dust.amount = 72
-	dust.lifetime = 14.0
-	dust.position = Vector3(0.0, 0.0, 7.5)
-	var dust_mesh := SphereMesh.new()
-	dust_mesh.radius = 0.009
-	dust_mesh.height = 0.018
-	var dust_material := StandardMaterial3D.new()
-	dust_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	dust_material.albedo_color = Color("#8edfff")
-	dust_material.emission_enabled = true
-	dust_material.emission = Color("#49bfff")
-	dust_material.emission_energy_multiplier = 1.4
-	dust_mesh.material = dust_material
-	dust.draw_pass_1 = dust_mesh
-	var dust_process := ParticleProcessMaterial.new()
-	dust_process.direction = Vector3(0.12, 0.22, 0.0)
-	dust_process.spread = 180.0
-	dust_process.initial_velocity_min = 0.012
-	dust_process.initial_velocity_max = 0.045
-	dust_process.gravity = Vector3(0.0, 0.003, 0.0)
-	dust_process.scale_min = 0.35
-	dust_process.scale_max = 0.9
-	dust.process_material = dust_process
-	viewport.add_child(dust)
-	dust.emitting = true
+	_build_neon_pedestal(viewport)
+	push_warning("NEON: утверждённая фотография интерьера не включена в проект. Процедурная комната и искусственные звёзды отключены до добавления исходного референса.")
 
-	# Lightweight depth stars remain as actual scene nodes for subtle foreground parallax.
-	# The dense distant star field itself is rendered by the wallpaper shader above.
-	for i in range(150):
-		var star := MeshInstance3D.new()
-		star.name = "DistantStar_%03d" % i
-		var star_mesh := SphereMesh.new()
-		var radius := randf_range(0.004, 0.010)
-		star_mesh.radius = radius
-		star_mesh.height = radius * 2.0
-		star_mesh.radial_segments = 5
-		star_mesh.rings = 3
-		star.mesh = star_mesh
-		var star_material := StandardMaterial3D.new()
-		star_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		star_material.albedo_color = Color("#a8eaff")
-		star_material.emission_enabled = true
-		star_material.emission = Color("#4bcaff")
-		star_material.emission_energy_multiplier = randf_range(0.45, 1.2)
-		star.material_override = star_material
-		star.position = Vector3(randf_range(-2.15, 2.15), randf_range(-3.8, 3.8), randf_range(3.0, 8.0))
-		star.set_meta("base_position", star.position)
-		star.set_meta("parallax_phase", randf_range(0.0, TAU))
-		star.set_meta("parallax_depth", remap(star.position.z, 3.0, 8.0, 1.0, 0.22))
-		star.set_meta("twinkle_phase", randf_range(0.0, TAU))
-		star.set_meta("base_energy", star_material.emission_energy_multiplier)
-		viewport.add_child(star)
+func _build_neon_pedestal(viewport: SubViewport) -> void:
+	var floor := MeshInstance3D.new()
+	floor.name = "AcademyReflectiveFloor"
+	var floor_mesh := PlaneMesh.new()
+	floor_mesh.size = Vector2(36.0, 36.0)
+	floor.mesh = floor_mesh
+	floor.position = Vector3(0.0, -2.18, 3.6)
+	var floor_material := StandardMaterial3D.new()
+	floor_material.albedo_color = Color("#071522")
+	floor_material.metallic = 0.52
+	floor_material.roughness = 0.24
+	floor_material.emission_enabled = true
+	floor_material.emission = Color("#061c32")
+	floor_material.emission_energy_multiplier = 0.22
+	floor.material_override = floor_material
+	viewport.add_child(floor)
+
+	var platform := MeshInstance3D.new()
+	platform.name = "NEONLandingPlatformBase"
+	var platform_mesh := CylinderMesh.new()
+	platform_mesh.top_radius = 1.12
+	platform_mesh.bottom_radius = 1.22
+	platform_mesh.height = 0.16
+	platform_mesh.radial_segments = 96
+	platform.mesh = platform_mesh
+	platform.position = Vector3(0.0, -1.96, 3.6)
+	var platform_material := StandardMaterial3D.new()
+	platform_material.albedo_color = Color("#0b1c2d")
+	platform_material.metallic = 0.82
+	platform_material.roughness = 0.2
+	platform_material.emission_enabled = true
+	platform_material.emission = Color("#063f72")
+	platform_material.emission_energy_multiplier = 0.42
+	platform.material_override = platform_material
+	viewport.add_child(platform)
+
+	var rim := MeshInstance3D.new()
+	rim.name = "NEONLandingPlatformCyanRim"
+	var rim_mesh := TorusMesh.new()
+	rim_mesh.inner_radius = 1.12
+	rim_mesh.outer_radius = 1.17
+	rim_mesh.rings = 12
+	rim_mesh.ring_segments = 96
+	rim.mesh = rim_mesh
+	rim.position = Vector3(0.0, -1.87, 3.6)
+	var rim_material := StandardMaterial3D.new()
+	rim_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	rim_material.albedo_color = Color("#24cfff")
+	rim_material.emission_enabled = true
+	rim_material.emission = Color("#14aaff")
+	rim_material.emission_energy_multiplier = 2.1
+	rim.material_override = rim_material
+	viewport.add_child(rim)
 
 func _build_overlay() -> void:
 	opening_darkness = ColorRect.new()
@@ -1085,35 +1079,14 @@ func _add_plasma_segment(parent: Node, node_name: String, start: Vector3, finish
 
 func _process(delta: float) -> void:
 	var clock := float(Time.get_ticks_msec()) / 1000.0
-	# Slow parallax and twinkle keep the deep-space backdrop visibly alive on every screen.
-	if world_viewport != null:
-		for child in world_viewport.get_children():
-			if child is MeshInstance3D and str(child.name).begins_with("DistantStar_"):
-				var phase := float(child.get_meta("twinkle_phase", 0.0))
-				var energy := float(child.get_meta("base_energy", 2.0))
-				var star_material := child.material_override as StandardMaterial3D
-				if star_material != null:
-					star_material.emission_energy_multiplier = energy * (0.72 + 0.28 * sin(clock * 1.8 + phase))
-				var base_position: Vector3 = child.get_meta("base_position", child.position)
-				var parallax_phase := float(child.get_meta("parallax_phase", 0.0))
-				var parallax_depth := float(child.get_meta("parallax_depth", 0.5))
-				child.position = base_position + Vector3(sin(clock * 0.17 + parallax_phase) * 0.035 * parallax_depth, cos(clock * 0.13 + parallax_phase) * 0.045 * parallax_depth, 0.0)
-			elif child is MeshInstance3D and str(child.name) == "NebulaCloud":
-				child.rotation.z += delta * 0.0025
 	if current_screen == "universe":
-		# Barely perceptible camera drift and rim-light breathing add a cinematic sense of depth.
-		if is_instance_valid(camera):
-			camera.position.x = sin(clock * 0.11) * 0.045
-			camera.position.y = 0.12 + sin(clock * 0.15 + 0.8) * 0.035
+		# Camera framing stays locked; only lighting and interface elements animate.
 		if is_instance_valid(rim_light):
 			rim_light.light_energy = 1.55 + sin(clock * 0.72) * 0.055
 		if is_instance_valid(cinematic_rim_spot):
 			cinematic_rim_spot.light_energy = 1.05 + sin(clock * 0.56) * 0.045
 		if is_instance_valid(gold_kicker_spot):
 			gold_kicker_spot.light_energy = 0.52 + sin(clock * 0.43 + 1.1) * 0.025
-		if is_instance_valid(camera):
-			camera.position.z = -8.2 + sin(clock * 0.09 + 0.3) * 0.025
-			camera.rotation.z = sin(clock * 0.075) * 0.0025
 		for orb in holograms:
 			if not is_instance_valid(orb):
 				continue
