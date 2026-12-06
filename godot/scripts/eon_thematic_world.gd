@@ -195,12 +195,13 @@ func _build_automotive_world() -> void:
 		_add_screen_label("HeadUnitTileTitle_%d" % i, str(shortcut.title), Vector3(x - 0.23, -0.77, 0.615), 10, white)
 
 	# Now-playing strip and a restrained moving equalizer, matching the actual wide layout.
-	_box(self, "HeadUnitNowPlaying", Vector3(3.42, 0.32, 0.035), Vector3(0.18, -1.03, 0.655), _material(Color("#14283a"), Color("#0c527c"), 0.42, 0.25))
-	_add_screen_label("HeadUnitDockLabel", "МЕДИА   •   ЗВУК   •   НАСТРОЙКИ", Vector3(-1.42, -1.03, 0.615), 11, muted)
-	_add_screen_label("HeadUnitNowPlayingTitle", "Воспроизведение", Vector3(0.18, -1.03, 0.615), 11, white)
+	_box(self, "HeadUnitNowPlaying", Vector3(3.42, 0.30, 0.035), Vector3(0.18, -0.91, 0.655), _material(Color("#14283a"), Color("#0c527c"), 0.42, 0.25))
+	_box(self, "HeadUnitBottomDock", Vector3(3.42, 0.09, 0.025), Vector3(0.18, -1.16, 0.655), _material(Color("#091726"), Color("#0a4164"), 0.35))
+	_add_screen_label("HeadUnitDockLabel", "МЕДИА   •   ЗВУК   •   НАСТРОЙКИ", Vector3(-1.42, -0.91, 0.615), 11, muted)
+	_add_screen_label("HeadUnitNowPlayingTitle", "Воспроизведение", Vector3(0.18, -0.91, 0.615), 11, white)
 	for i in range(9):
 		var bar_height := 0.06 + float((i * 7) % 5) * 0.018
-		_box(self, "HeadUnitEqualizer_%02d" % i, Vector3(0.035, bar_height, 0.018), Vector3(1.22 + float(i) * 0.075, -1.03, 0.625), cyan)
+		_box(self, "HeadUnitEqualizer_%02d" % i, Vector3(0.035, bar_height, 0.018), Vector3(1.22 + float(i) * 0.075, -0.91, 0.625), cyan)
 
 	_box(self, "HeadUnitTopTrim", Vector3(4.30, 0.025, 0.018), Vector3(0.0, 1.275, 0.668), _material(Color("#6d879b"), Color("#2c9dcc"), 0.55, 0.9))
 	_box(self, "HeadUnitBottomTrim", Vector3(4.30, 0.022, 0.018), Vector3(0.0, -1.275, 0.668), _material(Color("#526b7e"), Color("#1a7099"), 0.35, 0.9))
