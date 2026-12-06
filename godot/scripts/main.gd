@@ -815,9 +815,10 @@ void fragment() {
 	plasma_material.shader = plasma_shader
 	core.material_override = plasma_material
 	core_container.add_child(core)
+	_add_plasma_lightning(core_container, index)
 
 	var plasma_light := OmniLight3D.new()
-	plasma_light.name = "OrbGlow"
+	plasma_light.name = "PlasmaCoreLight"
 	plasma_light.light_color = Color("#31bfff")
 	plasma_light.light_energy = 1.15
 	plasma_light.omni_range = 2.0
@@ -848,13 +849,69 @@ void fragment() {
 	orb.add_child(area)
 
 	var glow := OmniLight3D.new()
-	glow.name = "OrbGlow"
+	glow.name = "OrbAmbientGlow"
 	glow.light_color = Color("#37cfff")
 	glow.light_energy = 0.72
 	glow.omni_range = 1.7
 	orb.add_child(glow)
 	holograms.append(orb)
 	return orb
+
+func _add_plasma_lightning(parent: Node3D, topic_index: int) -> void:
+	# A handful of irregular branching discharges make each sphere read as contained ball lightning.
+	# The arcs sit just above the glass surface and rotate with the plasma core, never forming rings.
+	var arc_material := StandardMaterial3D.new()
+	arc_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	arc_material.albedo_color = Color("#a8f5ff")
+	arc_material.emission_enabled = true
+	arc_material.emission = Color("#38cfff")
+	arc_material.emission_energy_multiplier = 5.2
+	arc_material.roughness = 0.22
+
+	for arc_index in range(4):
+		var points: Array[Vector3] = []
+		var base_angle := -PI * 0.5 + (float(arc_index) - 1.5) * 0.34 + float(topic_index) * 0.13
+		for step in range(8):
+			var t := float(step) / 7.0
+			var latitude := lerpf(-0.82, 0.82, t) + sin(t * TAU * 1.5 + float(topic_index) * 0.7 + float(arc_index)) * 0.055
+			var longitude := base_angle + sin(t * 7.0 + float(arc_index) * 1.2) * 0.075
+			var radius := 0.445
+			points.append(Vector3(cos(latitude) * cos(longitude), sin(latitude), cos(latitude) * sin(longitude)) * radius)
+		for segment_index in range(points.size() - 1):
+			_add_plasma_segment(parent, "LightningArc_%02d_%02d" % [arc_index, segment_index], points[segment_index], points[segment_index + 1], 0.0042, arc_material)
+		for branch_index in [2, 5]:
+			var branch_start: Vector3 = points[branch_index]
+			var branch_side := -1.0 if (arc_index + branch_index) % 2 == 0 else 1.0
+			var branch_end := (branch_start.normalized() + Vector3(branch_side * 0.12, 0.16 * branch_side, 0.10)).normalized() * 0.49
+			_add_plasma_segment(parent, "LightningBranch_%02d_%02d" % [arc_index, branch_index], branch_start, branch_end, 0.0028, arc_material)
+			var spark := MeshInstance3D.new()
+			spark.name = "LightningSpark_%02d_%02d" % [arc_index, branch_index]
+			var spark_mesh := SphereMesh.new()
+			spark_mesh.radius = 0.012
+			spark_mesh.height = 0.024
+			spark_mesh.radial_segments = 10
+			spark_mesh.rings = 6
+			spark.mesh = spark_mesh
+			spark.position = branch_end
+			spark.material_override = arc_material
+			parent.add_child(spark)
+
+func _add_plasma_segment(parent: Node3D, node_name: String, start: Vector3, finish: Vector3, radius: float, material: Material) -> void:
+	var direction := finish - start
+	if direction.length_squared() < 0.000001:
+		return
+	var segment_mesh := CylinderMesh.new()
+	segment_mesh.top_radius = radius * 0.42
+	segment_mesh.bottom_radius = radius
+	segment_mesh.height = direction.length()
+	segment_mesh.radial_segments = 5
+	var segment := MeshInstance3D.new()
+	segment.name = node_name
+	segment.mesh = segment_mesh
+	segment.position = (start + finish) * 0.5
+	segment.quaternion = Quaternion(Vector3.UP, direction.normalized())
+	segment.material_override = material
+	parent.add_child(segment)
 
 func _process(delta: float) -> void:
 	var clock := float(Time.get_ticks_msec()) / 1000.0
@@ -889,6 +946,8 @@ func _process(delta: float) -> void:
 			if core != null:
 				var pulse := 1.0 + sin(clock * 2.8 + phase) * 0.09
 				core.scale = Vector3.ONE * pulse
+				core.rotation.y += delta * 0.22
+				core.rotation.x = sin(clock * 0.34 + phase) * 0.035
 	elif current_screen == "world":
 		for orb in world_holograms:
 			if not is_instance_valid(orb):
