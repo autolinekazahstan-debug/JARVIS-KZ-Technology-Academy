@@ -132,7 +132,6 @@ func _build_world() -> void:
 	cinematic_sky.sky_material = sky_material
 	environment.background_mode = Environment.BG_SKY
 	environment.sky = cinematic_sky
-	environment.reflection_source = Environment.REFLECTION_SOURCE_SKY
 	environment.background_color = Color("#02050d")
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color("#9fcfff")
