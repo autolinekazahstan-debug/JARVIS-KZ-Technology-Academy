@@ -241,7 +241,7 @@ func _add_distant_architecture(viewport: SubViewport) -> void:
 		star_mesh.radial_segments = 6
 		star_mesh.rings = 4
 		star.mesh = star_mesh
-		star.material_override = star_material
+		star.material_override = star_material.duplicate()
 		# Keep the stars inside the actual 9:16 camera frustum instead of scattering most of them off-screen.
 		star.position = Vector3(randf_range(-2.15, 2.15), randf_range(-3.8, 3.8), randf_range(3.0, 8.0))
 		star.set_meta("twinkle_phase", randf_range(0.0, TAU))
@@ -695,13 +695,25 @@ void fragment() {
 	core_mesh.radial_segments = 32
 	core_mesh.rings = 20
 	core.mesh = core_mesh
-	var core_material := StandardMaterial3D.new()
-	core_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	core_material.albedo_color = Color(0.18, 0.76, 1.0, 0.42)
-	core_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	core_material.emission_enabled = true
-	core_material.emission = Color("#7cecff")
-	core_material.emission_energy_multiplier = 3.2
+	var core_material := ShaderMaterial.new()
+	core_material.shader = Shader.new()
+	core_material.shader.code = """
+shader_type spatial;
+render_mode unshaded, blend_add, cull_disabled, depth_draw_never;
+void fragment() {
+	vec2 p = UV * 2.0 - 1.0;
+	float radius = length(p);
+	float angle = atan(p.y, p.x);
+	float spiral = sin(angle * 5.0 + radius * 24.0 - TIME * 3.4);
+	float filaments = pow(max(0.0, 0.5 + 0.5 * sin(angle * 9.0 - radius * 31.0 + TIME * 2.2)), 5.0);
+	float core_glow = exp(-radius * 4.2);
+	float edge = 1.0 - smoothstep(0.72, 1.0, radius);
+	vec3 plasma = vec3(0.025, 0.32, 0.78) + vec3(0.10, 0.68, 1.0) * (0.25 + 0.35 * spiral + filaments);
+	ALBEDO = plasma;
+	EMISSION = plasma * (1.0 + core_glow * 2.6 + filaments * 1.8);
+	ALPHA = edge * (0.22 + core_glow * 0.62 + filaments * 0.22);
+}
+"""
 	core.material_override = core_material
 	orb.add_child(core)
 
