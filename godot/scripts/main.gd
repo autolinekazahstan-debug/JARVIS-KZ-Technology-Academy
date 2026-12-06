@@ -753,8 +753,11 @@ func _create_hologram(index: int) -> Node3D:
 
 
 	# A single contained plasma body: no orbit rings, no decorative hoops.
+	var core_container := Node3D.new()
+	core_container.name = "LuminousCore"
+	orb.add_child(core_container)
 	var core := MeshInstance3D.new()
-	core.name = "LuminousCore"
+	core.name = "GlowingGlassSphere"
 	var core_mesh := SphereMesh.new()
 	core_mesh.radius = 0.43
 	core_mesh.height = 0.86
@@ -807,7 +810,7 @@ void fragment() {
 """
 	plasma_material.shader = plasma_shader
 	core.material_override = plasma_material
-	orb.add_child(core)
+	core_container.add_child(core)
 
 	var plasma_light := OmniLight3D.new()
 	plasma_light.name = "OrbGlow"
