@@ -45,6 +45,19 @@ func _run_smoke_test() -> void:
 	var nebula_material := cinematic_environment_node.environment.sky.sky_material as ShaderMaterial
 	assert(nebula_material != null and nebula_material.shader != null, "Animated cinematic nebula shader is missing")
 	assert(nebula_material.shader.code.contains("fbm") and nebula_material.shader.code.contains("TIME"), "Nebula must use layered animated cloud structures, not a static gradient")
+	# Validate the actual full-frame image plane, not only the reflection sky shader.
+	if ResourceLoader.exists("res://assets/reference/NEON_APPROVED_VISUAL_REFERENCE.webp"):
+		assert(viewport.has_node("ApprovedInteriorReference"), "Approved interior reference must replace the cosmic background")
+		assert(app.get("cosmic_background") == null, "Cosmic wallpaper must not bleed into the approved interior scene")
+	else:
+		assert(ResourceLoader.exists("res://assets/backgrounds/neon_cosmic_wallpaper_2k.png"), "Offline 2K cosmic wallpaper asset is missing")
+		var wallpaper := app.get("cosmic_background") as MeshInstance3D
+		var wallpaper_material := app.get("cosmic_background_material") as ShaderMaterial
+		assert(wallpaper != null and wallpaper.name == "NEONLiveCosmicWallpaper", "The actual opening image plane is missing")
+		assert(wallpaper_material != null and wallpaper_material.shader != null, "The actual opening image shader is missing")
+		assert(wallpaper_material.get_shader_parameter("animate_flow") == true, "The full-frame wallpaper must animate its cloud layers")
+		assert(float(wallpaper_material.get_shader_parameter("flow_amount")) >= 0.02, "Nebula motion must be visibly perceptible, not nearly static")
+		assert(wallpaper_material.shader.code.contains("background_texture") and wallpaper_material.shader.code.contains("TIME"), "Opening wallpaper must animate the bundled source image offline")
 	assert(not nebula_material.shader.code.contains("voronoi"), "Opening nebula must not use a procedural point/star field")
 	for child in viewport.get_children():
 		assert(not child is GPUParticles3D, "Opening cosmos must not substitute particle dots for the nebula wallpaper")
