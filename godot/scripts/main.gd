@@ -384,6 +384,7 @@ func _add_depth_particles(viewport: SubViewport) -> void:
 
 func _add_distant_architecture(viewport: SubViewport) -> void:
 	# NEON's approved blue-and-gold academy lobby, built as real offline 3D geometry.
+	# [validate-only] compile and smoke-test the updated scene before requesting an APK.
 	_build_academy_lobby(viewport)
 
 	# A light foreground dust layer adds depth above the wallpaper.
