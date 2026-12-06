@@ -206,12 +206,12 @@ func _run_smoke_test() -> void:
 		return
 	app.call("_return_to_academy")
 	var return_wait := 0.0
-	while app.get("active_world") != null and return_wait < 8.0:
+	while (app.get("current_screen") != "universe" or app.get("active_world") != null or int(return_portal_controller.get("state")) != 0) and return_wait < 8.0:
 		await process_frame
 		await physics_frame
 		await create_timer(0.1).timeout
 		return_wait += 0.1
-	if app.get("current_screen") != "universe" or app.get("active_world") != null:
+	if app.get("current_screen") != "universe" or app.get("active_world") != null or int(return_portal_controller.get("state")) != 0:
 		push_error("Portal return failed: screen=%s active_world=%s portal_state=%s wait=%.1f" % [
 			app.get("current_screen"), app.get("active_world"), return_portal_controller.get("state"), return_wait
 		])
