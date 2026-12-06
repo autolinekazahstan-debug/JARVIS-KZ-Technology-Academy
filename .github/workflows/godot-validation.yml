@@ -87,6 +87,17 @@ jobs:
         with:
           submodules: recursive
 
+      - name: Keep only the game-ready vehicle asset
+        shell: bash
+        run: |
+          set -euo pipefail
+          VEHICLE_DIR="godot/assets/vehicles/spectral-gt-rs"
+          test -s "$VEHICLE_DIR/spectral_gt_rs_game_ready.glb"
+          # The upstream repo also contains Blender source and preview renders.
+          # They are not runtime dependencies and the .blend importer requires Blender in headless CI.
+          find "$VEHICLE_DIR" -maxdepth 1 -type f ! -name 'spectral_gt_rs_game_ready.glb' ! -name 'LICENSE' ! -name 'README.md' -delete
+          test -s "$VEHICLE_DIR/spectral_gt_rs_game_ready.glb"
+
       - name: Download and verify official Godot 4.7.2
         shell: bash
         env:
@@ -108,7 +119,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          "$GODOT_BIN" --headless --path godot --editor --quit 2>&1 | tee "$RUNNER_TEMP/godot-editor.log"
+          "$GODOT_BIN" --headless --path godot --editor --import --quit 2>&1 | tee "$RUNNER_TEMP/godot-editor.log"
           if grep -E "SCRIPT ERROR|Parse Error" "$RUNNER_TEMP/godot-editor.log"; then
             echo "Godot editor reported a script parse/runtime error."
             exit 1
