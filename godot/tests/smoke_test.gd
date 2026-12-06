@@ -4,6 +4,23 @@ func _initialize() -> void:
 	call_deferred("_run_smoke_test")
 
 func _run_smoke_test() -> void:
+	# Validate the complete original vector launcher icon set before scene startup.
+	var icon_paths := [
+		"res://assets/icons/neon_launcher.svg",
+		"res://assets/icons/neon_adaptive_foreground.svg",
+		"res://assets/icons/neon_adaptive_background.svg",
+		"res://assets/icons/neon_adaptive_monochrome.svg"
+	]
+	for icon_path in icon_paths:
+		var icon_texture := load(icon_path) as Texture2D
+		assert(icon_texture != null, "NEON vector launcher icon failed to import: " + icon_path)
+		var expected_icon_size := 512 if icon_path.ends_with("neon_launcher.svg") else 432
+		assert(icon_texture.get_width() == expected_icon_size and icon_texture.get_height() == expected_icon_size, "NEON launcher icon has incorrect source dimensions: " + icon_path)
+	var android_preset_text := FileAccess.get_file_as_string("res://export_presets.cfg")
+	assert(android_preset_text.contains("neon_launcher.svg"), "Android legacy launcher icon is not configured")
+	assert(android_preset_text.contains("neon_adaptive_foreground.svg") and android_preset_text.contains("neon_adaptive_background.svg"), "Android adaptive icon layers are not configured")
+	assert(android_preset_text.contains("neon_adaptive_monochrome.svg"), "Android themed monochrome icon is not configured")
+
 	var progress_path := ProjectSettings.globalize_path("user://progress.cfg")
 	if FileAccess.file_exists("user://progress.cfg"):
 		var remove_error := DirAccess.remove_absolute(progress_path)
