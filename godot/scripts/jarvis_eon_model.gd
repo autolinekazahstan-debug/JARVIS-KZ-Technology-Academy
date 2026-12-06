@@ -102,12 +102,13 @@ func _create_materials() -> void:
 	obsidian.clearcoat = 1.0
 
 	gold = StandardMaterial3D.new()
-	gold.albedo_color = Color(0.98, 0.70, 0.27)
-	gold.metallic = 0.68
-	gold.roughness = 0.24
+	gold.albedo_color = Color(1.0, 0.76, 0.34)
+	gold.metallic = 0.58
+	gold.roughness = 0.2
+	gold.cull_mode = BaseMaterial3D.CULL_DISABLED
 	gold.emission_enabled = true
-	gold.emission = Color(0.42, 0.20, 0.045)
-	gold.emission_energy_multiplier = 0.85
+	gold.emission = Color(0.95, 0.43, 0.075)
+	gold.emission_energy_multiplier = 2.1
 
 	cyan = StandardMaterial3D.new()
 	cyan.albedo_color = Color(0.08, 0.78, 1.0)
@@ -139,32 +140,59 @@ func _build_character() -> void:
 		_fins.append(fin)
 		_ellipsoid("Gold fin hinge", Vector3(side * 0.625, 0.02, -0.035), Vector3(0.045, 0.075, 0.055), gold)
 
-	# Restrained paired Kazakh қошқар мүйіз inlays on the front surface.
-	# Every inlay is projected onto the actual curved shell surface. This prevents
-	# gold lines from being buried inside the pod or floating far in front of it.
-	var ornament_xy := [Vector2(-0.43, -0.045), Vector2(-0.34, 0.075), Vector2(-0.22, 0.105), Vector2(-0.14, 0.035), Vector2(-0.18, -0.075), Vector2(-0.31, -0.13), Vector2(-0.37, -0.075)]
-	var ornament := PackedVector3Array()
-	var mirrored := PackedVector3Array()
-	for point in ornament_xy:
-		ornament.append(_front_shell_point(point.x, point.y, 0.026))
-		mirrored.append(_front_shell_point(-point.x, point.y, 0.026))
-	_tube("Kazakh ram horn ornament left", ornament, 0.022, gold)
-	_tube("Kazakh ram horn ornament right", mirrored, 0.022, gold)
-	# Larger paired shoulder curls and a lower chest braid make the ornament
-	# unmistakable at phone scale while following the pod's curved surface.
-	var shoulder_xy := [Vector2(-0.59, 0.045), Vector2(-0.54, 0.16), Vector2(-0.46, 0.22), Vector2(-0.38, 0.17), Vector2(-0.34, 0.08)]
-	var shoulder_left := PackedVector3Array()
-	var shoulder_right := PackedVector3Array()
-	for point in shoulder_xy:
-		shoulder_left.append(_front_shell_point(point.x, point.y, 0.022))
-		shoulder_right.append(_front_shell_point(-point.x, point.y, 0.022))
-	_tube("Kazakh shoulder filigree left", shoulder_left, 0.018, gold)
-	_tube("Kazakh shoulder filigree right", shoulder_right, 0.018, gold)
-	var lower_xy := [Vector2(-0.34, -0.55), Vector2(-0.19, -0.67), Vector2(0.0, -0.59), Vector2(0.19, -0.67), Vector2(0.34, -0.55)]
-	var lower_pattern := PackedVector3Array()
-	for point in lower_xy:
-		lower_pattern.append(_front_shell_point(point.x, point.y, 0.024))
-	_tube("Kazakh lower shell ornament", lower_pattern, 0.019, gold)
+	# Signature Kazakh ornament: large, high-contrast қошқар мүйіз motifs.
+	# All paths are projected onto the visible front shell and use a double-sided,
+	# bright gold material so they remain readable on a phone-sized character.
+	var horn_left_xy := [
+		Vector2(-0.48, -0.02), Vector2(-0.55, 0.10), Vector2(-0.51, 0.23),
+		Vector2(-0.40, 0.29), Vector2(-0.28, 0.24), Vector2(-0.25, 0.13),
+		Vector2(-0.32, 0.07), Vector2(-0.40, 0.10), Vector2(-0.41, 0.17),
+		Vector2(-0.36, 0.19), Vector2(-0.33, 0.15)
+	]
+	var horn_right_xy := []
+	for point in horn_left_xy:
+		horn_right_xy.append(Vector2(-point.x, point.y))
+	var horn_left := PackedVector3Array()
+	var horn_right := PackedVector3Array()
+	for point in horn_left_xy:
+		horn_left.append(_front_shell_point(point.x, point.y, 0.042))
+	for point in horn_right_xy:
+		horn_right.append(_front_shell_point(point.x, point.y, 0.042))
+	_tube("KAZAKH QOSHqar HORN LEFT", horn_left, 0.034, gold)
+	_tube("KAZAKH QOSHqar HORN RIGHT", horn_right, 0.034, gold)
+
+	# A broad ornamental collar frames the face and visually anchors the pattern.
+	var collar_xy := [
+		Vector2(-0.49, 0.02), Vector2(-0.43, -0.10), Vector2(-0.30, -0.17),
+		Vector2(-0.15, -0.20), Vector2(0.0, -0.205), Vector2(0.15, -0.20),
+		Vector2(0.30, -0.17), Vector2(0.43, -0.10), Vector2(0.49, 0.02)
+	]
+	var collar := PackedVector3Array()
+	for point in collar_xy:
+		collar.append(_front_shell_point(point.x, point.y, 0.046))
+	_tube("Kazakh gold chest collar", collar, 0.027, gold)
+
+	# Lower chest braid: a bold, unmistakable geometric Kazakh band.
+	var braid_xy := [
+		Vector2(-0.36, -0.43), Vector2(-0.25, -0.53), Vector2(-0.13, -0.43),
+		Vector2(0.0, -0.54), Vector2(0.13, -0.43), Vector2(0.25, -0.53),
+		Vector2(0.36, -0.43)
+	]
+	var braid := PackedVector3Array()
+	for point in braid_xy:
+		braid.append(_front_shell_point(point.x, point.y, 0.045))
+	_tube("Kazakh geometric chest braid", braid, 0.031, gold)
+
+	# Two raised shoulder accents make the ornament visible in three-quarter views.
+	for side in [-1.0, 1.0]:
+		var shoulder_xy := [
+			Vector2(side * 0.53, 0.30), Vector2(side * 0.61, 0.20),
+			Vector2(side * 0.59, 0.08), Vector2(side * 0.49, 0.015)
+		]
+		var shoulder := PackedVector3Array()
+		for point in shoulder_xy:
+			shoulder.append(_front_shell_point(point.x, point.y, 0.04))
+		_tube("Kazakh shoulder gold inlay", shoulder, 0.028, gold)
 
 	# Small emblem and legible brand mark on the lower front.
 	_emblem = _ellipsoid("Gold central emblem", Vector3(0, -0.23, -0.465), Vector3(0.047, 0.052, 0.012), gold)
