@@ -10,14 +10,21 @@ enum PortalState { IDLE, OPENING, APPROACHING, TRANSIT, ARRIVING, RETURNING }
 var state: PortalState = PortalState.IDLE
 var active_portal: Node3D
 var _portal_rim_material: StandardMaterial3D
+var _portal_arc_material: StandardMaterial3D
+var _portal_core_light: OmniLight3D
 
 func _process(_delta: float) -> void:
 	if not is_instance_valid(active_portal):
 		return
 	var t := float(Time.get_ticks_msec()) / 1000.0
 	active_portal.rotation.z = sin(t * 0.42) * 0.018
+	var pulse := 0.5 + 0.5 * sin(t * 2.35)
 	if _portal_rim_material != null:
-		_portal_rim_material.emission_energy_multiplier = 3.2 + 1.25 * (0.5 + 0.5 * sin(t * 2.8))
+		_portal_rim_material.emission_energy_multiplier = 3.0 + 1.05 * pulse
+	if _portal_arc_material != null:
+		_portal_arc_material.emission_energy_multiplier = 4.2 + 1.1 * (0.5 + 0.5 * sin(t * 5.4 + 0.7))
+	if _portal_core_light != null:
+		_portal_core_light.light_energy = 1.0 + 0.55 * pulse
 
 func _set_state(next_state: PortalState) -> void:
 	state = next_state
@@ -151,8 +158,20 @@ void fragment() {
 	arc_material.albedo_color = Color("#a9f3ff")
 	arc_material.emission_enabled = true
 	arc_material.emission = Color("#20bfff")
-	arc_material.emission_energy_multiplier = 5.0
+	arc_material.emission_energy_multiplier = 4.6
+	_portal_arc_material = arc_material
 	_build_electric_filaments(portal, arc_material)
+
+	# The aperture illuminates nearby geometry, making the portal feel embedded
+	# in the 3D scene instead of looking like a flat glowing sticker.
+	_portal_core_light = OmniLight3D.new()
+	_portal_core_light.name = "PortalPlasmaBounceLight"
+	_portal_core_light.position = Vector3(0.0, 0.0, 0.32)
+	_portal_core_light.light_color = Color("#28bfff")
+	_portal_core_light.light_energy = 1.0
+	_portal_core_light.omni_range = 4.2
+	_portal_core_light.shadow_enabled = false
+	portal.add_child(_portal_core_light)
 
 	active_portal = portal
 	return portal
@@ -196,6 +215,8 @@ func transition_to_world(camera: Camera3D, character: Node3D, portal: Node3D, wo
 		portal.queue_free()
 	active_portal = null
 	_portal_rim_material = null
+	_portal_arc_material = null
+	_portal_core_light = null
 	var arrival := create_tween()
 	arrival.tween_property(fade_overlay, "color:a", 0.0, 0.62)
 	await arrival.finished
@@ -228,5 +249,7 @@ func return_to_academy(camera: Camera3D, character: Node3D, world: Node3D, acade
 	return_portal.queue_free()
 	active_portal = null
 	_portal_rim_material = null
+	_portal_arc_material = null
+	_portal_core_light = null
 	_set_state(PortalState.IDLE)
 	return_finished.emit()
