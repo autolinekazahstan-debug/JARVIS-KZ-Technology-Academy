@@ -9,6 +9,7 @@ on:
       - feat/eon-front-energy-orbs
       - feat/eon-portal-transition-foundation
       - feat/eon-automotive-cockpit-world
+      - fix/eon-portrait-cockpit-and-shader
     paths:
       - "godot/**"
       - ".github/workflows/godot-validation.yml"
