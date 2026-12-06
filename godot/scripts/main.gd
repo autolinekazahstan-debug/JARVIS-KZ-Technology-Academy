@@ -196,75 +196,145 @@ func _add_depth_particles(viewport: SubViewport) -> void:
 	particles.emitting = true
 
 func _add_distant_architecture(viewport: SubViewport) -> void:
-	# Broad, visible nebula clouds made from soft emissive spheres behind EON.
-	for cloud_data in [
-		{"position": Vector3(-2.8, 2.4, 4.2), "scale": Vector3(3.8, 2.6, 0.35), "color": Color(0.035, 0.22, 0.58, 0.22)},
-		{"position": Vector3(2.7, -1.8, 4.8), "scale": Vector3(3.4, 2.8, 0.32), "color": Color(0.12, 0.055, 0.34, 0.18)},
-		{"position": Vector3(0.0, 4.2, 6.0), "scale": Vector3(5.0, 1.5, 0.28), "color": Color(0.025, 0.30, 0.48, 0.16)},
-		{"position": Vector3(-1.6, -0.8, 5.8), "scale": Vector3(4.8, 3.4, 0.24), "color": Color(0.018, 0.16, 0.42, 0.15)},
-		{"position": Vector3(2.1, 1.6, 6.4), "scale": Vector3(3.6, 4.2, 0.22), "color": Color(0.22, 0.045, 0.32, 0.13)}
-	]:
-		var cloud := MeshInstance3D.new()
-		cloud.name = "NebulaCloud"
-		var cloud_mesh := SphereMesh.new()
-		cloud_mesh.radius = 1.0
-		cloud_mesh.height = 2.0
-		cloud_mesh.radial_segments = 48
-		cloud_mesh.rings = 24
-		cloud.mesh = cloud_mesh
-		cloud.scale = cloud_data.scale
-		cloud.position = cloud_data.position
-		var cloud_material := StandardMaterial3D.new()
-		cloud_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		cloud_material.albedo_color = cloud_data.color
-		cloud_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		cloud_material.emission_enabled = true
-		cloud_material.emission = cloud_data.color
-		cloud_material.emission_energy_multiplier = 3.2
-		cloud.material_override = cloud_material
-		viewport.add_child(cloud)
+	# Full-screen animated nebula wallpaper. Procedural shader keeps it offline,
+	# seamless in motion, and independent from the lesson/portal scene logic.
+	var wallpaper := MeshInstance3D.new()
+	wallpaper.name = "CosmicLiveWallpaper"
+	var quad := QuadMesh.new()
+	quad.size = Vector2(18.0, 32.0)
+	wallpaper.mesh = quad
+	wallpaper.position = Vector3(0.0, 0.0, 18.0)
 
-	# Distant star field: visible even before the reveal lights turn on.
-	var star_material := StandardMaterial3D.new()
-	star_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	star_material.albedo_color = Color("#a8eaff")
-	star_material.emission_enabled = true
-	star_material.emission = Color("#4bcaff")
-	star_material.emission_energy_multiplier = 2.4
-	for i in range(150):
-		var star := MeshInstance3D.new()
-		star.name = "DistantStar_%03d" % i
-		var star_mesh := SphereMesh.new()
-		var radius := randf_range(0.012, 0.035)
-		star_mesh.radius = radius
-		star_mesh.height = radius * 2.0
-		star_mesh.radial_segments = 6
-		star_mesh.rings = 4
-		star.mesh = star_mesh
-		star.material_override = star_material.duplicate()
-		# Keep the stars inside the actual 9:16 camera frustum instead of scattering most of them off-screen.
-		star.position = Vector3(randf_range(-2.15, 2.15), randf_range(-3.8, 3.8), randf_range(3.0, 8.0))
-		star.set_meta("twinkle_phase", randf_range(0.0, TAU))
-		star.set_meta("base_energy", randf_range(1.4, 3.0))
-		viewport.add_child(star)
+	var material := ShaderMaterial.new()
+	var shader := Shader.new()
+	shader.code = """
+shader_type spatial;
+render_mode unshaded, cull_disabled, depth_draw_never;
 
-	# Tall luminous structures establish depth and scale around the character.
-	for side in [-1.0, 1.0]:
-		var pillar := MeshInstance3D.new()
-		pillar.name = "DistantLightPillar"
-		var box := BoxMesh.new()
-		box.size = Vector3(0.055, 7.5, 0.055)
-		pillar.mesh = box
-		var material := StandardMaterial3D.new()
-		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		material.albedo_color = Color(0.10, 0.62, 0.96, 0.55)
-		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		material.emission_enabled = true
-		material.emission = Color("#168dff")
-		material.emission_energy_multiplier = 1.6
-		pillar.material_override = material
-		pillar.position = Vector3(side * 4.0, 0.0, 2.0)
-		viewport.add_child(pillar)
+float hash21(vec2 p) {
+	p = fract(p * vec2(123.34, 456.21));
+	p += dot(p, p + 45.32);
+	return fract(p.x * p.y);
+}
+
+float noise2d(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	float a = hash21(i);
+	float b = hash21(i + vec2(1.0, 0.0));
+	float c = hash21(i + vec2(0.0, 1.0));
+	float d = hash21(i + vec2(1.0, 1.0));
+	return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+
+float fbm(vec2 p) {
+	float value = 0.0;
+	float amplitude = 0.52;
+	mat2 turn = mat2(vec2(0.80, -0.60), vec2(0.60, 0.80));
+	for (int i = 0; i < 4; i++) {
+		value += noise2d(p) * amplitude;
+		p = turn * p * 2.03 + vec2(13.7, 8.2);
+		amplitude *= 0.48;
+	}
+	return value;
+}
+
+float star_layer(vec2 uv, float density, float cutoff, float speed) {
+	vec2 grid = uv * density;
+	vec2 cell = floor(grid);
+	vec2 local = fract(grid) - 0.5;
+	float seed = hash21(cell);
+	vec2 jitter = vec2(hash21(cell + 17.1), hash21(cell + 41.7)) - 0.5;
+	float distance_to_star = length(local - jitter * 0.72);
+	float twinkle = 0.66 + 0.34 * sin(TIME * speed + seed * 31.0);
+	float point = smoothstep(0.040, 0.006, distance_to_star);
+	return point * step(cutoff, seed) * twinkle;
+}
+
+void fragment() {
+	vec2 uv = UV;
+	vec2 p = (uv * 2.0 - 1.0);
+	p.x *= 0.58;
+	p *= 2.25;
+
+	// Slow, continuous drift creates the living-wallpaper effect without a video decoder.
+	vec2 drift = vec2(TIME * 0.0060, -TIME * 0.0038);
+	vec2 domain = p + drift;
+	vec2 warp = vec2(
+		fbm(domain * 1.05 + vec2(1.7, 4.2)),
+		fbm(domain * 1.05 + vec2(8.3, 2.1))
+	);
+	float cloud_a = fbm(domain * 1.45 + warp * 1.75);
+	float cloud_b = fbm(domain * 2.75 - warp * 1.05 + vec2(4.0, 7.0));
+	float filaments = smoothstep(0.43, 0.76, cloud_a * 0.78 + cloud_b * 0.32);
+
+	vec3 deep = vec3(0.003, 0.008, 0.027);
+	vec3 indigo = vec3(0.018, 0.045, 0.16);
+	vec3 blue = vec3(0.018, 0.20, 0.43);
+	vec3 cyan = vec3(0.025, 0.43, 0.58);
+	vec3 violet = vec3(0.19, 0.045, 0.31);
+	float blue_cloud = smoothstep(0.39, 0.73, cloud_a + 0.08);
+	float violet_cloud = smoothstep(0.47, 0.79, cloud_b + 0.04);
+	vec3 nebula = mix(deep, indigo, blue_cloud * 0.92);
+	nebula = mix(nebula, blue, blue_cloud * 0.68);
+	nebula = mix(nebula, cyan, filaments * 0.42);
+	nebula = mix(nebula, violet, violet_cloud * 0.46);
+
+	float distant_glow = exp(-length((uv - vec2(0.34, 0.67)) * vec2(1.25, 1.0)) * 3.1);
+	float soft_core = exp(-length((uv - vec2(0.70, 0.30)) * vec2(1.0, 0.78)) * 4.2);
+	nebula += vec3(0.018, 0.11, 0.22) * distant_glow;
+	nebula += vec3(0.12, 0.035, 0.18) * soft_core;
+
+	float stars_far = star_layer(uv + vec2(0.0, TIME * 0.0007), 112.0, 0.989, 1.35);
+	float stars_near = star_layer(uv + vec2(TIME * 0.0005, 0.0), 188.0, 0.995, 2.15);
+	float star_bloom = stars_far * 0.55 + stars_near * 1.25;
+	vec3 star_color = mix(vec3(0.42, 0.69, 1.0), vec3(0.76, 0.91, 1.0), stars_near);
+	nebula += star_color * star_bloom;
+
+	// Keep the central reading area calm and the edges cinematic.
+	float vignette = 1.0 - smoothstep(0.34, 1.32, length(p)) * 0.42;
+	nebula *= vignette;
+	float grain = hash21(floor(uv * vec2(900.0, 1600.0)) + floor(TIME * 12.0)) - 0.5;
+	nebula += grain * 0.006;
+
+	ALBEDO = nebula;
+	EMISSION = nebula * 1.35;
+}
+"""
+	material.shader = shader
+	wallpaper.material_override = material
+	wallpaper.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	viewport.add_child(wallpaper)
+
+	# A light foreground dust layer adds depth above the wallpaper.
+	var dust := GPUParticles3D.new()
+	dust.name = "CosmicForegroundDust"
+	dust.amount = 72
+	dust.lifetime = 14.0
+	dust.position = Vector3(0.0, 0.0, 7.5)
+	var dust_mesh := SphereMesh.new()
+	dust_mesh.radius = 0.009
+	dust_mesh.height = 0.018
+	var dust_material := StandardMaterial3D.new()
+	dust_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	dust_material.albedo_color = Color("#8edfff")
+	dust_material.emission_enabled = true
+	dust_material.emission = Color("#49bfff")
+	dust_material.emission_energy_multiplier = 1.4
+	dust_mesh.material = dust_material
+	dust.draw_pass_1 = dust_mesh
+	var dust_process := ParticleProcessMaterial.new()
+	dust_process.direction = Vector3(0.12, 0.22, 0.0)
+	dust_process.spread = 180.0
+	dust_process.initial_velocity_min = 0.012
+	dust_process.initial_velocity_max = 0.045
+	dust_process.gravity = Vector3(0.0, 0.003, 0.0)
+	dust_process.scale_min = 0.35
+	dust_process.scale_max = 0.9
+	dust.process_material = dust_process
+	viewport.add_child(dust)
+	dust.emitting = true
 
 func _build_overlay() -> void:
 	opening_darkness = ColorRect.new()
