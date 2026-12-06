@@ -307,7 +307,7 @@ func _build_academy_lobby(viewport: SubViewport) -> void:
 		var x := -3.2 + float(index) * 1.6
 		_add_lobby_sphere(viewport, "AcademyCeilingSpot_%02d" % index, Vector3(x, 3.28, 10.5), 0.055, gold_trim)
 
-func _add_lobby_box(parent: Node3D, node_name: String, position: Vector3, dimensions: Vector3, material: Material) -> void:
+func _add_lobby_box(parent: Node, node_name: String, position: Vector3, dimensions: Vector3, material: Material) -> void:
 	var instance := MeshInstance3D.new()
 	instance.name = node_name
 	var mesh := BoxMesh.new()
@@ -318,7 +318,7 @@ func _add_lobby_box(parent: Node3D, node_name: String, position: Vector3, dimens
 	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(instance)
 
-func _add_lobby_cylinder(parent: Node3D, node_name: String, position: Vector3, radius: float, height: float, material: Material) -> void:
+func _add_lobby_cylinder(parent: Node, node_name: String, position: Vector3, radius: float, height: float, material: Material) -> void:
 	var instance := MeshInstance3D.new()
 	instance.name = node_name
 	var mesh := CylinderMesh.new()
@@ -331,7 +331,7 @@ func _add_lobby_cylinder(parent: Node3D, node_name: String, position: Vector3, r
 	instance.material_override = material
 	parent.add_child(instance)
 
-func _add_lobby_torus(parent: Node3D, node_name: String, position: Vector3, inner_radius: float, outer_radius: float, material: Material) -> void:
+func _add_lobby_torus(parent: Node, node_name: String, position: Vector3, inner_radius: float, outer_radius: float, material: Material) -> void:
 	var instance := MeshInstance3D.new()
 	instance.name = node_name
 	var mesh := TorusMesh.new()
@@ -345,7 +345,7 @@ func _add_lobby_torus(parent: Node3D, node_name: String, position: Vector3, inne
 	instance.material_override = material
 	parent.add_child(instance)
 
-func _add_lobby_sphere(parent: Node3D, node_name: String, position: Vector3, radius: float, material: Material) -> void:
+func _add_lobby_sphere(parent: Node, node_name: String, position: Vector3, radius: float, material: Material) -> void:
 	var instance := MeshInstance3D.new()
 	instance.name = node_name
 	var mesh := SphereMesh.new()
@@ -999,7 +999,7 @@ func _add_plasma_lightning(parent: Node3D, topic_index: int) -> void:
 			spark.material_override = arc_material
 			parent.add_child(spark)
 
-func _add_plasma_segment(parent: Node3D, node_name: String, start: Vector3, finish: Vector3, radius: float, material: Material) -> void:
+func _add_plasma_segment(parent: Node, node_name: String, start: Vector3, finish: Vector3, radius: float, material: Material) -> void:
 	var direction := finish - start
 	if direction.length_squared() < 0.000001:
 		return
