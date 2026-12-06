@@ -207,7 +207,11 @@ func _run_smoke_test() -> void:
 	var imported_neon := eon_model.get_node_or_null("ImportedNEONModel") as Node3D
 	assert(imported_neon != null, "The real NEON GLB must be instantiated")
 	var neon_skeleton := imported_neon.find_child("Skeleton3D", true, false) as Skeleton3D
-	assert(neon_skeleton != null and neon_skeleton.get_bone_count() >= 8, "NEON GLB must contain a real articulated skeleton")
+	assert(neon_skeleton != null, "NEON GLB must contain an imported Skeleton3D")
+	if neon_skeleton != null:
+		var required_bones := ["Root", "Torso", "Head", "Petal.L", "Petal.R"]
+		for bone_name in required_bones:
+			assert(neon_skeleton.find_bone(bone_name) >= 0, "NEON articulated skeleton is missing required bone: " + bone_name)
 	var neon_animation_player := imported_neon.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	assert(neon_animation_player != null, "NEON GLB must import an AnimationPlayer")
 	var imported_clips := neon_animation_player.get_animation_list()
