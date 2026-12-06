@@ -153,35 +153,36 @@ func _build_character() -> void:
 		_fins.append(fin)
 		_ellipsoid("Gold petal hinge", Vector3(side * 0.565, 0.255, -0.055), Vector3(0.052, 0.082, 0.060), gold)
 
-	# A narrow, continuous Kazakh ornamental sash follows the complete shell.
-	# No oversized chest curls: the ornament is a refined band, not a moustache.
+	# Reference-matched narrow vertical Kazakh ornament inlaid into the front shell.
+	# It follows the body curvature and deliberately does NOT spiral around the torso.
 	var ribbon_upper := PackedVector3Array()
 	var ribbon_lower := PackedVector3Array()
-	const RIBBON_STEPS := 260
-	const RIBBON_TURNS := 1.18
+	const RIBBON_STEPS := 72
 	for step in range(RIBBON_STEPS + 1):
 		var t := float(step) / float(RIBBON_STEPS)
-		var angle := -PI * 0.5 + TAU * RIBBON_TURNS * t
-		var center_y := 0.18 - 0.62 * t + sin(angle * 2.0) * 0.018
-		ribbon_upper.append(_shell_point_around(angle, center_y + 0.052, 0.038))
-		ribbon_lower.append(_shell_point_around(angle, center_y - 0.052, 0.038))
-	_build_sash_mesh("Kazakh ornamental wrapped ribbon", ribbon_upper, ribbon_lower, gold)
-	_tube("Kazakh ribbon fine upper piping", ribbon_upper, 0.008, gold)
-	_tube("Kazakh ribbon fine lower piping", ribbon_lower, 0.008, gold)
+		var y := lerpf(0.34, -0.91, t)
+		var x := -0.265 + sin(t * TAU * 2.1) * 0.035
+		ribbon_upper.append(_front_shell_point(x - 0.035, y, 0.045))
+		ribbon_lower.append(_front_shell_point(x + 0.035, y, 0.045))
+	_build_sash_mesh("Kazakh narrow chest ornament inlay", ribbon_upper, ribbon_lower, gold)
+	_tube("Kazakh chest ornament fine edge A", ribbon_upper, 0.006, gold)
+	_tube("Kazakh chest ornament fine edge B", ribbon_lower, 0.006, gold)
 
-	# Repeated small тұмарша diamonds are stitched into the narrow sash.
-	for motif_index in range(24):
-		var t := (float(motif_index) + 0.5) / 24.0
-		var angle := -PI * 0.5 + TAU * RIBBON_TURNS * t
-		var center_y := 0.18 - 0.62 * t + sin(angle * 2.0) * 0.018
-		var diamond := PackedVector3Array([
-			_shell_point_around(angle, center_y + 0.030, 0.055),
-			_shell_point_around(angle + 0.035, center_y, 0.055),
-			_shell_point_around(angle, center_y - 0.030, 0.055),
-			_shell_point_around(angle - 0.035, center_y, 0.055),
-			_shell_point_around(angle, center_y + 0.030, 0.055)
-		])
-		_tube("Kazakh Tumarsha stitch %02d" % motif_index, diamond, 0.0065, gold)
+	# Small paired қошқар мүйіз curls are arranged along the inlay, never as oversized moustache shapes.
+	for motif_index in range(5):
+		var t := (float(motif_index) + 0.5) / 5.0
+		var y := lerpf(0.26, -0.78, t)
+		var x := -0.265 + sin(t * TAU * 2.1) * 0.035
+		var curl_left := PackedVector3Array()
+		var curl_right := PackedVector3Array()
+		for point_index in range(13):
+			var u := float(point_index) / 12.0
+			var angle := u * PI * 1.35
+			var radius := 0.012 + u * 0.045
+			curl_left.append(_front_shell_point(x - 0.018 - cos(angle) * radius, y + sin(angle) * radius, 0.058))
+			curl_right.append(_front_shell_point(x + 0.018 + cos(angle) * radius, y + sin(angle) * radius, 0.058))
+		_tube("Kazakh Tumarsha stitch %02d L" % motif_index, curl_left, 0.008, gold)
+		_tube("Kazakh Tumarsha stitch %02d R" % motif_index, curl_right, 0.008, gold)
 
 	# The two moving petals carry a small құс қанаты feather motif.
 	for fin_index in range(_fins.size()):
