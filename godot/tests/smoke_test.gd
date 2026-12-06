@@ -163,9 +163,9 @@ func _run_smoke_test() -> void:
 			kus_kanaty_count += 1
 	assert(tumarsha_count == 18, "The full-body ribbon must contain eighteen repeating тұмарша motifs")
 	assert(kus_kanaty_count == 8, "Both moving petals must carry a spine and three құс қанаты feathers")
-	for fin_index in range(2):
-		var fin_node := eon_model.get_node("Compact pearl side fin") if fin_index == 0 else eon_model.get_node("Compact pearl side fin2")
-		assert(fin_node != null, "Both greeting petals must exist")
+	var fin_nodes: Array = eon_model.get("_fins")
+	assert(fin_nodes.size() == 2, "Both greeting petals must exist")
+	for fin_node in fin_nodes:
 		assert(fin_node.get_child_count() >= 4, "Kazakh feather ornaments must be attached to the moving petal")
 	assert(eon_model.get_script().source_code.contains("_shell_point_around"), "The decorative ribbon must follow the complete 3D shell")
 	assert(eon_model.get_script().source_code.contains("_friendly_elapsed"), "Greeting petal must animate from the greeting state, not global idle time")
