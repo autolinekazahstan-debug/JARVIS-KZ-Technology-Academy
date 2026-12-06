@@ -380,21 +380,26 @@ def build_character():
     return pearl, pearl_edge, obsidian, cyan, turquoise, gold, dark, glow
 
 def render_preview(output_path):
+    """Render canonical orthographic FRONT / SIDE / BACK / THREE-QUARTER QA sheet."""
+    import array
+    import tempfile
+
     bpy.ops.object.select_all(action="DESELECT")
-    # Add studio floor, camera and large soft sources.
     floor_mat = material("Preview Dark Navy Floor", (0.012, 0.025, 0.055), 0.45, 0.25)
     bpy.ops.mesh.primitive_plane_add(size=200, location=(0, 0, -0.04))
     floor = bpy.context.object
     floor.name = "QA Preview Floor"
     floor.data.materials.append(floor_mat)
-    bpy.ops.object.camera_add(location=(3.8, -7.6, 2.9))
-    camera = bpy.context.object
-    camera.name = "QA Preview Camera"
+
     target = Vector((0, 0, 1.35))
-    direction = target - camera.location
-    camera.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
+    bpy.ops.object.camera_add(location=(0, -7, 2.2))
+    camera = bpy.context.object
+    camera.name = "QA Four View Camera"
+    camera.data.type = "ORTHO"
+    camera.data.ortho_scale = 3.75
     camera.data.lens = 55
     bpy.context.scene.camera = camera
+
     for name, location, energy, size, color in [
         ("Key Softbox", (3, -4, 6), 950, 5.0, (0.66, 0.82, 1.0)),
         ("Blue Rim", (-4, 1, 4), 1200, 4.0, (0.08, 0.45, 1.0)),
@@ -408,18 +413,56 @@ def render_preview(output_path):
         light.data.size = size
         light.data.color = color
         light.rotation_euler = (target - light.location).to_track_quat("-Z", "Y").to_euler()
+
     scene = bpy.context.scene
     scene.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items.keys() else "BLENDER_EEVEE"
     if hasattr(scene, "eevee"):
         scene.eevee.taa_render_samples = 96
-    scene.render.resolution_x = 1200
-    scene.render.resolution_y = 1200
+    scene.render.resolution_x = 720
+    scene.render.resolution_y = 720
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "PNG"
-    scene.render.filepath = output_path
     scene.world.color = (0.012, 0.02, 0.045)
     scene.view_settings.view_transform = "Standard"
-    bpy.ops.render.render(write_still=True)
+
+    # Camera locations look at the same target. Orthographic scale keeps all
+    # four reference views at the same character size for direct comparison.
+    views = [
+        ("FRONT", (0, -7.0, 2.15)),
+        ("SIDE", (7.0, 0, 2.15)),
+        ("BACK", (0, 7.0, 2.15)),
+        ("THREE_QUARTER", (4.0, -7.0, 2.65)),
+    ]
+    rendered = []
+    base = os.path.splitext(output_path)[0]
+    for label, location in views:
+        camera.location = location
+        camera.rotation_euler = (target - camera.location).to_track_quat("-Z", "Y").to_euler()
+        scene.render.filepath = base + "_" + label.lower() + ".png"
+        bpy.ops.render.render(write_still=True)
+        rendered.append(bpy.data.images.load(scene.render.filepath, check_existing=False))
+
+    # Assemble a single 2x2 review sheet without external Python packages.
+    tile = 720
+    sheet = bpy.data.images.new("NEON Canonical Four View Review", width=tile * 2, height=tile * 2, alpha=True)
+    pixels = array.array("f", [0.0]) * (tile * tile * 4 * 4)
+    for index, image in enumerate(rendered):
+        source = array.array("f", [0.0]) * (tile * tile * 4)
+        image.pixels.foreach_get(source)
+        x_offset = (index % 2) * tile
+        y_offset = (index // 2) * tile
+        for row in range(tile):
+            src_start = row * tile * 4
+            dst_start = ((y_offset + row) * tile * 2 + x_offset) * 4
+            pixels[dst_start:dst_start + tile * 4] = source[src_start:src_start + tile * 4]
+    sheet.pixels.foreach_set(pixels)
+    sheet.filepath_raw = output_path
+    sheet.file_format = "PNG"
+    sheet.save()
+    for image in rendered:
+        bpy.data.images.remove(image)
+    bpy.data.images.remove(sheet)
+    print("NEON_FOUR_VIEW_PREVIEW_OK", output_path)
 
 def export_model(output_path):
     bpy.ops.object.select_all(action="DESELECT")
