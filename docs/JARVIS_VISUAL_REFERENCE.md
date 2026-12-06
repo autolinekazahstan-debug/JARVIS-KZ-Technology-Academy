@@ -57,3 +57,8 @@
 Контроллер поведения: `godot/scripts/jarvis_character_controller.gd`
 
 До получения и сохранения исходного эталонного изображения в репозитории не утверждать, что оно встроено как текстура или точная геометрическая основа. Этот документ фиксирует согласованный образ и критерии приёмки.
+
+
+## Canonical NEON appearance and academy background (2026-12-06)
+
+The user-provided reference image is the final visual target: glossy pearl-white robot with separate rounded head, black oval face, two cyan crescent eyes, elongated pearl side petals, restrained gold Kazakh ornament and chest emblem. The opening academy background must be a blue-and-gold futuristic lounge with a panoramic Astana night skyline, reflective floor and circular cyan landing platform. Keep NEON as a live animated 3D character in front of a separate 3D environment.
