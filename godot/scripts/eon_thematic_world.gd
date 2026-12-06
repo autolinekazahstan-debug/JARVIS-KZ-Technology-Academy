@@ -156,7 +156,7 @@ func _build_automotive_world() -> void:
 	var screen_proxy := MeshInstance3D.new()
 	screen_proxy.name = "HeadUnitScreen"
 	var screen_proxy_mesh := BoxMesh.new()
-	screen_proxy_mesh.size = Vector3(3.98, 2.24, 0.001)
+	screen_proxy_mesh.size = Vector3(4.0, 2.25, 0.001)
 	screen_proxy.mesh = screen_proxy_mesh
 	screen_proxy.position = Vector3(0.0, 0.0, 0.735)
 	screen_proxy.visible = false
