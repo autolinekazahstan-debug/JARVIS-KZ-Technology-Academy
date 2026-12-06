@@ -283,6 +283,7 @@ func _add_cockpit_touchpoint(action_id: String, label_text: String, position: Ve
 	area.collision_layer = 1
 	area.collision_mask = 0
 	var collision := CollisionShape3D.new()
+	collision.name = "TouchCollisionShape"
 	var shape := SphereShape3D.new()
 	shape.radius = 0.17
 	collision.shape = shape
