@@ -169,6 +169,10 @@ func _run_smoke_test() -> void:
 		assert(fin_node.get_child_count() >= 4, "Kazakh feather ornaments must be attached to the moving petal")
 	assert(eon_model.get_script().source_code.contains("_shell_point_around"), "The decorative ribbon must follow the complete 3D shell")
 	assert(eon_model.get_script().source_code.contains("_friendly_elapsed"), "Greeting petal must animate from the greeting state, not global idle time")
+	eon_model.call("set_expression", "friendly")
+	eon_model.call("_process", 0.67)
+	assert((fin_nodes[1] as Node3D).rotation.z > 0.5, "The right petal must visibly rise during the greeting gesture")
+	eon_model.call("set_expression", "idle")
 	var ornament_material := eon_model.get("gold") as StandardMaterial3D
 	assert(ornament_material.emission_enabled and ornament_material.emission_energy_multiplier >= 2.0, "Kazakh ornament gold must remain strongly visible in low light")
 	assert(ornament_material.cull_mode == BaseMaterial3D.CULL_DISABLED, "Kazakh ornament tubes must be visible from both sides")
