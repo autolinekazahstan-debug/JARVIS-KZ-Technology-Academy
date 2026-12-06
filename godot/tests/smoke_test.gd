@@ -113,6 +113,15 @@ func _run_smoke_test() -> void:
 
 	var character: Node3D = app.get("character")
 	assert(character.position.z > 3.0, "EON must begin in the depth of the scene")
+	assert(character.has_node("VisualRoot/JarvisEONModel"), "Approved EON model must remain the active character visual")
+	var eon_model := character.get_node("VisualRoot/JarvisEONModel")
+	assert(eon_model.has_method("_process"), "EON model must run its procedural idle animation")
+	assert(eon_model.has_node("Obsidian oval face display"), "EON must retain its glossy black face display")
+	assert(eon_model.has_node("Blue luminous eye"), "EON must retain its luminous blue eye pair")
+	assert(eon_model.has_node("Gold central emblem"), "EON must retain the gold chest emblem")
+	assert(eon_model.has_node("Cyan levitation glow"), "EON must retain the animated levitation reactor")
+	var eon_controller_script: Script = character.get_script()
+	assert(eon_controller_script != null and eon_controller_script.source_code.contains("_state_yaw"), "EON controller must include expressive greeting and thinking gestures")
 	app.call("_skip_intro")
 	await process_frame
 	assert(app.get("current_screen") == "universe", "Skip should reveal the interactive technology universe")
