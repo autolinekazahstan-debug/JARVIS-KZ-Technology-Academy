@@ -56,6 +56,8 @@ func _run_smoke_test() -> void:
 	assert(app.get("_estimate_speech_duration").call("Короткая фраза.") >= 3.0, "TTS fallback timing must remain valid")
 	assert(app.get("_tts_next_utterance_id") == 0, "TTS utterance IDs should begin cleanly")
 	assert(app.get("controls") != null, "Accessibility controls are missing")
+	assert(app.get("lesson_text") is Label, "Lesson instructions must be visible on screen")
+	assert(app.has_method("_run_lesson_sequence"), "Lessons must have a sequential narrated playback routine")
 	assert(app.get("controls").visible == false, "Controls must not appear over the opening darkness")
 	assert(ProjectSettings.get_setting("audio/general/text_to_speech", false) == true, "Native text-to-speech is not enabled")
 
@@ -149,6 +151,11 @@ func _run_smoke_test() -> void:
 	assert(eon_model.has_node("Gold central emblem"), "EON must retain the gold chest emblem")
 	assert(eon_model.has_node("Kazakh shoulder filigree left"), "EON must display Kazakh shoulder ornamentation")
 	assert(eon_model.has_node("Kazakh lower shell ornament"), "EON must display flowing gold ornamentation on the lower shell")
+	for ornament_name in ["Kazakh ram horn ornament left", "Kazakh ram horn ornament right", "Kazakh shoulder filigree left", "Kazakh shoulder filigree right", "Kazakh lower shell ornament"]:
+		var ornament_mesh := eon_model.get_node(ornament_name) as MeshInstance3D
+		assert(ornament_mesh != null and ornament_mesh.mesh != null, "Kazakh ornament geometry must be generated: " + ornament_name)
+		assert(ornament_mesh.mesh.get_aabb().position.z < -0.40, "Kazakh ornament must be projected onto the visible front shell: " + ornament_name)
+	assert((eon_model.get("gold") as StandardMaterial3D).emission_enabled, "Kazakh gold ornament material must remain visible in low light")
 	assert(eon_model.has_node("Unified pearl egg pod"), "EON must retain the smooth aerodynamic pearl silhouette")
 	assert(eon_model.has_node("Cyan levitation glow"), "EON must retain the animated levitation reactor")
 	var eon_controller_script: Script = character.get_script()
@@ -233,6 +240,9 @@ func _run_smoke_test() -> void:
 		assert(lesson_catalog[lesson_id].title == smart_lesson_titles[smart_index], "Smart-home lesson title mismatch")
 		assert(lesson_catalog[lesson_id].steps.size() >= 5, "Smart-home lesson must contain detailed steps")
 	assert(app.call("_world_subtopics", 1).size() == smart_lesson_ids.size(), "Smart-home subtopics and lessons must stay aligned")
+	assert(app.get("lesson_text").text.contains("ШАГ 1 ИЗ"), "Lesson screen must show the active step text")
+	assert(app.get("lesson_text").visible, "Lesson instruction panel must be visible during a lesson")
+	assert(app.get("_estimate_speech_duration").call("Длинная русская инструкция для подключения и настройки умного устройства.") > 7.0, "TTS timing must not use the old short fixed watchdog")
 	assert(app.get("current_screen") == "world", "Closing a lesson must return to its thematic 3D world")
 	var cockpit_action_lessons := {"wifi": 0, "bluetooth": 3, "navigation": 4, "settings": 5, "media": 6, "diagnostics": 7}
 	var touch_viewport := app.get("world_viewport") as SubViewport
