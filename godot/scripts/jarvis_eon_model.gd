@@ -102,9 +102,12 @@ func _create_materials() -> void:
 	obsidian.clearcoat = 1.0
 
 	gold = StandardMaterial3D.new()
-	gold.albedo_color = Color(0.86, 0.61, 0.24)
-	gold.metallic = 0.82
-	gold.roughness = 0.2
+	gold.albedo_color = Color(0.98, 0.70, 0.27)
+	gold.metallic = 0.68
+	gold.roughness = 0.24
+	gold.emission_enabled = true
+	gold.emission = Color(0.42, 0.20, 0.045)
+	gold.emission_energy_multiplier = 0.85
 
 	cyan = StandardMaterial3D.new()
 	cyan.albedo_color = Color(0.08, 0.78, 1.0)
@@ -137,36 +140,31 @@ func _build_character() -> void:
 		_ellipsoid("Gold fin hinge", Vector3(side * 0.625, 0.02, -0.035), Vector3(0.045, 0.075, 0.055), gold)
 
 	# Restrained paired Kazakh қошқар мүйіз inlays on the front surface.
-	var ornament := PackedVector3Array([
-		Vector3(-0.31, -0.06, -0.405),
-		Vector3(-0.24, 0.015, -0.455),
-		Vector3(-0.15, 0.025, -0.475),
-		Vector3(-0.105, -0.035, -0.48),
-		Vector3(-0.145, -0.105, -0.468),
-		Vector3(-0.225, -0.12, -0.445),
-		Vector3(-0.255, -0.07, -0.438)
-	])
+	# Every inlay is projected onto the actual curved shell surface. This prevents
+	# gold lines from being buried inside the pod or floating far in front of it.
+	var ornament_xy := [Vector2(-0.43, -0.045), Vector2(-0.34, 0.075), Vector2(-0.22, 0.105), Vector2(-0.14, 0.035), Vector2(-0.18, -0.075), Vector2(-0.31, -0.13), Vector2(-0.37, -0.075)]
+	var ornament := PackedVector3Array()
 	var mirrored := PackedVector3Array()
-	for point in ornament:
-		mirrored.append(Vector3(-point.x, point.y, point.z))
-	_tube("Kazakh ram horn ornament left", ornament, 0.011, gold)
-	_tube("Kazakh ram horn ornament right", mirrored, 0.011, gold)
-	# Fine gold inlays follow the curved shoulder and lower shell.
-	var shoulder_left := PackedVector3Array([
-		Vector3(-0.52, 0.43, -0.285), Vector3(-0.43, 0.52, -0.355),
-		Vector3(-0.31, 0.56, -0.405), Vector3(-0.22, 0.50, -0.445)
-	])
+	for point in ornament_xy:
+		ornament.append(_front_shell_point(point.x, point.y, 0.026))
+		mirrored.append(_front_shell_point(-point.x, point.y, 0.026))
+	_tube("Kazakh ram horn ornament left", ornament, 0.022, gold)
+	_tube("Kazakh ram horn ornament right", mirrored, 0.022, gold)
+	# Larger paired shoulder curls and a lower chest braid make the ornament
+	# unmistakable at phone scale while following the pod's curved surface.
+	var shoulder_xy := [Vector2(-0.59, 0.045), Vector2(-0.54, 0.16), Vector2(-0.46, 0.22), Vector2(-0.38, 0.17), Vector2(-0.34, 0.08)]
+	var shoulder_left := PackedVector3Array()
 	var shoulder_right := PackedVector3Array()
-	for point in shoulder_left:
-		shoulder_right.append(Vector3(-point.x, point.y, point.z))
-	_tube("Kazakh shoulder filigree left", shoulder_left, 0.008, gold)
-	_tube("Kazakh shoulder filigree right", shoulder_right, 0.008, gold)
-	var lower_pattern := PackedVector3Array([
-		Vector3(-0.24, -0.58, -0.345), Vector3(-0.12, -0.64, -0.385),
-		Vector3(0.0, -0.59, -0.405), Vector3(0.12, -0.64, -0.385),
-		Vector3(0.24, -0.58, -0.345)
-	])
-	_tube("Kazakh lower shell ornament", lower_pattern, 0.009, gold)
+	for point in shoulder_xy:
+		shoulder_left.append(_front_shell_point(point.x, point.y, 0.022))
+		shoulder_right.append(_front_shell_point(-point.x, point.y, 0.022))
+	_tube("Kazakh shoulder filigree left", shoulder_left, 0.018, gold)
+	_tube("Kazakh shoulder filigree right", shoulder_right, 0.018, gold)
+	var lower_xy := [Vector2(-0.34, -0.55), Vector2(-0.19, -0.67), Vector2(0.0, -0.59), Vector2(0.19, -0.67), Vector2(0.34, -0.55)]
+	var lower_pattern := PackedVector3Array()
+	for point in lower_xy:
+		lower_pattern.append(_front_shell_point(point.x, point.y, 0.024))
+	_tube("Kazakh lower shell ornament", lower_pattern, 0.019, gold)
 
 	# Small emblem and legible brand mark on the lower front.
 	_emblem = _ellipsoid("Gold central emblem", Vector3(0, -0.23, -0.465), Vector3(0.047, 0.052, 0.012), gold)
@@ -182,6 +180,30 @@ func _build_character() -> void:
 
 	# Soft underbody light only; propulsion hardware is intentionally absent.
 	_levitation_glow = _ellipsoid("Cyan levitation glow", Vector3(0, -1.055, 0.02), Vector3(0.19, 0.025, 0.14), cyan)
+
+func _front_shell_point(x: float, y: float, lift: float = 0.02) -> Vector3:
+	var profile := [
+		Vector3(-1.02, 0.055, 0.055),
+		Vector3(-0.88, 0.25, 0.20),
+		Vector3(-0.60, 0.46, 0.34),
+		Vector3(-0.24, 0.61, 0.435),
+		Vector3(0.16, 0.69, 0.49),
+		Vector3(0.52, 0.70, 0.49),
+		Vector3(0.79, 0.59, 0.43),
+		Vector3(0.99, 0.35, 0.28),
+		Vector3(1.06, 0.045, 0.045)
+	]
+	var lower := 0
+	while lower < profile.size() - 2 and y > profile[lower + 1].x:
+		lower += 1
+	var a: Vector3 = profile[lower]
+	var b: Vector3 = profile[lower + 1]
+	var blend := clampf((y - a.x) / maxf(0.0001, b.x - a.x), 0.0, 1.0)
+	blend = blend * blend * (3.0 - 2.0 * blend)
+	var radius_x := lerpf(a.y, b.y, blend)
+	var radius_z := lerpf(a.z, b.z, blend)
+	var side_factor := sqrt(maxf(0.0, 1.0 - pow(x / maxf(radius_x, 0.001), 2.0)))
+	return Vector3(x, y, -radius_z * side_factor - lift)
 
 func _add_egg_body() -> void:
 	# Profile samples are (height, horizontal radius, depth radius).
