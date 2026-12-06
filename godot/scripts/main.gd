@@ -298,9 +298,9 @@ func _build_academy_lobby(viewport: SubViewport) -> void:
 		_add_lobby_box(viewport, "AstanaSkylineTower_%02d" % index, Vector3(spec.x, -0.86 + height * 0.5, 17.35), Vector3(spec.z, height, 0.34), dark_blue)
 		_add_lobby_box(viewport, "AstanaSkylineLight_%02d" % index, Vector3(spec.x, -0.86 + height * 0.5, 17.12), Vector3(0.025, height * 0.86, 0.025), blue_glow)
 	# Bayterek-inspired landmark silhouette and golden crown.
-	_add_lobby_cylinder(viewport, "AstanaLandmarkTower", Vector3(0.0, -0.05, 16.75), 0.055, 1.75, gold_trim)
-	_add_lobby_sphere(viewport, "AstanaLandmarkGoldenCrown", Vector3(0.0, 0.93, 16.75), 0.22, gold_trim)
-	_add_lobby_torus(viewport, "AstanaLandmarkCrownHalo", Vector3(0.0, 0.93, 16.75), 0.24, 0.27, gold_trim)
+	_add_lobby_cylinder(viewport, "AstanaLandmarkTower", Vector3(2.45, -0.05, 16.75), 0.055, 1.75, gold_trim)
+	_add_lobby_sphere(viewport, "AstanaLandmarkGoldenCrown", Vector3(2.45, 0.93, 16.75), 0.22, gold_trim)
+	_add_lobby_torus(viewport, "AstanaLandmarkCrownHalo", Vector3(2.45, 0.93, 16.75), 0.24, 0.27, gold_trim)
 
 	# Reference composition: left learning kiosk with cyan frame and Russian learning message.
 	_add_lobby_box(viewport, "AcademyLearningKiosk", Vector3(-3.55, 0.72, 13.72), Vector3(2.25, 3.65, 0.16), dark_blue)
