@@ -112,6 +112,10 @@ func _run_smoke_test() -> void:
 				assert((touch_shape.shape as SphereShape3D).radius <= 0.1001, "Adjacent head-unit hitboxes must not overlap: " + action_id)
 			assert(not world_probe.has_node("SteeringWheelRim") and not world_probe.has_node("VehicleRoof"), "Car cabin geometry must not clutter the head-unit learning screen")
 		assert(app.call("_world_subtopics", topic_index).size() >= 3, "Each 3D world must expose contextual subtopics")
+		if topic_index == 1:
+			assert(app.call("_world_subtopics", 1).size() == 7, "Smart-home world must expose seven practical lessons")
+			for prop_name in ["SmartHomeHubBody", "SmartHomeHubDisplay", "AliceSpeakerBody", "SmartIRRemoteBody", "SmartHomeStatusNode_0"]:
+				assert(world_probe.has_node(prop_name), "Smart-home teaching prop is missing: " + prop_name)
 		world_probe.free()
 	assert(app.get("key_light") is DirectionalLight3D, "Dawn reveal light is missing")
 	assert(viewport.has_node("DistantStar_000"), "Visible star field is missing")
@@ -143,6 +147,9 @@ func _run_smoke_test() -> void:
 	assert(eon_model.has_node("Obsidian oval face display"), "EON must retain its glossy black face display")
 	assert(eon_model.has_node("Blue luminous eye"), "EON must retain its luminous blue eye pair")
 	assert(eon_model.has_node("Gold central emblem"), "EON must retain the gold chest emblem")
+	assert(eon_model.has_node("Kazakh shoulder filigree left"), "EON must display Kazakh shoulder ornamentation")
+	assert(eon_model.has_node("Kazakh lower shell ornament"), "EON must display flowing gold ornamentation on the lower shell")
+	assert(eon_model.has_node("Unified pearl egg pod"), "EON must retain the smooth aerodynamic pearl silhouette")
 	assert(eon_model.has_node("Cyan levitation glow"), "EON must retain the animated levitation reactor")
 	var eon_controller_script: Script = character.get_script()
 	assert(eon_controller_script != null and eon_controller_script.source_code.contains("_state_yaw"), "EON controller must include expressive greeting and thinking gestures")
@@ -218,6 +225,14 @@ func _run_smoke_test() -> void:
 	assert(app.get("current_lesson") == 0, "Car Wi-Fi practical lesson must be available")
 	assert(app.get("lesson_step") == 0, "Practical lesson must start from its first step")
 	app.call("_close_lesson")
+	var smart_lesson_ids := [8, 9, 10, 11, 12, 13, 14]
+	var smart_lesson_titles := ["Подключить умный дом к Wi-Fi", "Подключить Алису и добавить устройство", "Создать и настроить умный хаб", "Подключить умный пульт для телевизора и техники", "Добавить Zigbee-лампу или датчик к хабу", "Создать сценарий умного дома", "Если умное устройство не подключается"]
+	var lesson_catalog: Array = app.get("LESSONS")
+	for smart_index in range(smart_lesson_ids.size()):
+		var lesson_id: int = smart_lesson_ids[smart_index]
+		assert(lesson_catalog[lesson_id].title == smart_lesson_titles[smart_index], "Smart-home lesson title mismatch")
+		assert(lesson_catalog[lesson_id].steps.size() >= 5, "Smart-home lesson must contain detailed steps")
+	assert(app.call("_world_subtopics", 1).size() == smart_lesson_ids.size(), "Smart-home subtopics and lessons must stay aligned")
 	assert(app.get("current_screen") == "world", "Closing a lesson must return to its thematic 3D world")
 	var cockpit_action_lessons := {"wifi": 0, "bluetooth": 3, "navigation": 4, "settings": 5, "media": 6, "diagnostics": 7}
 	var touch_viewport := app.get("world_viewport") as SubViewport
