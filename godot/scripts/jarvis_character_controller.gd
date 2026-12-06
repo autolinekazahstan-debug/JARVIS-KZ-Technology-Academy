@@ -16,9 +16,9 @@ enum State {
 signal state_changed(new_state: State)
 
 @export var model_scene: PackedScene
-@export_range(0.0, 0.15, 0.005) var hover_amplitude := 0.035
-@export_range(0.1, 3.0, 0.05) var hover_speed := 1.25
-@export_range(0.0, 0.2, 0.005) var idle_yaw_amplitude := 0.055
+@export_range(0.0, 0.15, 0.005) var hover_amplitude := 0.012
+@export_range(0.1, 3.0, 0.05) var hover_speed := 0.85
+@export_range(0.0, 0.2, 0.005) var idle_yaw_amplitude := 0.025
 
 @onready var visual_root: Node3D = $VisualRoot
 
@@ -66,8 +66,7 @@ func _process(delta: float) -> void:
 			set_state(State.IDLE)
 
 	var hover := sin(_elapsed * hover_speed) * hover_amplitude
-	var drift := sin(_elapsed * 0.38) * 0.018
-	visual_root.position = _rest_position + Vector3( drift, hover, 0.0)
+	visual_root.position = _rest_position + Vector3(0.0, hover, 0.0)
 	var target_yaw := sin(_elapsed * 0.52) * idle_yaw_amplitude + _state_yaw()
 	var target_pitch := _state_pitch()
 	var target_roll := _state_roll()
@@ -85,7 +84,7 @@ func set_state(next_state: State, duration: float = -1.0) -> void:
 	state_changed.emit(current_state)
 
 func greet() -> void:
-	set_state(State.GREETING, 1.35)
+	set_state(State.GREETING, 2.0)
 
 func set_listening(enabled: bool) -> void:
 	set_state(State.LISTENING if enabled else State.IDLE)
