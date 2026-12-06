@@ -22,6 +22,14 @@ func _run_smoke_test() -> void:
 	assert(app.get("character") != null, "3D JARVIS EON character is missing")
 	var viewport := app.get_node("ImmersiveWorld/EONWorldViewport")
 	assert(viewport is SubViewport, "Real 3D SubViewport is missing")
+	var cinematic_environment_node: WorldEnvironment
+	for viewport_child in viewport.get_children():
+		if viewport_child is WorldEnvironment:
+			cinematic_environment_node = viewport_child
+	assert(cinematic_environment_node != null, "Cinematic world environment is missing")
+	assert(cinematic_environment_node.environment.glow_enabled, "Controlled cinematic plasma bloom must remain enabled")
+	assert(cinematic_environment_node.environment.fog_enabled, "Atmospheric depth fog must remain enabled")
+	assert(cinematic_environment_node.environment.tonemap_mode == Environment.TONE_MAPPER_FILMIC, "Filmic color response must remain enabled")
 	var star_count := 0
 	for child in viewport.get_children():
 		if child is MeshInstance3D and str(child.name).begins_with("DistantStar_"):
@@ -59,6 +67,8 @@ func _run_smoke_test() -> void:
 	root.add_child(portal_probe)
 	var portal_preview: Node3D = portal_probe.call("create_portal", root, Vector3(0.0, 0.0, 0.0))
 	assert(portal_preview.has_node("PortalRim") and portal_preview.has_node("PortalDepth"), "Portal aperture rim and animated energy core must exist")
+	assert(portal_preview.has_node("PortalPlasmaBounceLight"), "Portal must cast animated cyan light into nearby 3D geometry")
+	assert(portal_preview.get_node("PortalPlasmaBounceLight") is OmniLight3D, "Portal plasma bounce must use a real 3D light")
 	assert(not portal_preview.has_node("PortalOrbit_0") and not portal_preview.has_node("PortalOrbit_1"), "Portal must not use stacked decorative orbit rings")
 	var plasma_arc_count := 0
 	for portal_child in portal_preview.get_children():
