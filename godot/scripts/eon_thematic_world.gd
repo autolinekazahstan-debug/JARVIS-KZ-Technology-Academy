@@ -134,24 +134,24 @@ func _build_automotive_world() -> void:
 	var gold := _material(Color("#e9b86b"), Color("#b77b2e"), 0.55, 0.35)
 
 	# Floating head unit, front-facing and filling the portrait composition.
-	_box(self, "HeadUnitRearHousing", Vector3(5.25, 8.05, 0.34), Vector3(0.0, 0.0, 1.05), chassis)
-	_box(self, "HeadUnitBezel", Vector3(5.12, 7.94, 0.12), Vector3(0.0, 0.0, 0.82), bezel)
-	_box(self, "HeadUnitScreen", Vector3(4.88, 7.68, 0.055), Vector3(0.0, 0.0, 0.735), glass)
-	_box(self, "HeadUnitScreenGlow", Vector3(4.78, 7.56, 0.012), Vector3(0.0, 0.0, 0.700), _material(Color("#071a2d"), Color("#082e50"), 0.28))
+	_box(self, "HeadUnitRearHousing", Vector3(4.50, 8.05, 0.34), Vector3(0.0, 0.0, 1.05), chassis)
+	_box(self, "HeadUnitBezel", Vector3(4.38, 7.94, 0.12), Vector3(0.0, 0.0, 0.82), bezel)
+	_box(self, "HeadUnitScreen", Vector3(4.16, 7.68, 0.055), Vector3(0.0, 0.0, 0.735), glass)
+	_box(self, "HeadUnitScreenGlow", Vector3(4.06, 7.56, 0.012), Vector3(0.0, 0.0, 0.700), _material(Color("#071a2d"), Color("#082e50"), 0.28))
 
 	# Status/header bar.
-	_box(self, "HeadUnitStatusBar", Vector3(4.55, 0.34, 0.025), Vector3(0.0, 3.48, 0.675), _material(Color("#0b1d30"), Color("#0b5b88"), 0.55))
+	_box(self, "HeadUnitStatusBar", Vector3(3.90, 0.34, 0.025), Vector3(0.0, 3.48, 0.675), _material(Color("#0b1d30"), Color("#0b5b88"), 0.55))
 	_add_screen_label("HeadUnitClock", "09:41", Vector3(-1.88, 3.48, 0.64), 25, white)
 	_add_screen_label("HeadUnitStatus", "Wi-Fi  •  BT  •  4G", Vector3(0.48, 3.48, 0.64), 15, muted)
 
 	# Welcome panel with a restrained luminous accent.
-	_box(self, "HeadUnitWelcomeCard", Vector3(4.36, 1.12, 0.035), Vector3(0.0, 2.55, 0.655), _material(Color("#102b43"), Color("#0b6091"), 0.62, 0.28))
-	_add_screen_label("HeadUnitWelcomeTitle", "МОЯ МАГНИТОЛА", Vector3(-1.80, 2.72, 0.62), 25, white)
-	_add_screen_label("HeadUnitWelcomeSubtitle", "Мультимедиа и управление автомобилем", Vector3(-1.80, 2.36, 0.62), 13, muted)
+	_box(self, "HeadUnitWelcomeCard", Vector3(3.75, 0.95, 0.035), Vector3(0.0, 2.55, 0.655), _material(Color("#102b43"), Color("#0b6091"), 0.62, 0.28))
+	_add_screen_label("HeadUnitWelcomeTitle", "МОЯ МАГНИТОЛА", Vector3(-1.55, 2.72, 0.62), 25, white)
+	_add_screen_label("HeadUnitWelcomeSubtitle", "Мультимедиа и управление автомобилем", Vector3(-1.55, 2.36, 0.62), 13, muted)
 
 	# Large app tiles arranged like a modern Android launcher.
 	var actions := [
-		{"id":"wifi", "title":"Wi-Fi", "subtitle":"Сеть", "x":-1.12, "y":1.25, "tone":cyan},
+		{"id":"wifi", "title":"Wi-Fi", "subtitle":"Сеть", "x":-0.95, "y":1.25, "tone":cyan},
 		{"id":"bluetooth", "title":"Bluetooth", "subtitle":"Телефон", "x":1.12, "y":1.25, "tone":cyan},
 		{"id":"navigation", "title":"Навигация", "subtitle":"Карты", "x":-1.12, "y":0.05, "tone":gold},
 		{"id":"media", "title":"Музыка", "subtitle":"Плеер", "x":1.12, "y":0.05, "tone":cyan},
@@ -162,20 +162,20 @@ func _build_automotive_world() -> void:
 		var action: Dictionary = actions[i]
 		var x := float(action.x)
 		var y := float(action.y)
-		_box(self, "HeadUnitTile_%d" % i, Vector3(2.05, 0.94, 0.045), Vector3(x, y, 0.655), _material(Color("#10263a"), Color("#0b527a"), 0.42, 0.25))
-		_box(self, "HeadUnitTileAccent_%d" % i, Vector3(0.055, 0.62, 0.025), Vector3(x - 0.91, y, 0.62), action.tone)
+		_box(self, "HeadUnitTile_%d" % i, Vector3(1.78, 0.94, 0.045), Vector3(x, y, 0.655), _material(Color("#10263a"), Color("#0b527a"), 0.42, 0.25))
+		_box(self, "HeadUnitTileAccent_%d" % i, Vector3(0.055, 0.62, 0.025), Vector3(x - 0.66, y, 0.62), action.tone)
 		_add_screen_label("HeadUnitTileTitle_%d" % i, str(action.title), Vector3(x - 0.78, y + 0.10, 0.615), 18, white)
 		_add_screen_label("HeadUnitTileSubtitle_%d" % i, str(action.subtitle), Vector3(x - 0.78, y - 0.22, 0.615), 12, muted)
 		_add_cockpit_touchpoint(str(action.id), str(action.title), Vector3(x, y, 0.56), action.tone)
 
 	# Compact now-playing card and persistent bottom navigation.
-	_box(self, "HeadUnitNowPlaying", Vector3(4.36, 0.92, 0.04), Vector3(0.0, -2.48, 0.655), _material(Color("#14283a"), Color("#0c527c"), 0.42, 0.25))
-	_sphere(self, "HeadUnitAlbumArt", 0.29, Vector3(-1.78, -2.48, 0.60), _material(Color("#1b8fc3"), Color("#27caff"), 1.8))
-	_add_screen_label("HeadUnitTrackTitle", "Сейчас играет", Vector3(-1.32, -2.36, 0.615), 17, white)
-	_add_screen_label("HeadUnitTrackSubtitle", "Bluetooth • Медиаплеер", Vector3(-1.32, -2.65, 0.615), 12, muted)
-	_box(self, "HeadUnitPlaybackBar", Vector3(3.88, 0.025, 0.02), Vector3(0.0, -3.16, 0.63), cyan)
-	_box(self, "HeadUnitBottomDock", Vector3(4.55, 0.42, 0.025), Vector3(0.0, -3.52, 0.655), _material(Color("#0b1a2a"), Color("#0a4164"), 0.35))
-	_add_screen_label("HeadUnitDockLabel", "ГЛАВНАЯ       ПРИЛОЖЕНИЯ       ЗВУК       ЭКРАН", Vector3(-1.88, -3.52, 0.62), 13, muted)
+	_box(self, "HeadUnitNowPlaying", Vector3(3.75, 0.92, 0.04), Vector3(0.0, -2.48, 0.655), _material(Color("#14283a"), Color("#0c527c"), 0.42, 0.25))
+	_sphere(self, "HeadUnitAlbumArt", 0.29, Vector3(-1.55, -2.48, 0.60), _material(Color("#1b8fc3"), Color("#27caff"), 1.8))
+	_add_screen_label("HeadUnitTrackTitle", "Сейчас играет", Vector3(-1.12, -2.36, 0.615), 17, white)
+	_add_screen_label("HeadUnitTrackSubtitle", "Bluetooth • Медиаплеер", Vector3(-1.12, -2.65, 0.615), 12, muted)
+	_box(self, "HeadUnitPlaybackBar", Vector3(3.35, 0.025, 0.02), Vector3(0.0, -3.16, 0.63), cyan)
+	_box(self, "HeadUnitBottomDock", Vector3(3.90, 0.42, 0.025), Vector3(0.0, -3.52, 0.655), _material(Color("#0b1a2a"), Color("#0a4164"), 0.35))
+	_add_screen_label("HeadUnitDockLabel", "ГЛАВНАЯ       ПРИЛОЖЕНИЯ       ЗВУК       ЭКРАН", Vector3(-1.62, -3.52, 0.62), 13, muted)
 
 func _add_screen_label(node_name: String, value: String, position: Vector3, size: int, material: Material) -> void:
 	var label := Label3D.new()
@@ -191,31 +191,6 @@ func _add_screen_label(node_name: String, value: String, position: Vector3, size
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	add_child(label)
 
-
-func _add_spectral_vehicle() -> bool:
-	var vehicle_scene := load("res://assets/vehicles/spectral-gt-rs/spectral_gt_rs_game_ready.glb") as PackedScene
-	if vehicle_scene == null:
-		push_warning("Spectral GT RS GLB is unavailable; using the procedural exterior fallback.")
-		return false
-	var vehicle_instance := vehicle_scene.instantiate()
-	if not vehicle_instance is Node3D:
-		push_warning("Spectral GT RS GLB root is not Node3D; using the procedural exterior fallback.")
-		vehicle_instance.queue_free()
-		return false
-	var vehicle := vehicle_instance as Node3D
-	vehicle.name = "SpectralGT_RS"
-	# The model is authored in metres with its nose along +X. The three-quarter pose
-	# makes the complete car readable in portrait while leaving the lesson cockpit in front.
-	vehicle.position = Vector3(0.0, -1.70, 1.35)
-	vehicle.rotation_degrees.y = 35.0
-	vehicle.scale = Vector3.ONE
-	add_child(vehicle)
-	var animation_player := vehicle.find_child("AnimationPlayer", true, false) as AnimationPlayer
-	if animation_player != null and animation_player.has_animation("Steering_Input_PingPong"):
-		var steering_animation := animation_player.get_animation("Steering_Input_PingPong")
-		steering_animation.loop_mode = Animation.LOOP_PINGPONG
-		animation_player.play("Steering_Input_PingPong")
-	return true
 
 
 func _cockpit_touch_suffix(action_id: String) -> String:
