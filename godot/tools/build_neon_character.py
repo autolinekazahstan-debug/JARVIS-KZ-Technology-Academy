@@ -294,8 +294,8 @@ def make_animations():
 def build_character():
     global rig, model_objects
     model_objects = []
-    pearl = material("NEON White Ceramic Shell", (0.94, 0.97, 1.0), 0.10, 0.16, coat=0.82)
-    pearl_edge = material("NEON Ice Pearl Edge", (0.64, 0.84, 0.88), 0.28, 0.20, coat=0.6)
+    pearl = material("NEON White Ceramic Shell", (0.94, 0.97, 1.0), 0.025, 0.23, coat=0.48)
+    pearl_edge = material("NEON Ice Pearl Edge", (0.64, 0.84, 0.88), 0.12, 0.25, coat=0.42)
     obsidian = material("NEON Deep Black Face Glass", (0.002, 0.006, 0.014), 0.32, 0.055, coat=1.0)
     cyan = material("NEON Electric Cyan Eyes", (0.01, 0.54, 1.0), 0.08, 0.10, (0.005, 0.48, 1.0), 4.5)
     turquoise = material("NEON Turquoise Kazakh Ornament", (0.015, 0.62, 0.57), 0.28, 0.22, (0.005, 0.15, 0.13), 0.35)
@@ -388,8 +388,8 @@ def render_preview(output_path):
         scene.eevee.taa_render_samples = 160
         if hasattr(scene.eevee, "use_gtao"):
             scene.eevee.use_gtao = True
-            scene.eevee.gtao_distance = 3.0
-            scene.eevee.gtao_factor = 1.35
+            scene.eevee.gtao_distance = 1.4
+            scene.eevee.gtao_factor = 1.2
         if hasattr(scene.eevee, "use_soft_shadows"):
             scene.eevee.use_soft_shadows = True
     scene.render.resolution_x = 1200
@@ -401,7 +401,9 @@ def render_preview(output_path):
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "PNG"
     scene.world.color = (0.012, 0.02, 0.045)
-    scene.view_settings.view_transform = "Standard"
+    view_transforms = scene.view_settings.bl_rna.properties["view_transform"].enum_items.keys()
+    scene.view_settings.view_transform = "AgX" if "AgX" in view_transforms else "Standard"
+    scene.view_settings.exposure = -0.15
     # Blender 3.0 (Ubuntu package) exposes no named contrast looks.
     # Select a look only when that exact enum is available in this Blender build.
     available_looks = {item.identifier for item in scene.view_settings.bl_rna.properties["look"].enum_items}
