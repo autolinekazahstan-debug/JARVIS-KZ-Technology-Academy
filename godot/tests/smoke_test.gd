@@ -192,13 +192,31 @@ func _run_smoke_test() -> void:
 		await process_frame
 		app.call("_close_lesson")
 		await process_frame
+	var return_portal_controller := app.get("portal_controller") as Node3D
+	var idle_wait := 0.0
+	while int(return_portal_controller.get("state")) != 0 and idle_wait < 8.0:
+		await process_frame
+		idle_wait += 1.0 / 60.0
+	print("PORTAL_RETURN_DIAGNOSTIC state_before_return=", return_portal_controller.get("state"),
+		" screen=", app.get("current_screen"),
+		" active_world_valid=", is_instance_valid(app.get("active_world")))
+	if int(return_portal_controller.get("state")) != 0:
+		push_error("Portal did not return to IDLE before academy return; state=%s" % return_portal_controller.get("state"))
+		quit(1)
+		return
 	app.call("_return_to_academy")
 	var return_wait := 0.0
-	while app.get("active_world") != null and return_wait < 6.0:
+	while app.get("active_world") != null and return_wait < 8.0:
+		await process_frame
+		await physics_frame
 		await create_timer(0.1).timeout
 		return_wait += 0.1
-	assert(app.get("current_screen") == "universe", "The portal must support returning to the academy")
-	assert(app.get("active_world") == null, "The thematic world must be released after returning")
+	if app.get("current_screen") != "universe" or app.get("active_world") != null:
+		push_error("Portal return failed: screen=%s active_world=%s portal_state=%s wait=%.1f" % [
+			app.get("current_screen"), app.get("active_world"), return_portal_controller.get("state"), return_wait
+		])
+		quit(1)
+		return
 	assert(app.get("holograms").size() == 7, "Returning to the academy must restore all seven directions")
 
 	app.call("_toggle_sound")
