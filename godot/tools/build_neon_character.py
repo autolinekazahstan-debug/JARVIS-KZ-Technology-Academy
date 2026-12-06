@@ -367,7 +367,13 @@ def render_preview(output_path):
     scene.render.image_settings.file_format = "PNG"
     scene.world.color = (0.012, 0.02, 0.045)
     scene.view_settings.view_transform = "Standard"
-    scene.view_settings.look = "Medium High Contrast"
+    # Blender 3.0 (Ubuntu package) exposes no named contrast looks.
+    # Select a look only when that exact enum is available in this Blender build.
+    available_looks = {item.identifier for item in scene.view_settings.bl_rna.properties["look"].enum_items}
+    if "Medium High Contrast" in available_looks:
+        scene.view_settings.look = "Medium High Contrast"
+    elif "Medium High Contrast" not in available_looks and "None" in available_looks:
+        scene.view_settings.look = "None"
     scene.view_settings.exposure = 0.0
     scene.view_settings.gamma = 1.0
 
