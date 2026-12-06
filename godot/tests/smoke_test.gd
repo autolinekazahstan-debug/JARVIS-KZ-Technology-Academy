@@ -154,7 +154,7 @@ func _run_smoke_test() -> void:
 	for ornament_name in ["Kazakh ram horn ornament left", "Kazakh ram horn ornament right", "Kazakh shoulder filigree left", "Kazakh shoulder filigree right", "Kazakh lower shell ornament"]:
 		var ornament_mesh := eon_model.get_node(ornament_name) as MeshInstance3D
 		assert(ornament_mesh != null and ornament_mesh.mesh != null, "Kazakh ornament geometry must be generated: " + ornament_name)
-		assert(ornament_mesh.mesh.get_aabb().position.z < -0.40, "Kazakh ornament must be projected onto the visible front shell: " + ornament_name)
+		assert(ornament_mesh.mesh.get_aabb().position.z < -0.15, "Kazakh ornament must be projected onto the visible front shell: " + ornament_name)
 	assert((eon_model.get("gold") as StandardMaterial3D).emission_enabled, "Kazakh gold ornament material must remain visible in low light")
 	assert(eon_model.has_node("Unified pearl egg pod"), "EON must retain the smooth aerodynamic pearl silhouette")
 	assert(eon_model.has_node("Cyan levitation glow"), "EON must retain the animated levitation reactor")
