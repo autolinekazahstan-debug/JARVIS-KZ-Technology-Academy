@@ -4,6 +4,8 @@ class_name JarvisEonModel
 ## JARVIS EON: unified floating egg-pod silhouette.
 ## Y is up; the glossy face and cyan eyes point toward -Z.
 
+enum Expression { IDLE, FRIENDLY, LISTENING, THINKING, SUCCESS }
+
 var pearl: StandardMaterial3D
 var obsidian: StandardMaterial3D
 var gold: StandardMaterial3D
@@ -14,10 +16,26 @@ var _fins: Array[MeshInstance3D] = []
 var _eyes: Array[MeshInstance3D] = []
 var _levitation_glow: MeshInstance3D
 var _emblem: MeshInstance3D
+var _expression: Expression = Expression.IDLE
+var _blink_timer := 2.8
+var _blink_remaining := 0.0
 
 func _ready() -> void:
 	_create_materials()
 	_build_character()
+
+func set_expression(expression_name: String) -> void:
+	match expression_name:
+		"friendly":
+			_expression = Expression.FRIENDLY
+		"listening":
+			_expression = Expression.LISTENING
+		"thinking":
+			_expression = Expression.THINKING
+		"success":
+			_expression = Expression.SUCCESS
+		_:
+			_expression = Expression.IDLE
 
 func _process(delta: float) -> void:
 	_elapsed += delta
@@ -26,9 +44,41 @@ func _process(delta: float) -> void:
 	for index in range(_fins.size()):
 		var side := -1.0 if index == 0 else 1.0
 		_fins[index].rotation.z = side * (-0.16 + sin(_elapsed * 1.7 + float(index) * 0.8) * 0.035)
+
+	# Natural blink cadence with a short, smooth eyelid-like eye compression.
+	if _blink_remaining > 0.0:
+		_blink_remaining = maxf(0.0, _blink_remaining - delta)
+	else:
+		_blink_timer -= delta
+		if _blink_timer <= 0.0:
+			_blink_remaining = 0.17
+			_blink_timer = randf_range(2.6, 5.1)
+	var blink_phase := 1.0 - clampf(_blink_remaining / 0.17, 0.0, 1.0)
+	var blink_factor := 1.0 - 0.96 * sin(blink_phase * PI) if _blink_remaining > 0.0 else 1.0
+	var eye_height := 0.092
+	match _expression:
+		Expression.FRIENDLY:
+			eye_height = 0.105
+		Expression.LISTENING:
+			eye_height = 0.112
+		Expression.THINKING:
+			eye_height = 0.078
+		Expression.SUCCESS:
+			eye_height = 0.108
 	for index in range(_eyes.size()):
-		var eye_pulse := 1.0 + sin(_elapsed * 2.2 + float(index) * 0.25) * 0.045
-		_eyes[index].scale.y = 0.092 * eye_pulse
+		var eye_pulse := 1.0 + sin(_elapsed * 2.2 + float(index) * 0.25) * 0.035
+		var expression_height := eye_height * (0.96 if _expression == Expression.THINKING and index == 1 else 1.0)
+		_eyes[index].scale.y = expression_height * eye_pulse * blink_factor
+		_eyes[index].scale.x = 0.145 * (1.035 if _expression == Expression.SUCCESS else 1.0)
+	if cyan != null:
+		var expression_glow := 2.25
+		if _expression == Expression.LISTENING:
+			expression_glow = 2.75
+		elif _expression == Expression.THINKING:
+			expression_glow = 1.9
+		elif _expression == Expression.SUCCESS:
+			expression_glow = 3.1
+		cyan.emission_energy_multiplier = expression_glow + sin(_elapsed * 2.4) * 0.18
 	if _levitation_glow != null:
 		var glow_pulse := 1.0 + sin(_elapsed * 2.6) * 0.16
 		_levitation_glow.scale = Vector3(0.19, 0.025 * glow_pulse, 0.14)
