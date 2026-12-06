@@ -870,10 +870,10 @@ func _show_world_holograms(topic_index: int) -> void:
 		if topic_index == 0:
 			# Portrait-safe two-column layout; no automotive lesson orb is clipped off-screen.
 			var car_positions := [
-				Vector3(-0.72, -1.65, -1.35),
-				Vector3(0.72, -1.65, -1.35),
-				Vector3(-0.72, -2.28, -1.35),
-				Vector3(0.72, -2.28, -1.35)
+				Vector3(-0.72, -1.55, -1.35),
+				Vector3(0.72, -1.55, -1.35),
+				Vector3(-0.72, -2.05, -1.35),
+				Vector3(0.72, -2.05, -1.35)
 			]
 			orb.position = car_positions[i]
 		else:
