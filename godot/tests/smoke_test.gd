@@ -119,6 +119,7 @@ func _run_smoke_test() -> void:
 	var eon_model := character.get_node("VisualRoot/JarvisEONModel")
 	assert(eon_model.has_method("_process"), "EON model must run its procedural idle animation")
 	assert(eon_model.has_method("set_expression"), "EON must expose expressive face states to the character controller")
+	assert(eon_model.get_script().source_code.contains("enum FaceExpression"), "EON expression enum must not collide with Godot native Expression class")
 	assert(eon_model.get_script().source_code.contains("_blink_timer"), "EON must have natural autonomous blinking")
 	assert(eon_model.get_script().source_code.contains("Expression.LISTENING"), "EON must support distinct listening expression")
 	eon_model.call("set_expression", "friendly")
