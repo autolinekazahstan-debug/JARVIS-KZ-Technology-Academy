@@ -165,7 +165,7 @@ func _run_smoke_test() -> void:
 		var hotspot_area := app.get("active_world").get_node(hotspot_name + "/TouchArea") as Area3D
 		assert(hotspot_area.input_ray_pickable, "Infotainment hotspot must accept touch ray picking")
 	assert(app.get("world_holograms")[0].has_node("SubtopicCore"), "World subtopics must have luminous energy cores")
-	assert(app.get("world_holograms")[0].has_node("SubtopicOrbit_0") and app.get("world_holograms")[0].has_node("SubtopicOrbit_1"), "World subtopics must use animated energy orbits")
+	assert(not app.get("world_holograms")[0].has_node("SubtopicOrbit_0") and not app.get("world_holograms")[0].has_node("SubtopicOrbit_1"), "World plasma holograms must not use legacy orbit rings")
 	app.call("_open_world_subtopic", 0, 0)
 	await process_frame
 	assert(app.get("current_screen") == "world_lesson", "A world subtopic must open its practical lesson without leaving the world")
