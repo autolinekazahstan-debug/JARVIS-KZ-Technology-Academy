@@ -24,6 +24,7 @@ on:
       - feat/immersive-eon-companion-home
       - feat/eon-front-energy-orbs
       - feat/eon-portal-transition-foundation
+      - visual/eon-cosmos-portals-vehicle
     paths:
       - "godot/**"
       - ".github/workflows/godot-validation.yml"
