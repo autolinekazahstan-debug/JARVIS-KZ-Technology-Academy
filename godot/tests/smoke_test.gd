@@ -13,13 +13,14 @@ func _run_smoke_test() -> void:
 	assert(packed_scene != null, "Main scene could not be loaded")
 	var app: Control = packed_scene.instantiate()
 	root.add_child(app)
-	await process_frame
-	await process_frame
 
+	# Inspect the synchronous first-frame state before the deferred intro tween begins.
 	assert(app.get("current_screen") == "intro", "First launch must begin with the cinematic introduction")
 	assert(app.get("character") != null, "3D JARVIS EON character is missing")
 	assert(app.get("opening_darkness") != null, "Opening darkness overlay is missing")
 	assert(app.get("opening_darkness").color.a == 1.0, "First frame must be fully dark")
+	await process_frame
+	await process_frame
 	assert(app.get("caption") != null, "Caption control should remain available for accessibility evolution")
 	assert(app.get("caption").visible == false, "Spoken dialogue must not be duplicated as lower-screen text")
 	assert(app.get("INTRO_LINES").size() == 10, "The approved first-meeting dialogue must remain split into natural speech phrases")
