@@ -87,20 +87,22 @@ def add_shield_body(name, center_z, mat, bone):
     # Denser profile with a rounded lower keel. The previous sparse profile
     # produced an overly sharp droplet silhouette after subdivision.
     profiles = [
-        (0.08, 0.105, 0.105),
-        (0.14, 0.155, 0.135),
-        (0.23, 0.225, 0.185),
-        (0.36, 0.315, 0.245),
-        (0.53, 0.420, 0.300),
-        (0.73, 0.520, 0.345),
-        (0.95, 0.605, 0.385),
-        (1.17, 0.660, 0.405),
-        (1.35, 0.665, 0.400),
-        (1.49, 0.605, 0.365),
-        (1.59, 0.485, 0.305),
-        (1.66, 0.330, 0.235),
-        (1.70, 0.165, 0.145),
-        (1.715, 0.065, 0.065),
+        # Broader lower shell and a rounded keel: avoid the narrow pointed
+        # droplet that made the first render read as a generic toy mascot.
+        (0.06, 0.185, 0.145),
+        (0.12, 0.265, 0.190),
+        (0.22, 0.355, 0.235),
+        (0.34, 0.455, 0.285),
+        (0.50, 0.555, 0.335),
+        (0.70, 0.625, 0.375),
+        (0.92, 0.665, 0.400),
+        (1.15, 0.675, 0.405),
+        (1.34, 0.660, 0.395),
+        (1.49, 0.600, 0.360),
+        (1.59, 0.480, 0.300),
+        (1.66, 0.320, 0.225),
+        (1.70, 0.155, 0.125),
+        (1.715, 0.045, 0.045),
     ]
     segments = 96
     vertices = []
@@ -541,7 +543,9 @@ def render_preview(output_path):
         source = array.array("f", [0.0]) * (tile * tile * 4)
         image.pixels.foreach_get(source)
         x_offset = (index % 2) * tile
-        y_offset = (index // 2) * tile
+        # Blender stores image pixels bottom-up. Reverse tile rows so the
+        # exported review sheet reads FRONT / SIDE on top, BACK / 3-4 below.
+        y_offset = (1 - (index // 2)) * tile
         for row in range(tile):
             src_start = row * tile * 4
             dst_start = ((y_offset + row) * tile * 2 + x_offset) * 4
