@@ -32,7 +32,8 @@ const LESSONS := [
 	{"title":"Подключить телефон к магнитоле по Bluetooth","steps":["На магнитоле откройте раздел Bluetooth и включите обнаружение устройств.","На телефоне откройте «Настройки» и выберите Bluetooth.","Включите Bluetooth на телефоне и дождитесь появления названия магнитолы.","Нажмите на название магнитолы в списке доступных устройств.","Если на обоих экранах появится код, подтвердите совпадение.","После сопряжения выберите Bluetooth как источник звука."]},
 	{"title":"Настроить навигацию на магнитоле","steps":["Подключите магнитолу к интернету через Wi-Fi или мобильную точку доступа.","Откройте приложение навигации.","Разрешите доступ к геопозиции, если приложение его запрашивает.","Введите адрес или название места назначения.","Проверьте маршрут и нажмите «Начать». Не настраивайте маршрут во время движения."]},
 	{"title":"Разобраться с настройками магнитолы","steps":["Откройте главный экран магнитолы и найдите значок «Настройки».","В разделе «Экран» настройте яркость и режим отображения.","В разделе «Звук» проверьте громкость и баланс каналов.","В разделе «Подключения» проверьте Wi-Fi и Bluetooth.","Меняйте по одному параметру и проверяйте результат. Не меняйте неизвестные системные настройки."]},
-	{"title":"Включить музыку и выбрать источник","steps":["Откройте приложение музыки на магнитоле.","Выберите доступный источник: Bluetooth, USB или локальные файлы.","Если используете Bluetooth, сначала подключите телефон.","Выберите композицию и нажмите воспроизведение.","Настройте комфортную громкость до начала движения."]}
+	{"title":"Включить музыку и выбрать источник","steps":["Откройте приложение музыки на магнитоле.","Выберите доступный источник: Bluetooth, USB или локальные файлы.","Если используете Bluetooth, сначала подключите телефон.","Выберите композицию и нажмите воспроизведение.","Настройте комфортную громкость до начала движения."]},
+	{"title":"Проверить и диагностировать магнитолу","steps":["Поставьте автомобиль на стоянку и включите магнитолу.","Проверьте питание: экран должен включаться без самопроизвольных перезапусков.","Откройте настройки и проверьте версии системы и MCU. Не устанавливайте неизвестные прошивки.","Проверьте Wi-Fi и Bluetooth по отдельности, затем убедитесь, что телефон подключается.","Проверьте звук на небольшой громкости и баланс левого и правого каналов.","Если проблема сохраняется, запишите модель устройства, версию системы и точный симптом перед обращением в сервис."]}
 ]
 
 var progress := ConfigFile.new()
@@ -925,7 +926,7 @@ func _enter_thematic_world(index: int) -> void:
 	active_world.call("configure", index)
 	if index == 0:
 		# Fit the complete cabin into the narrow 9:16 phone viewport.
-		active_world.scale = Vector3.ONE * 0.55
+		active_world.scale = Vector3.ONE * 0.82
 		active_world.connect("cockpit_action_requested", Callable(self, "_on_cockpit_action_requested"))
 	active_world.visible = false
 	world_viewport.add_child(active_world)
@@ -933,8 +934,8 @@ func _enter_thematic_world(index: int) -> void:
 	await portal_controller.call("transition_to_world", camera, character, portal, active_world, Vector3(0.0, 0.0, 0.0), opening_darkness)
 	if index == 0:
 		# EON becomes a compact guide beside the car instead of covering the vehicle silhouette.
-		character.position = Vector3(1.55, 2.05, 0.25)
-		character.scale = Vector3.ONE * 0.48
+		character.position = Vector3(2.35, 2.55, 0.25)
+		character.scale = Vector3.ONE * 0.40
 	current_screen = "world"
 	controls.get_child(0).text = "В академию"
 	lesson_controls.visible = false
@@ -946,6 +947,9 @@ func _show_world_holograms(topic_index: int) -> void:
 		if is_instance_valid(old_orb):
 			old_orb.queue_free()
 	world_holograms.clear()
+	# Automotive learning is presented directly on the head-unit launcher, not as floating orbs.
+	if topic_index == 0:
+		return
 	var topics: Array[String] = _world_subtopics(topic_index)
 	for i in range(topics.size()):
 		var orb := Node3D.new()
@@ -1079,7 +1083,8 @@ func _on_cockpit_action_requested(action_id: String) -> void:
 		"bluetooth": 3,
 		"navigation": 4,
 		"settings": 5,
-		"media": 6
+		"media": 6,
+		"diagnostics": 7
 	}
 	if lesson_by_action.has(action_id):
 		active_world.call("highlight_cockpit_control", action_id)
