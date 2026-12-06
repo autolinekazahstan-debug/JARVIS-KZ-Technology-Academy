@@ -200,7 +200,9 @@ func _add_distant_architecture(viewport: SubViewport) -> void:
 	for cloud_data in [
 		{"position": Vector3(-2.8, 2.4, 4.2), "scale": Vector3(3.8, 2.6, 0.35), "color": Color(0.035, 0.22, 0.58, 0.22)},
 		{"position": Vector3(2.7, -1.8, 4.8), "scale": Vector3(3.4, 2.8, 0.32), "color": Color(0.12, 0.055, 0.34, 0.18)},
-		{"position": Vector3(0.0, 4.2, 6.0), "scale": Vector3(5.0, 1.5, 0.28), "color": Color(0.025, 0.30, 0.48, 0.16)}
+		{"position": Vector3(0.0, 4.2, 6.0), "scale": Vector3(5.0, 1.5, 0.28), "color": Color(0.025, 0.30, 0.48, 0.16)},
+		{"position": Vector3(-1.6, -0.8, 5.8), "scale": Vector3(4.8, 3.4, 0.24), "color": Color(0.018, 0.16, 0.42, 0.15)},
+		{"position": Vector3(2.1, 1.6, 6.4), "scale": Vector3(3.6, 4.2, 0.22), "color": Color(0.22, 0.045, 0.32, 0.13)}
 	]:
 		var cloud := MeshInstance3D.new()
 		cloud.name = "NebulaCloud"
@@ -218,7 +220,7 @@ func _add_distant_architecture(viewport: SubViewport) -> void:
 		cloud_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		cloud_material.emission_enabled = true
 		cloud_material.emission = cloud_data.color
-		cloud_material.emission_energy_multiplier = 1.8
+		cloud_material.emission_energy_multiplier = 3.2
 		cloud.material_override = cloud_material
 		viewport.add_child(cloud)
 
@@ -240,7 +242,10 @@ func _add_distant_architecture(viewport: SubViewport) -> void:
 		star_mesh.rings = 4
 		star.mesh = star_mesh
 		star.material_override = star_material
-		star.position = Vector3(randf_range(-6.0, 6.0), randf_range(-9.0, 9.0), randf_range(3.0, 8.0))
+		# Keep the stars inside the actual 9:16 camera frustum instead of scattering most of them off-screen.
+		star.position = Vector3(randf_range(-2.15, 2.15), randf_range(-3.8, 3.8), randf_range(3.0, 8.0))
+		star.set_meta("twinkle_phase", randf_range(0.0, TAU))
+		star.set_meta("base_energy", randf_range(1.4, 3.0))
 		viewport.add_child(star)
 
 	# Tall luminous structures establish depth and scale around the character.
@@ -776,6 +781,17 @@ void fragment() {
 
 func _process(delta: float) -> void:
 	var clock := float(Time.get_ticks_msec()) / 1000.0
+	# Slow parallax and twinkle keep the deep-space backdrop visibly alive on every screen.
+	if world_viewport != null:
+		for child in world_viewport.get_children():
+			if child is MeshInstance3D and str(child.name).begins_with("DistantStar_"):
+				var phase := float(child.get_meta("twinkle_phase", 0.0))
+				var energy := float(child.get_meta("base_energy", 2.0))
+				var star_material := child.material_override as StandardMaterial3D
+				if star_material != null:
+					star_material.emission_energy_multiplier = energy * (0.72 + 0.28 * sin(clock * 1.8 + phase))
+			elif child is MeshInstance3D and str(child.name) == "NebulaCloud":
+				child.rotation.z += delta * 0.0025
 	if current_screen == "universe":
 		for orb in holograms:
 			if not is_instance_valid(orb):
@@ -852,6 +868,10 @@ func _enter_thematic_world(index: int) -> void:
 	world_viewport.add_child(active_world)
 	var portal: Node3D = portal_controller.call("create_portal", world_viewport, Vector3(0.0, 0.0, -2.35))
 	await portal_controller.call("transition_to_world", camera, character, portal, active_world, Vector3(0.0, 0.0, 0.0), opening_darkness)
+	if index == 0:
+		# EON becomes a compact guide beside the car instead of covering the vehicle silhouette.
+		character.position = Vector3(1.55, 2.05, 0.25)
+		character.scale = Vector3.ONE * 0.48
 	current_screen = "world"
 	controls.get_child(0).text = "В академию"
 	lesson_controls.visible = false
