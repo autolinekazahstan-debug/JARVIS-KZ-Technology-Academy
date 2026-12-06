@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/jarvis_character_controller.gd" id="1_controller"]
 [ext_resource type="PackedScene" path="res://scenes/jarvis_eon_model.tscn" id="2_model"]
 
-[node name="JarvisEON" type="Node3D"]
+[node name="NEON" type="Node3D"]
 script = ExtResource("1_controller")
 model_scene = ExtResource("2_model")
 
