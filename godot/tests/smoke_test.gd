@@ -50,41 +50,29 @@ func _run_smoke_test() -> void:
 	assert(app.get("camera") is Camera3D, "3D cinematic camera is missing")
 	assert(app.get("portal_controller") is Node3D, "Reusable EON portal controller is missing")
 	assert(viewport.has_node("EONPortalController"), "Portal controller must be attached to the 3D viewport")
-	var vehicle_asset: PackedScene = load("res://assets/vehicles/spectral-gt-rs/spectral_gt_rs_game_ready.glb") as PackedScene
-	assert(vehicle_asset != null, "The pinned CC0 Spectral GT RS GLB must import as a Godot PackedScene")
-	var vehicle_asset_probe := vehicle_asset.instantiate()
-	assert(vehicle_asset_probe is Node3D, "The imported vehicle scene root must be Node3D")
-	var vehicle_animation_player := vehicle_asset_probe.find_child("AnimationPlayer", true, false) as AnimationPlayer
-	assert(vehicle_animation_player != null, "The imported vehicle must preserve its AnimationPlayer")
-	print("SPECTRAL_GT_ANIMATIONS ", vehicle_animation_player.get_animation_list())
-	for animation_name in ["Doors_PingPong", "Doors_PingPong_001", "Hood_Service_PingPong", "Steering_Input_PingPong"]:
-		assert(vehicle_animation_player.has_animation(animation_name), "Imported vehicle animation is missing: " + animation_name)
-	vehicle_asset_probe.free()
 
 	var world_script: Script = load("res://scripts/eon_thematic_world.gd")
 	if world_script == null:
 		push_error("Thematic world script failed to load; aborting smoke test before cascading failures.")
 		quit(1)
 		return
-	var expected_world_nodes := ["VehicleLowerBody", "SmartHomeWall", "SmartphoneBody", "TelevisionFrame", "NeuralCore", "ApplicationTile_0", "MediaStudioDesk"]
+	var expected_world_nodes := ["HeadUnitRearHousing", "SmartHomeWall", "SmartphoneBody", "TelevisionFrame", "NeuralCore", "ApplicationTile_0", "MediaStudioDesk"]
 	for topic_index in range(7):
 		var world_probe := Node3D.new()
 		world_probe.set_script(world_script)
 		world_probe.call("configure", topic_index)
 		assert(world_probe.has_node(expected_world_nodes[topic_index]), "Each technology direction must build its own 3D environment")
 		if topic_index == 0:
-			assert(world_probe.has_node("SpectralGT_RS"), "Imported detailed Spectral GT RS vehicle model is missing")
-			assert(not (world_probe.get_node("VehicleLowerBody") as Node3D).visible, "Procedural exterior blockout must be hidden when the real car model loads")
-			for cockpit_node in ["CabinFloor", "LeftDoorInner", "RightDoorInner", "FrontSeatBack", "FrontSeatCushion", "SteeringWheelRim", "InstrumentDisplay", "InfotainmentScreen", "AirVentFrame", "ClimateDial", "GearSelectorKnob", "BrakePedal", "AcceleratorPedal"]:
-				assert(world_probe.has_node(cockpit_node), "Detailed automotive cockpit component is missing: " + cockpit_node)
-			assert((world_probe.get_node("SteeringWheelRim") as MeshInstance3D).mesh is TorusMesh, "Steering wheel must use a real ring mesh")
-			# Keep touchscreen collision paths stable across Godot node auto-naming changes.
-			for action_id in ["Wifi", "Bluetooth", "Navigation", "Settings", "Media"]:
-				assert(world_probe.has_node("CockpitTouch_" + action_id + "/TouchHalo"), "Cockpit control must have a visible touch halo: " + action_id)
-				assert(world_probe.has_node("CockpitTouch_" + action_id + "/TouchArea/TouchCollisionShape"), "Cockpit control must have a named physics touch shape: " + action_id)
+			assert(world_probe.has_node("HeadUnitScreen"), "Full-screen Android head-unit display is missing")
+			assert(world_probe.has_node("HeadUnitWelcomeTitle"), "Head-unit launcher header is missing")
+			assert(world_probe.has_node("HeadUnitNowPlaying"), "Head-unit media player card is missing")
+			assert(not world_probe.has_node("SpectralGT_RS"), "Automotive world must show the head unit, not a car model")
+			for action_id in ["Wifi", "Bluetooth", "Navigation", "Settings", "Media", "Diagnostics"]:
+				assert(world_probe.has_node("CockpitTouch_" + action_id + "/TouchHalo"), "Head-unit app tile must have a visible touch halo: " + action_id)
+				assert(world_probe.has_node("CockpitTouch_" + action_id + "/TouchArea/TouchCollisionShape"), "Head-unit app tile must have a named touch shape: " + action_id)
 				var touch_shape := world_probe.get_node("CockpitTouch_" + action_id + "/TouchArea/TouchCollisionShape") as CollisionShape3D
-				assert((touch_shape.shape as SphereShape3D).radius <= 0.1001, "Adjacent infotainment hitboxes must not overlap: " + action_id)
-			assert(world_probe.get_child_count() >= 60, "Automotive scene should contain a detailed cabin, not the former sparse blockout")
+				assert((touch_shape.shape as SphereShape3D).radius <= 0.1001, "Adjacent head-unit hitboxes must not overlap: " + action_id)
+			assert(not world_probe.has_node("SteeringWheelRim") and not world_probe.has_node("VehicleRoof"), "Car cabin geometry must not clutter the head-unit learning screen")
 		assert(app.call("_world_subtopics", topic_index).size() >= 3, "Each 3D world must expose contextual subtopics")
 		world_probe.free()
 	assert(app.get("key_light") is DirectionalLight3D, "Dawn reveal light is missing")
@@ -128,12 +116,12 @@ func _run_smoke_test() -> void:
 		portal_wait += 0.1
 	assert(app.get("current_screen") == "world", "Selecting a topic must complete a real portal transition into a separate 3D world")
 	assert(app.get("active_world") is Node3D, "A dedicated thematic 3D world must be instantiated")
-	assert(app.get("active_world").has_node("SpectralGT_RS"), "The first automotive world must contain the imported detailed 3D vehicle")
-	assert(not (app.get("active_world").get_node("VehicleLowerBody") as Node3D).visible, "The procedural car blockout must not cover the imported vehicle")
-	assert((app.get("active_world") as Node3D).scale.is_equal_approx(Vector3.ONE * 0.55), "Automotive cockpit must be scaled to fit the portrait phone viewport")
-	for cockpit_node in ["SteeringWheelRim", "InfotainmentScreen", "FrontSeatBack", "AirVentFrame", "GearSelectorKnob"]:
-		assert(app.get("active_world").has_node(cockpit_node), "The automotive world must expose detailed cockpit geometry: " + cockpit_node)
-	assert(app.get("world_holograms").size() == 4, "The automotive world must expose four contextual subtopics")
+	assert(app.get("active_world").has_node("HeadUnitScreen"), "The automotive world must open the standalone head-unit screen")
+	assert(not app.get("active_world").has_node("SpectralGT_RS"), "Automotive world must not instantiate a car model")
+	assert((app.get("active_world") as Node3D).scale.is_equal_approx(Vector3.ONE * 0.82), "Head-unit screen must be scaled for the portrait phone viewport")
+	for screen_node in ["HeadUnitWelcomeTitle", "HeadUnitTile_0", "HeadUnitTile_5", "HeadUnitNowPlaying", "HeadUnitBottomDock"]:
+		assert(app.get("active_world").has_node(screen_node), "The head-unit launcher component is missing: " + screen_node)
+	assert(app.get("world_holograms").is_empty(), "Automotive lessons must be selected on the head-unit screen, not through floating orbs")
 	var world_camera := app.get("camera") as Camera3D
 	var world_rect := Rect2(Vector2.ZERO, Vector2(viewport.size))
 	for orb_index in range(app.get("world_holograms").size()):
@@ -173,7 +161,7 @@ func _run_smoke_test() -> void:
 	assert(app.get("lesson_step") == 0, "Practical lesson must start from its first step")
 	app.call("_close_lesson")
 	assert(app.get("current_screen") == "world", "Closing a lesson must return to its thematic 3D world")
-	var cockpit_action_lessons := {"wifi": 0, "bluetooth": 3, "navigation": 4, "settings": 5, "media": 6}
+	var cockpit_action_lessons := {"wifi": 0, "bluetooth": 3, "navigation": 4, "settings": 5, "media": 6, "diagnostics": 7}
 	var touch_viewport := app.get("world_viewport") as SubViewport
 	var touch_host := app.get_node("ImmersiveWorld") as SubViewportContainer
 	var touch_camera := app.get("camera") as Camera3D
@@ -248,5 +236,5 @@ func _run_smoke_test() -> void:
 	app.call("_toggle_sound")
 	assert(app.get("sound_enabled") == true, "Sound preference did not toggle on")
 
-	print("JARVIS KZ smoke test passed: cinematic opening, 3D stage, offline audio/TTS fallback, seven holograms, automotive cockpit geometry, five real infotainment touchscreen actions (Wi-Fi/Bluetooth/Navigation/Settings/Media), practical lesson entry/exit, complete portal return to academy, and local preference persistence.")
+	print("JARVIS KZ smoke test passed: cinematic opening, 3D stage, offline audio/TTS fallback, seven holograms, Teyes-inspired head-unit launcher, six touchscreen app actions including diagnostics, practical lesson entry/exit, complete portal return to academy, and local preference persistence.")
 	quit(0)
