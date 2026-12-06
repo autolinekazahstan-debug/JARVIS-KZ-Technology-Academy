@@ -1173,9 +1173,8 @@ func _returning_visit() -> void:
 	controls.get_child(0).text = "К темам"
 	lesson_controls.visible = false
 	current_screen = "universe"
-	for index in range(TRACKS.size()):
-		var panel := _create_hologram(index)
-		panel.position -= Vector3(0, 0, 3.0)
+	# Use the same reveal path as every other return so returning users never see spawn-scale orbs.
+	_restore_academy_topics()
 	await _say("С возвращением! Я Ион. Продолжим изучать технологии вместе.", 3.4)
 	caption.text = ""
 	caption.visible = false
