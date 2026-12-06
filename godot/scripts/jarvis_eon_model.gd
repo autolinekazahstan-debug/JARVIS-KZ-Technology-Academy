@@ -1,7 +1,7 @@
 extends Node3D
-class_name JarvisEonModel
+class_name NeonModel
 
-## JARVIS EON: separate pearl head and tapered floating torso silhouette.
+## NEON: separate pearl head and tapered floating torso silhouette.
 ## Y is up; the glossy face and cyan eyes point toward -Z.
 
 enum FaceExpression { IDLE, FRIENDLY, LISTENING, THINKING, SUCCESS }
@@ -72,29 +72,29 @@ func _process(delta: float) -> void:
 			_blink_timer = randf_range(2.6, 5.1)
 	var blink_phase := 1.0 - clampf(_blink_remaining / 0.17, 0.0, 1.0)
 	var blink_factor := 1.0 - 0.96 * sin(blink_phase * PI) if _blink_remaining > 0.0 else 1.0
-	var eye_height := 0.092
+	var eye_height := 1.0
 	match _expression:
 		FaceExpression.FRIENDLY:
-			eye_height = 0.105
+			eye_height = 1.05
 		FaceExpression.LISTENING:
-			eye_height = 0.112
+			eye_height = 1.12
 		FaceExpression.THINKING:
-			eye_height = 0.078
+			eye_height = 0.82
 		FaceExpression.SUCCESS:
-			eye_height = 0.108
+			eye_height = 1.08
 	for index in range(_eyes.size()):
 		var eye_pulse := 1.0 + sin(_elapsed * 2.2 + float(index) * 0.25) * 0.035
 		var expression_height := eye_height * (0.96 if _expression == FaceExpression.THINKING and index == 1 else 1.0)
 		_eyes[index].scale.y = expression_height * eye_pulse * blink_factor
 		_eyes[index].scale.x = 0.145 * (1.035 if _expression == FaceExpression.SUCCESS else 1.0)
 	if cyan != null:
-		var expression_glow := 2.25
+		var expression_glow := 1.8
 		if _expression == FaceExpression.LISTENING:
-			expression_glow = 2.75
+			expression_glow = 2.1
 		elif _expression == FaceExpression.THINKING:
-			expression_glow = 1.9
+			expression_glow = 1.45
 		elif _expression == FaceExpression.SUCCESS:
-			expression_glow = 3.1
+			expression_glow = 2.4
 		cyan.emission_energy_multiplier = expression_glow + sin(_elapsed * 2.4) * 0.18
 	if _levitation_glow != null:
 		var glow_pulse := 1.0 + sin(_elapsed * 2.6) * 0.16
@@ -125,13 +125,13 @@ func _create_materials() -> void:
 	gold.cull_mode = BaseMaterial3D.CULL_DISABLED
 	gold.emission_enabled = true
 	gold.emission = Color(0.95, 0.43, 0.075)
-	gold.emission_energy_multiplier = 2.1
+	gold.emission_energy_multiplier = 0.75
 
 	cyan = StandardMaterial3D.new()
 	cyan.albedo_color = Color(0.08, 0.78, 1.0)
 	cyan.emission_enabled = true
 	cyan.emission = Color(0.025, 0.55, 1.0)
-	cyan.emission_energy_multiplier = 2.4
+	cyan.emission_energy_multiplier = 1.9
 	cyan.roughness = 0.14
 
 	dark = StandardMaterial3D.new()
@@ -143,13 +143,14 @@ func _build_character() -> void:
 	# Canonical NEON silhouette: separate rounded pearl head, black oval face,
 	# tapered floating torso and two long pearl greeting petals.
 	_add_egg_body()
-	_ellipsoid("Pearl rounded head shell", Vector3(0.0, 0.86, -0.015), Vector3(0.675, 0.465, 0.425), pearl)
+	_ellipsoid("Pearl rounded head shell", Vector3(0.0, 0.86, -0.015), Vector3(0.70, 0.47, 0.47), pearl)
 	_ellipsoid("Obsidian oval face display", Vector3(0.0, 0.875, -0.415), Vector3(0.585, 0.335, 0.074), obsidian)
 	_ellipsoid("Obsidian neck pivot", Vector3(0.0, 0.475, -0.015), Vector3(0.235, 0.125, 0.205), obsidian)
 	for side in [-1.0, 1.0]:
-		_eyes.append(_ellipsoid("Blue luminous eye", Vector3(side * 0.215, 0.885, -0.485), Vector3(0.158, 0.098, 0.020), cyan))
+		_eyes.append(_build_crescent_eye(side))
+
 	for side in [-1.0, 1.0]:
-		var fin := _ellipsoid("Pearl greeting petal", Vector3(side * 0.715, -0.145, -0.005), Vector3(0.155, 0.555, 0.105), pearl)
+		var fin := _ellipsoid("Pearl greeting petal", Vector3(side * 0.715, -0.145, -0.005), Vector3(0.185, 0.535, 0.11), pearl)
 		fin.rotation.z = side * -0.13
 		_fins.append(fin)
 		_ellipsoid("Gold petal hinge", Vector3(side * 0.565, 0.255, -0.055), Vector3(0.052, 0.082, 0.060), gold)
@@ -225,19 +226,50 @@ func _build_character() -> void:
 		])
 		_tube("Kazakh sun ray %02d" % ray_index, ray_points, 0.009, gold)
 	var mark := Label3D.new()
-	mark.name = "JARVIS KZ mark"
-	mark.text = "JARVIS\nKZ"
-	mark.font_size = 22
+	mark.name = "NEON KZ mark"
+	mark.text = "NEON\nKZ"
+	mark.font_size = 20
 	mark.pixel_size = 0.0015
-	mark.modulate = Color(0.08, 0.58, 0.86)
+	mark.modulate = Color("#d9c18e")
 	mark.outline_size = 2
-	mark.position = Vector3(0, -0.12, -0.425)
+	mark.position = Vector3(0, -0.46, -0.425)
 	mark.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 	mark.rotation_degrees.y = 180.0 # Keep the chest inscription readable from the camera.
 	add_child(mark)
 
 	# Soft underbody light only; propulsion hardware is intentionally absent.
 	_levitation_glow = _ellipsoid("Cyan levitation glow", Vector3(0, -1.055, 0.02), Vector3(0.19, 0.025, 0.14), cyan)
+
+func _build_crescent_eye(side: float) -> MeshInstance3D:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	const SEGMENTS := 28
+	for i in range(SEGMENTS):
+		var t0 := float(i) / float(SEGMENTS)
+		var t1 := float(i + 1) / float(SEGMENTS)
+		var x0 := lerpf(-0.155, 0.155, t0)
+		var x1 := lerpf(-0.155, 0.155, t1)
+		var curve0 := sin(PI * t0)
+		var curve1 := sin(PI * t1)
+		var upper0 := Vector3(x0, curve0 * 0.105, 0.0)
+		var upper1 := Vector3(x1, curve1 * 0.105, 0.0)
+		var lower0 := Vector3(x0, curve0 * 0.105 - curve0 * 0.058 - 0.002, 0.0)
+		var lower1 := Vector3(x1, curve1 * 0.105 - curve1 * 0.058 - 0.002, 0.0)
+		surface.add_vertex(upper0)
+		surface.add_vertex(lower1)
+		surface.add_vertex(lower0)
+		surface.add_vertex(upper0)
+		surface.add_vertex(upper1)
+		surface.add_vertex(lower1)
+	surface.generate_normals()
+	var eye := MeshInstance3D.new()
+	eye.name = "Blue luminous crescent eye"
+	eye.mesh = surface.commit()
+	eye.position = Vector3(side * 0.215, 0.885, -0.495)
+	eye.material_override = cyan
+	eye.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(eye)
+	return eye
 
 func _front_shell_point(x: float, y: float, lift: float = 0.02) -> Vector3:
 	var profile := [

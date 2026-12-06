@@ -123,70 +123,88 @@ func _add_lighting() -> void:
 	add_child(rim)
 
 func _build_automotive_world() -> void:
-	# A standalone premium Android head-unit interface, inspired by the layout language
-	# of Teyes CC3. No car body, cabin blockout or decorative automotive stripes.
-	var chassis := _material(Color("#111923"), Color("#102b40"), 0.18, 0.86)
-	var bezel := _material(Color("#263542"), Color("#1b6a91"), 0.24, 0.78)
-	var glass := _material(Color("#020914"), Color("#063d69"), 0.62, 0.18)
+	# Dimensionally grounded reconstruction of the real TEYES CC3 2K 9.5-inch unit.
+	# Official reference: 228 x 130 mm body, 2000 x 1200 display (5:3).
+	# This is our own mesh/UI reconstruction, not a redistributed vendor photograph.
+	set_meta("device_model", "TEYES CC3 2K")
+	set_meta("physical_width_mm", 228)
+	set_meta("physical_height_mm", 130)
+	set_meta("display_diagonal_in", 9.5)
+	set_meta("display_resolution", "2000x1200")
+
+	var chassis := _material(Color("#080d14"), Color("#111d2c"), 0.24, 0.9)
+	var bezel := _material(Color("#121c29"), Color("#1b4968"), 0.2, 0.82)
+	var glass := _material(Color("#020713"), Color("#061c35"), 0.62, 0.14)
 	var cyan := _material(Color("#21c8ff"), Color("#13aaff"), 2.1, 0.25)
 	var white := _material(Color("#e8f5ff"), Color("#8ccfff"), 0.18)
 	var muted := _material(Color("#8ea7bd"), Color("#31536e"), 0.10)
 	var gold := _material(Color("#e9b86b"), Color("#b77b2e"), 0.55, 0.35)
 
-	# Floating head unit, front-facing and filling the portrait composition.
-	_box(self, "HeadUnitRearHousing", Vector3(4.50, 8.05, 0.34), Vector3(0.0, 0.0, 1.05), chassis)
-	_box(self, "HeadUnitBezel", Vector3(4.38, 7.94, 0.12), Vector3(0.0, 0.0, 0.82), bezel)
-	_box(self, "HeadUnitScreen", Vector3(4.16, 7.68, 0.055), Vector3(0.0, 0.0, 0.735), glass)
-	_box(self, "HeadUnitScreenGlow", Vector3(4.06, 7.56, 0.012), Vector3(0.0, 0.0, 0.700), _material(Color("#071a2d"), Color("#082e50"), 0.28))
+	# Correct wide physical silhouette and 5:3 2K display, not the old portrait box.
+	_box(self, "HeadUnitRearHousing", Vector3(4.56, 2.60, 0.34), Vector3(0.0, 0.0, 1.05), chassis)
+	_box(self, "HeadUnitBezel", Vector3(4.44, 2.50, 0.12), Vector3(0.0, 0.0, 0.82), bezel)
+	_box(self, "HeadUnitScreen", Vector3(4.12, 2.472, 0.055), Vector3(0.0, 0.0, 0.735), glass)
+	_box(self, "HeadUnitScreenGlow", Vector3(4.04, 2.412, 0.012), Vector3(0.0, 0.0, 0.700), _material(Color("#071a2d"), Color("#082e50"), 0.28))
 
-	# Status/header bar.
-	_box(self, "HeadUnitStatusBar", Vector3(3.90, 0.34, 0.025), Vector3(0.0, 3.48, 0.675), _material(Color("#0b1d30"), Color("#0b5b88"), 0.55))
-	_add_screen_label("HeadUnitClock", "09:41", Vector3(-1.88, 3.48, 0.64), 25, white)
-	_add_screen_label("HeadUnitStatus", "Wi-Fi  •  BT  •  4G", Vector3(0.48, 3.48, 0.64), 15, muted)
-
-	# Welcome panel with a restrained luminous accent.
-	_box(self, "HeadUnitWelcomeCard", Vector3(3.75, 0.95, 0.035), Vector3(0.0, 2.55, 0.655), _material(Color("#102b43"), Color("#0b6091"), 0.62, 0.28))
-	_add_screen_label("HeadUnitWelcomeTitle", "МОЯ МАГНИТОЛА", Vector3(-1.55, 2.72, 0.62), 25, white)
-	_add_screen_label("HeadUnitWelcomeSubtitle", "Мультимедиа и управление автомобилем", Vector3(-1.55, 2.36, 0.62), 13, muted)
-
-	# Large app tiles arranged like a modern Android launcher.
-	var actions := [
-		{"id":"wifi", "title":"Wi-Fi", "subtitle":"Сеть", "x":-0.95, "y":1.25, "tone":cyan},
-		{"id":"bluetooth", "title":"Bluetooth", "subtitle":"Телефон", "x":1.12, "y":1.25, "tone":cyan},
-		{"id":"navigation", "title":"Навигация", "subtitle":"Карты", "x":-1.12, "y":0.05, "tone":gold},
-		{"id":"media", "title":"Музыка", "subtitle":"Плеер", "x":1.12, "y":0.05, "tone":cyan},
-		{"id":"settings", "title":"Настройки", "subtitle":"Система", "x":-1.12, "y":-1.15, "tone":muted},
-		{"id":"diagnostics", "title":"Диагностика", "subtitle":"Проверка", "x":1.12, "y":-1.15, "tone":gold}
+	# The left capacitive control rail is a recognizable part of the CC3 front layout.
+	_box(self, "HeadUnitLeftControlRail", Vector3(0.36, 2.30, 0.026), Vector3(-1.82, 0.0, 0.674), _material(Color("#07111f"), Color("#092e4b"), 0.55))
+	var rail_actions := [
+		{"id":"wifi", "title":"Wi-Fi", "y":0.78, "tone":cyan},
+		{"id":"bluetooth", "title":"Bluetooth", "y":0.39, "tone":cyan},
+		{"id":"navigation", "title":"Навигация", "y":0.00, "tone":gold},
+		{"id":"settings", "title":"Настройки", "y":-0.39, "tone":muted},
+		{"id":"media", "title":"Медиа", "y":-0.78, "tone":cyan},
+		{"id":"diagnostics", "title":"Диагностика", "y":-1.12, "tone":gold}
 	]
-	for i in range(actions.size()):
-		var action: Dictionary = actions[i]
-		var x := float(action.x)
+	for action in rail_actions:
 		var y := float(action.y)
-		_box(self, "HeadUnitTile_%d" % i, Vector3(1.78, 0.94, 0.045), Vector3(x, y, 0.655), _material(Color("#10263a"), Color("#0b527a"), 0.42, 0.25))
-		_box(self, "HeadUnitTileAccent_%d" % i, Vector3(0.055, 0.62, 0.025), Vector3(x - 0.66, y, 0.62), action.tone)
-		_add_screen_label("HeadUnitTileTitle_%d" % i, str(action.title), Vector3(x - 0.78, y + 0.10, 0.615), 18, white)
-		_add_screen_label("HeadUnitTileSubtitle_%d" % i, str(action.subtitle), Vector3(x - 0.78, y - 0.22, 0.615), 12, muted)
-		_add_cockpit_touchpoint(str(action.id), str(action.title), Vector3(x, y, 0.56), action.tone)
+		_sphere(self, "HeadUnitRailIcon_" + str(action.id), 0.075, Vector3(-1.82, y, 0.642), action.tone)
+		_add_cockpit_touchpoint(str(action.id), str(action.title), Vector3(-1.82, y, 0.57), action.tone)
 
-	# Compact now-playing card and persistent bottom navigation.
-	_box(self, "HeadUnitNowPlaying", Vector3(3.75, 0.92, 0.04), Vector3(0.0, -2.48, 0.655), _material(Color("#14283a"), Color("#0c527c"), 0.42, 0.25))
-	_sphere(self, "HeadUnitAlbumArt", 0.29, Vector3(-1.55, -2.48, 0.60), _material(Color("#1b8fc3"), Color("#27caff"), 1.8))
-	_add_screen_label("HeadUnitTrackTitle", "Сейчас играет", Vector3(-1.12, -2.36, 0.615), 17, white)
-	_add_screen_label("HeadUnitTrackSubtitle", "Bluetooth • Медиаплеер", Vector3(-1.12, -2.65, 0.615), 12, muted)
+	# Status row, with restrained contrast and enough room for readable labels.
+	_box(self, "HeadUnitStatusBar", Vector3(3.45, 0.20, 0.025), Vector3(0.18, 1.08, 0.674), _material(Color("#0b1d30"), Color("#0b5b88"), 0.55))
+	_add_screen_label("HeadUnitWelcomeTitle", "TEYES CC3 2K", Vector3(-1.43, 1.08, 0.642), 18, white)
+	_add_screen_label("HeadUnitStatus", "4G   Wi-Fi   BT", Vector3(0.78, 1.08, 0.642), 12, muted)
+	_sphere(self, "HeadUnitStatusLed", 0.035, Vector3(1.78, 1.08, 0.64), _material(Color("#69e7ff"), Color("#26caff"), 2.8))
 
-	# Fine titanium details and a restrained status indicator make the unit feel manufactured,
-	# not like a stack of floating rectangles.
-	_box(self, "HeadUnitTopTrim", Vector3(3.72, 0.025, 0.018), Vector3(0.0, 3.20, 0.668), _material(Color("#6d879b"), Color("#2c9dcc"), 0.55, 0.9))
-	_box(self, "HeadUnitBottomTrim", Vector3(3.72, 0.022, 0.018), Vector3(0.0, -3.30, 0.668), _material(Color("#526b7e"), Color("#1a7099"), 0.35, 0.9))
-	_sphere(self, "HeadUnitStatusLed", 0.035, Vector3(1.72, 3.48, 0.645), _material(Color("#69e7ff"), Color("#26caff"), 2.8))
-	# Small animated equalizer bars are part of the media card, not decorative screen clutter.
+	# Split-screen layout inspired by the real CC3 launcher: media on the left,
+	# driving information on the right, and app shortcuts along the lower edge.
+	_box(self, "HeadUnitWelcomeCard", Vector3(1.62, 0.88, 0.035), Vector3(-0.70, 0.34, 0.655), _material(Color("#102b43"), Color("#0b6091"), 0.62, 0.28))
+	_add_screen_label("HeadUnitWelcomeSubtitle", "СЕЙЧАС ИГРАЕТ", Vector3(-1.42, 0.62, 0.62), 12, muted)
+	_add_screen_label("HeadUnitTrackTitle", "Мультимедиа", Vector3(-1.42, 0.31, 0.62), 19, white)
+	_add_screen_label("HeadUnitTrackSubtitle", "Bluetooth  •  Плеер", Vector3(-1.42, 0.02, 0.62), 11, muted)
+	_sphere(self, "HeadUnitAlbumArt", 0.20, Vector3(-0.12, 0.34, 0.61), _material(Color("#1b8fc3"), Color("#27caff"), 1.8))
+
+	_box(self, "HeadUnitDrivingCard", Vector3(1.55, 0.88, 0.035), Vector3(1.02, 0.34, 0.655), _material(Color("#07182a"), Color("#124b78"), 0.48, 0.3))
+	_add_screen_label("HeadUnitSpeedValue", "100", Vector3(0.50, 0.42, 0.62), 34, white)
+	_add_screen_label("HeadUnitSpeedUnit", "км/ч", Vector3(1.27, 0.42, 0.62), 13, muted)
+	_add_screen_label("HeadUnitDrivingStatus", "МАРШРУТ   •   GPS", Vector3(0.53, 0.06, 0.62), 11, cyan)
+
+	var app_shortcuts := [
+		{"title":"Карты", "x":-1.08, "tone":gold},
+		{"title":"Музыка", "x":-0.38, "tone":cyan},
+		{"title":"Радио", "x":0.32, "tone":cyan},
+		{"title":"Видео", "x":1.02, "tone":gold},
+		{"title":"Приложения", "x":1.68, "tone":muted}
+	]
+	for i in range(app_shortcuts.size()):
+		var shortcut: Dictionary = app_shortcuts[i]
+		var x := float(shortcut.x)
+		_box(self, "HeadUnitTile_%d" % i, Vector3(0.58, 0.42, 0.026), Vector3(x, -0.53, 0.655), _material(Color("#10263a"), Color("#0b527a"), 0.42, 0.25))
+		_sphere(self, "HeadUnitTileIcon_%d" % i, 0.085, Vector3(x, -0.48, 0.625), shortcut.tone)
+		_add_screen_label("HeadUnitTileTitle_%d" % i, str(shortcut.title), Vector3(x - 0.23, -0.77, 0.615), 10, white)
+
+	# Now-playing strip and a restrained moving equalizer, matching the actual wide layout.
+	_box(self, "HeadUnitNowPlaying", Vector3(3.42, 0.30, 0.035), Vector3(0.18, -0.91, 0.655), _material(Color("#14283a"), Color("#0c527c"), 0.42, 0.25))
+	_box(self, "HeadUnitBottomDock", Vector3(3.42, 0.09, 0.025), Vector3(0.18, -1.16, 0.655), _material(Color("#091726"), Color("#0a4164"), 0.35))
+	_add_screen_label("HeadUnitDockLabel", "МЕДИА   •   ЗВУК   •   НАСТРОЙКИ", Vector3(-1.42, -0.91, 0.615), 11, muted)
+	_add_screen_label("HeadUnitNowPlayingTitle", "Воспроизведение", Vector3(0.18, -0.91, 0.615), 11, white)
 	for i in range(9):
-		var bar_height := 0.10 + float((i * 7) % 5) * 0.025
-		_box(self, "HeadUnitEqualizer_%02d" % i, Vector3(0.045, bar_height, 0.018), Vector3(0.92 + float(i) * 0.105, -2.48, 0.625), cyan)
-	_box(self, "HeadUnitPlaybackBar", Vector3(3.35, 0.025, 0.02), Vector3(0.0, -3.16, 0.63), cyan)
-	_box(self, "HeadUnitBottomDock", Vector3(3.90, 0.42, 0.025), Vector3(0.0, -3.52, 0.655), _material(Color("#0b1a2a"), Color("#0a4164"), 0.35))
-	_add_screen_label("HeadUnitDockLabel", "ГЛАВНАЯ       ПРИЛОЖЕНИЯ       ЗВУК       ЭКРАН", Vector3(-1.62, -3.52, 0.62), 13, muted)
+		var bar_height := 0.06 + float((i * 7) % 5) * 0.018
+		_box(self, "HeadUnitEqualizer_%02d" % i, Vector3(0.035, bar_height, 0.018), Vector3(1.22 + float(i) * 0.075, -0.91, 0.625), cyan)
 
+	_box(self, "HeadUnitTopTrim", Vector3(4.30, 0.025, 0.018), Vector3(0.0, 1.275, 0.668), _material(Color("#6d879b"), Color("#2c9dcc"), 0.55, 0.9))
+	_box(self, "HeadUnitBottomTrim", Vector3(4.30, 0.022, 0.018), Vector3(0.0, -1.275, 0.668), _material(Color("#526b7e"), Color("#1a7099"), 0.35, 0.9))
 
 func _process(_delta: float) -> void:
 	var time := float(Time.get_ticks_msec()) / 1000.0

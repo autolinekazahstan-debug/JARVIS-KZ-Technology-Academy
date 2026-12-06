@@ -20,6 +20,13 @@ func _run_smoke_test() -> void:
 	# Inspect the synchronous first-frame state before the deferred intro tween begins.
 	assert(app.get("current_screen") == "intro", "First launch must begin with the cinematic introduction")
 	assert(app.get("character") != null, "3D NEON character is missing")
+	var intro_camera := app.get("camera") as Camera3D
+	assert(intro_camera.position.is_equal_approx(Vector3(0.0, 0.12, -8.2)), "Camera must keep fixed opening framing without a dolly toward the viewer")
+	assert(app.get("character").position.is_equal_approx(Vector3(0.0, 0.0, 3.6)), "NEON must greet in place above the pedestal, not approach the camera")
+	var neon_model := app.get("character").get_node_or_null("VisualRoot/NEONModel") as Node3D
+	assert(neon_model != null, "Canonical NEON model node is missing")
+	var neon_brand := neon_model.get_node_or_null("NEON KZ mark") as Label3D
+	assert(neon_brand != null and neon_brand.text == "NEON\nKZ", "Robot chest branding must use the canonical NEON name")
 	var viewport := app.get_node("ImmersiveWorld/EONWorldViewport")
 	assert(viewport is SubViewport, "Real 3D SubViewport is missing")
 	var cinematic_environment_node: WorldEnvironment
@@ -35,19 +42,20 @@ func _run_smoke_test() -> void:
 	assert(viewport.has_node("EONCinematicRimSpot"), "Cool cinematic rim spotlight must separate EON from the cosmos")
 	assert(viewport.has_node("EONGoldKickerSpot"), "Warm kicker spotlight must reveal the gold ornament and shell details")
 	assert(viewport.get_node("EONCinematicRimSpot") is SpotLight3D and viewport.get_node("EONGoldKickerSpot") is SpotLight3D, "Hero lighting must use real 3D spotlights")
-	var star_count := 0
+	var nebula_material := cinematic_environment_node.environment.sky.sky_material as ShaderMaterial
+	assert(nebula_material != null and nebula_material.shader != null, "Animated cinematic nebula shader is missing")
+	assert(nebula_material.shader.code.contains("fbm") and nebula_material.shader.code.contains("TIME"), "Nebula must use layered animated cloud structures, not a static gradient")
+	assert(not nebula_material.shader.code.contains("voronoi"), "Opening nebula must not use a procedural point/star field")
 	for child in viewport.get_children():
-		if child is MeshInstance3D and str(child.name).begins_with("DistantStar_"):
-			star_count += 1
-			assert(absf(child.position.x) <= 2.15 and absf(child.position.y) <= 3.8, "Cosmos star must remain inside the portrait camera composition")
-	assert(star_count >= 150, "The opening must contain a visible deep-space star field")
+		assert(not child is GPUParticles3D, "Opening cosmos must not substitute particle dots for the nebula wallpaper")
+		assert(not str(child.name).begins_with("DistantStar_"), "Opening cosmos must not create procedural star dots")
 	assert(app.get("opening_darkness") != null, "Opening darkness overlay is missing")
 	assert(app.get("opening_darkness").color.a == 1.0, "First frame must be fully dark")
 	await process_frame
 	await process_frame
 	var immersive_host := app.get_node("ImmersiveWorld") as SubViewportContainer
 	assert(immersive_host != null, "Full-screen world host is missing")
-	assert(immersive_host.get_anchors_preset() == Control.PRESET_FULL_RECT, "3D world host must occupy the full root viewport")
+	assert(is_equal_approx(immersive_host.anchor_left, 0.0) and is_equal_approx(immersive_host.anchor_top, 0.0) and is_equal_approx(immersive_host.anchor_right, 1.0) and is_equal_approx(immersive_host.anchor_bottom, 1.0), "3D world host must occupy the full root viewport")
 	assert(viewport.size.x > 0 and viewport.size.y > 0, "3D viewport must have a non-zero runtime size")
 	assert(viewport.size == Vector2i(immersive_host.size.round()), "3D viewport must track the actual full-screen host size without fixed portrait stretching")
 	assert(app.get("caption") != null, "Caption control should remain available for accessibility evolution")
@@ -104,20 +112,26 @@ func _run_smoke_test() -> void:
 		world_probe.call("configure", topic_index)
 		assert(world_probe.has_node(expected_world_nodes[topic_index]), "Each technology direction must build its own 3D environment")
 		if topic_index == 0:
-			assert(world_probe.has_node("HeadUnitScreen"), "Full-screen Android head-unit display is missing")
-			assert(world_probe.has_node("HeadUnitWelcomeTitle"), "Head-unit launcher header is missing")
-			assert(world_probe.has_node("HeadUnitNowPlaying"), "Head-unit media player card is missing")
-			assert(world_probe.has_node("HeadUnitTopTrim") and world_probe.has_node("HeadUnitBottomTrim"), "Head-unit precision trim is missing")
-			assert(world_probe.has_node("HeadUnitStatusLed"), "Head-unit status indicator is missing")
+			assert(world_probe.has_node("HeadUnitScreen"), "TEYES CC3 screen is missing")
+			assert(world_probe.has_node("HeadUnitWelcomeTitle"), "CC3 launcher header is missing")
+			assert(world_probe.has_node("HeadUnitNowPlaying"), "CC3 media strip is missing")
+			assert(world_probe.has_node("HeadUnitTopTrim") and world_probe.has_node("HeadUnitBottomTrim"), "CC3 precision trim is missing")
+			assert(world_probe.has_node("HeadUnitStatusLed"), "CC3 status indicator is missing")
+			var cc3_screen := world_probe.get_node("HeadUnitScreen") as MeshInstance3D
+			var cc3_screen_mesh := cc3_screen.mesh as BoxMesh
+			assert(is_equal_approx(cc3_screen_mesh.size.x / cc3_screen_mesh.size.y, 5.0 / 3.0), "CC3 2K screen must preserve the real 2000x1200 landscape ratio")
+			assert(str(world_probe.get_meta("device_model")) == "TEYES CC3 2K", "Automotive scene must identify the modeled real CC3 variant")
+			assert(int(world_probe.get_meta("physical_width_mm")) == 228 and int(world_probe.get_meta("physical_height_mm")) == 130, "CC3 outer proportions must match the published 228x130 mm dimensions")
+			assert(str(world_probe.get_meta("display_resolution")) == "2000x1200", "CC3 2K display resolution metadata is incorrect")
 			for equalizer_index in range(9):
-				assert(world_probe.has_node("HeadUnitEqualizer_%02d" % equalizer_index), "Animated media equalizer bar is missing")
+				assert(world_probe.has_node("HeadUnitEqualizer_%02d" % equalizer_index), "Animated CC3 equalizer bar is missing")
 			assert(not world_probe.has_node("SpectralGT_RS"), "Automotive world must show the head unit, not a car model")
 			for action_id in ["Wifi", "Bluetooth", "Navigation", "Settings", "Media", "Diagnostics"]:
-				assert(world_probe.has_node("CockpitTouch_" + action_id + "/TouchHalo"), "Head-unit app tile must have a visible touch halo: " + action_id)
-				assert(world_probe.has_node("CockpitTouch_" + action_id + "/TouchArea/TouchCollisionShape"), "Head-unit app tile must have a named touch shape: " + action_id)
+				assert(world_probe.has_node("CockpitTouch_" + action_id + "/TouchHalo"), "CC3 control rail must have a visible touch halo: " + action_id)
+				assert(world_probe.has_node("CockpitTouch_" + action_id + "/TouchArea/TouchCollisionShape"), "CC3 control rail must have a named touch shape: " + action_id)
 				var touch_shape := world_probe.get_node("CockpitTouch_" + action_id + "/TouchArea/TouchCollisionShape") as CollisionShape3D
-				assert((touch_shape.shape as SphereShape3D).radius <= 0.1001, "Adjacent head-unit hitboxes must not overlap: " + action_id)
-			assert(not world_probe.has_node("SteeringWheelRim") and not world_probe.has_node("VehicleRoof"), "Car cabin geometry must not clutter the head-unit learning screen")
+				assert((touch_shape.shape as SphereShape3D).radius <= 0.1001, "Adjacent CC3 touch hitboxes must not overlap: " + action_id)
+			assert(not world_probe.has_node("SteeringWheelRim") and not world_probe.has_node("VehicleRoof"), "Car cabin geometry must not clutter the CC3 learning screen")
 		assert(app.call("_world_subtopics", topic_index).size() >= 3, "Each 3D world must expose contextual subtopics")
 		if topic_index == 1:
 			assert(app.call("_world_subtopics", 1).size() == 7, "Smart-home world must expose seven practical lessons")
@@ -125,18 +139,24 @@ func _run_smoke_test() -> void:
 				assert(world_probe.has_node(prop_name), "Smart-home teaching prop is missing: " + prop_name)
 		world_probe.free()
 	assert(app.get("key_light") is DirectionalLight3D, "Dawn reveal light is missing")
-	assert(viewport.has_node("DistantStar_000"), "Visible star field is missing")
-	assert(viewport.has_node("AcademyReflectiveFloor") and viewport.has_node("NEONLandingPlatformBase"), "NEON academy lobby floor and circular landing platform are missing")
-	assert(viewport.has_node("AcademyRearWall") and viewport.has_node("AstanaLandmarkGoldenCrown"), "Blue-and-gold academy architecture and Astana skyline landmark are missing")
-	assert(viewport.has_node("AcademyLearningKiosk") and viewport.has_node("AcademyLearningRussianText"), "The left learning kiosk from the approved reference is missing")
-	var learning_sign := viewport.get_node("AcademyLearningRussianText") as Label3D
-	assert(is_equal_approx(learning_sign.rotation_degrees.y, 180.0), "The Russian learning sign must face the camera and remain readable")
-	assert(viewport.has_node("JARVISAcademyBrandPanel") and viewport.has_node("JARVISAcademyTitle"), "The right academy identity wall from the approved reference is missing")
-	var academy_sign := viewport.get_node("JARVISAcademyTitle") as Label3D
-	assert(is_equal_approx(academy_sign.rotation_degrees.y, 180.0), "The academy title must face the camera and remain readable")
-	assert(viewport.has_node("AcademyLoungeSofaSeat") and viewport.has_node("AcademyPlanter_0"), "The lounge and indoor plants from the approved reference are missing")
-	var parallax_star := viewport.get_node("DistantStar_000")
-	assert(parallax_star.has_meta("base_position") and parallax_star.has_meta("parallax_depth"), "Cosmic foreground stars must carry depth-aware parallax data")
+	assert(viewport.has_node("NEONLandingPlatformBase"), "NEON's cyan pedestal stage is missing")
+	assert(viewport.has_node("NEONLandingPlatformCyanRim"), "Pedestal needs its refined cyan edge light")
+	assert(not viewport.has_node("AcademyRearWall"), "The old procedural room must not masquerade as the approved interior photo")
+	assert(not viewport.has_node("AcademyLearningKiosk"), "The old procedural kiosk must not masquerade as the approved reference")
+	assert(not viewport.has_node("AcademyLoungeSofaSeat"), "The old procedural sofa must not masquerade as the approved reference")
+	if ResourceLoader.exists("res://assets/reference/NEON_APPROVED_VISUAL_REFERENCE.webp"):
+		assert(viewport.has_node("ApprovedInteriorReference"), "Approved interior photo must be shown as one intact reference image")
+		assert(app.get("character").visible == false, "Do not overlay a second 3D robot on the original photo while it contains the old robot")
+	else:
+		assert(not viewport.has_node("ApprovedInteriorReference"), "Do not fabricate an approved photo node when the source image is absent")
+		assert(app.get("character").visible, "NEON must remain visible on the temporary cosmic stage while the room photo is unavailable")
+		if ResourceLoader.exists("res://assets/backgrounds/neon_cosmic_wallpaper_2k.png"):
+			assert(viewport.has_node("NEONLiveCosmicWallpaper"), "Full-frame 2K cosmic wallpaper is missing")
+			var wallpaper := viewport.get_node("NEONLiveCosmicWallpaper") as MeshInstance3D
+			var wallpaper_mesh := wallpaper.mesh as QuadMesh
+			assert(is_equal_approx(wallpaper_mesh.size.x / wallpaper_mesh.size.y, float(viewport.size.x) / float(viewport.size.y)), "Cosmic wallpaper plane must fill the viewport without black bars")
+			var wallpaper_material := wallpaper.material_override as ShaderMaterial
+			assert(wallpaper_material != null and wallpaper_material.get_shader_parameter("animate_flow") == true, "Cosmic wallpaper must animate subtly without star particles")
 	assert(app.has_node("CinematicWhoosh"), "Cinematic whoosh sound player is missing")
 	assert(app.has_node("HologramChime"), "Hologram chime sound player is missing")
 	for sound_name in ["PortalOpeningSound", "PortalTravelSound", "PortalArrivalSound", "PortalReturnSound"]:
@@ -149,12 +169,12 @@ func _run_smoke_test() -> void:
 		assert(sound_stream.mix_rate == 24000, "Portal transition audio must use the optimized 24 kHz mix rate")
 
 	var character: Node3D = app.get("character")
-	assert(character.position.z > 3.0, "NNNEON must begin in the depth of the scene")
-	assert(character.has_node("VisualRoot/JarvisEONModel"), "Approved NNEON model must remain the active character visual")
-	var eon_model := character.get_node("VisualRoot/JarvisEONModel")
-	assert(eon_model.has_method("_process"), "EON model must run its procedural idle animation")
-	assert(eon_model.has_method("set_expression"), "EON must expose expressive face states to the character controller")
-	assert(eon_model.get_script().source_code.contains("enum FaceExpression"), "EON expression enum must not collide with Godot native Expression class")
+	assert(character.position.z > 3.0, "NEON must begin in the depth of the scene")
+	assert(character.has_node("VisualRoot/NEONModel"), "Approved NEON model must remain the active character visual")
+	var eon_model := character.get_node("VisualRoot/NEONModel")
+	assert(eon_model.has_method("_process"), "NEON model must run its procedural idle animation")
+	assert(eon_model.has_method("set_expression"), "NEON must expose expressive face states to the character controller")
+	assert(eon_model.get_script().source_code.contains("enum FaceExpression"), "NEON expression enum must not collide with Godot native Expression class")
 	assert(eon_model.get_script().source_code.contains("_blink_timer"), "EON must have natural autonomous blinking")
 	assert(eon_model.get_script().source_code.contains("Expression.LISTENING"), "EON must support distinct listening expression")
 	eon_model.call("set_expression", "friendly")
@@ -166,9 +186,10 @@ func _run_smoke_test() -> void:
 	var neon_head := eon_model.get_node("Pearl rounded head shell") as MeshInstance3D
 	assert(neon_head.scale.x >= 0.67 and neon_head.scale.y >= 0.46, "NEON head must retain the broad rounded silhouette from the approved reference")
 	assert(eon_model.has_node("Obsidian neck pivot"), "NEON must have the short dark neck joint visible in the reference")
-	var neon_mark := eon_model.get_node("JARVIS KZ mark") as Label3D
-	assert(neon_mark.text == "JARVIS\nKZ" and is_equal_approx(neon_mark.rotation_degrees.y, 180.0), "NEON chest brand must be two-line and face the camera, not mirrored")
-	assert(eon_model.has_node("Blue luminous eye"), "EON must retain its luminous blue eye pair")
+	var neon_mark := eon_model.get_node("NEON KZ mark") as Label3D
+	assert(neon_mark.text == "NEON\nKZ" and is_equal_approx(neon_mark.rotation_degrees.y, 180.0), "NEON chest brand must be two-line and face the camera, not mirrored")
+	assert(eon_model.has_node("Blue luminous crescent eye"), "NEON must retain its luminous cyan crescent eye pair")
+	assert(eon_model.get_script().source_code.contains("_build_crescent_eye") and eon_model.get_script().source_code.contains("Mesh.PRIMITIVE_TRIANGLES"), "NEON face must use the approved smiling crescent eye design")
 	assert(eon_model.has_node("Gold central emblem"), "EON must retain the gold chest emblem")
 	assert(eon_model.has_node("Kazakh narrow chest ornament inlay"), "NEON must have a narrow Kazakh ornament inlay on the front shell")
 	assert(eon_model.has_node("Kazakh chest ornament fine edge A") and eon_model.has_node("Kazakh chest ornament fine edge B"), "The chest ornament must have refined narrow edge piping")
@@ -194,7 +215,7 @@ func _run_smoke_test() -> void:
 	assert((fin_nodes[1] as Node3D).rotation.z > 0.5, "The right petal must visibly rise during the greeting gesture")
 	eon_model.call("set_expression", "idle")
 	var ornament_material := eon_model.get("gold") as StandardMaterial3D
-	assert(ornament_material.emission_enabled and ornament_material.emission_energy_multiplier >= 2.0, "Kazakh ornament gold must remain strongly visible in low light")
+	assert(ornament_material.emission_enabled and ornament_material.emission_energy_multiplier >= 0.5 and ornament_material.emission_energy_multiplier <= 1.2, "Kazakh ornament gold must remain strongly visible in low light")
 	assert(ornament_material.cull_mode == BaseMaterial3D.CULL_DISABLED, "Kazakh ornament tubes must be visible from both sides")
 	assert(eon_model.has_node("Unified pearl egg pod"), "EON must retain the smooth aerodynamic pearl silhouette")
 	assert(eon_model.has_node("Cyan levitation glow"), "EON must retain the animated levitation reactor")
@@ -232,7 +253,7 @@ func _run_smoke_test() -> void:
 	assert(app.get("active_world").has_node("HeadUnitScreen"), "The automotive world must open the standalone head-unit screen")
 	assert(not app.get("active_world").has_node("SpectralGT_RS"), "Automotive world must not instantiate a car model")
 	assert((app.get("active_world") as Node3D).scale.is_equal_approx(Vector3.ONE * 0.55), "Head-unit screen must be scaled for the portrait phone viewport")
-	for screen_node in ["HeadUnitWelcomeTitle", "HeadUnitTile_0", "HeadUnitTile_5", "HeadUnitNowPlaying", "HeadUnitBottomDock"]:
+	for screen_node in ["HeadUnitWelcomeTitle", "HeadUnitTile_0", "HeadUnitTile_4", "HeadUnitNowPlaying", "HeadUnitBottomDock"]:
 		assert(app.get("active_world").has_node(screen_node), "The head-unit launcher component is missing: " + screen_node)
 	assert(app.get("world_holograms").is_empty(), "Automotive lessons must be selected on the head-unit screen, not through floating orbs")
 	var world_camera := app.get("camera") as Camera3D
