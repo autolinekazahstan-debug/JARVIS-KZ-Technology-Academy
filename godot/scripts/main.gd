@@ -1091,9 +1091,7 @@ func _close_lesson() -> void:
 		_show_world_holograms(selected_track)
 	else:
 		current_screen = "universe"
-		for index in range(TRACKS.size()):
-			var panel := _create_hologram(index)
-			panel.position -= Vector3(0, 0, 3.0)
+		_restore_academy_topics()
 		controls.get_child(0).text = "К темам"
 
 func _present_lesson_step() -> void:
@@ -1130,9 +1128,7 @@ func _skip_intro() -> void:
 		if is_instance_valid(panel):
 			panel.queue_free()
 	holograms.clear()
-	for index in range(TRACKS.size()):
-		var panel := _create_hologram(index)
-		panel.position -= Vector3(0, 0, 3.0)
+	_restore_academy_topics()
 	current_screen = "universe"
 	controls.get_child(0).text = "К темам"
 	intro_seen = true
@@ -1153,9 +1149,18 @@ func _return_to_academy() -> void:
 	active_world = null
 	current_screen = "universe"
 	controls.get_child(0).text = "К темам"
+	_restore_academy_topics()
+
+func _restore_academy_topics() -> void:
+	# Rebuild the seven academy orbs through the same entrance animation as first launch.
+	# _create_hologram starts each orb at scale 0.08 and three units behind its final position.
+	for old_panel in holograms:
+		if is_instance_valid(old_panel):
+			old_panel.queue_free()
+	holograms.clear()
 	for index in range(TRACKS.size()):
 		var panel := _create_hologram(index)
-		panel.position -= Vector3(0, 0, 3.0)
+		_reveal_hologram(panel)
 
 func _returning_visit() -> void:
 	# Returning users get a short welcome, not the full cinematic again.
