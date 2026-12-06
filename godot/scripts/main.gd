@@ -44,6 +44,8 @@ var character: Node3D
 var camera: Camera3D
 var key_light: DirectionalLight3D
 var rim_light: OmniLight3D
+var cinematic_rim_spot: SpotLight3D
+var gold_kicker_spot: SpotLight3D
 var caption: Label
 var opening_darkness: ColorRect
 var controls: HBoxContainer
@@ -190,6 +192,30 @@ func _build_world() -> void:
 	warm_light.light_energy = 0.22
 	warm_light.omni_range = 7.0
 	viewport.add_child(warm_light)
+
+	# Two restrained cinematic spot sources sculpt the hero silhouette:
+	# a cool back rim separates pearl from space, while a warm kicker catches gold.
+	cinematic_rim_spot = SpotLight3D.new()
+	cinematic_rim_spot.name = "EONCinematicRimSpot"
+	cinematic_rim_spot.position = Vector3(-2.6, 2.3, 0.2)
+	cinematic_rim_spot.light_color = Color("#55bfff")
+	cinematic_rim_spot.light_energy = 1.05
+	cinematic_rim_spot.spot_range = 12.0
+	cinematic_rim_spot.spot_angle = 48.0
+	cinematic_rim_spot.shadow_enabled = false
+	viewport.add_child(cinematic_rim_spot)
+	cinematic_rim_spot.look_at(Vector3(0.0, 0.0, 3.6), Vector3.UP)
+
+	gold_kicker_spot = SpotLight3D.new()
+	gold_kicker_spot.name = "EONGoldKickerSpot"
+	gold_kicker_spot.position = Vector3(2.4, 0.45, 1.2)
+	gold_kicker_spot.light_color = Color("#d6a65d")
+	gold_kicker_spot.light_energy = 0.52
+	gold_kicker_spot.spot_range = 8.5
+	gold_kicker_spot.spot_angle = 40.0
+	gold_kicker_spot.shadow_enabled = false
+	viewport.add_child(gold_kicker_spot)
+	gold_kicker_spot.look_at(Vector3(0.0, -0.1, 3.6), Vector3.UP)
 
 	_add_depth_particles(viewport)
 	_add_distant_architecture(viewport)
@@ -971,6 +997,13 @@ func _process(delta: float) -> void:
 			camera.position.y = 0.12 + sin(clock * 0.15 + 0.8) * 0.035
 		if is_instance_valid(rim_light):
 			rim_light.light_energy = 1.55 + sin(clock * 0.72) * 0.055
+		if is_instance_valid(cinematic_rim_spot):
+			cinematic_rim_spot.light_energy = 1.05 + sin(clock * 0.56) * 0.045
+		if is_instance_valid(gold_kicker_spot):
+			gold_kicker_spot.light_energy = 0.52 + sin(clock * 0.43 + 1.1) * 0.025
+		if is_instance_valid(camera):
+			camera.position.z = -8.2 + sin(clock * 0.09 + 0.3) * 0.025
+			camera.rotation.z = sin(clock * 0.075) * 0.0025
 		for orb in holograms:
 			if not is_instance_valid(orb):
 				continue
