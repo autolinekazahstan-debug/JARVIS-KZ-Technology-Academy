@@ -427,7 +427,7 @@ func _add_lobby_sphere(parent: Node, node_name: String, position: Vector3, radiu
 	return instance
 
 func _add_distant_architecture(viewport: SubViewport) -> void:
-	# The exact approved room photo wins. If it is absent, show the public-domain Hubble
+	# The exact approved room photo wins. If it is absent, show the public-domain Hubble Trifid
 	# 2K nebula wallpaper as a full-frame animated texture; never invent a room.
 	const reference_path := "res://assets/reference/NEON_APPROVED_VISUAL_REFERENCE.webp"
 	if ResourceLoader.exists(reference_path):
@@ -443,7 +443,7 @@ func _add_distant_architecture(viewport: SubViewport) -> void:
 		if nebula_texture != null:
 			_add_background_plane(viewport, nebula_texture, "NEONLiveCosmicWallpaper", true, 0.12)
 	else:
-		push_warning("NEON: 2K Hubble wallpaper asset is missing; the animated sky shader is being used as a fallback.")
+		push_warning("NEON: 2K Hubble Trifid wallpaper asset is missing; the animated sky shader is being used as a fallback.")
 
 	_build_neon_pedestal(viewport)
 	push_warning("NEON: утверждённая фотография интерьера не включена в проект. Процедурная комната отключена до добавления исходного референса.")
