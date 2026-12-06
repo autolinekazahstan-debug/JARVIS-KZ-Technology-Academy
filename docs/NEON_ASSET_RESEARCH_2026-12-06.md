@@ -3,7 +3,7 @@
 ## Decisions applied in the current visual branch
 
 - The old procedural 150-node star field and two particle layers are removed from the opening scene.
-- The opening background now uses a 2160×3240 vertical crop of the Hubble Great Orion Nebula (NASA/ESA, public domain), animated offline by the existing UV-flow shader. CI downloads the immutable Wikimedia upload, checks its published SHA-1, and embeds it in the APK. The installed app does not need network access. The derived image is not yet committed, so fully offline CI remains a follow-up.
+- The opening background now uses a 2160×3240 vertical crop of the Hubble Trifid Nebula (NASA, ESA, STScI; public domain in the United States), animated offline by the existing UV-flow shader. CI downloads the NASA original file and verifies the published SHA-1, checks its published SHA-1, and embeds it in the APK. The installed app does not need network access. The derived image is not yet committed, so fully offline CI remains a follow-up.
 - Camera framing is locked during the academy view. NEON's controller no longer adds horizontal drift; its idle hover is limited to subtle vertical movement.
 - The old procedural lobby is disabled. Until the exact user-approved photo is present at `godot/assets/reference/NEON_APPROVED_VISUAL_REFERENCE.webp`, the scene shows only the cosmic stage and pedestal. The approved room requirement remains blocked.
 - The automotive scene contains a wide dimensional reconstruction, not a finished scan or vendor-supplied 3D model. The current mesh is not accepted as visually verified.
@@ -100,13 +100,14 @@ The user's AI Agent Universe repository is autolinekazahstan-debug/AI-Developmen
 
 ### Selected wallpaper source
 
-- Image: The Great Orion Nebula (1994-10-143), 4194×4134 JPEG, 13.36 MB.
-- Wikimedia file page: https://commons.wikimedia.org/wiki/File:The_Great_Orion_Nebula_(1994-10-143).jpg
-- Original upload: https://upload.wikimedia.org/wikipedia/commons/e/e3/The_Great_Orion_Nebula_%281994-10-143%29.jpg
-- Published SHA-1: d804c646468d7cbc60ec5d3cc656293fefb6f358
-- Rights: public domain NASA/ESA Hubble material; credit NASA, STScI, and/or ESA as specified by the source page.
-- CI crops the center to 2:3 and resizes to 2160×3240 before bundling. The image is a real astronomical photograph, not a procedural point/star field.
-- Verdict: SELECTED FOR BUILD PIPELINE, NOT YET COMMITTED AS A PROJECT BINARY. Confirm the crop visually before final acceptance.
+- Image: The Day of the Trifid Nebula, NASA Hubble release 20 April 2026, 4074×3943 PNG, 26.36 MB.
+- NASA source page: https://www.nasa.gov/image-article/the-day-of-the-trifid-nebula/
+- Original download: https://www.nasa.gov/wp-content/uploads/2026/04/full-res-for-display.png
+- Wikimedia file record: https://commons.wikimedia.org/wiki/File:The_Day_of_the_Trifid_Nebula.png
+- Published SHA-1: c73b9e467a7970e2fe9e94499eb7cad1befd0f6d
+- Rights: public domain in the United States as a NASA-created image. Credit line: NASA, ESA, STScI; Image Processing: Joseph DePasquale (STScI).
+- CI crops the center to 2:3 and resizes to 2160×3240 before bundling. The earlier Orion mosaic was rejected after visual inspection because its crop contained large black missing-data regions.
+- Verdict: SELECTED FOR BUILD PIPELINE, NOT YET COMMITTED AS A PROJECT BINARY. The new crop must pass visual preview before acceptance.
 
 ### Scout safety boundary
 
