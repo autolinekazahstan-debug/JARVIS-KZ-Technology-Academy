@@ -874,8 +874,10 @@ func _show_world_holograms(topic_index: int) -> void:
 	for i in range(topics.size()):
 		var orb := Node3D.new()
 		orb.name = "WorldSubtopic_%02d" % i
-		var spread := (float(i) - float(topics.size() - 1) * 0.5) * 1.18
-		orb.position = Vector3(spread, -1.55, -1.35)
+		# Two-column layout stays inside a portrait phone viewport.
+		var column := i % 2
+		var row := int(i / 2)
+		orb.position = Vector3(-0.72 + float(column) * 1.44, -1.05 - float(row) * 0.68, -1.35)
 		world_viewport.add_child(orb)
 		var sphere := MeshInstance3D.new()
 		var mesh := SphereMesh.new()
