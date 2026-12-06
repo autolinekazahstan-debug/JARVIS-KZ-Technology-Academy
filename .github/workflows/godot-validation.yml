@@ -119,6 +119,21 @@ jobs:
             --preview "$RUNNER_TEMP/neon-character-preview.png"
           test -s godot/assets/models/neon_character.glb
           test -s "$RUNNER_TEMP/neon-character-preview.png"
+      - name: Upload NEON render and GLB for visual review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: neon-character-review
+          path: |
+            ${{ runner.temp }}/neon-character-preview.png
+            godot/assets/models/neon_character.glb
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Validate generated NEON GLB structure
+        shell: bash
+        run: |
+          set -euo pipefail
           python3 - <<'PY'
           import json
           import struct
@@ -126,24 +141,45 @@ jobs:
 
           path = Path("godot/assets/models/neon_character.glb")
           data = path.read_bytes()
+          if len(data) < 20:
+              raise SystemExit("Generated NEON GLB is truncated")
           magic, version, total = struct.unpack_from("<III", data, 0)
           if magic != 0x46546C67 or version != 2 or total != len(data):
               raise SystemExit("Generated NEON asset is not a valid glTF 2.0 GLB")
           json_length, json_type = struct.unpack_from("<II", data, 12)
-          if json_type != 0x4E4F534A:
-              raise SystemExit("Generated NEON GLB is missing its JSON chunk")
-          gltf = json.loads(data[20:20 + json_length].decode("utf-8").rstrip(" \0"))
+          if json_type != 0x4E4F534A or 20 + json_length > len(data):
+              raise SystemExit("Generated NEON GLB is missing a valid JSON chunk")
+          gltf = json.loads(data[20:20 + json_length].decode("utf-8").rstrip(" \\0"))
           animations = [item.get("name", "") for item in gltf.get("animations", [])]
-          required = {"Idle", "Greeting", "Listening", "Thinking", "Success"}
-          missing = sorted(name for name in required if not any(a == name or a.endswith("|" + name) or a.endswith("/" + name) for a in animations))
-          if missing:
-              raise SystemExit("Generated NEON GLB is missing animation clips: %s; found %s" % (missing, animations))
+          required_animations = {"Idle", "Greeting", "Listening", "Thinking", "Success"}
+          missing_animations = sorted(name for name in required_animations if not any(a == name or a.endswith("|" + name) or a.endswith("/" + name) for a in animations))
+          if missing_animations:
+              raise SystemExit("Missing NEON animation clips: %s; found %s" % (missing_animations, animations))
           if not gltf.get("skins"):
               raise SystemExit("Generated NEON GLB has no skeletal skin")
-          if len(gltf.get("meshes", [])) < 15:
-              raise SystemExit("Generated NEON GLB has too few separate mesh components")
-          print("Validated NEON GLB: %s bytes, %s skins, %s meshes, animations=%s" % (len(data), len(gltf.get("skins", [])), len(gltf.get("meshes", [])), animations))
+
+          # Validate the actual character parts, not an arbitrary mesh-count threshold.
+          node_names = [node.get("name", "") for node in gltf.get("nodes", [])]
+          required_parts = (
+              "NEON Rounded Pearl Head",
+              "NEON Black Oval Face Visor",
+              "NEON Cyan Eye L",
+              "NEON Cyan Eye R",
+              "NEON Sculpted Shield Torso",
+              "NEON Floating Pearl Petal L",
+              "NEON Floating Pearl Petal R",
+              "NEON Levitation Core",
+          )
+          missing_parts = [part for part in required_parts if not any(part in name for name in node_names)]
+          if missing_parts:
+              raise SystemExit("Generated NEON GLB is missing required named parts: %s; found nodes: %s" % (missing_parts, node_names))
+
+          skinned_mesh_nodes = [node for node in gltf.get("nodes", []) if "mesh" in node and "skin" in node]
+          if len(skinned_mesh_nodes) < 8:
+              raise SystemExit("Expected at least 8 skinned character mesh nodes; found %s" % len(skinned_mesh_nodes))
+          print("Validated NEON GLB: %s bytes, %s skins, %s meshes, %s skinned mesh nodes, animations=%s" % (len(data), len(gltf.get("skins", [])), len(gltf.get("meshes", [])), len(skinned_mesh_nodes), animations))
           PY
+
 
       - name: Validate committed NEON vector launcher icons
         shell: bash
