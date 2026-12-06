@@ -360,7 +360,8 @@ func _build_ai_world() -> void:
 		var next := (i + 3) % points.size()
 		var midpoint := (points[i] + points[next]) * 0.5
 		var link := _cylinder(self, "NeuralLink_%d" % i, 0.018, points[i].distance_to(points[next]), midpoint, line_material)
-		link.look_at(points[next], Vector3.UP)
+		var link_direction := (points[next] - points[i]).normalized()
+		link.quaternion = Quaternion(Vector3.UP, link_direction)
 
 func _build_apps_world() -> void:
 	var base := _material(Color("#182e43"), Color("#168dca"), 0.7, 0.5)
