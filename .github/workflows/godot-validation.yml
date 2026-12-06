@@ -110,12 +110,15 @@ jobs:
           set -euo pipefail
           mkdir -p godot/assets/icons
           ICON_URL="https://media.kolbo.ai/kolboai-media/generated-images/6b08570036b2d1d4f078386b/6b15802110d19a81ebca7047/Create-one-finished-premi-6b15802310d19a81ebca704c-gpt-image-26-sunburs.png"
+          FOREGROUND_URL="https://media.kolbo.ai/kolboai-media/edited_generated_images/6b08570036b2d1d4f078386b/6b15802110d19a81ebca7047/image-gen_1796571865389_wxgt4u4fr.png"
           curl --fail --location --retry 3 --output "$RUNNER_TEMP/neon_icon_source.png" "$ICON_URL"
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/neon_icon_foreground.png" "$FOREGROUND_URL"
           python3 -m pip install --quiet Pillow
-          python3 - "$RUNNER_TEMP/neon_icon_source.png" <<'PY'
+          python3 - "$RUNNER_TEMP/neon_icon_source.png" "$RUNNER_TEMP/neon_icon_foreground.png" <<'PY'
           from PIL import Image, ImageDraw
           import sys
           source = Image.open(sys.argv[1]).convert("RGBA")
+          foreground = Image.open(sys.argv[2]).convert("RGBA")
           width, height = source.size
           side = min(width, height)
           left = (width - side) // 2
@@ -123,7 +126,14 @@ jobs:
           source = source.crop((left, top, left + side, top + side))
           source.resize((512, 512), Image.Resampling.LANCZOS).save("godot/assets/icons/neon_launcher.png")
           source.resize((192, 192), Image.Resampling.LANCZOS).save("godot/assets/icons/neon_legacy_192.png")
-          source.resize((432, 432), Image.Resampling.LANCZOS).save("godot/assets/icons/neon_adaptive_foreground_432.png")
+          foreground_width, foreground_height = foreground.size
+          foreground_side = min(foreground_width, foreground_height)
+          foreground_left = (foreground_width - foreground_side) // 2
+          foreground_top = (foreground_height - foreground_side) // 2
+          foreground = foreground.crop((foreground_left, foreground_top, foreground_left + foreground_side, foreground_top + foreground_side))
+          foreground.resize((432, 432), Image.Resampling.LANCZOS).save("godot/assets/icons/neon_adaptive_foreground_432.png")
+          if foreground.getchannel("A").getextrema()[0] > 8:
+              raise SystemExit("Kolbo background removal did not produce a transparent foreground icon")
           background = Image.new("RGBA", (432, 432))
           pixels = background.load()
           for y in range(432):
