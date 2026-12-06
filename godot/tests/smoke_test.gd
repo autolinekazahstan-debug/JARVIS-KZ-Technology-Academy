@@ -240,9 +240,13 @@ func _run_smoke_test() -> void:
 		assert(lesson_catalog[lesson_id].title == smart_lesson_titles[smart_index], "Smart-home lesson title mismatch")
 		assert(lesson_catalog[lesson_id].steps.size() >= 5, "Smart-home lesson must contain detailed steps")
 	assert(app.call("_world_subtopics", 1).size() == smart_lesson_ids.size(), "Smart-home subtopics and lessons must stay aligned")
+	app.call("_show_lesson", 8)
+	await process_frame
 	assert(app.get("lesson_text").text.contains("ШАГ 1 ИЗ"), "Lesson screen must show the active step text")
 	assert(app.get("lesson_text").visible, "Lesson instruction panel must be visible during a lesson")
 	assert(app.get("_estimate_speech_duration").call("Длинная русская инструкция для подключения и настройки умного устройства.") > 7.0, "TTS timing must not use the old short fixed watchdog")
+	app.call("_close_lesson")
+	await process_frame
 	assert(app.get("current_screen") == "world", "Closing a lesson must return to its thematic 3D world")
 	var cockpit_action_lessons := {"wifi": 0, "bluetooth": 3, "navigation": 4, "settings": 5, "media": 6, "diagnostics": 7}
 	var touch_viewport := app.get("world_viewport") as SubViewport
