@@ -138,7 +138,7 @@ func _run_smoke_test() -> void:
 			assert(str(world_probe.get_meta("device_asset_status")) == "verified_redistributable_asset", "Original CC0 head-unit asset must pass the redistribution gate")
 			assert(ResourceLoader.exists("res://assets/models/android_head_unit_9inch.glb"), "Original universal 9-inch Android GLB is missing")
 			assert(str(world_probe.get_meta("device_asset_source")) == "original_project_model_cc0_1_0", "Generic head-unit asset provenance must remain explicit")
-			assert(int(world_probe.get_meta("physical_width_mm")) == 228 and int(world_probe.get_meta("physical_height_mm")) == 130, "Universal head-unit face dimensions must remain consistent")
+			assert(int(world_probe.get_meta("nominal_face_width_mm")) == 228 and int(world_probe.get_meta("nominal_face_height_mm")) == 130, "Nominal visual envelope must remain consistent")
 			assert(str(world_probe.get_meta("display_resolution")) == "1920x1080", "Generic Android display resolution metadata is incorrect")
 			for equalizer_index in range(9):
 				assert(world_probe.has_node("HeadUnitEqualizer_%02d" % equalizer_index), "Animated Android head-unit equalizer bar is missing")
