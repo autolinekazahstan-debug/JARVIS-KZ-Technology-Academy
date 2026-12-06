@@ -82,9 +82,9 @@ The user's AI Agent Universe repository is autolinekazahstan-debug/AI-Developmen
 ### Candidate: Quaternius Universal Animation Library
 
 - Official page: https://quaternius.com/packs/universalanimationlibrary.html
-- The publisher describes 120+ humanoid animations, GLB/FBX/Blend formats, and compatibility with Godot, Unity, and Unreal.
-- The standard download is listed as free and the pack is CC0 1.0. Paid Pro/Source tiers are excluded; do not use them.
-- Verdict: STRONG ANIMATION CANDIDATE, subject to inspecting the free standard archive, rig mapping, animation names, and exact asset license file. No archive has been downloaded or imported yet.
+- The publisher describes a universal humanoid rig with 120+ animations, export formats FBX/GLB/Blend, and compatibility with Godot, Unity, and Unreal.
+- The page says only a portion of the kit is completely free; the full 120+ animation set and rigged .blend source are separate paid/supporter tiers. CC0 applies to the assets, but that does not make every download tier free.
+- Verdict: do not use the paid full pack or claim 120+ animations are free. Review only the explicitly free portion if it can be downloaded without credits, registration, or payment, and verify exactly which clips it contains. No archive has been downloaded or imported.
 
 ### Candidate: KinemiQ Free Game Animations
 
@@ -121,3 +121,10 @@ The user's AI Agent Universe repository is autolinekazahstan-debug/AI-Developmen
 ### Latest validation result
 
 GitHub Actions run 47688449233 confirms the four SVG icon sources passed validation and Godot import, the Trifid wallpaper checksum and 2160×3240 conversion passed, and the 16:9 head-unit proxy assertion passed. The smoke test then stopped at the explicit acceptance guard for the missing user-approved academy interior image. No APK was produced. The approved room photo and a real rigged NEON model remain blockers.
+
+
+### Additional Quaternius robot candidate
+
+- Official page: https://quaternius.com/packs/animatedrobot.html
+- One cute animated robot, distributed in FBX, OBJ, and Blend formats; publisher states free for personal and commercial projects and marks the pack CC0.
+- Verdict: **possible rig/animation donor only**. The visual style is low-poly and does not meet the current premium pearl-white NEON character target, so it is not approved as the final character. The free pack may be inspected without using paid source kits or credits.
