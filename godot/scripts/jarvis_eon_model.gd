@@ -1,7 +1,7 @@
 extends Node3D
-class_name JarvisEonModel
+class_name NeonModel
 
-## JARVIS EON: separate pearl head and tapered floating torso silhouette.
+## NEON: separate pearl head and tapered floating torso silhouette.
 ## Y is up; the glossy face and cyan eyes point toward -Z.
 
 enum FaceExpression { IDLE, FRIENDLY, LISTENING, THINKING, SUCCESS }
@@ -225,8 +225,8 @@ func _build_character() -> void:
 		])
 		_tube("Kazakh sun ray %02d" % ray_index, ray_points, 0.009, gold)
 	var mark := Label3D.new()
-	mark.name = "JARVIS KZ mark"
-	mark.text = "JARVIS\nKZ"
+	mark.name = "NEON KZ mark"
+	mark.text = "NEON\nKZ"
 	mark.font_size = 22
 	mark.pixel_size = 0.0015
 	mark.modulate = Color(0.08, 0.58, 0.86)
