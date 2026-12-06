@@ -35,17 +35,18 @@ This checklist is mandatory for every Android APK presented as an accepted build
 - The imported scene must expose `ImportedNEONModel`, preserve the approved pearl-white shell / glossy black oval face / cyan expressive eyes, and provide a rig or separately controllable facial/gesture parts for greeting animation.
 - If the asset or imported node is absent, CI must stop before Android export.
 
-## 4. Automotive theme: TEYES CC3
+## 4. Automotive theme: universal 9-inch Android head unit
 
-- Show a recognizable wide landscape TEYES CC3 2K 9.5-inch device, not a portrait cabinet, random rectangle, or a screen with a TEYES label pasted on it.
-- Reference dimensions: 228 × 130 mm outer face; 2000 × 1200 (5:3) display.
-- Gather the visual reference set from independent public resources first: owner installation reports, automotive forums, community photo galleries, marketplace buyer reviews, and independent installer write-ups. Do not use the official TEYES website or official vendor product pages as the source for the reference-photo set.
-- Collect multiple views where available: straight-on front, side profile, rear/connectors, and real dashboard installation. Cross-check that each image depicts the same CC3 2K 9.5-inch variant; exclude CC3L, older CC3, 13-inch, and 10.36-inch variants from dimensional decisions.
-- Public images are reference evidence, not automatically app assets. Prefer building an original accurate 3D reconstruction from the cross-checked public references. Only package third-party photos or models when the license or explicit permission allows redistribution; otherwise keep attribution/source records and use the references only for modelling and visual verification.
-- Current app model is an original dimensional reconstruction based on public product references, not an official vendor GLB. It must be visually checked against the exact hardware variant before being marked accepted.
-- The dimensional BoxMesh reconstruction is not accepted as the final device. Required packaged asset: `godot/assets/models/teyes_cc3.glb`, with an imported `TEYES_CC3_ImportedModel` node and explicit redistribution rights recorded. CI must stop before Android export until the asset is present and visually verified.
-- Do not claim the reconstruction is an official vendor asset.
-- Do not embed copyrighted vendor product photos unless redistribution rights are confirmed.
+- Use a generic universal Android head unit with a wide 9-inch landscape display, black glass/bezel, short rear 1-DIN chassis, mounting ears, cooling ribs and rear connector bank. The user approved a comparable 9-inch Android unit rather than waiting for an exact TEYES CC3 model.
+- Public non-official visual references: RideoFrenzy 9-inch Maruti Dzire Android infotainment listing (front/back/side montage) and the CUSP CV-9213 9-inch Android head-unit manual mirrored on Manuals.plus (front views and installation diagrams). Reference only; third-party photos are not packaged.
+- RideoFrenzy: https://rideofrenzy.com/maruti-dzire-2017-2023-9-inch-android-infotainment-system-11563.html
+- Manuals.plus CUSP CV-9213 manual: https://manuals.plus/asin/B0999G8KK9.pdf
+- Additional 9-inch floating-screen construction reference: https://manuals.plus/ae/1005005186250049
+- Target model is an original project-authored generic reconstruction, not an exact replica or vendor scan. Nominal outer face 228 × 130 mm; active display 16:9, 1920 × 1080, 9-inch diagonal.
+- Required asset: `godot/assets/models/android_head_unit_9inch.glb`. Original geometry authored for this repository and released under CC0 1.0. Godot node: `Android_9inch_ImportedModel`.
+- Screen UI is project-designed and may use a TEYES-inspired visual language, but the physical unit must not be labeled as an actual TEYES model.
+- Do not use official TEYES/vendor images as reference-photo sources. Do not package third-party reference photos.
+- The imported GLB must pass Godot import and smoke tests before APK acceptance.
 
 ## 5. Android launcher icon
 
@@ -79,6 +80,6 @@ An APK is not accepted until all applicable checks pass:
 
 - The exact approved interior photo is not currently present in the GitHub build workspace. The photo path is wired into the scene, but the binary has not been committed.
 - The headless smoke test now **fails closed** when this photo is missing. A temporary cosmic stage cannot satisfy the interior requirement, and the workflow skips Android export after that failure.
-- The TEYES CC3 is an original dimensional reconstruction, not a vendor model. Runtime metadata and tests explicitly keep its status at `pending_visual_reference_review` until it is compared with the exact hardware reference.
+- The universal 9-inch Android head unit is an original project-authored CC0 model. It replaces the previous unverified TEYES-specific placeholder; it is not represented as a scanned or branded product.
 - The custom launcher icon and 2K cosmic wallpaper were verified inside the 6 December 2026 debug APK artifact. This does not override the blocked interior and CC3 visual checks.
 - No APK is accepted or handed over until every applicable item above is resolved and the APK contents are inspected.
