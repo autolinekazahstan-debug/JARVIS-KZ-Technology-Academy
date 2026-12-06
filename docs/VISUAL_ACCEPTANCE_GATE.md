@@ -85,3 +85,12 @@ An APK is not accepted until all applicable checks pass:
 - The universal 9-inch Android head unit is an original project-authored CC0 model. It replaces the previous unverified TEYES-specific placeholder; it is not represented as a scanned or branded product.
 - The former Kolbo-based launcher and wallpaper downloads have been removed from the current workflow. The new SVG icon set is committed; the Hubble wallpaper is currently fetched and checksum-verified during CI, not yet committed. Neither change overrides the blocked interior and real NEON model checks.
 - No APK is accepted or handed over until every applicable item above is resolved and the APK contents are inspected.
+
+
+## Latest CI evidence — 6 December 2026
+
+- Run 47688449233 reached Godot headless smoke testing. The original SVG icon files passed the workflow XML/dimension checks and Godot import checks.
+- The 2160×3240 Hubble Trifid wallpaper passed the source checksum, image-generation, and Godot texture import checks. A preview artifact was produced and visually inspected; the vertical crop contains no missing-data holes or black mosaic gaps. The visual crop is still awaiting the user's approval.
+- The hidden head-unit display proxy now passes the exact 16:9 acceptance assertion after correcting its dimensions to 4.0×2.25.
+- The smoke test remains BLOCKED by the intentional fail-closed assertion requiring the exact user-approved academy interior photo to be committed. No APK was produced or accepted.
+- The real rigged NEON model and a full on-device visual check remain outstanding.
