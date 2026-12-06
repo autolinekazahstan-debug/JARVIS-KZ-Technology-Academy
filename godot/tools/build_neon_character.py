@@ -83,16 +83,23 @@ def add_curve(name, points, bevel, mat, bone, cyclic=False):
 
 def add_shield_body(name, center_z, mat, bone):
     """Smooth, tapered shield shell matching the approved front silhouette."""
+    # Denser profile with a rounded lower keel. The previous sparse profile
+    # produced an overly sharp droplet silhouette after subdivision.
     profiles = [
-        (0.18, 0.055, 0.075),
-        (0.25, 0.13, 0.13),
-        (0.38, 0.25, 0.22),
-        (0.62, 0.43, 0.31),
-        (0.92, 0.56, 0.37),
-        (1.20, 0.62, 0.38),
-        (1.43, 0.60, 0.34),
-        (1.57, 0.52, 0.29),
-        (1.64, 0.38, 0.23),
+        (0.10, 0.060, 0.075),
+        (0.15, 0.105, 0.105),
+        (0.23, 0.175, 0.155),
+        (0.34, 0.265, 0.215),
+        (0.49, 0.370, 0.275),
+        (0.68, 0.470, 0.320),
+        (0.90, 0.555, 0.365),
+        (1.13, 0.605, 0.385),
+        (1.31, 0.600, 0.375),
+        (1.45, 0.555, 0.345),
+        (1.56, 0.455, 0.295),
+        (1.63, 0.315, 0.225),
+        (1.67, 0.170, 0.145),
+        (1.685, 0.060, 0.065),
     ]
     segments = 96
     vertices = []
@@ -141,20 +148,26 @@ def add_tapered_pod(name, location, radius, depth, mat, bone):
     return obj
 
 def add_floating_petal(name, side, center, mat, bone):
-    """A single smooth, pointed ceramic petal floating beside the torso."""
-    longitudinal = [(-0.34, 0.018), (-0.23, 0.085), (-0.08, 0.135),
-                    (0.10, 0.125), (0.25, 0.075), (0.34, 0.012)]
-    segments = 48
+    """Continuous, softly drooping ceramic petal with rounded tapered ends."""
+    longitudinal_steps = 40
+    segments = 64
     vertices = []
-    for along, radius in longitudinal:
+    for ring in range(longitudinal_steps):
+        s = ring / (longitudinal_steps - 1)
+        # Elliptical leaf profile: fuller toward the inner third, tapered at both ends.
+        envelope = max(0.012, math.sin(math.pi * s) ** 0.82)
+        radius = 0.158 * envelope * (1.12 - 0.20 * s)
+        along = (s - 0.5) * 0.76
+        # The outer tip hangs slightly lower, giving the appendage a natural,
+        # petal-like gesture rather than a horizontal flying-saucer silhouette.
+        center_z = center[2] - 0.105 * (s - 0.5)
         for i in range(segments):
             angle = 2.0 * math.pi * i / segments
-            # Petal axis points outward from the body; cross-section is softly oval.
-            y = math.cos(angle) * radius * 0.72
+            y = math.cos(angle) * radius * 0.70
             z = math.sin(angle) * radius
-            vertices.append((center[0] + side * along, center[1] + y, center[2] + z))
+            vertices.append((center[0] + side * along, center[1] + y, center_z + z))
     faces = []
-    for ring in range(len(longitudinal) - 1):
+    for ring in range(longitudinal_steps - 1):
         for i in range(segments):
             a = ring * segments + i
             b = ring * segments + (i + 1) % segments
@@ -162,7 +175,7 @@ def add_floating_petal(name, side, center, mat, bone):
             d = (ring + 1) * segments + i
             faces.append((a, b, c, d))
     faces.append(tuple(range(segments - 1, -1, -1)))
-    top = (len(longitudinal) - 1) * segments
+    top = (longitudinal_steps - 1) * segments
     faces.append(tuple(top + i for i in range(segments)))
     mesh = bpy.data.meshes.new(name + "Mesh")
     mesh.from_pydata(vertices, [], faces)
@@ -172,11 +185,9 @@ def add_floating_petal(name, side, center, mat, bone):
     bpy.context.collection.objects.link(obj)
     for poly in mesh.polygons:
         poly.use_smooth = True
-    bevel = obj.modifiers.new("Soft petal edge", "BEVEL")
-    bevel.width = 0.025
-    bevel.segments = 4
-    # Smooth shading is sufficient for this continuous surface. Avoid the
-    # Weighted Normal modifier: Blender 3.x reports it as invalid without Auto Smooth.
+    subdiv = obj.modifiers.new("Silky ceramic petal curvature", "SUBSURF")
+    subdiv.levels = 2
+    subdiv.render_levels = 2
     bind(obj, bone)
     return obj
 
@@ -303,8 +314,8 @@ def build_character():
 
     # Two detached, floating white ceramic petals. They are separate from
     # the torso with a visible air gap: no shoulder caps, arm tubes, elbows or hands.
-    add_floating_petal("NEON Floating Pearl Petal L", -1, (-0.93, -0.005, 1.02), pearl, "Petal.L")
-    add_floating_petal("NEON Floating Pearl Petal R", 1, (0.93, -0.005, 1.02), pearl, "Petal.R")
+    add_floating_petal("NEON Floating Pearl Petal L", -1, (-1.035, -0.005, 1.08), pearl, "Petal.L")
+    add_floating_petal("NEON Floating Pearl Petal R", 1, (1.035, -0.005, 1.08), pearl, "Petal.R")
 
     # Rounded EVE-like head and deep black oval visor.
     add_uv("NEON Rounded Pearl Head", (0, 0, 2.12), (0.84, 0.57, 0.65), pearl, "Head", 128, 96)
