@@ -5,7 +5,7 @@ uniform sampler2D background_texture : source_color, filter_linear_mipmap;
 uniform float texture_aspect = 0.5625;
 uniform float viewport_aspect = 0.5625;
 uniform bool animate_flow = true;
-uniform float flow_amount : hint_range(0.0, 0.04, 0.0005) = 0.012;
+uniform float flow_amount : hint_range(0.0, 0.05, 0.0005) = 0.026;
 uniform float emission_strength : hint_range(0.0, 0.5, 0.01) = 0.16;
 
 void fragment() {
@@ -25,18 +25,24 @@ void fragment() {
 	vec3 nebula;
 	if (animate_flow) {
 		float t = TIME;
-		// Broad, slow-moving gas currents. No particles, dots, stars or geometric overlays.
-		vec2 flow_a = vec2(
-			sin(uv.y * 3.8 + t * 0.11),
-			cos(uv.x * 3.1 - t * 0.085)
+		// Slow, clearly perceptible gas-cloud drift across three broad scales.
+		// The source artwork remains intact: no procedural stars, dots or particles.
+		vec2 current_a = vec2(
+			sin(uv.y * 2.4 + t * 0.075),
+			cos(uv.x * 2.0 - t * 0.061)
 		) * flow_amount;
-		vec2 flow_b = vec2(
-			cos(uv.y * 2.2 - t * 0.065),
-			sin(uv.x * 2.7 + t * 0.075)
-		) * flow_amount * 0.52;
-		vec3 cloud_a = texture(background_texture, clamp(uv + flow_a, vec2(0.001), vec2(0.999))).rgb;
-		vec3 cloud_b = texture(background_texture, clamp(uv - flow_b, vec2(0.001), vec2(0.999))).rgb;
-		nebula = mix(cloud_a, cloud_b, 0.22);
+		vec2 current_b = vec2(
+			cos(uv.y * 1.35 - t * 0.048),
+			sin(uv.x * 1.7 + t * 0.054)
+		) * flow_amount * 0.58;
+		vec2 current_c = vec2(
+			sin((uv.x + uv.y) * 1.1 + t * 0.032),
+			cos((uv.x - uv.y) * 1.25 - t * 0.039)
+		) * flow_amount * 0.24;
+		vec2 drift = current_a + current_b + current_c;
+		vec3 cloud_near = texture(background_texture, clamp(uv + drift, vec2(0.001), vec2(0.999))).rgb;
+		vec3 cloud_far = texture(background_texture, clamp(uv - drift * 0.62, vec2(0.001), vec2(0.999))).rgb;
+		nebula = mix(cloud_near, cloud_far, 0.24);
 	} else {
 		nebula = texture(background_texture, clamp(uv, vec2(0.001), vec2(0.999))).rgb;
 	}
