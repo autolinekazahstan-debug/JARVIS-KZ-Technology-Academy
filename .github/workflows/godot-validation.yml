@@ -25,6 +25,7 @@ on:
       - feat/immersive-eon-companion-home
       - feat/eon-front-energy-orbs
       - feat/eon-portal-transition-foundation
+      - visual/kazakh-ornament-ribbon-greeting
     paths:
       - "godot/**"
       - ".github/workflows/godot-validation.yml"
