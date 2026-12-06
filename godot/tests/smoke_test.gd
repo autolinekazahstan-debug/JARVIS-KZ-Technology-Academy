@@ -109,13 +109,13 @@ func _run_smoke_test() -> void:
 	assert(app.get("holograms").size() == 7, "Seven spatial technology holograms must be created")
 	for panel in app.get("holograms"):
 		assert(panel is Node3D, "Technology direction must be a 3D object")
-		assert(panel.has_node("GlowingGlassSphere"), "Topic must use a glowing spherical plasma hologram")
+		assert(panel.has_node("LuminousCore/GlowingGlassSphere"), "Topic must use a glowing spherical plasma hologram")
 		assert(panel.has_node("LuminousCore"), "Energy sphere must retain its animated luminous core container")
 		assert(not panel.has_node("OrbOrbit_0") and not panel.has_node("OrbOrbit_1") and not panel.has_node("OrbOrbit_2"), "Modern plasma spheres must not use decorative orbit rings")
 		assert(not panel.has_node("EnergySpark_0"), "Plasma filaments replace the old orbiting decorative sparks")
 		assert(panel.has_node("TouchTarget"), "Spherical hologram must remain touch-selectable")
 		assert(panel.position.z < character.position.z, "Technology spheres must be in front of EON, on the camera side")
-		var plasma_sphere := panel.get_node("GlowingGlassSphere") as MeshInstance3D
+		var plasma_sphere := panel.get_node("LuminousCore/GlowingGlassSphere") as MeshInstance3D
 		var shell_mesh := plasma_sphere.mesh as SphereMesh
 		assert(shell_mesh.radius <= 0.45, "Technology spheres must be smaller than the previous oversized version")
 		var plasma_material := plasma_sphere.material_override as ShaderMaterial
