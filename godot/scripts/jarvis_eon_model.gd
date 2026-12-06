@@ -143,12 +143,12 @@ func _build_character() -> void:
 	# Canonical NEON silhouette: separate rounded pearl head, black oval face,
 	# tapered floating torso and two long pearl greeting petals.
 	_add_egg_body()
-	_ellipsoid("Pearl rounded head shell", Vector3(0.0, 0.64, -0.015), Vector3(0.585, 0.405, 0.405), pearl)
-	_ellipsoid("Obsidian oval face display", Vector3(0.0, 0.655, -0.397), Vector3(0.505, 0.292, 0.070), obsidian)
+	_ellipsoid("Pearl rounded head shell", Vector3(0.0, 0.66, -0.015), Vector3(0.675, 0.465, 0.425), pearl)
+	_ellipsoid("Obsidian oval face display", Vector3(0.0, 0.675, -0.415), Vector3(0.585, 0.335, 0.074), obsidian)
 	for side in [-1.0, 1.0]:
-		_eyes.append(_ellipsoid("Blue luminous eye", Vector3(side * 0.185, 0.665, -0.462), Vector3(0.135, 0.084, 0.018), cyan))
+		_eyes.append(_ellipsoid("Blue luminous eye", Vector3(side * 0.215, 0.685, -0.485), Vector3(0.158, 0.098, 0.020), cyan))
 	for side in [-1.0, 1.0]:
-		var fin := _ellipsoid("Pearl greeting petal", Vector3(side * 0.665, -0.055, -0.005), Vector3(0.145, 0.405, 0.115), pearl)
+		var fin := _ellipsoid("Pearl greeting petal", Vector3(side * 0.715, -0.145, -0.005), Vector3(0.155, 0.555, 0.105), pearl)
 		fin.rotation.z = side * -0.13
 		_fins.append(fin)
 		_ellipsoid("Gold petal hinge", Vector3(side * 0.565, 0.255, -0.055), Vector3(0.052, 0.082, 0.060), gold)
@@ -161,7 +161,7 @@ func _build_character() -> void:
 	for step in range(RIBBON_STEPS + 1):
 		var t := float(step) / float(RIBBON_STEPS)
 		var y := lerpf(0.34, -0.91, t)
-		var x := -0.265 + sin(t * TAU * 2.1) * 0.035
+		var x := -0.235 + sin(t * TAU * 2.1) * 0.030
 		ribbon_upper.append(_front_shell_point(x - 0.035, y, 0.045))
 		ribbon_lower.append(_front_shell_point(x + 0.035, y, 0.045))
 	_build_sash_mesh("Kazakh narrow chest ornament inlay", ribbon_upper, ribbon_lower, gold)
@@ -172,7 +172,7 @@ func _build_character() -> void:
 	for motif_index in range(5):
 		var t := (float(motif_index) + 0.5) / 5.0
 		var y := lerpf(0.26, -0.78, t)
-		var x := -0.265 + sin(t * TAU * 2.1) * 0.035
+		var x := -0.235 + sin(t * TAU * 2.1) * 0.030
 		var curl_left := PackedVector3Array()
 		var curl_right := PackedVector3Array()
 		for point_index in range(13):
@@ -215,6 +215,14 @@ func _build_character() -> void:
 
 	# Small emblem and legible brand mark on the lower front.
 	_emblem = _ellipsoid("Gold central emblem", Vector3(0, -0.23, -0.465), Vector3(0.047, 0.052, 0.012), gold)
+	var sun_disc := _ellipsoid("Kazakh golden sun chest medallion", Vector3(0.0, -0.20, -0.462), Vector3(0.092, 0.092, 0.018), gold)
+	for ray_index in range(16):
+		var ray_angle := TAU * float(ray_index) / 16.0
+		var ray_points := PackedVector3Array([
+			Vector3(cos(ray_angle) * 0.105, -0.20 + sin(ray_angle) * 0.105, -0.458),
+			Vector3(cos(ray_angle) * 0.145, -0.20 + sin(ray_angle) * 0.145, -0.452)
+		])
+		_tube("Kazakh sun ray %02d" % ray_index, ray_points, 0.009, gold)
 	var mark := Label3D.new()
 	mark.name = "JARVIS KZ mark"
 	mark.text = "JARVIS KZ"
@@ -222,7 +230,9 @@ func _build_character() -> void:
 	mark.pixel_size = 0.0015
 	mark.modulate = Color(0.95, 0.72, 0.36)
 	mark.outline_size = 2
-	mark.position = Vector3(0, -0.43, -0.405)
+	mark.position = Vector3(0, -0.43, -0.455)
+	mark.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+	mark.rotation_degrees.y = 180.0 # Keep the chest inscription readable from the camera.
 	add_child(mark)
 
 	# Soft underbody light only; propulsion hardware is intentionally absent.
@@ -230,13 +240,13 @@ func _build_character() -> void:
 
 func _front_shell_point(x: float, y: float, lift: float = 0.02) -> Vector3:
 	var profile := [
-		Vector3(-1.02, 0.055, 0.055),
-		Vector3(-0.88, 0.25, 0.20),
-		Vector3(-0.60, 0.44, 0.33),
-		Vector3(-0.24, 0.58, 0.40),
-		Vector3(0.12, 0.61, 0.42),
-		Vector3(0.34, 0.55, 0.38),
-		Vector3(0.48, 0.40, 0.30)
+		Vector3(-1.02, 0.050, 0.050),
+		Vector3(-0.88, 0.225, 0.18),
+		Vector3(-0.60, 0.395, 0.30),
+		Vector3(-0.24, 0.525, 0.365),
+		Vector3(0.12, 0.55, 0.38),
+		Vector3(0.34, 0.495, 0.345),
+		Vector3(0.48, 0.36, 0.27)
 	]
 	var lower := 0
 	while lower < profile.size() - 2 and y > profile[lower + 1].x:
