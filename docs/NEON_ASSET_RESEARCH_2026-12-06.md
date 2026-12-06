@@ -3,7 +3,7 @@
 ## Decisions applied in the current visual branch
 
 - The old procedural 150-node star field and two particle layers are removed from the opening scene.
-- The opening background now uses a realtime animated nebula sky shader with layered 3D value-noise/fBm cloud structures. It has no procedural star dots, orbit rings, or particle substitutes.
+- The opening background now uses an original Kolbo-generated 2K vertical nebula image, animated offline by a subtle UV-flow shader. The image is downloaded at build time and embedded in the APK; no network is needed at runtime. A procedural animated sky shader remains only as a fallback. There are no star dots, orbit rings, or particle substitutes.
 - Camera framing is locked during the academy view. NEON's controller no longer adds horizontal drift; its idle hover is limited to a subtle vertical movement and greeting duration is two seconds.
 - The old procedural lobby is no longer instantiated. Until the exact user-approved photo is present at `godot/assets/reference/NEON_APPROVED_VISUAL_REFERENCE.webp`, the scene shows only the cosmic stage and pedestal and logs a warning. It does not claim the temporary stage is the approved room.
 - The automotive scene has been rebuilt as a wide 3D reconstruction of the real TEYES CC3 2K 9.5-inch form factor, with the published 228 × 130 mm outer proportions and 2000 × 1200 (5:3) display. This is an original reconstruction, not a vendor-supplied model or redistributed product photograph.
@@ -40,3 +40,12 @@ The animated nebula, fixed camera, reduced NEON drift, and landscape CC3 reconst
 
 Transparent adaptive foreground output:
 https://media.kolbo.ai/kolboai-media/edited_generated_images/6b08570036b2d1d4f078386b/6b15802110d19a81ebca7047/image-gen_1796571865389_wxgt4u4fr.png
+
+
+## Generated cinematic wallpaper
+
+- Model: GPT Image 2.5 Sunburst, 2K, 9:16, high quality.
+- Kolbo generation: 6b1583ee9ca60a9dfce008cb (15 included plan credits).
+- Asset URL: https://media.kolbo.ai/kolboai-media/generated-images/6b08570036b2d1d4f078386b/6b15802110d19a81ebca7047/Create-one-ultra-premium-6b1583ee9ca60a9dfce008cb-gpt-image-25-sunburs.png
+- Build path: godot/assets/backgrounds/neon_cosmic_wallpaper_2k.png
+- The app animates the image with a restrained UV-flow shader and packages it locally for offline use.
