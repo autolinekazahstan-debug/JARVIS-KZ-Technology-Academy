@@ -140,22 +140,18 @@ func _create_materials() -> void:
 	dark.roughness = 0.3
 
 func _build_character() -> void:
-	# One continuous custom surface replaces the visibly separate head/body
-	# ellipsoids. The upper shell widens organically and tapers into the lower pod.
+	# Canonical NEON silhouette: separate rounded pearl head, black oval face,
+	# tapered floating torso and two long pearl greeting petals.
 	_add_egg_body()
-
-	# Broad black oval face sits close to the shell; no neck or head seam.
-	_ellipsoid("Obsidian oval face display", Vector3(0, 0.52, -0.455), Vector3(0.535, 0.335, 0.075), obsidian)
-
+	_ellipsoid("Pearl rounded head shell", Vector3(0.0, 0.64, -0.015), Vector3(0.585, 0.405, 0.405), pearl)
+	_ellipsoid("Obsidian oval face display", Vector3(0.0, 0.655, -0.397), Vector3(0.505, 0.292, 0.070), obsidian)
 	for side in [-1.0, 1.0]:
-		_eyes.append(_ellipsoid("Blue luminous eye", Vector3(side * 0.195, 0.535, -0.535), Vector3(0.145, 0.092, 0.018), cyan))
-
-	# Short, narrow side fins remain close to the body.
+		_eyes.append(_ellipsoid("Blue luminous eye", Vector3(side * 0.185, 0.665, -0.462), Vector3(0.135, 0.084, 0.018), cyan))
 	for side in [-1.0, 1.0]:
-		var fin := _ellipsoid("Compact pearl side fin", Vector3(side * 0.69, -0.10, 0.015), Vector3(0.105, 0.29, 0.105), pearl)
-		fin.rotation.z = side * -0.16
+		var fin := _ellipsoid("Pearl greeting petal", Vector3(side * 0.665, -0.055, -0.005), Vector3(0.145, 0.405, 0.115), pearl)
+		fin.rotation.z = side * -0.13
 		_fins.append(fin)
-		_ellipsoid("Gold fin hinge", Vector3(side * 0.625, 0.02, -0.035), Vector3(0.045, 0.075, 0.055), gold)
+		_ellipsoid("Gold petal hinge", Vector3(side * 0.565, 0.255, -0.055), Vector3(0.052, 0.082, 0.060), gold)
 
 	# A narrow, continuous Kazakh ornamental sash follows the complete shell.
 	# No oversized chest curls: the ornament is a refined band, not a moustache.
@@ -308,13 +304,11 @@ func _add_egg_body() -> void:
 	var profile := [
 		Vector3(-1.02, 0.055, 0.055),
 		Vector3(-0.88, 0.25, 0.20),
-		Vector3(-0.60, 0.46, 0.34),
-		Vector3(-0.24, 0.61, 0.435),
-		Vector3(0.16, 0.69, 0.49),
-		Vector3(0.52, 0.70, 0.49),
-		Vector3(0.79, 0.59, 0.43),
-		Vector3(0.99, 0.35, 0.28),
-		Vector3(1.06, 0.045, 0.045)
+		Vector3(-0.60, 0.44, 0.33),
+		Vector3(-0.24, 0.58, 0.40),
+		Vector3(0.12, 0.61, 0.42),
+		Vector3(0.34, 0.55, 0.38),
+		Vector3(0.48, 0.40, 0.30)
 	]
 	const ROWS := 56
 	const SIDES := 64
