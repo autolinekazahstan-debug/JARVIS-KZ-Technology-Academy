@@ -31,11 +31,12 @@ Also evaluated:
 ## Still blocked / not accepted
 
 1. The original approved academy photo is not currently available to the GitHub build workspace. The reference plane is wired to the canonical path above, but the binary asset has not been committed. The room therefore remains incomplete; no procedural substitute is accepted.
-2. The generated NEON launcher icon exists in the Kolbo media library at:
-   https://media.kolbo.ai/kolboai-media/generated-images/6b08570036b2d1d4f078386b/6b15802110d19a81ebca7047/Create-one-finished-premi-6b15802310d19a81ebca704c-gpt-image-26-sunburs.png
-   It has not yet been imported into GitHub or converted into Android adaptive/legacy icon assets.
+2. The NEON launcher icon is generated in Kolbo and a transparent foreground cutout was created with BiRefNet HD (2 credits). The original image is used for the legacy icon; the transparent cutout and a generated navy/cyan/gold background are used for Android adaptive icon layers. The GitHub Actions workflow downloads these public CDN assets and prepares the 192×192 legacy and 432×432 adaptive PNGs before Godot import. The source binaries are still hosted by Kolbo rather than committed to GitHub.
 3. The CC3 mesh is a dimensional reconstruction, not an official vendor GLB. Final visual acceptance requires checking its silhouette, bezel, side rail, and screen layout against the official product reference. No claim of vendor-supplied 3D asset is made.
 
 ## Acceptance status
 
 The animated nebula, fixed camera, reduced NEON drift, and landscape CC3 reconstruction are implementation changes in this branch. They are not a final APK acceptance. The exact approved room photo and launcher icon integration remain blockers.
+
+Transparent adaptive foreground output:
+https://media.kolbo.ai/kolboai-media/edited_generated_images/6b08570036b2d1d4f078386b/6b15802110d19a81ebca7047/image-gen_1796571865389_wxgt4u4fr.png
