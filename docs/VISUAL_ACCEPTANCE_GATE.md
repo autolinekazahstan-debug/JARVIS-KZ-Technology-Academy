@@ -4,10 +4,10 @@ This checklist is mandatory for every Android APK presented as an accepted build
 
 ## 1. Opening cosmic wallpaper
 
-- Use the original 2K vertical nebula image generated for this project and animate it with the offline UV-flow shader.
+- Use the 2K vertical crop of the Hubble Great Orion Nebula image (NASA/ESA, public domain) and animate it with the offline UV-flow shader.
 - The wallpaper must cover the full viewport at the actual device aspect ratio. Preserve source aspect ratio and crop deliberately; never stretch the image or leave black bars.
 - No procedural star dots, scattered points, random particles, circle/ring effects, or cheap starfield substitutes.
-- The image is downloaded at build time and embedded in the APK. No runtime internet, API key, registration, or paid service is allowed.
+- The current workflow downloads the immutable Wikimedia upload URL, verifies its published SHA-1, crops it to 2160×3240, and embeds it in the APK. Runtime internet, API keys, registration, paid services, and credit-based generators are prohibited. The source image is not yet committed to the repository, so fully offline CI remains a follow-up requirement.
 - The animated shader fallback must also remain free of star/particle substitutes.
 
 ## 2. Approved academy interior
@@ -50,8 +50,9 @@ This checklist is mandatory for every Android APK presented as an accepted build
 
 ## 5. Android launcher icon
 
-- Use the generated NEON icon, not the default Godot/Android icon.
-- Legacy icon and adaptive foreground/background assets must be prepared and included in the Android export.
+- Use the original project-authored SVG icon set in godot/assets/icons/, not the default Godot/Android icon.
+- Main icon: 512×512 SVG; adaptive foreground, background, and monochrome: 432×432 SVG each. Godot imports the vector assets for Android export.
+- CI validates all four SVG files before Godot import.
 - Check round/squircle masks at small sizes; the face and ornament must not be clipped.
 - The build downloads the generated original and transparent foreground from Kolbo's public CDN, then prepares local PNG assets before Godot import. The installed APK must not request the CDN at runtime.
 
@@ -79,7 +80,8 @@ An APK is not accepted until all applicable checks pass:
 ## Current known blockers
 
 - The exact approved interior photo is not currently present in the GitHub build workspace. The photo path is wired into the scene, but the binary has not been committed.
+- The Hubble wallpaper source is public domain but still downloaded during CI. Commit the exact derived 2160×3240 image and source attribution to remove this remaining build-time asset fetch.
 - The headless smoke test now **fails closed** when this photo is missing. A temporary cosmic stage cannot satisfy the interior requirement, and the workflow skips Android export after that failure.
 - The universal 9-inch Android head unit is an original project-authored CC0 model. It replaces the previous unverified TEYES-specific placeholder; it is not represented as a scanned or branded product.
-- The custom launcher icon and 2K cosmic wallpaper were verified inside the 6 December 2026 debug APK artifact. This does not override the blocked interior and CC3 visual checks.
+- The former Kolbo-based launcher and wallpaper downloads have been removed from the current workflow. The new SVG icon set is committed; the Hubble wallpaper is currently fetched and checksum-verified during CI, not yet committed. Neither change overrides the blocked interior and real NEON model checks.
 - No APK is accepted or handed over until every applicable item above is resolved and the APK contents are inspected.
