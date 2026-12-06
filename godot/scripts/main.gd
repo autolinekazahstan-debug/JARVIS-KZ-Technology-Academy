@@ -117,7 +117,22 @@ func _build_world() -> void:
 
 	var environment_node := WorldEnvironment.new()
 	var environment := Environment.new()
-	environment.background_mode = Environment.BG_COLOR
+	# A procedural dark sky is also used as an image-based reflection source.
+	# This gives the pearl shell, obsidian face and gold trim a real environment
+	# to reflect, rather than leaving their glossy surfaces visually flat.
+	var cinematic_sky := Sky.new()
+	var sky_material := ProceduralSkyMaterial.new()
+	sky_material.sky_top_color = Color("#030817")
+	sky_material.sky_horizon_color = Color("#173b68")
+	sky_material.ground_bottom_color = Color("#02040c")
+	sky_material.ground_horizon_color = Color("#0b1930")
+	sky_material.sky_curve = 0.22
+	sky_material.ground_curve = 0.28
+	sky_material.energy_multiplier = 0.72
+	cinematic_sky.sky_material = sky_material
+	environment.background_mode = Environment.BG_SKY
+	environment.sky = cinematic_sky
+	environment.reflection_source = Environment.REFLECTION_SOURCE_SKY
 	environment.background_color = Color("#02050d")
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color("#9fcfff")
