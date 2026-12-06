@@ -125,3 +125,17 @@ NEON — компактный дружелюбный парящий робот-�
 ## 3D implementation refinement — 7 December 2026
 
 The Blender source now builds the torso as a dedicated smooth tapered shield shell, rather than a single ellipsoid. The shell is a high-resolution lathed profile with a broad shoulder/chest section and a narrow rounded lower point, matching the supplied front silhouette more closely. Existing pearl ceramic, black visor, cyan eyes, turquoise/gold ornament placement, rear motif and articulated side-arm design remain part of the canonical implementation. This is a source-level geometry refinement; visual acceptance still depends on a successful Blender GLB export and inspection of the rendered preview.
+
+## Temporary implementation mode — plain white pass (7 December 2026)
+
+By explicit user instruction, decorative Kazakh ornament geometry and the chest lettering are temporarily disabled in the Blender character build. Do not interpret this as a permanent design change: the approved four-view reference remains canonical and ornament work is deferred until the user resumes it.
+
+During this pass:
+- Keep the approved rounded pearl-white head and smooth shield-shaped white torso silhouette.
+- Keep the single large glossy black oval visor and exactly two bright cyan oval eyes.
+- Keep the two slim articulated side arms and floating companion proportions; no legs, wheels, treads, or armor.
+- Keep the face prepared for animation. Each eye exports independent morph targets named `Blink`, `Soft_Squint`, and `Bright_Wide` so later facial animation can control expression without rebuilding the mesh.
+- Preserve head/arm rig and Idle, Greeting, Listening, Thinking, Success actions.
+- No chest logo, no colored trim, no ornamental geometry in this temporary white pass. Hidden mechanical joints and restrained cyan eye glow remain allowed.
+
+The current Blender script implementation is a source change only. It is not visually accepted until the generated four-view preview is inspected and the GLB is verified in Godot.
