@@ -316,6 +316,7 @@ func _build_academy_lobby(viewport: SubViewport) -> void:
 	learning_text.modulate = Color("#b9eaff")
 	learning_text.position = Vector3(-4.30, 0.35, 13.54)
 	learning_text.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+	learning_text.rotation_degrees.y = 180.0 # Face the camera; never render the back of Label3D text.
 	viewport.add_child(learning_text)
 
 	# Right-side academy identity wall with a warm sun emblem and clear title.
@@ -328,6 +329,8 @@ func _build_academy_lobby(viewport: SubViewport) -> void:
 	academy_title.modulate = Color("#54cfff")
 	academy_title.position = Vector3(2.55, 1.58, 13.70)
 	academy_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	academy_title.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+	academy_title.rotation_degrees.y = 180.0 # Front side faces the camera at negative Z.
 	viewport.add_child(academy_title)
 	_add_lobby_sphere(viewport, "AcademyGoldSunEmblem", Vector3(2.55, 3.05, 13.68), 0.20, gold_trim)
 	_add_lobby_torus(viewport, "AcademyGoldSunHalo", Vector3(2.55, 3.05, 13.66), 0.27, 0.30, gold_trim)
