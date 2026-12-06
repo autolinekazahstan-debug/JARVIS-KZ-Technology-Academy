@@ -20,6 +20,8 @@ func _run_smoke_test() -> void:
 	# Inspect the synchronous first-frame state before the deferred intro tween begins.
 	assert(app.get("current_screen") == "intro", "First launch must begin with the cinematic introduction")
 	assert(app.get("character") != null, "3D JARVIS EON character is missing")
+	var viewport := app.get_node("ImmersiveWorld/EONWorldViewport")
+	assert(viewport is SubViewport, "Real 3D SubViewport is missing")
 	var star_count := 0
 	for child in viewport.get_children():
 		if child is MeshInstance3D and str(child.name).begins_with("DistantStar_"):
@@ -44,8 +46,6 @@ func _run_smoke_test() -> void:
 	assert(app.get("controls").visible == false, "Controls must not appear over the opening darkness")
 	assert(ProjectSettings.get_setting("audio/general/text_to_speech", false) == true, "Native text-to-speech is not enabled")
 
-	var viewport := app.get_node("ImmersiveWorld/EONWorldViewport")
-	assert(viewport is SubViewport, "Real 3D SubViewport is missing")
 	assert(viewport.physics_object_picking, "3D hologram touch picking is not enabled")
 	assert(app.get("camera") is Camera3D, "3D cinematic camera is missing")
 	assert(app.get("portal_controller") is Node3D, "Reusable EON portal controller is missing")
