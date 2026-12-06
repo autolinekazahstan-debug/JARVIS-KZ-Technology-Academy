@@ -43,7 +43,7 @@ func _ready() -> void:
 	_apply_model_expression()
 
 func _apply_model_expression() -> void:
-	var model := visual_root.get_node_or_null("JarvisEONModel")
+	var model := visual_root.get_node_or_null("NEONModel")
 	if model == null or not model.has_method("set_expression"):
 		return
 	match current_state:
