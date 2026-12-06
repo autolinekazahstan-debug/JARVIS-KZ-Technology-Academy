@@ -56,7 +56,7 @@ func _run_smoke_test() -> void:
 		assert(wallpaper != null and wallpaper.name == "NEONLiveCosmicWallpaper", "The actual opening image plane is missing")
 		assert(wallpaper_material != null and wallpaper_material.shader != null, "The actual opening image shader is missing")
 		assert(wallpaper_material.get_shader_parameter("animate_flow") == true, "The full-frame wallpaper must animate its cloud layers")
-		assert(float(wallpaper_material.get_shader_parameter("flow_amount")) >= 0.02, "Nebula motion must be visibly perceptible, not nearly static")
+		assert(wallpaper_material.get_shader_parameter("flow_amount") >= 0.02, "Nebula motion must be visibly perceptible, not nearly static")
 		assert(wallpaper_material.shader.code.contains("background_texture") and wallpaper_material.shader.code.contains("TIME"), "Opening wallpaper must animate the bundled source image offline")
 	assert(not nebula_material.shader.code.contains("voronoi"), "Opening nebula must not use a procedural point/star field")
 	for child in viewport.get_children():
