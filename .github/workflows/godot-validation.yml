@@ -12,6 +12,7 @@ on:
       - fix/eon-portrait-cockpit-and-shader
       - visual/eon-cosmos-portals-vehicle
       - visual/kazakh-ornament-ribbon-greeting
+      - fix/neon-visual-acceptance-real-assets
     paths:
       - "godot/**"
       - ".github/workflows/godot-validation.yml"
