@@ -43,7 +43,15 @@ func _process(delta: float) -> void:
 	scale = Vector3(breathe, 1.0 + sin(_elapsed * 1.45 + 0.4) * 0.009, breathe)
 	for index in range(_fins.size()):
 		var side := -1.0 if index == 0 else 1.0
-		_fins[index].rotation.z = side * (-0.16 + sin(_elapsed * 1.7 + float(index) * 0.8) * 0.035)
+		var idle_angle := side * (-0.16 + sin(_elapsed * 1.7 + float(index) * 0.8) * 0.035)
+		# During greeting, the right petal lifts in a clear, deliberate wave.
+		if _expression == FaceExpression.FRIENDLY and index == 1:
+			var greeting_lift := sin(clampf(_elapsed * 2.8, 0.0, PI)) 
+			_fins[index].rotation.z = lerpf(idle_angle, 0.92, greeting_lift)
+			_fins[index].position.y = -0.10 + greeting_lift * 0.12
+		else:
+			_fins[index].rotation.z = idle_angle
+			_fins[index].position.y = -0.10
 
 	# Natural blink cadence with a short, smooth eyelid-like eye compression.
 	if _blink_remaining > 0.0:
@@ -140,14 +148,14 @@ func _build_character() -> void:
 		_fins.append(fin)
 		_ellipsoid("Gold fin hinge", Vector3(side * 0.625, 0.02, -0.035), Vector3(0.045, 0.075, 0.055), gold)
 
-	# Signature Kazakh ornament: large, high-contrast қошқар мүйіз motifs.
-	# All paths are projected onto the visible front shell and use a double-sided,
-	# bright gold material so they remain readable on a phone-sized character.
+	# Authentic Kazakh ornament composition: paired қошқар мүйіз curls,
+	# a continuous су өрнегі ribbon spiralling around the whole shell,
+	# and repeated тұмарша diamonds along the ribbon.
 	var horn_left_xy := [
-		Vector2(-0.48, -0.02), Vector2(-0.55, 0.10), Vector2(-0.51, 0.23),
-		Vector2(-0.40, 0.29), Vector2(-0.28, 0.24), Vector2(-0.25, 0.13),
-		Vector2(-0.32, 0.07), Vector2(-0.40, 0.10), Vector2(-0.41, 0.17),
-		Vector2(-0.36, 0.19), Vector2(-0.33, 0.15)
+		Vector2(-0.02, -0.39), Vector2(-0.20, -0.30), Vector2(-0.34, -0.16),
+		Vector2(-0.43, 0.02), Vector2(-0.40, 0.20), Vector2(-0.28, 0.31),
+		Vector2(-0.13, 0.29), Vector2(-0.06, 0.18), Vector2(-0.12, 0.08),
+		Vector2(-0.23, 0.10), Vector2(-0.26, 0.19), Vector2(-0.20, 0.23)
 	]
 	var horn_right_xy := []
 	for point in horn_left_xy:
@@ -155,44 +163,79 @@ func _build_character() -> void:
 	var horn_left := PackedVector3Array()
 	var horn_right := PackedVector3Array()
 	for point in horn_left_xy:
-		horn_left.append(_front_shell_point(point.x, point.y, 0.042))
+		horn_left.append(_front_shell_point(point.x, point.y, 0.052))
 	for point in horn_right_xy:
-		horn_right.append(_front_shell_point(point.x, point.y, 0.042))
-	_tube("KAZAKH QOSHqar HORN LEFT", horn_left, 0.034, gold)
-	_tube("KAZAKH QOSHqar HORN RIGHT", horn_right, 0.034, gold)
+		horn_right.append(_front_shell_point(point.x, point.y, 0.052))
+	_tube("Kazakh Qoshqar Muiiz left spiral", horn_left, 0.031, gold)
+	_tube("Kazakh Qoshqar Muiiz right spiral", horn_right, 0.031, gold)
 
-	# A broad ornamental collar frames the face and visually anchors the pattern.
-	var collar_xy := [
-		Vector2(-0.49, 0.02), Vector2(-0.43, -0.10), Vector2(-0.30, -0.17),
-		Vector2(-0.15, -0.20), Vector2(0.0, -0.205), Vector2(0.15, -0.20),
-		Vector2(0.30, -0.17), Vector2(0.43, -0.10), Vector2(0.49, 0.02)
-	]
-	var collar := PackedVector3Array()
-	for point in collar_xy:
-		collar.append(_front_shell_point(point.x, point.y, 0.046))
-	_tube("Kazakh gold chest collar", collar, 0.027, gold)
+	# A raised central stem joins the paired horns, matching the traditional
+	# one-stem/two-curl construction instead of using unrelated decorative swirls.
+	var horn_stem := PackedVector3Array([
+		_front_shell_point(0.0, -0.43, 0.054),
+		_front_shell_point(0.0, -0.24, 0.054),
+		_front_shell_point(0.0, -0.06, 0.054),
+		_front_shell_point(0.0, 0.06, 0.054)
+	])
+	_tube("Kazakh Qoshqar Muiiz central stem", horn_stem, 0.029, gold)
 
-	# Lower chest braid: a bold, unmistakable geometric Kazakh band.
-	var braid_xy := [
-		Vector2(-0.36, -0.43), Vector2(-0.25, -0.53), Vector2(-0.13, -0.43),
-		Vector2(0.0, -0.54), Vector2(0.13, -0.43), Vector2(0.25, -0.53),
-		Vector2(0.36, -0.43)
-	]
-	var braid := PackedVector3Array()
-	for point in braid_xy:
-		braid.append(_front_shell_point(point.x, point.y, 0.045))
-	_tube("Kazakh geometric chest braid", braid, 0.031, gold)
+	# Continuous diagonal ornamental sash wraps around the front, sides and back.
+	# Two parallel raised edges form a real ribbon, not a front-only chest decal.
+	var ribbon_outer := PackedVector3Array()
+	var ribbon_inner := PackedVector3Array()
+	const RIBBON_STEPS := 220
+	const RIBBON_TURNS := 1.35
+	for step in range(RIBBON_STEPS + 1):
+		var t := float(step) / float(RIBBON_STEPS)
+		var angle := -PI * 0.5 + TAU * RIBBON_TURNS * t
+		var center_y := 0.23 - 0.70 * t + sin(angle * 3.0) * 0.025
+		ribbon_outer.append(_shell_point_around(angle, center_y + 0.043, 0.045))
+		ribbon_inner.append(_shell_point_around(angle, center_y - 0.043, 0.045))
+	_tube("Kazakh Su Ornegi ribbon outer edge", ribbon_outer, 0.019, gold)
+	_tube("Kazakh Su Ornegi ribbon inner edge", ribbon_inner, 0.019, gold)
 
-	# Two raised shoulder accents make the ornament visible in three-quarter views.
+	# Repeating тұмарша diamond stitches sit directly on the wrapped band.
+	for motif_index in range(18):
+		var t := (float(motif_index) + 0.5) / 18.0
+		var angle := -PI * 0.5 + TAU * RIBBON_TURNS * t
+		var center_y := 0.23 - 0.70 * t + sin(angle * 3.0) * 0.025
+		var diamond := PackedVector3Array([
+			_shell_point_around(angle, center_y + 0.035, 0.062),
+			_shell_point_around(angle + 0.075, center_y, 0.062),
+			_shell_point_around(angle, center_y - 0.035, 0.062),
+			_shell_point_around(angle - 0.075, center_y, 0.062),
+			_shell_point_around(angle, center_y + 0.035, 0.062)
+		])
+		_tube("Kazakh Tumарsha ribbon stitch %02d" % motif_index, diamond, 0.012, gold)
+
+	# The two moving petals carry a small құс қанаты feather motif.
+	for fin_index in range(_fins.size()):
+		var fin := _fins[fin_index]
+		var wing_spine := PackedVector3Array([
+			Vector3(0.0, -0.19, -0.098),
+			Vector3(0.0, -0.05, -0.106),
+			Vector3(0.0, 0.10, -0.105),
+			Vector3(0.0, 0.20, -0.082)
+		])
+		_tube("Kazakh Kus Kanaty spine %d" % fin_index, wing_spine, 0.010, gold, fin)
+		for feather_index in range(3):
+			var y := -0.07 + float(feather_index) * 0.085
+			var feather := PackedVector3Array([
+				Vector3(0.0, y, -0.105),
+				Vector3(0.045, y + 0.045, -0.087),
+				Vector3(0.078, y + 0.072, -0.060)
+			])
+			_tube("Kazakh Kus Kanaty feather %d %d" % [fin_index, feather_index], feather, 0.008, gold, fin)
+
+	# Raised gold shoulder plaques connect the body ribbon to the petals.
 	for side in [-1.0, 1.0]:
-		var shoulder_xy := [
-			Vector2(side * 0.53, 0.30), Vector2(side * 0.61, 0.20),
-			Vector2(side * 0.59, 0.08), Vector2(side * 0.49, 0.015)
-		]
-		var shoulder := PackedVector3Array()
-		for point in shoulder_xy:
-			shoulder.append(_front_shell_point(point.x, point.y, 0.04))
-		_tube("Kazakh shoulder gold inlay", shoulder, 0.028, gold)
+		var shoulder := PackedVector3Array([
+			_front_shell_point(side * 0.53, 0.36, 0.05),
+			_front_shell_point(side * 0.62, 0.24, 0.05),
+			_front_shell_point(side * 0.59, 0.10, 0.05),
+			_front_shell_point(side * 0.48, 0.015, 0.05)
+		])
+		_tube("Kazakh shoulder connector %s" % str(side), shoulder, 0.023, gold)
 
 	# Small emblem and legible brand mark on the lower front.
 	_emblem = _ellipsoid("Gold central emblem", Vector3(0, -0.23, -0.465), Vector3(0.047, 0.052, 0.012), gold)
@@ -232,6 +275,29 @@ func _front_shell_point(x: float, y: float, lift: float = 0.02) -> Vector3:
 	var radius_z := lerpf(a.z, b.z, blend)
 	var side_factor := sqrt(maxf(0.0, 1.0 - pow(x / maxf(radius_x, 0.001), 2.0)))
 	return Vector3(x, y, -radius_z * side_factor - lift)
+
+func _shell_point_around(angle: float, y: float, lift: float = 0.02) -> Vector3:
+	var profile := [
+		Vector3(-1.02, 0.055, 0.055),
+		Vector3(-0.88, 0.25, 0.20),
+		Vector3(-0.60, 0.46, 0.34),
+		Vector3(-0.24, 0.61, 0.435),
+		Vector3(0.16, 0.69, 0.49),
+		Vector3(0.52, 0.70, 0.49),
+		Vector3(0.79, 0.59, 0.43),
+		Vector3(0.99, 0.35, 0.28),
+		Vector3(1.06, 0.045, 0.045)
+	]
+	var lower := 0
+	while lower < profile.size() - 2 and y > profile[lower + 1].x:
+		lower += 1
+	var a: Vector3 = profile[lower]
+	var b: Vector3 = profile[lower + 1]
+	var blend := clampf((y - a.x) / maxf(0.0001, b.x - a.x), 0.0, 1.0)
+	blend = blend * blend * (3.0 - 2.0 * blend)
+	var radius_x := lerpf(a.y, b.y, blend)
+	var radius_z := lerpf(a.z, b.z, blend)
+	return Vector3(radius_x * cos(angle), y, radius_z * sin(angle) - lift)
 
 func _add_egg_body() -> void:
 	# Profile samples are (height, horizontal radius, depth radius).
@@ -304,10 +370,13 @@ func _ellipsoid(node_name: String, position: Vector3, radii: Vector3, material: 
 	instance.scale = radii
 	instance.position = position
 	instance.material_override = material
-	add_child(instance)
+	if target_parent == null:
+		add_child(instance)
+	else:
+		target_parent.add_child(instance)
 	return instance
 
-func _tube(node_name: String, points: PackedVector3Array, radius: float, material: Material) -> void:
+func _tube(node_name: String, points: PackedVector3Array, radius: float, material: Material, target_parent: Node3D = null) -> void:
 	if points.size() < 2:
 		return
 	var rings: Array[PackedVector3Array] = []
