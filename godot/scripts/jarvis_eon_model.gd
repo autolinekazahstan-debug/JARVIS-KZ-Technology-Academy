@@ -51,9 +51,13 @@ func _process(delta: float) -> void:
 		var idle_angle := side * (-0.16 + sin(_elapsed * 1.7 + float(index) * 0.8) * 0.035)
 		# During greeting, the right petal lifts in a clear, deliberate wave.
 		if _expression == FaceExpression.FRIENDLY and index == 1:
-			var greeting_lift := sin(clampf(_friendly_elapsed * PI / 1.35, 0.0, PI)) 
+			# Lift, give two small friendly waves, then settle.
+			var greeting_t := clampf(_friendly_elapsed / 1.9, 0.0, 1.0)
+			var greeting_envelope := sin(greeting_t * PI)
+			var wave := 0.82 + 0.18 * cos(greeting_t * TAU * 2.0)
+			var greeting_lift := greeting_envelope * wave
 			_fins[index].rotation.z = lerpf(idle_angle, 0.92, greeting_lift)
-			_fins[index].position.y = -0.10 + greeting_lift * 0.12
+			_fins[index].position.y = -0.10 + greeting_lift * 0.13
 		else:
 			_fins[index].rotation.z = idle_angle
 			_fins[index].position.y = -0.10
@@ -153,65 +157,35 @@ func _build_character() -> void:
 		_fins.append(fin)
 		_ellipsoid("Gold fin hinge", Vector3(side * 0.625, 0.02, -0.035), Vector3(0.045, 0.075, 0.055), gold)
 
-	# Authentic Kazakh ornament composition: paired қошқар мүйіз curls,
-	# a continuous су өрнегі ribbon spiralling around the whole shell,
-	# and repeated тұмарша diamonds along the ribbon.
-	var horn_left_xy := [
-		Vector2(-0.02, -0.39), Vector2(-0.20, -0.30), Vector2(-0.34, -0.16),
-		Vector2(-0.43, 0.02), Vector2(-0.40, 0.20), Vector2(-0.28, 0.31),
-		Vector2(-0.13, 0.29), Vector2(-0.06, 0.18), Vector2(-0.12, 0.08),
-		Vector2(-0.23, 0.10), Vector2(-0.26, 0.19), Vector2(-0.20, 0.23)
-	]
-	var horn_right_xy := []
-	for point in horn_left_xy:
-		horn_right_xy.append(Vector2(-point.x, point.y))
-	var horn_left := PackedVector3Array()
-	var horn_right := PackedVector3Array()
-	for point in horn_left_xy:
-		horn_left.append(_front_shell_point(point.x, point.y, 0.052))
-	for point in horn_right_xy:
-		horn_right.append(_front_shell_point(point.x, point.y, 0.052))
-	_tube("Kazakh Qoshqar Muiiz left spiral", horn_left, 0.031, gold)
-	_tube("Kazakh Qoshqar Muiiz right spiral", horn_right, 0.031, gold)
-
-	# A raised central stem joins the paired horns, matching the traditional
-	# one-stem/two-curl construction instead of using unrelated decorative swirls.
-	var horn_stem := PackedVector3Array([
-		_front_shell_point(0.0, -0.43, 0.054),
-		_front_shell_point(0.0, -0.24, 0.054),
-		_front_shell_point(0.0, -0.06, 0.054),
-		_front_shell_point(0.0, 0.06, 0.054)
-	])
-	_tube("Kazakh Qoshqar Muiiz central stem", horn_stem, 0.029, gold)
-
-	# Continuous diagonal ornamental sash wraps around the front, sides and back.
-	# Two parallel raised edges form a real ribbon, not a front-only chest decal.
-	var ribbon_outer := PackedVector3Array()
-	var ribbon_inner := PackedVector3Array()
-	const RIBBON_STEPS := 220
-	const RIBBON_TURNS := 1.35
+	# A narrow, continuous Kazakh ornamental sash follows the complete shell.
+	# No oversized chest curls: the ornament is a refined band, not a moustache.
+	var ribbon_upper := PackedVector3Array()
+	var ribbon_lower := PackedVector3Array()
+	const RIBBON_STEPS := 260
+	const RIBBON_TURNS := 1.18
 	for step in range(RIBBON_STEPS + 1):
 		var t := float(step) / float(RIBBON_STEPS)
 		var angle := -PI * 0.5 + TAU * RIBBON_TURNS * t
-		var center_y := 0.23 - 0.70 * t + sin(angle * 3.0) * 0.025
-		ribbon_outer.append(_shell_point_around(angle, center_y + 0.043, 0.045))
-		ribbon_inner.append(_shell_point_around(angle, center_y - 0.043, 0.045))
-	_tube("Kazakh Su Ornegi ribbon outer edge", ribbon_outer, 0.019, gold)
-	_tube("Kazakh Su Ornegi ribbon inner edge", ribbon_inner, 0.019, gold)
+		var center_y := 0.18 - 0.62 * t + sin(angle * 2.0) * 0.018
+		ribbon_upper.append(_shell_point_around(angle, center_y + 0.052, 0.038))
+		ribbon_lower.append(_shell_point_around(angle, center_y - 0.052, 0.038))
+	_build_sash_mesh("Kazakh ornamental wrapped ribbon", ribbon_upper, ribbon_lower, gold)
+	_tube("Kazakh ribbon fine upper piping", ribbon_upper, 0.008, gold)
+	_tube("Kazakh ribbon fine lower piping", ribbon_lower, 0.008, gold)
 
-	# Repeating тұмарша diamond stitches sit directly on the wrapped band.
-	for motif_index in range(18):
-		var t := (float(motif_index) + 0.5) / 18.0
+	# Repeated small тұмарша diamonds are stitched into the narrow sash.
+	for motif_index in range(24):
+		var t := (float(motif_index) + 0.5) / 24.0
 		var angle := -PI * 0.5 + TAU * RIBBON_TURNS * t
-		var center_y := 0.23 - 0.70 * t + sin(angle * 3.0) * 0.025
+		var center_y := 0.18 - 0.62 * t + sin(angle * 2.0) * 0.018
 		var diamond := PackedVector3Array([
-			_shell_point_around(angle, center_y + 0.035, 0.062),
-			_shell_point_around(angle + 0.075, center_y, 0.062),
-			_shell_point_around(angle, center_y - 0.035, 0.062),
-			_shell_point_around(angle - 0.075, center_y, 0.062),
-			_shell_point_around(angle, center_y + 0.035, 0.062)
+			_shell_point_around(angle, center_y + 0.030, 0.055),
+			_shell_point_around(angle + 0.035, center_y, 0.055),
+			_shell_point_around(angle, center_y - 0.030, 0.055),
+			_shell_point_around(angle - 0.035, center_y, 0.055),
+			_shell_point_around(angle, center_y + 0.030, 0.055)
 		])
-		_tube("Kazakh Tumarsha ribbon stitch %02d" % motif_index, diamond, 0.012, gold)
+		_tube("Kazakh Tumarsha stitch %02d" % motif_index, diamond, 0.0065, gold)
 
 	# The two moving petals carry a small құс қанаты feather motif.
 	for fin_index in range(_fins.size()):
@@ -280,6 +254,30 @@ func _front_shell_point(x: float, y: float, lift: float = 0.02) -> Vector3:
 	var radius_z := lerpf(a.z, b.z, blend)
 	var side_factor := sqrt(maxf(0.0, 1.0 - pow(x / maxf(radius_x, 0.001), 2.0)))
 	return Vector3(x, y, -radius_z * side_factor - lift)
+
+func _build_sash_mesh(node_name: String, upper: PackedVector3Array, lower: PackedVector3Array, material: Material) -> void:
+	if upper.size() != lower.size() or upper.size() < 2:
+		return
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for index in range(upper.size() - 1):
+		var a := upper[index]
+		var b := lower[index]
+		var c := lower[index + 1]
+		var d := upper[index + 1]
+		surface.add_vertex(a)
+		surface.add_vertex(b)
+		surface.add_vertex(c)
+		surface.add_vertex(a)
+		surface.add_vertex(c)
+		surface.add_vertex(d)
+	surface.index()
+	surface.generate_normals()
+	var instance := MeshInstance3D.new()
+	instance.name = node_name
+	instance.mesh = surface.commit()
+	instance.material_override = material
+	add_child(instance)
 
 func _shell_point_around(angle: float, y: float, lift: float = 0.02) -> Vector3:
 	var profile := [
