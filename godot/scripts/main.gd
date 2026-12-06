@@ -645,7 +645,7 @@ func _create_hologram(index: int) -> Node3D:
 	var orb := Node3D.new()
 	orb.name = "TopicOrb_%02d" % index
 	# Negative Z is the camera side. Keep every topic in front of EON, never behind him.
-	var target := Vector3(sin(angle) * 1.35, cos(angle) * 1.42, -1.65)
+	var target := Vector3(sin(angle) * 0.62, cos(angle) * 1.58, -1.65)
 	orb.position = target + Vector3(0, 0, 3.0)
 	orb.set_meta("float_phase", float(index) * 0.82)
 	orb.set_meta("base_y", target.y)
@@ -665,7 +665,7 @@ func _create_hologram(index: int) -> Node3D:
 	glass.shader = Shader.new()
 	glass.shader.code = """
 shader_type spatial;
-render_mode blend_mix, depth_draw_alpha_prepass, cull_back;
+render_mode blend_mix, depth_prepass_alpha, cull_back;
 uniform vec3 shell_tint : source_color = vec3(0.08, 0.55, 0.88);
 uniform vec3 rim_tint : source_color = vec3(0.24, 0.82, 1.0);
 void fragment() {
@@ -845,6 +845,8 @@ func _enter_thematic_world(index: int) -> void:
 	active_world.set_script(world_script)
 	active_world.call("configure", index)
 	if index == 0:
+		# Fit the complete cabin into the narrow 9:16 phone viewport.
+		active_world.scale = Vector3.ONE * 0.55
 		active_world.connect("cockpit_action_requested", Callable(self, "_on_cockpit_action_requested"))
 	active_world.visible = false
 	world_viewport.add_child(active_world)
@@ -865,8 +867,18 @@ func _show_world_holograms(topic_index: int) -> void:
 	for i in range(topics.size()):
 		var orb := Node3D.new()
 		orb.name = "WorldSubtopic_%02d" % i
-		var spread := (float(i) - float(topics.size() - 1) * 0.5) * 1.18
-		orb.position = Vector3(spread, -1.55, -1.35)
+		if topic_index == 0:
+			# Portrait-safe two-column layout; no automotive lesson orb is clipped off-screen.
+			var car_positions := [
+				Vector3(-0.72, -1.05, -1.35),
+				Vector3(0.72, -1.05, -1.35),
+				Vector3(-0.72, -1.55, -1.35),
+				Vector3(0.72, -1.55, -1.35)
+			]
+			orb.position = car_positions[i]
+		else:
+			var spread := (float(i) - float(topics.size() - 1) * 0.5) * 1.18
+			orb.position = Vector3(spread, -1.55, -1.35)
 		world_viewport.add_child(orb)
 		var sphere := MeshInstance3D.new()
 		var mesh := SphereMesh.new()

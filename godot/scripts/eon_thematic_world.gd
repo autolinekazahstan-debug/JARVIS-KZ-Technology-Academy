@@ -155,7 +155,7 @@ func _build_automotive_world() -> void:
 
 	# Separate seat cushions, backs, bolsters and headrests.
 	for seat_side in [-1.0, 1.0]:
-		var sx := seat_side * 0.92
+		var sx: float = float(seat_side) * 0.92
 		var back := _box(self, "FrontSeatBack", Vector3(1.18, 1.62, 0.46), Vector3(sx, -0.02, 1.38), trim)
 		back.rotation_degrees.x = -7.0
 		_box(self, "FrontSeatCushion", Vector3(1.22, 0.34, 1.12), Vector3(sx, -0.78, 0.92), leather)
@@ -236,16 +236,32 @@ func _build_automotive_world() -> void:
 	_sphere(self, "NavigationSignal", 0.09, Vector3(0.72, 1.48, -0.43), cyan)
 	_sphere(self, "SettingsSignal", 0.09, Vector3(0.96, 1.48, -0.43), cyan)
 
+
+func _cockpit_touch_suffix(action_id: String) -> String:
+	match action_id.to_lower():
+		"wifi":
+			return "Wifi"
+		"bluetooth":
+			return "Bluetooth"
+		"navigation":
+			return "Navigation"
+		"settings":
+			return "Settings"
+		"media":
+			return "Media"
+		_:
+			return action_id.capitalize()
+
 func _add_cockpit_touchpoint(action_id: String, label_text: String, position: Vector3, material: Material) -> void:
 	var marker := Node3D.new()
-	marker.name = "CockpitTouch_" + action_id.capitalize()
+	marker.name = "CockpitTouch_" + _cockpit_touch_suffix(action_id)
 	marker.position = position
 	add_child(marker)
 	var label := Label3D.new()
 	label.name = "TouchLabel"
 	label.text = label_text
-	label.font_size = 13
-	label.pixel_size = 0.0025
+	label.font_size = 20
+	label.pixel_size = 0.0040
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.no_depth_test = true
 	label.modulate = Color("#f3fcff")
@@ -267,8 +283,10 @@ func _add_cockpit_touchpoint(action_id: String, label_text: String, position: Ve
 	area.collision_layer = 1
 	area.collision_mask = 0
 	var collision := CollisionShape3D.new()
+	collision.name = "TouchCollisionShape"
 	var shape := SphereShape3D.new()
-	shape.radius = 0.17
+	# Keep adjacent five-button targets distinct; the 0.26-unit icon pitch cannot support overlapping 0.17-unit radii.
+	shape.radius = 0.10
 	collision.shape = shape
 	area.add_child(collision)
 	area.input_event.connect(_on_cockpit_touch_input.bind(action_id))
@@ -277,7 +295,7 @@ func _add_cockpit_touchpoint(action_id: String, label_text: String, position: Ve
 
 
 func show_cockpit_guide(action_id: String, guide_origin: Vector3) -> void:
-	var marker := get_node_or_null("CockpitTouch_" + action_id.capitalize()) as Node3D
+	var marker := get_node_or_null("CockpitTouch_" + _cockpit_touch_suffix(action_id)) as Node3D
 	if marker == null:
 		return
 	var old_beam := get_node_or_null("GuideBeam")
@@ -312,7 +330,7 @@ func show_cockpit_guide(action_id: String, guide_origin: Vector3) -> void:
 	fade.tween_callback(Callable(beam, "queue_free"))
 
 func highlight_cockpit_control(action_id: String) -> void:
-	var marker := get_node_or_null("CockpitTouch_" + action_id.capitalize()) as Node3D
+	var marker := get_node_or_null("CockpitTouch_" + _cockpit_touch_suffix(action_id)) as Node3D
 	if marker == null:
 		return
 	var pulse := create_tween()
@@ -360,7 +378,8 @@ func _build_ai_world() -> void:
 		var next := (i + 3) % points.size()
 		var midpoint := (points[i] + points[next]) * 0.5
 		var link := _cylinder(self, "NeuralLink_%d" % i, 0.018, points[i].distance_to(points[next]), midpoint, line_material)
-		link.look_at(points[next], Vector3.UP)
+		var link_direction := (points[next] - points[i]).normalized()
+		link.quaternion = Quaternion(Vector3.UP, link_direction)
 
 func _build_apps_world() -> void:
 	var base := _material(Color("#182e43"), Color("#168dca"), 0.7, 0.5)

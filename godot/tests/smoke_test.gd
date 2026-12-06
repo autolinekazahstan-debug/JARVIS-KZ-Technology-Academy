@@ -10,16 +10,20 @@ func _run_smoke_test() -> void:
 		assert(remove_error == OK, "Could not reset test progress file")
 
 	var packed_scene: PackedScene = load("res://scenes/main.tscn")
-	assert(packed_scene != null, "Main scene could not be loaded")
+	if packed_scene == null:
+		push_error("Main scene could not be loaded; aborting smoke test.")
+		quit(1)
+		return
 	var app: Control = packed_scene.instantiate()
 	root.add_child(app)
-	await process_frame
-	await process_frame
 
+	# Inspect the synchronous first-frame state before the deferred intro tween begins.
 	assert(app.get("current_screen") == "intro", "First launch must begin with the cinematic introduction")
 	assert(app.get("character") != null, "3D JARVIS EON character is missing")
 	assert(app.get("opening_darkness") != null, "Opening darkness overlay is missing")
 	assert(app.get("opening_darkness").color.a == 1.0, "First frame must be fully dark")
+	await process_frame
+	await process_frame
 	assert(app.get("caption") != null, "Caption control should remain available for accessibility evolution")
 	assert(app.get("caption").visible == false, "Spoken dialogue must not be duplicated as lower-screen text")
 	assert(app.get("INTRO_LINES").size() == 10, "The approved first-meeting dialogue must remain split into natural speech phrases")
@@ -41,6 +45,10 @@ func _run_smoke_test() -> void:
 	assert(app.get("portal_controller") is Node3D, "Reusable EON portal controller is missing")
 	assert(viewport.has_node("EONPortalController"), "Portal controller must be attached to the 3D viewport")
 	var world_script: Script = load("res://scripts/eon_thematic_world.gd")
+	if world_script == null:
+		push_error("Thematic world script failed to load; aborting smoke test before cascading failures.")
+		quit(1)
+		return
 	var expected_world_nodes := ["VehicleLowerBody", "SmartHomeWall", "SmartphoneBody", "TelevisionFrame", "NeuralCore", "ApplicationTile_0", "MediaStudioDesk"]
 	for topic_index in range(7):
 		var world_probe := Node3D.new()
@@ -51,8 +59,12 @@ func _run_smoke_test() -> void:
 			for cockpit_node in ["CabinFloor", "LeftDoorInner", "RightDoorInner", "FrontSeatBack", "FrontSeatCushion", "SteeringWheelRim", "InstrumentDisplay", "InfotainmentScreen", "AirVentFrame", "ClimateDial", "GearSelectorKnob", "BrakePedal", "AcceleratorPedal"]:
 				assert(world_probe.has_node(cockpit_node), "Detailed automotive cockpit component is missing: " + cockpit_node)
 			assert((world_probe.get_node("SteeringWheelRim") as MeshInstance3D).mesh is TorusMesh, "Steering wheel must use a real ring mesh")
+			# Keep touchscreen collision paths stable across Godot node auto-naming changes.
 			for action_id in ["Wifi", "Bluetooth", "Navigation", "Settings", "Media"]:
 				assert(world_probe.has_node("CockpitTouch_" + action_id + "/TouchHalo"), "Cockpit control must have a visible touch halo: " + action_id)
+				assert(world_probe.has_node("CockpitTouch_" + action_id + "/TouchArea/TouchCollisionShape"), "Cockpit control must have a named physics touch shape: " + action_id)
+				var touch_shape := world_probe.get_node("CockpitTouch_" + action_id + "/TouchArea/TouchCollisionShape") as CollisionShape3D
+				assert((touch_shape.shape as SphereShape3D).radius <= 0.1001, "Adjacent infotainment hitboxes must not overlap: " + action_id)
 			assert(world_probe.get_child_count() >= 60, "Automotive scene should contain a detailed cabin, not the former sparse blockout")
 		assert(app.call("_world_subtopics", topic_index).size() >= 3, "Each 3D world must expose contextual subtopics")
 		world_probe.free()
@@ -95,13 +107,38 @@ func _run_smoke_test() -> void:
 	assert(app.get("current_screen") == "world", "Selecting a topic must complete a real portal transition into a separate 3D world")
 	assert(app.get("active_world") is Node3D, "A dedicated thematic 3D world must be instantiated")
 	assert(app.get("active_world").has_node("VehicleLowerBody"), "The first automotive world must contain its 3D vehicle blockout")
+	assert((app.get("active_world") as Node3D).scale.is_equal_approx(Vector3.ONE * 0.55), "Automotive cockpit must be scaled to fit the portrait phone viewport")
 	for cockpit_node in ["SteeringWheelRim", "InfotainmentScreen", "FrontSeatBack", "AirVentFrame", "GearSelectorKnob"]:
 		assert(app.get("active_world").has_node(cockpit_node), "The automotive world must expose detailed cockpit geometry: " + cockpit_node)
 	assert(app.get("world_holograms").size() == 4, "The automotive world must expose four contextual subtopics")
+	var world_camera := app.get("camera") as Camera3D
+	var world_rect := Rect2(Vector2.ZERO, Vector2(viewport.size))
+	for orb_index in range(app.get("world_holograms").size()):
+		var orb: Node3D = app.get("world_holograms")[orb_index]
+		var projected := world_camera.unproject_position(orb.global_position)
+		var is_behind := world_camera.is_position_behind(orb.global_position)
+		print("CAR_ORB_DIAGNOSTIC index=", orb_index,
+			" local=", orb.position,
+			" global=", orb.global_position,
+			" camera=", world_camera.global_position,
+			" camera_viewport=", world_camera.get_viewport().get_visible_rect(),
+			" expected_rect=", world_rect,
+			" projected=", projected,
+			" behind=", is_behind)
+		if is_behind or not world_rect.has_point(projected):
+			push_error("Automotive lesson orb outside portrait viewport: index=%d local=%s global=%s camera=%s viewport=%s projected=%s behind=%s" % [
+				orb_index, orb.position, orb.global_position, world_camera.global_position,
+				world_camera.get_viewport().get_visible_rect(), projected, is_behind
+			])
+			quit(1)
+			return
 	assert(app.get("active_world").has_signal("cockpit_action_requested"), "Automotive world must expose a signal for real touchscreen interactions")
 	assert(app.get("active_world").has_method("show_cockpit_guide"), "EON must be able to point out the selected cockpit control with a holographic guide")
 	for hotspot_name in ["CockpitTouch_Wifi", "CockpitTouch_Bluetooth", "CockpitTouch_Navigation", "CockpitTouch_Settings", "CockpitTouch_Media"]:
-		assert(app.get("active_world").has_node(hotspot_name + "/TouchArea/CollisionShape3D"), "Infotainment touchscreen hotspot is missing: " + hotspot_name)
+		if not app.get("active_world").has_node(hotspot_name + "/TouchArea/TouchCollisionShape"):
+			push_error("Infotainment touchscreen hotspot is missing: " + hotspot_name)
+			quit(1)
+			return
 		var hotspot_area := app.get("active_world").get_node(hotspot_name + "/TouchArea") as Area3D
 		assert(hotspot_area.input_ray_pickable, "Infotainment hotspot must accept touch ray picking")
 	assert(app.get("world_holograms")[0].has_node("SubtopicCore"), "World subtopics must have luminous energy cores")
@@ -133,23 +170,53 @@ func _run_smoke_test() -> void:
 		tap.button_index = MOUSE_BUTTON_LEFT
 		tap.pressed = true
 		root_viewport.push_input(tap, true)
-		await process_frame
-		await physics_frame
-		assert(app.get("current_screen") == "world_lesson", "A real viewport tap must open an in-world practical lesson: " + action_id)
-		assert(app.get("current_lesson") == cockpit_action_lessons[action_id], "Viewport tap opened the wrong practical lesson: " + action_id)
-		assert(app.get("lesson_step") == 0, "Each touchscreen lesson must start at its first step")
+		var tap_wait := 0.0
+		while app.get("current_screen") != "world_lesson" and tap_wait < 1.0:
+			await process_frame
+			await physics_frame
+			tap_wait += 1.0 / 60.0
+		if app.get("current_screen") != "world_lesson":
+			push_error("Viewport tap did not reach the infotainment target: " + action_id + ". Check for overlapping Area3D hitboxes.")
+			quit(1)
+			return
+		if app.get("current_lesson") != cockpit_action_lessons[action_id]:
+			push_error("Viewport tap opened the wrong practical lesson: " + action_id)
+			quit(1)
+			return
+		if app.get("lesson_step") != 0:
+			push_error("Touchscreen lesson did not start at step zero: " + action_id)
+			quit(1)
+			return
 		tap.pressed = false
 		root_viewport.push_input(tap, true)
 		await process_frame
 		app.call("_close_lesson")
 		await process_frame
+	var return_portal_controller := app.get("portal_controller") as Node3D
+	var idle_wait := 0.0
+	while int(return_portal_controller.get("state")) != 0 and idle_wait < 8.0:
+		await process_frame
+		idle_wait += 1.0 / 60.0
+	print("PORTAL_RETURN_DIAGNOSTIC state_before_return=", return_portal_controller.get("state"),
+		" screen=", app.get("current_screen"),
+		" active_world_valid=", is_instance_valid(app.get("active_world")))
+	if int(return_portal_controller.get("state")) != 0:
+		push_error("Portal did not return to IDLE before academy return; state=%s" % return_portal_controller.get("state"))
+		quit(1)
+		return
 	app.call("_return_to_academy")
 	var return_wait := 0.0
-	while app.get("active_world") != null and return_wait < 6.0:
+	while (app.get("current_screen") != "universe" or app.get("active_world") != null or int(return_portal_controller.get("state")) != 0) and return_wait < 8.0:
+		await process_frame
+		await physics_frame
 		await create_timer(0.1).timeout
 		return_wait += 0.1
-	assert(app.get("current_screen") == "universe", "The portal must support returning to the academy")
-	assert(app.get("active_world") == null, "The thematic world must be released after returning")
+	if app.get("current_screen") != "universe" or app.get("active_world") != null or int(return_portal_controller.get("state")) != 0:
+		push_error("Portal return failed: screen=%s active_world=%s portal_state=%s wait=%.1f" % [
+			app.get("current_screen"), app.get("active_world"), return_portal_controller.get("state"), return_wait
+		])
+		quit(1)
+		return
 	assert(app.get("holograms").size() == 7, "Returning to the academy must restore all seven directions")
 
 	app.call("_toggle_sound")
@@ -158,5 +225,5 @@ func _run_smoke_test() -> void:
 	app.call("_toggle_sound")
 	assert(app.get("sound_enabled") == true, "Sound preference did not toggle on")
 
-	print("JARVIS KZ first-scene smoke test passed: black opening, visible star field, 3D stage, synthesized cinematic audio, segmented dialogue, callback-driven TTS, hidden captions, seven selectable spherical holograms, topic selection and first practical lesson.")
+	print("JARVIS KZ smoke test passed: cinematic opening, 3D stage, offline audio/TTS fallback, seven holograms, automotive cockpit geometry, five real infotainment touchscreen actions (Wi-Fi/Bluetooth/Navigation/Settings/Media), practical lesson entry/exit, complete portal return to academy, and local preference persistence.")
 	quit(0)
