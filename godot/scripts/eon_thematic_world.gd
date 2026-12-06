@@ -244,8 +244,8 @@ func _add_cockpit_touchpoint(action_id: String, label_text: String, position: Ve
 	var label := Label3D.new()
 	label.name = "TouchLabel"
 	label.text = label_text
-	label.font_size = 13
-	label.pixel_size = 0.0025
+	label.font_size = 20
+	label.pixel_size = 0.0040
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.no_depth_test = true
 	label.modulate = Color("#f3fcff")
