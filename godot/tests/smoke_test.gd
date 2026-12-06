@@ -20,6 +20,10 @@ func _run_smoke_test() -> void:
 	# Inspect the synchronous first-frame state before the deferred intro tween begins.
 	assert(app.get("current_screen") == "intro", "First launch must begin with the cinematic introduction")
 	assert(app.get("character") != null, "3D NEON character is missing")
+	var neon_model := app.get("character").get_node_or_null("VisualRoot/NEONModel") as Node3D
+	assert(neon_model != null, "Canonical NEON model node is missing")
+	var neon_brand := neon_model.get_node_or_null("NEON KZ mark") as Label3D
+	assert(neon_brand != null and neon_brand.text == "NEON\nKZ", "Robot chest branding must use the canonical NEON name")
 	var viewport := app.get_node("ImmersiveWorld/EONWorldViewport")
 	assert(viewport is SubViewport, "Real 3D SubViewport is missing")
 	var cinematic_environment_node: WorldEnvironment
