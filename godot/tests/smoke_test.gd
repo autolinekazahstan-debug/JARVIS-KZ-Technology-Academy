@@ -141,14 +141,14 @@ func _run_smoke_test() -> void:
 			assert(int(world_probe.get_meta("physical_width_mm")) == 228 and int(world_probe.get_meta("physical_height_mm")) == 130, "Universal head-unit face dimensions must remain consistent")
 			assert(str(world_probe.get_meta("display_resolution")) == "1920x1080", "Generic Android display resolution metadata is incorrect")
 			for equalizer_index in range(9):
-				assert(world_probe.has_node("HeadUnitEqualizer_%02d" % equalizer_index), "Animated CC3 equalizer bar is missing")
+				assert(world_probe.has_node("HeadUnitEqualizer_%02d" % equalizer_index), "Animated Android head-unit equalizer bar is missing")
 			assert(not world_probe.has_node("SpectralGT_RS"), "Automotive world must show the head unit, not a car model")
 			for action_id in ["Wifi", "Bluetooth", "Navigation", "Settings", "Media", "Diagnostics"]:
-				assert(world_probe.has_node("CockpitTouch_" + action_id + "/TouchHalo"), "CC3 control rail must have a visible touch halo: " + action_id)
-				assert(world_probe.has_node("CockpitTouch_" + action_id + "/TouchArea/TouchCollisionShape"), "CC3 control rail must have a named touch shape: " + action_id)
+				assert(world_probe.has_node("CockpitTouch_" + action_id + "/TouchHalo"), "Android head-unit control rail must have a visible touch halo: " + action_id)
+				assert(world_probe.has_node("CockpitTouch_" + action_id + "/TouchArea/TouchCollisionShape"), "Android head-unit control rail must have a named touch shape: " + action_id)
 				var touch_shape := world_probe.get_node("CockpitTouch_" + action_id + "/TouchArea/TouchCollisionShape") as CollisionShape3D
-				assert((touch_shape.shape as SphereShape3D).radius <= 0.1001, "Adjacent CC3 touch hitboxes must not overlap: " + action_id)
-			assert(not world_probe.has_node("SteeringWheelRim") and not world_probe.has_node("VehicleRoof"), "Car cabin geometry must not clutter the CC3 learning screen")
+				assert((touch_shape.shape as SphereShape3D).radius <= 0.1001, "Adjacent Android head-unit touch hitboxes must not overlap: " + action_id)
+			assert(not world_probe.has_node("SteeringWheelRim") and not world_probe.has_node("VehicleRoof"), "Car cabin geometry must not clutter the Android head-unit learning screen")
 		assert(app.call("_world_subtopics", topic_index).size() >= 3, "Each 3D world must expose contextual subtopics")
 		if topic_index == 1:
 			assert(app.call("_world_subtopics", 1).size() == 7, "Smart-home world must expose seven practical lessons")
