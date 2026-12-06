@@ -348,3 +348,5 @@ func _run_smoke_test() -> void:
 	quit(0)
 
 # [build-apk] Final acceptance run for traditional Kazakh ornament geometry and greeting motion.
+
+# [build-apk] Acceptance checks count the petal ornaments beneath their moving parent nodes.
