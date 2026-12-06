@@ -21,6 +21,7 @@ on:
       - feat/immersive-eon-companion-home
       - feat/eon-front-energy-orbs
       - feat/eon-portal-transition-foundation
+      - feat/eon-automotive-cockpit-world
     paths:
       - "godot/**"
       - ".github/workflows/godot-validation.yml"
