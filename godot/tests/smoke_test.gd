@@ -61,6 +61,7 @@ func _run_smoke_test() -> void:
 			assert((world_probe.get_node("SteeringWheelRim") as MeshInstance3D).mesh is TorusMesh, "Steering wheel must use a real ring mesh")
 			for action_id in ["Wifi", "Bluetooth", "Navigation", "Settings", "Media"]:
 				assert(world_probe.has_node("CockpitTouch_" + action_id + "/TouchHalo"), "Cockpit control must have a visible touch halo: " + action_id)
+				assert(world_probe.has_node("CockpitTouch_" + action_id + "/TouchArea/TouchCollisionShape"), "Cockpit control must have a named physics touch shape: " + action_id)
 			assert(world_probe.get_child_count() >= 60, "Automotive scene should contain a detailed cabin, not the former sparse blockout")
 		assert(app.call("_world_subtopics", topic_index).size() >= 3, "Each 3D world must expose contextual subtopics")
 		world_probe.free()
@@ -113,7 +114,7 @@ func _run_smoke_test() -> void:
 	assert(app.get("active_world").has_signal("cockpit_action_requested"), "Automotive world must expose a signal for real touchscreen interactions")
 	assert(app.get("active_world").has_method("show_cockpit_guide"), "EON must be able to point out the selected cockpit control with a holographic guide")
 	for hotspot_name in ["CockpitTouch_Wifi", "CockpitTouch_Bluetooth", "CockpitTouch_Navigation", "CockpitTouch_Settings", "CockpitTouch_Media"]:
-		if not app.get("active_world").has_node(hotspot_name + "/TouchArea/CollisionShape3D"):
+		if not app.get("active_world").has_node(hotspot_name + "/TouchArea/TouchCollisionShape"):
 			push_error("Infotainment touchscreen hotspot is missing: " + hotspot_name)
 			quit(1)
 			return
