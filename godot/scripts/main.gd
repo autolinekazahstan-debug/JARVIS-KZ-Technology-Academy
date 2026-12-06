@@ -809,12 +809,12 @@ void fragment() {
 	core.material_override = plasma_material
 	orb.add_child(core)
 
-	var glow := OmniLight3D.new()
-	glow.name = "OrbGlow"
-	glow.light_color = Color("#31bfff")
-	glow.light_energy = 1.15
-	glow.omni_range = 2.0
-	orb.add_child(glow)
+	var plasma_light := OmniLight3D.new()
+	plasma_light.name = "OrbGlow"
+	plasma_light.light_color = Color("#31bfff")
+	plasma_light.light_energy = 1.15
+	plasma_light.omni_range = 2.0
+	orb.add_child(plasma_light)
 
 	var title := Label3D.new()
 	title.name = "HologramTitle"
