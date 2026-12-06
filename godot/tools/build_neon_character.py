@@ -139,6 +139,11 @@ def make_rig():
     return rig
 
 def key_pose(action_name, frames):
+    # Reset every pose channel so one NLA action cannot inherit another action's pose.
+    for pose_bone in rig.pose.bones:
+        pose_bone.rotation_mode = "XYZ"
+        pose_bone.rotation_euler = (0.0, 0.0, 0.0)
+    bpy.context.scene.frame_set(1)
     action = bpy.data.actions.new(action_name)
     rig.animation_data.action = action
     for frame, values in frames:
