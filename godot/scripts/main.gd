@@ -57,6 +57,8 @@ var caption: Label
 var opening_darkness: ColorRect
 var controls: HBoxContainer
 var lesson_controls: HBoxContainer
+var lesson_text: Label
+var _lesson_sequence_generation := 0
 var holograms: Array[Node3D] = []
 var world_holograms: Array[Node3D] = []
 var world_viewport: SubViewport
@@ -505,6 +507,41 @@ func _build_overlay() -> void:
 	lesson_controls.visible = false
 	layer.add_child(lesson_controls)
 
+	var lesson_panel := PanelContainer.new()
+	lesson_panel.name = "LessonInstructionPanel"
+	lesson_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	lesson_panel.anchor_left = 0.07
+	lesson_panel.anchor_right = 0.93
+	lesson_panel.anchor_top = 0.67
+	lesson_panel.anchor_bottom = 0.88
+	lesson_panel.offset_left = 0
+	lesson_panel.offset_right = 0
+	lesson_panel.offset_top = 0
+	lesson_panel.offset_bottom = 0
+	var lesson_panel_style := StyleBoxFlat.new()
+	lesson_panel_style.bg_color = Color(0.015, 0.045, 0.085, 0.92)
+	lesson_panel_style.border_color = Color(0.20, 0.68, 0.88, 0.78)
+	lesson_panel_style.set_border_width_all(2)
+	lesson_panel_style.set_corner_radius_all(18)
+	lesson_panel_style.content_margin_left = 22
+	lesson_panel_style.content_margin_right = 22
+	lesson_panel_style.content_margin_top = 14
+	lesson_panel_style.content_margin_bottom = 14
+	lesson_panel.add_theme_stylebox_override("panel", lesson_panel_style)
+	lesson_panel.visible = false
+	layer.add_child(lesson_panel)
+
+	lesson_text = Label.new()
+	lesson_text.name = "LessonInstructionText"
+	lesson_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lesson_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	lesson_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	lesson_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lesson_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	lesson_text.add_theme_font_size_override("font_size", 19)
+	lesson_text.add_theme_color_override("font_color", Color("#eff9ff"))
+	lesson_panel.add_child(lesson_text)
+
 	var back_step := Button.new()
 	back_step.text = "Назад"
 	back_step.custom_minimum_size = Vector2(110, 48)
@@ -775,38 +812,28 @@ func _present_all_topics() -> void:
 			await get_tree().create_timer(0.05).timeout
 
 func _estimate_speech_duration(message: String) -> float:
-	# Used only as a safety watchdog; normal progression waits for Android's TTS callback.
-	return maxf(3.0, float(message.length()) / 13.0)
+	# Russian Android voices speak slower than the previous 13 chars/sec assumption.
+	# Include a margin for punctuation and short pauses between clauses.
+	return maxf(3.2, float(message.length()) / 10.0 + 1.2)
 
 func _on_tts_utterance_finished(utterance_id: int) -> void:
 	_tts_last_completed_id = maxi(_tts_last_completed_id, utterance_id)
 	tts_utterance_finished.emit(utterance_id)
 
 func _say(message: String, fallback_duration: float) -> void:
-	# Dialogue is audio-only. Never display the spoken line as a lower-third caption.
-	if not sound_enabled or speech_voice.is_empty():
-		await get_tree().create_timer(fallback_duration).timeout
-		return
-
-	_tts_next_utterance_id += 1
-	var utterance_id := _tts_next_utterance_id
+	# Serialize Android TTS by a conservative text-length estimate. The old
+	# 8-second watchdog called tts_stop() and cut every longer instruction off.
 	var cancel_generation := _tts_cancel_generation
-	DisplayServer.tts_speak(message, speech_voice, 100, 0.96, 0.94, utterance_id, true)
-	var watchdog_seconds := maxf(fallback_duration + 3.0, 6.0)
-	var elapsed := 0.0
-	while _tts_last_completed_id < utterance_id and cancel_generation == _tts_cancel_generation:
-		if not is_inside_tree():
-			return
-		if elapsed >= watchdog_seconds:
-			push_warning("Android TTS completion callback timed out for utterance %d." % utterance_id)
-			DisplayServer.tts_stop()
-			_tts_last_completed_id = utterance_id
-			break
-		await get_tree().create_timer(0.1).timeout
-		elapsed += 0.1
-
-	if cancel_generation == _tts_cancel_generation and sound_enabled:
-		await get_tree().create_timer(0.05).timeout
+	var speech_duration := maxf(fallback_duration, _estimate_speech_duration(message))
+	if sound_enabled and not speech_voice.is_empty():
+		_tts_next_utterance_id += 1
+		var utterance_id := _tts_next_utterance_id
+		DisplayServer.tts_speak(message, speech_voice, 100, 0.96, 0.94, utterance_id, true)
+		await get_tree().create_timer(speech_duration).timeout
+	else:
+		await get_tree().create_timer(maxf(1.0, minf(speech_duration, 3.0))).timeout
+	if cancel_generation != _tts_cancel_generation:
+		return
 
 func _create_hologram(index: int) -> Node3D:
 	var viewport := get_node("ImmersiveWorld/EONWorldViewport") as SubViewport
@@ -1262,24 +1289,62 @@ func _show_lesson(index: int) -> void:
 	lesson_step = 0
 	lesson_controls.visible = true
 	lesson_controls.get_child(0).visible = true
-	_present_lesson_step()
+	lesson_text.visible = true
+	var lesson_panel := get_node("CinematicCaptions/LessonInstructionPanel") as PanelContainer
+	lesson_panel.visible = true
+	_lesson_sequence_generation += 1
+	var sequence_id := _lesson_sequence_generation
+	_present_lesson_step(false)
+	call_deferred("_run_lesson_sequence", sequence_id, index)
+
+func _run_lesson_sequence(sequence_id: int, lesson_index: int) -> void:
+	if lesson_index < 0 or lesson_index >= LESSONS.size():
+		return
+	var lesson: Dictionary = LESSONS[lesson_index]
+	var steps: Array = lesson.steps
+	for step_index in range(steps.size()):
+		if sequence_id != _lesson_sequence_generation or current_lesson != lesson_index or not is_inside_tree():
+			return
+		lesson_step = step_index
+		_present_lesson_step(false)
+		var spoken_line := "Шаг %d из %d. %s" % [step_index + 1, steps.size(), str(steps[step_index])]
+		if step_index == 0 and selected_track == 1 and current_screen == "world_lesson":
+			spoken_line = "Следующий урок: %s. %s" % [lesson.title, spoken_line]
+		await _say(spoken_line, _estimate_speech_duration(spoken_line))
+		if sequence_id != _lesson_sequence_generation or current_lesson != lesson_index:
+			return
+		await get_tree().create_timer(0.65).timeout
+	if sequence_id != _lesson_sequence_generation or current_lesson != lesson_index:
+		return
+	lesson_step = steps.size()
+	_present_lesson_step(false)
+	var finish_line := "Отлично. Мы прошли урок «%s». Можно повторить шаги или вернуться к темам." % lesson.title
+	await _say(finish_line, _estimate_speech_duration(finish_line))
 
 func _next_lesson_step() -> void:
 	if current_lesson < 0:
 		return
 	var lesson: Dictionary = LESSONS[current_lesson]
 	if lesson_step < lesson.steps.size():
+		_lesson_sequence_generation += 1
 		lesson_step += 1
-	_present_lesson_step()
+		_present_lesson_step(true)
 
 func _previous_lesson_step() -> void:
 	if current_lesson < 0:
 		return
+	_lesson_sequence_generation += 1
 	lesson_step = maxi(0, lesson_step - 1)
-	_present_lesson_step()
+	_present_lesson_step(true)
 
 func _close_lesson() -> void:
+	_lesson_sequence_generation += 1
 	current_lesson = -1
+	if is_instance_valid(lesson_text):
+		lesson_text.visible = false
+	var lesson_panel := get_node_or_null("CinematicCaptions/LessonInstructionPanel") as PanelContainer
+	if lesson_panel != null:
+		lesson_panel.visible = false
 	lesson_controls.visible = false
 	lesson_controls.get_child(0).visible = true
 	caption.text = ""
@@ -1293,7 +1358,7 @@ func _close_lesson() -> void:
 		_restore_academy_topics()
 		controls.get_child(0).text = "К темам"
 
-func _present_lesson_step() -> void:
+func _present_lesson_step(announce: bool = true) -> void:
 	if current_lesson < 0 or current_lesson >= LESSONS.size():
 		return
 	var lesson: Dictionary = LESSONS[current_lesson]
@@ -1306,14 +1371,19 @@ func _present_lesson_step() -> void:
 			character.call("celebrate_success")
 		next_button.text = "Урок завершён"
 		next_button.disabled = true
-		_say("Отлично. Мы прошли этот урок. Вы можете вернуться к темам или повторить шаги.", 3.0)
+		lesson_text.text = "УРОК ЗАВЕРШЁН\n\n%s\n\nВсе шаги пройдены." % lesson.title
+		if announce:
+			var finish_line := "Отлично. Мы прошли урок «%s»." % lesson.title
+			_say(finish_line, _estimate_speech_duration(finish_line))
 		return
 	next_button.disabled = false
 	next_button.text = "Следующий шаг"
-	if selected_track == 1 and current_screen == "world_lesson" and lesson_step == 0:
-		_say("Следующий урок: %s. Шаг %d из %d. %s" % [lesson.title, lesson_step + 1, steps.size(), steps[lesson_step]], 5.0)
-	else:
-		_say("Шаг %d из %d. %s" % [lesson_step + 1, steps.size(), steps[lesson_step]], 5.0)
+	lesson_text.text = "УРОК: %s\nШАГ %d ИЗ %d\n\n%s" % [lesson.title, lesson_step + 1, steps.size(), str(steps[lesson_step])]
+	if announce:
+		var spoken_line := "Шаг %d из %d. %s" % [lesson_step + 1, steps.size(), str(steps[lesson_step])]
+		if selected_track == 1 and current_screen == "world_lesson" and lesson_step == 0:
+			spoken_line = "Следующий урок: %s. %s" % [lesson.title, spoken_line]
+		_say(spoken_line, _estimate_speech_duration(spoken_line))
 
 func _skip_intro() -> void:
 	if not sequence_running:
