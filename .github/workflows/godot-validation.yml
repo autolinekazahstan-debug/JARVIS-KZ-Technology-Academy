@@ -209,6 +209,12 @@ jobs:
             exit 1
           fi
 
+      - name: Set up JDK 17 for Android export
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
       - name: Inspect Android toolchain availability
         shell: bash
         run: |
