@@ -16,6 +16,10 @@ func _run_smoke_test() -> void:
 		assert(icon_texture != null, "NEON vector launcher icon failed to import: " + icon_path)
 		var expected_icon_size := 512 if icon_path.ends_with("neon_launcher.svg") else 432
 		assert(icon_texture.get_width() == expected_icon_size and icon_texture.get_height() == expected_icon_size, "NEON launcher icon has incorrect source dimensions: " + icon_path)
+	# The Hubble wallpaper must be a real, bundled 2K portrait texture, not a procedural star field.
+	var cosmic_wallpaper := load("res://assets/backgrounds/neon_cosmic_wallpaper_2k.png") as Texture2D
+	assert(cosmic_wallpaper != null, "NEON Hubble wallpaper failed to import")
+	assert(cosmic_wallpaper.get_width() == 2160 and cosmic_wallpaper.get_height() == 3240, "NEON Hubble wallpaper must be 2160x3240")
 	var android_preset_text := FileAccess.get_file_as_string("res://export_presets.cfg")
 	assert(android_preset_text.contains("neon_launcher.svg"), "Android legacy launcher icon is not configured")
 	assert(android_preset_text.contains("neon_adaptive_foreground.svg") and android_preset_text.contains("neon_adaptive_background.svg"), "Android adaptive icon layers are not configured")
