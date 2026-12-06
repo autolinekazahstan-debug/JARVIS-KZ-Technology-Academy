@@ -40,6 +40,23 @@ func _ready() -> void:
 			model.queue_free()
 	else:
 		push_warning("JARVIS EON model is not assigned yet. No substitute character geometry will be shown.")
+	_apply_model_expression()
+
+func _apply_model_expression() -> void:
+	var model := visual_root.get_node_or_null("JarvisEONModel")
+	if model == null or not model.has_method("set_expression"):
+		return
+	match current_state:
+		State.GREETING:
+			model.call("set_expression", "friendly")
+		State.LISTENING:
+			model.call("set_expression", "listening")
+		State.THINKING:
+			model.call("set_expression", "thinking")
+		State.SUCCESS:
+			model.call("set_expression", "success")
+		_:
+			model.call("set_expression", "idle")
 
 func _process(delta: float) -> void:
 	_elapsed += delta
@@ -64,6 +81,7 @@ func set_state(next_state: State, duration: float = -1.0) -> void:
 	current_state = next_state
 	_state_elapsed = 0.0
 	_state_duration = duration
+	_apply_model_expression()
 	state_changed.emit(current_state)
 
 func greet() -> void:
