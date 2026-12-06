@@ -98,6 +98,12 @@ func _run_smoke_test() -> void:
 	for cockpit_node in ["SteeringWheelRim", "InfotainmentScreen", "FrontSeatBack", "AirVentFrame", "GearSelectorKnob"]:
 		assert(app.get("active_world").has_node(cockpit_node), "The automotive world must expose detailed cockpit geometry: " + cockpit_node)
 	assert(app.get("world_holograms").size() == 4, "The automotive world must expose four contextual subtopics")
+	var portrait_camera := app.get("camera") as Camera3D
+	assert(absf(portrait_camera.position.z + 5.8) < 0.15, "Automotive world must move the camera to the portrait infotainment focus")
+	for orb in app.get("world_holograms"):
+		assert(not portrait_camera.is_position_behind(orb.global_position), "Automotive lesson orb must face the portrait camera")
+		var orb_screen_position := portrait_camera.unproject_position(orb.global_position)
+		assert(Rect2(Vector2.ZERO, Vector2(touch_viewport.size)).has_point(orb_screen_position), "Automotive lesson orb must remain inside the portrait viewport")
 	assert(app.get("active_world").has_signal("cockpit_action_requested"), "Automotive world must expose a signal for real touchscreen interactions")
 	assert(app.get("active_world").has_method("show_cockpit_guide"), "EON must be able to point out the selected cockpit control with a holographic guide")
 	for hotspot_name in ["CockpitTouch_Wifi", "CockpitTouch_Bluetooth", "CockpitTouch_Navigation", "CockpitTouch_Settings", "CockpitTouch_Media"]:
