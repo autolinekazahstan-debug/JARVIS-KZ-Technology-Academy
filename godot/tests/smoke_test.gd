@@ -19,7 +19,7 @@ func _run_smoke_test() -> void:
 
 	# Inspect the synchronous first-frame state before the deferred intro tween begins.
 	assert(app.get("current_screen") == "intro", "First launch must begin with the cinematic introduction")
-	assert(app.get("character") != null, "3D JARVIS EON character is missing")
+	assert(app.get("character") != null, "3D NEON character is missing")
 	var viewport := app.get_node("ImmersiveWorld/EONWorldViewport")
 	assert(viewport is SubViewport, "Real 3D SubViewport is missing")
 	var cinematic_environment_node: WorldEnvironment
