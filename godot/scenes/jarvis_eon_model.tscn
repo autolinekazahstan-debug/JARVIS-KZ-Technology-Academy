@@ -2,5 +2,5 @@
 
 [ext_resource type="Script" path="res://scripts/jarvis_eon_model.gd" id="1_model"]
 
-[node name="JarvisEONModel" type="Node3D"]
+[node name="NEONModel" type="Node3D"]
 script = ExtResource("1_model")
