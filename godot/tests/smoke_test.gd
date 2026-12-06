@@ -121,6 +121,8 @@ func _run_smoke_test() -> void:
 			var cc3_screen_mesh := cc3_screen.mesh as BoxMesh
 			assert(is_equal_approx(cc3_screen_mesh.size.x / cc3_screen_mesh.size.y, 5.0 / 3.0), "CC3 2K screen must preserve the real 2000x1200 landscape ratio")
 			assert(str(world_probe.get_meta("device_model")) == "TEYES CC3 2K", "Automotive scene must identify the modeled real CC3 variant")
+			assert(str(world_probe.get_meta("device_asset_status")) == "pending_visual_reference_review", "Do not mark the reconstructed CC3 model accepted before visual comparison")
+			assert(str(world_probe.get_meta("device_asset_source")) == "original_dimensional_mesh_reconstruction_not_vendor_model", "CC3 asset provenance must remain explicit")
 			assert(int(world_probe.get_meta("physical_width_mm")) == 228 and int(world_probe.get_meta("physical_height_mm")) == 130, "CC3 outer proportions must match the published 228x130 mm dimensions")
 			assert(str(world_probe.get_meta("display_resolution")) == "2000x1200", "CC3 2K display resolution metadata is incorrect")
 			for equalizer_index in range(9):
