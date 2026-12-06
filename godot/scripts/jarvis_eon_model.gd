@@ -151,6 +151,22 @@ func _build_character() -> void:
 		mirrored.append(Vector3(-point.x, point.y, point.z))
 	_tube("Kazakh ram horn ornament left", ornament, 0.011, gold)
 	_tube("Kazakh ram horn ornament right", mirrored, 0.011, gold)
+	# Fine gold inlays follow the curved shoulder and lower shell.
+	var shoulder_left := PackedVector3Array([
+		Vector3(-0.52, 0.43, -0.285), Vector3(-0.43, 0.52, -0.355),
+		Vector3(-0.31, 0.56, -0.405), Vector3(-0.22, 0.50, -0.445)
+	])
+	var shoulder_right := PackedVector3Array()
+	for point in shoulder_left:
+		shoulder_right.append(Vector3(-point.x, point.y, point.z))
+	_tube("Kazakh shoulder filigree left", shoulder_left, 0.008, gold)
+	_tube("Kazakh shoulder filigree right", shoulder_right, 0.008, gold)
+	var lower_pattern := PackedVector3Array([
+		Vector3(-0.24, -0.58, -0.345), Vector3(-0.12, -0.64, -0.385),
+		Vector3(0.0, -0.59, -0.405), Vector3(0.12, -0.64, -0.385),
+		Vector3(0.24, -0.58, -0.345)
+	])
+	_tube("Kazakh lower shell ornament", lower_pattern, 0.009, gold)
 
 	# Small emblem and legible brand mark on the lower front.
 	_emblem = _ellipsoid("Gold central emblem", Vector3(0, -0.23, -0.465), Vector3(0.047, 0.052, 0.012), gold)
@@ -171,15 +187,15 @@ func _add_egg_body() -> void:
 	# Profile samples are (height, horizontal radius, depth radius).
 	# Smooth interpolation creates a broad upper shoulder and a tapered lower tip.
 	var profile := [
-		Vector3(-1.02, 0.035, 0.035),
-		Vector3(-0.86, 0.22, 0.18),
-		Vector3(-0.58, 0.43, 0.32),
-		Vector3(-0.22, 0.59, 0.42),
-		Vector3(0.18, 0.68, 0.48),
-		Vector3(0.52, 0.69, 0.485),
-		Vector3(0.78, 0.58, 0.42),
-		Vector3(0.98, 0.34, 0.27),
-		Vector3(1.06, 0.025, 0.025)
+		Vector3(-1.02, 0.055, 0.055),
+		Vector3(-0.88, 0.25, 0.20),
+		Vector3(-0.60, 0.46, 0.34),
+		Vector3(-0.24, 0.61, 0.435),
+		Vector3(0.16, 0.69, 0.49),
+		Vector3(0.52, 0.70, 0.49),
+		Vector3(0.79, 0.59, 0.43),
+		Vector3(0.99, 0.35, 0.28),
+		Vector3(1.06, 0.045, 0.045)
 	]
 	const ROWS := 56
 	const SIDES := 64
