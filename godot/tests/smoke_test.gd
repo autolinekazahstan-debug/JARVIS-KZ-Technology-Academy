@@ -66,6 +66,10 @@ func _run_smoke_test() -> void:
 			assert(world_probe.has_node("HeadUnitScreen"), "Full-screen Android head-unit display is missing")
 			assert(world_probe.has_node("HeadUnitWelcomeTitle"), "Head-unit launcher header is missing")
 			assert(world_probe.has_node("HeadUnitNowPlaying"), "Head-unit media player card is missing")
+			assert(world_probe.has_node("HeadUnitTopTrim") and world_probe.has_node("HeadUnitBottomTrim"), "Head-unit precision trim is missing")
+			assert(world_probe.has_node("HeadUnitStatusLed"), "Head-unit status indicator is missing")
+			for equalizer_index in range(9):
+				assert(world_probe.has_node("HeadUnitEqualizer_%02d" % equalizer_index), "Animated media equalizer bar is missing")
 			assert(not world_probe.has_node("SpectralGT_RS"), "Automotive world must show the head unit, not a car model")
 			for action_id in ["Wifi", "Bluetooth", "Navigation", "Settings", "Media", "Diagnostics"]:
 				assert(world_probe.has_node("CockpitTouch_" + action_id + "/TouchHalo"), "Head-unit app tile must have a visible touch halo: " + action_id)
