@@ -149,13 +149,18 @@ func _run_smoke_test() -> void:
 	assert(eon_model.has_node("Obsidian oval face display"), "EON must retain its glossy black face display")
 	assert(eon_model.has_node("Blue luminous eye"), "EON must retain its luminous blue eye pair")
 	assert(eon_model.has_node("Gold central emblem"), "EON must retain the gold chest emblem")
-	assert(eon_model.has_node("Kazakh shoulder filigree left"), "EON must display Kazakh shoulder ornamentation")
-	assert(eon_model.has_node("Kazakh lower shell ornament"), "EON must display flowing gold ornamentation on the lower shell")
-	for ornament_name in ["Kazakh ram horn ornament left", "Kazakh ram horn ornament right", "Kazakh shoulder filigree left", "Kazakh shoulder filigree right", "Kazakh lower shell ornament"]:
+	assert(eon_model.has_node("KAZAKH QOSHqar HORN LEFT"), "EON must display the large left Kazakh ram-horn motif")
+	assert(eon_model.has_node("KAZAKH QOSHqar HORN RIGHT"), "EON must display the large right Kazakh ram-horn motif")
+	assert(eon_model.has_node("Kazakh gold chest collar"), "EON must display the gold ornamental chest collar")
+	assert(eon_model.has_node("Kazakh geometric chest braid"), "EON must display the geometric Kazakh chest braid")
+	assert(eon_model.has_node("Kazakh shoulder gold inlay"), "EON must display shoulder ornament accents")
+	for ornament_name in ["KAZAKH QOSHqar HORN LEFT", "KAZAKH QOSHqar HORN RIGHT", "Kazakh gold chest collar", "Kazakh geometric chest braid", "Kazakh shoulder gold inlay"]:
 		var ornament_mesh := eon_model.get_node(ornament_name) as MeshInstance3D
 		assert(ornament_mesh != null and ornament_mesh.mesh != null, "Kazakh ornament geometry must be generated: " + ornament_name)
 		assert(ornament_mesh.mesh.get_aabb().position.z < -0.15, "Kazakh ornament must be projected onto the visible front shell: " + ornament_name)
-	assert((eon_model.get("gold") as StandardMaterial3D).emission_enabled, "Kazakh gold ornament material must remain visible in low light")
+	var ornament_material := eon_model.get("gold") as StandardMaterial3D
+	assert(ornament_material.emission_enabled and ornament_material.emission_energy_multiplier >= 2.0, "Kazakh ornament gold must remain strongly visible in low light")
+	assert(ornament_material.cull_mode == BaseMaterial3D.CULL_DISABLED, "Kazakh ornament tubes must be visible from both sides")
 	assert(eon_model.has_node("Unified pearl egg pod"), "EON must retain the smooth aerodynamic pearl silhouette")
 	assert(eon_model.has_node("Cyan levitation glow"), "EON must retain the animated levitation reactor")
 	var eon_controller_script: Script = character.get_script()
