@@ -197,70 +197,138 @@ def make_animations():
 def build_character():
     global rig, model_objects
     model_objects = []
-    pearl = material("NEON Pearl Ceramic", (0.90, 0.94, 0.99), 0.18, 0.19, coat=0.68)
-    pearl_edge = material("NEON Titanium Pearl", (0.63, 0.73, 0.84), 0.58, 0.24, coat=0.42)
-    obsidian = material("NEON Obsidian Face Glass", (0.006, 0.012, 0.026), 0.52, 0.075, coat=1.0)
-    cyan = material("NEON Cyan Luminous Eyes", (0.025, 0.58, 0.98), 0.12, 0.13, (0.015, 0.55, 1.0), 3.2)
-    gold = material("NEON Brushed Kazakh Gold", (0.78, 0.48, 0.16), 0.78, 0.21, (0.36, 0.12, 0.015), 0.45)
-    dark = material("NEON Graphite Joints", (0.025, 0.045, 0.075), 0.72, 0.24)
-    glow = material("NEON Levitation Cyan", (0.015, 0.48, 0.92), 0.18, 0.16, (0.01, 0.40, 1.0), 3.8)
+    pearl = material("NEON White Ceramic Shell", (0.94, 0.97, 1.0), 0.10, 0.16, coat=0.82)
+    pearl_edge = material("NEON Ice Pearl Edge", (0.64, 0.84, 0.88), 0.28, 0.20, coat=0.6)
+    obsidian = material("NEON Deep Black Face Glass", (0.002, 0.006, 0.014), 0.32, 0.055, coat=1.0)
+    cyan = material("NEON Electric Cyan Eyes", (0.01, 0.54, 1.0), 0.08, 0.10, (0.005, 0.48, 1.0), 4.5)
+    turquoise = material("NEON Turquoise Kazakh Ornament", (0.015, 0.62, 0.57), 0.28, 0.22, (0.005, 0.15, 0.13), 0.35)
+    gold = material("NEON Champagne Gold Inlay", (0.88, 0.66, 0.25), 0.72, 0.19, (0.25, 0.13, 0.025), 0.25)
+    dark = material("NEON Hidden Graphite Joints", (0.018, 0.035, 0.055), 0.68, 0.22)
+    glow = material("NEON Levitation Cyan Core", (0.01, 0.48, 0.92), 0.15, 0.14, (0.01, 0.38, 1.0), 3.6)
 
     make_rig()
-    # Main tapered pearl pod: dense smooth shell, with a broad shoulder and a refined lower taper.
-    add_uv("NEON Pearl Torso", (0, 0, 0.92), (0.57, 0.43, 0.78), pearl, "Torso")
-    add_uv("NEON Floating Neck Joint", (0, 0, 1.53), (0.22, 0.22, 0.18), dark, "Torso")
-    # Rounded head and glossy face visor.
-    add_uv("NEON Rounded Pearl Head", (0, 0, 2.05), (0.82, 0.57, 0.63), pearl, "Head", 96, 64)
-    add_uv("NEON Obsidian Face Visor", (0, -0.505, 2.06), (0.69, 0.105, 0.43), obsidian, "Head", 96, 64)
-    # Cyan crescent eyes are true curved mesh tubes, not flat decals.
-    for side in (-1, 1):
+
+    # The approved silhouette: large smooth pearl head, compact shield-shaped body,
+    # and two slim hanging side arms. The torso is a softly rounded ellipsoid with
+    # a broad shoulder line and a gently tapered lower half.
+    add_uv("NEON Pearl Shield Torso", (0, 0, 0.94), (0.66, 0.40, 0.76), pearl, "Torso", 128, 96)
+    add_uv("NEON Floating Neck Connector", (0, 0.015, 1.56), (0.19, 0.19, 0.16), dark, "Torso")
+    add_uv("NEON Neck Pearl Collar", (0, -0.005, 1.57), (0.28, 0.22, 0.085), pearl_edge, "Torso")
+
+    # Rounded EVE-like head and deep black oval visor.
+    add_uv("NEON Rounded Pearl Head", (0, 0, 2.12), (0.84, 0.57, 0.65), pearl, "Head", 128, 96)
+    add_uv("NEON Black Oval Face Visor", (0, -0.505, 2.12), (0.70, 0.105, 0.435), obsidian, "Head", 128, 96)
+
+    # Two bright, horizontally oval cyan eyes, each with a subtle inner highlight.
+    for side, suffix in ((-1, "L"), (1, "R")):
         x = side * 0.285
-        pts = []
-        for i in range(13):
-            t = i / 12.0
-            pts.append((x + (t - 0.5) * 0.34, -0.615, 2.00 + math.sin(t * math.pi) * 0.19))
-        add_curve("NEON Cyan Crescent Eye %s" % side, pts, 0.035, cyan, "Head")
-    # Pearl shoulder shells and long expressive greeting petals.
-    for side, suffix in ((1, "R"), (-1, "L")):
-        add_uv("NEON Shoulder Joint " + suffix, (side * 0.56, 0, 1.34), (0.19, 0.20, 0.19), pearl_edge, "Shoulder." + suffix)
-        arm = add_uv("NEON Greeting Petal " + suffix, (side * 0.82, -0.005, 0.92), (0.19, 0.24, 0.59), pearl, "Arm." + suffix)
-        arm.rotation_euler[1] = side * -0.10
-        add_uv("NEON Gold Wrist Ring " + suffix, (side * 0.98, -0.01, 0.43), (0.18, 0.22, 0.075), gold, "Hand." + suffix)
-        add_uv("NEON Pearl Hand " + suffix, (side * 1.00, -0.02, 0.28), (0.15, 0.19, 0.18), pearl, "Hand." + suffix)
-    # Fine gold shoulder and torso trim.
-    add_curve("NEON Gold Collar", [(-0.39, -0.405, 1.48), (-0.22, -0.455, 1.55), (0, -0.47, 1.57), (0.22, -0.455, 1.55), (0.39, -0.405, 1.48)], 0.018, gold, "Torso")
-    # Vertical Kazakh-inspired ornament on the front shell, with small horn curls.
-    add_curve("NEON Kazakh Ornament Spine", [(-0.22, -0.405, 1.32), (-0.18, -0.445, 1.10), (-0.25, -0.40, 0.90), (-0.18, -0.39, 0.70), (-0.21, -0.32, 0.48)], 0.014, gold, "Torso")
-    for z in (1.22, 0.96, 0.70):
-        add_curve("NEON Ornament Horn L %.2f" % z, [(-0.20, -0.43, z), (-0.31, -0.43, z + 0.07), (-0.34, -0.40, z + 0.01), (-0.30, -0.40, z - 0.05)], 0.012, gold, "Torso")
-        add_curve("NEON Ornament Horn R %.2f" % z, [(0.20, -0.43, z), (0.31, -0.43, z + 0.07), (0.34, -0.40, z + 0.01), (0.30, -0.40, z - 0.05)], 0.012, gold, "Torso")
-    # Gold sun emblem with radial rays.
-    add_uv("NEON Gold Sun Emblem", (0, -0.438, 1.18), (0.105, 0.028, 0.105), gold, "Torso")
-    for i in range(16):
-        a = math.tau * i / 16
-        x, z = math.cos(a), math.sin(a)
-        add_curve("NEON Sun Ray %02d" % i, [(x * 0.13, -0.43, 1.18 + z * 0.13), (x * 0.17, -0.415, 1.18 + z * 0.17)], 0.009, gold, "Torso")
-    # Subtle cyan levitation core under the torso.
+        add_uv("NEON Cyan Eye " + suffix, (x, -0.610, 2.14), (0.155, 0.043, 0.112), cyan, "Head", 64, 48)
+        add_uv("NEON Eye Inner Glow " + suffix, (x, -0.647, 2.14), (0.102, 0.014, 0.070), cyan, "Head", 48, 32)
+
+    # Distinct turquoise-and-gold ornament on the crown and temples.
+    add_curve("NEON Crown Central Ornament", [
+        (-0.34, -0.36, 2.58), (-0.22, -0.43, 2.68), (-0.10, -0.45, 2.72),
+        (0, -0.46, 2.65), (0.10, -0.45, 2.72), (0.22, -0.43, 2.68),
+        (0.34, -0.36, 2.58)], 0.030, turquoise, "Head")
+    add_curve("NEON Crown Gold Inlay", [
+        (-0.24, -0.445, 2.67), (-0.10, -0.46, 2.70), (0, -0.47, 2.63),
+        (0.10, -0.46, 2.70), (0.24, -0.445, 2.67)], 0.010, gold, "Head")
+    for side, suffix in ((-1, "L"), (1, "R")):
+        add_curve("NEON Temple Ornament " + suffix, [
+            (side * 0.69, -0.27, 2.37), (side * 0.76, -0.31, 2.28),
+            (side * 0.72, -0.34, 2.18), (side * 0.78, -0.30, 2.08),
+            (side * 0.72, -0.32, 1.99)], 0.026, turquoise, "Head")
+        add_curve("NEON Temple Gold Detail " + suffix, [
+            (side * 0.70, -0.30, 2.34), (side * 0.74, -0.34, 2.27),
+            (side * 0.70, -0.36, 2.19)], 0.009, gold, "Head")
+
+    # Slim articulated side arms with separate white shells and ornamental inlays.
+    for side, suffix in ((-1, "L"), (1, "R")):
+        add_uv("NEON Shoulder Pivot " + suffix, (side * 0.60, 0, 1.39), (0.17, 0.18, 0.19), pearl_edge, "Shoulder." + suffix)
+        arm = add_uv("NEON Slim Pearl Arm " + suffix, (side * 0.83, -0.015, 0.91), (0.145, 0.19, 0.58), pearl, "Arm." + suffix, 80, 64)
+        arm.rotation_euler[1] = side * -0.07
+        add_uv("NEON Gold Wrist Inlay " + suffix, (side * 0.96, -0.025, 0.43), (0.145, 0.20, 0.035), gold, "Hand." + suffix)
+        add_uv("NEON Pearl Hand " + suffix, (side * 0.97, -0.02, 0.29), (0.13, 0.16, 0.15), pearl, "Hand." + suffix)
+        add_curve("NEON Arm Kazakh Scroll " + suffix, [
+            (side * 0.82, -0.198, 1.28), (side * 0.75, -0.202, 1.18),
+            (side * 0.86, -0.202, 1.12), (side * 0.91, -0.202, 1.19),
+            (side * 0.85, -0.203, 1.25)], 0.020, turquoise, "Arm." + suffix)
+        add_curve("NEON Arm Gold Accent " + suffix, [
+            (side * 0.78, -0.20, 1.05), (side * 0.88, -0.205, 0.99),
+            (side * 0.91, -0.20, 0.91)], 0.009, gold, "Arm." + suffix)
+
+    # Large symmetrical turquoise ornamental medallion on the chest.
+    add_curve("NEON Chest Medallion Outer", [
+        (-0.36, -0.367, 1.22), (-0.30, -0.392, 1.39), (-0.12, -0.410, 1.48),
+        (0, -0.414, 1.52), (0.12, -0.410, 1.48), (0.30, -0.392, 1.39),
+        (0.36, -0.367, 1.22), (0.27, -0.385, 1.02), (0, -0.405, 0.83),
+        (-0.27, -0.385, 1.02)], 0.034, turquoise, "Torso", True)
+    add_curve("NEON Chest Medallion Gold Border", [
+        (-0.31, -0.395, 1.22), (-0.25, -0.412, 1.36), (-0.10, -0.425, 1.43),
+        (0, -0.428, 1.46), (0.10, -0.425, 1.43), (0.25, -0.412, 1.36),
+        (0.31, -0.395, 1.22), (0.23, -0.408, 1.04), (0, -0.425, 0.88),
+        (-0.23, -0.408, 1.04)], 0.010, gold, "Torso", True)
+
+    # Kazakh ram-horn inspired scrolls, mirrored around the chest medallion.
+    for side, suffix in ((-1, "L"), (1, "R")):
+        add_curve("NEON Chest Ram Horn " + suffix, [
+            (side * 0.06, -0.438, 1.31), (side * 0.18, -0.438, 1.42),
+            (side * 0.29, -0.420, 1.37), (side * 0.30, -0.420, 1.27),
+            (side * 0.22, -0.438, 1.23), (side * 0.18, -0.438, 1.30),
+            (side * 0.23, -0.438, 1.34)], 0.026, turquoise, "Torso")
+        add_curve("NEON Chest Lower Curl " + suffix, [
+            (side * 0.06, -0.435, 1.08), (side * 0.17, -0.435, 1.17),
+            (side * 0.25, -0.420, 1.11), (side * 0.21, -0.432, 1.03),
+            (side * 0.13, -0.438, 1.04)], 0.022, turquoise, "Torso")
+
+    # Central gold/turquoise tulip-like vertical ornament.
+    add_curve("NEON Chest Central Ornament", [
+        (0, -0.446, 1.48), (-0.07, -0.445, 1.38), (0, -0.45, 1.29),
+        (0.07, -0.445, 1.38), (0, -0.446, 1.48),
+        (0, -0.45, 1.19), (-0.09, -0.44, 1.12), (0, -0.45, 1.04),
+        (0.09, -0.44, 1.12), (0, -0.45, 1.19)], 0.025, turquoise, "Torso")
+    add_curve("NEON Chest Gold Centerline", [
+        (0, -0.462, 1.43), (0, -0.463, 1.30), (0, -0.462, 1.16),
+        (0, -0.46, 1.06)], 0.010, gold, "Torso")
+
+    # Small ornamental flourishes near the upper chest and lower shield edge.
+    for side, suffix in ((-1, "L"), (1, "R")):
+        add_curve("NEON Upper Chest Flourish " + suffix, [
+            (side * 0.39, -0.355, 1.47), (side * 0.48, -0.33, 1.54),
+            (side * 0.50, -0.32, 1.46), (side * 0.43, -0.36, 1.40)], 0.018, turquoise, "Torso")
+        add_curve("NEON Lower Shield Scroll " + suffix, [
+            (side * 0.23, -0.39, 0.65), (side * 0.31, -0.36, 0.57),
+            (side * 0.26, -0.37, 0.49), (side * 0.18, -0.39, 0.55)], 0.018, turquoise, "Torso")
+
+    # Back ornament: a large symmetrical turquoise motif, not a blank white shell.
+    add_curve("NEON Back Central Ornament", [
+        (-0.30, 0.392, 1.35), (-0.16, 0.410, 1.48), (0, 0.414, 1.56),
+        (0.16, 0.410, 1.48), (0.30, 0.392, 1.35), (0.16, 0.410, 1.22),
+        (0, 0.414, 1.12), (-0.16, 0.410, 1.22)], 0.032, turquoise, "Torso", True)
+    add_curve("NEON Back Gold Center", [
+        (0, 0.428, 1.50), (0, 0.43, 1.34), (0, 0.428, 1.17)], 0.012, gold, "Torso")
+
+    # Small cyan levitation core under the torso.
     add_uv("NEON Levitation Core", (0, 0.01, 0.12), (0.22, 0.18, 0.055), glow, "Root")
-    # Small readable brand mark on the chest, converted to mesh for reliable glTF export.
-    bpy.ops.object.text_add(location=(0, -0.455, 0.58), rotation=(math.radians(90), 0, 0))
+
+    # Keep the canonical NEON name on the chest in restrained metallic lettering.
+    bpy.ops.object.text_add(location=(0, -0.414, 0.72), rotation=(math.radians(90), 0, 0))
     label = bpy.context.object
     label.name = "NEON KZ Chest Mark"
-    label.data.body = "NEON  KZ"
+    label.data.body = "NEON"
     label.data.align_x = "CENTER"
-    label.data.size = 0.105
-    label.data.extrude = 0.0015
-    label.data.materials.append(pearl_edge)
+    label.data.size = 0.095
+    label.data.extrude = 0.001
+    label.data.materials.append(gold)
     bpy.ops.object.select_all(action="DESELECT")
     bpy.context.view_layer.objects.active = label
     label.select_set(True)
     bpy.ops.object.convert(target="MESH")
     label = bpy.context.object
     bind(label, "Torso")
-    # Rigged animation set, each NLA strip exports as a named glTF clip.
+
     make_animations()
-    # Camera, stage and lighting exist only for the QA preview, not in the exported GLB.
-    return pearl, pearl_edge, obsidian, cyan, gold, dark, glow
+    return pearl, pearl_edge, obsidian, cyan, turquoise, gold, dark, glow
 
 def render_preview(output_path):
     bpy.ops.object.select_all(action="DESELECT")
