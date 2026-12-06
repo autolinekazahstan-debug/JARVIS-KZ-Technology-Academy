@@ -69,6 +69,7 @@ def add_curve(name, points, bevel, mat, bone, cyclic=False):
     obj = bpy.data.objects.new(name, curve)
     bpy.context.collection.objects.link(obj)
     obj.data.materials.append(mat)
+    bpy.ops.object.select_all(action="DESELECT")
     bpy.context.view_layer.objects.active = obj
     obj.select_set(True)
     bpy.ops.object.convert(target="MESH")
@@ -245,6 +246,9 @@ def build_character():
     label.data.size = 0.105
     label.data.extrude = 0.0015
     label.data.materials.append(pearl_edge)
+    bpy.ops.object.select_all(action="DESELECT")
+    bpy.context.view_layer.objects.active = label
+    label.select_set(True)
     bpy.ops.object.convert(target="MESH")
     label = bpy.context.object
     bind(label, "Torso")
@@ -284,7 +288,8 @@ def render_preview(output_path):
         light.rotation_euler = (target - light.location).to_track_quat("-Z", "Y").to_euler()
     scene = bpy.context.scene
     scene.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items.keys() else "BLENDER_EEVEE"
-    scene.eevee.taa_render_samples = 96 if hasattr(scene, "eevee") else 64
+    if hasattr(scene, "eevee"):
+        scene.eevee.taa_render_samples = 96
     scene.render.resolution_x = 1200
     scene.render.resolution_y = 1200
     scene.render.resolution_percentage = 100
