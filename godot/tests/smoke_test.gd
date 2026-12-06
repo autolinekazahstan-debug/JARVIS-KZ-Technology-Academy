@@ -59,6 +59,7 @@ func _run_smoke_test() -> void:
 			for cockpit_node in ["CabinFloor", "LeftDoorInner", "RightDoorInner", "FrontSeatBack", "FrontSeatCushion", "SteeringWheelRim", "InstrumentDisplay", "InfotainmentScreen", "AirVentFrame", "ClimateDial", "GearSelectorKnob", "BrakePedal", "AcceleratorPedal"]:
 				assert(world_probe.has_node(cockpit_node), "Detailed automotive cockpit component is missing: " + cockpit_node)
 			assert((world_probe.get_node("SteeringWheelRim") as MeshInstance3D).mesh is TorusMesh, "Steering wheel must use a real ring mesh")
+			# Keep touchscreen collision paths stable across Godot node auto-naming changes.
 			for action_id in ["Wifi", "Bluetooth", "Navigation", "Settings", "Media"]:
 				assert(world_probe.has_node("CockpitTouch_" + action_id + "/TouchHalo"), "Cockpit control must have a visible touch halo: " + action_id)
 				assert(world_probe.has_node("CockpitTouch_" + action_id + "/TouchArea/TouchCollisionShape"), "Cockpit control must have a named physics touch shape: " + action_id)
