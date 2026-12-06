@@ -14,3 +14,10 @@ The automotive world uses the pinned [Spectral GT RS](https://github.com/JaronKB
 The imported car supplies the exterior and detailed vehicle parts. The academy's existing interactive instructional cockpit, five infotainment touch targets, lessons and guide interactions remain separate and are retained. The former procedural exterior is hidden when the GLB loads and remains as a fallback if the asset cannot be imported.
 
 GitHub Actions checks out submodules recursively before Godot imports the project. For a local clone, use `git clone --recurse-submodules` or run `git submodule update --init --recursive`.
+
+
+## Integration validation
+
+The vehicle is loaded as a pinned Git submodule rather than copied into this repository, keeping the source attribution and upstream CC0 license intact. The Android build workflow checks out submodules recursively before importing the Godot project.
+
+The visual integration keeps the previous procedural exterior meshes hidden as a fallback and preserves the original instructional cockpit overlay, all five named touchscreen targets, the practical lessons and portal navigation. The smoke test checks the imported model, its animation clips, and the existing cockpit interactions before APK export.
