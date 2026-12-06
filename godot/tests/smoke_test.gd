@@ -150,11 +150,23 @@ func _run_smoke_test() -> void:
 		tap.button_index = MOUSE_BUTTON_LEFT
 		tap.pressed = true
 		root_viewport.push_input(tap, true)
-		await process_frame
-		await physics_frame
-		assert(app.get("current_screen") == "world_lesson", "A real viewport tap must open an in-world practical lesson: " + action_id)
-		assert(app.get("current_lesson") == cockpit_action_lessons[action_id], "Viewport tap opened the wrong practical lesson: " + action_id)
-		assert(app.get("lesson_step") == 0, "Each touchscreen lesson must start at its first step")
+		var tap_wait := 0.0
+		while app.get("current_screen") != "world_lesson" and tap_wait < 1.0:
+			await process_frame
+			await physics_frame
+			tap_wait += 1.0 / 60.0
+		if app.get("current_screen") != "world_lesson":
+			push_error("Viewport tap did not reach the infotainment target: " + action_id + ". Check for overlapping Area3D hitboxes.")
+			quit(1)
+			return
+		if app.get("current_lesson") != cockpit_action_lessons[action_id]:
+			push_error("Viewport tap opened the wrong practical lesson: " + action_id)
+			quit(1)
+			return
+		if app.get("lesson_step") != 0:
+			push_error("Touchscreen lesson did not start at step zero: " + action_id)
+			quit(1)
+			return
 		tap.pressed = false
 		root_viewport.push_input(tap, true)
 		await process_frame
