@@ -28,11 +28,19 @@ This checklist is mandatory for every Android APK presented as an accepted build
 - NEON greets in place above the pedestal. Camera framing stays fixed; no camera dolly/zoom toward the viewer and no character approach/departure from the pedestal.
 - Small facial and greeting-petal animations are allowed. Avoid large body translation.
 
+## 3A. Real NEON model asset gate
+
+- The procedural GDScript mesh is a temporary prototype only and cannot pass final acceptance.
+- Required packaged asset: `godot/assets/models/neon_character.glb`.
+- The imported scene must expose `ImportedNEONModel`, preserve the approved pearl-white shell / glossy black oval face / cyan expressive eyes, and provide a rig or separately controllable facial/gesture parts for greeting animation.
+- If the asset or imported node is absent, CI must stop before Android export.
+
 ## 4. Automotive theme: TEYES CC3
 
 - Show a recognizable wide landscape TEYES CC3 2K 9.5-inch device, not a portrait cabinet, random rectangle, or a screen with a TEYES label pasted on it.
 - Reference dimensions: 228 × 130 mm outer face; 2000 × 1200 (5:3) display.
 - Current app model is an original dimensional reconstruction based on public product references, not an official vendor GLB. It must be visually checked against the exact hardware variant before being marked accepted.
+- The dimensional BoxMesh reconstruction is not accepted as the final device. Required packaged asset: `godot/assets/models/teyes_cc3.glb`, with an imported `TEYES_CC3_ImportedModel` node and explicit redistribution rights recorded. CI must stop before Android export until the asset is present and visually verified.
 - Do not claim the reconstruction is an official vendor asset.
 - Do not embed copyrighted vendor product photos unless redistribution rights are confirmed.
 
