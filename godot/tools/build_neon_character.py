@@ -78,6 +78,53 @@ def add_curve(name, points, bevel, mat, bone, cyclic=False):
     bind(obj, bone)
     return obj
 
+
+def add_shield_body(name, center_z, mat, bone):
+    """Smooth, tapered shield shell matching the approved front silhouette."""
+    profiles = [
+        (0.18, 0.055, 0.075),
+        (0.25, 0.13, 0.13),
+        (0.38, 0.25, 0.22),
+        (0.62, 0.43, 0.31),
+        (0.92, 0.56, 0.37),
+        (1.20, 0.62, 0.38),
+        (1.43, 0.60, 0.34),
+        (1.57, 0.52, 0.29),
+        (1.64, 0.38, 0.23),
+    ]
+    segments = 96
+    vertices = []
+    for z, half_width, half_depth in profiles:
+        for i in range(segments):
+            angle = 2.0 * math.pi * i / segments
+            vertices.append((half_width * math.cos(angle),
+                             half_depth * math.sin(angle),
+                             z))
+    faces = []
+    for ring in range(len(profiles)-1):
+        for i in range(segments):
+            a = ring*segments+i
+            b = ring*segments+(i+1)%segments
+            c = (ring+1)*segments+(i+1)%segments
+            d = (ring+1)*segments+i
+            faces.append((a,b,c,d))
+    faces.append(tuple(range(segments-1,-1,-1)))
+    top = (len(profiles)-1)*segments
+    faces.append(tuple(top+i for i in range(segments)))
+    mesh=bpy.data.meshes.new(name+"Mesh")
+    mesh.from_pydata(vertices,[],faces)
+    mesh.materials.append(mat)
+    mesh.update()
+    obj=bpy.data.objects.new(name,mesh)
+    bpy.context.collection.objects.link(obj)
+    for poly in mesh.polygons:
+        poly.use_smooth=True
+    sub=obj.modifiers.new("Ceramic silhouette refinement","SUBSURF")
+    sub.levels=2
+    sub.render_levels=2
+    bind(obj,bone)
+    return obj
+
 def add_tapered_pod(name, location, radius, depth, mat, bone):
     bpy.ops.mesh.primitive_cone_add(vertices=96, radius1=radius * 0.68, radius2=radius, depth=depth, location=location)
     obj = bpy.context.object
@@ -211,7 +258,7 @@ def build_character():
     # The approved silhouette: large smooth pearl head, compact shield-shaped body,
     # and two slim hanging side arms. The torso is a softly rounded ellipsoid with
     # a broad shoulder line and a gently tapered lower half.
-    add_uv("NEON Pearl Shield Torso", (0, 0, 0.94), (0.66, 0.40, 0.76), pearl, "Torso", 128, 96)
+    add_shield_body("NEON Sculpted Shield Torso", 0.94, pearl, "Torso")
     add_uv("NEON Floating Neck Connector", (0, 0.015, 1.56), (0.19, 0.19, 0.16), dark, "Torso")
     add_uv("NEON Neck Pearl Collar", (0, -0.005, 1.57), (0.28, 0.22, 0.085), pearl_edge, "Torso")
 
