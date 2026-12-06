@@ -92,7 +92,7 @@ JARVIS KZ Technology Academy — Android-приложение в формате 
 
 Утверждённые пользователем требования обязательны. Новые идеи не подменяют их. Изменения вносятся небольшими проверяемыми шагами в отдельной ветке, проверяются чтением и оформляются через Pull Request. Не выполнять слияние без отдельного разрешения пользователя; не менять публичность репозитория, секреты и разрешения.
 
-**Текущий технический результат:** визуальный канон окончательно закреплён в `docs/JARVIS_VISUAL_REFERENCE.md` и связан с runtime-документацией. Текущая процедурная модель подключена к главному экрану, но ещё не прошла визуальную приёмку на соответствие эталону. Следующий этап — довести геометрию до точного образа, затем собрать и проверить APK. Пользователь не должен запускать инструменты разработки на телефоне.
+**Текущий технический результат:** визуальный канон закреплён в `docs/JARVIS_VISUAL_REFERENCE.md`. Процедурная модель заменяется настоящим rigged GLB, который воспроизводимо строится локальным Blender Python-сценарием из открытого ПО. Проверка формы, импорта и анимаций выполняется в GitHub Actions; визуальная приёмка рендера и APK ещё не завершена. Пользователь не должен запускать инструменты разработки на телефоне.
 
 
 Обновление дизайна NEON: гладкий яйцевидный парящий робот-компаньон с чёрным овальным экраном лица, голубыми глазами и золотыми казахскими орнаментами. Проверка и Android ARM64 APK: автоматический workflow запускается изменением с маркером `[build-apk]`.
@@ -147,3 +147,15 @@ On the greeting animation, the right petal rises in a deliberate wave while its 
 
 
 <!-- [build-apk] Verify NEON proportions, front-facing labels and academy composition regression tests. -->
+
+
+## Free NEON character asset pipeline
+
+- Source: `godot/tools/build_neon_character.py`, a deterministic Blender Python build script.
+- Runtime asset: `godot/assets/models/neon_character.glb`, generated during CI from the source script.
+- Model contains a skeletal rig and five required animation states: Idle, Greeting, Listening, Thinking, Success.
+- The GLB is imported by `godot/scenes/jarvis_eon_model.tscn`; `neon_rigged_model_controller.gd` maps the character states to imported clips.
+- Blender is free/open-source. The pipeline uses no paid generators, credit systems, API keys, external textures or runtime network access.
+- CI validates GLB structure, skin, mesh count and clip names, then uploads a render preview for visual review.
+- The model is an original scripted Blender asset, not an imported low-poly placeholder. Its visual approval remains pending until the render is inspected.
+- The exact approved room image remains a separate binary-asset blocker. The scene intentionally keeps the reference image intact and hides the additional 3D robot while the original figure remains in that image.
