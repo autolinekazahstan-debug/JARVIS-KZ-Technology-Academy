@@ -665,7 +665,7 @@ func _create_hologram(index: int) -> Node3D:
 	glass.shader = Shader.new()
 	glass.shader.code = """
 shader_type spatial;
-render_mode blend_mix, depth_draw_alpha_prepass, cull_back;
+render_mode blend_mix, depth_prepass_alpha, cull_back;
 uniform vec3 shell_tint : source_color = vec3(0.08, 0.55, 0.88);
 uniform vec3 rim_tint : source_color = vec3(0.24, 0.82, 1.0);
 void fragment() {
