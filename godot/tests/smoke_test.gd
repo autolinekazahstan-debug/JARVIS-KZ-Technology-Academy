@@ -111,9 +111,27 @@ func _run_smoke_test() -> void:
 	for cockpit_node in ["SteeringWheelRim", "InfotainmentScreen", "FrontSeatBack", "AirVentFrame", "GearSelectorKnob"]:
 		assert(app.get("active_world").has_node(cockpit_node), "The automotive world must expose detailed cockpit geometry: " + cockpit_node)
 	assert(app.get("world_holograms").size() == 4, "The automotive world must expose four contextual subtopics")
-	for orb in app.get("world_holograms"):
-		var projected := (app.get("camera") as Camera3D).unproject_position(orb.global_position)
-		assert(Rect2(Vector2.ZERO, Vector2(viewport.size)).has_point(projected), "Automotive lesson orbs must remain inside the portrait viewport")
+	var world_camera := app.get("camera") as Camera3D
+	var world_rect := Rect2(Vector2.ZERO, Vector2(viewport.size))
+	for orb_index in range(app.get("world_holograms").size()):
+		var orb: Node3D = app.get("world_holograms")[orb_index]
+		var projected := world_camera.unproject_position(orb.global_position)
+		var is_behind := world_camera.is_position_behind(orb.global_position)
+		print("CAR_ORB_DIAGNOSTIC index=", orb_index,
+			" local=", orb.position,
+			" global=", orb.global_position,
+			" camera=", world_camera.global_position,
+			" camera_viewport=", world_camera.get_viewport().get_visible_rect(),
+			" expected_rect=", world_rect,
+			" projected=", projected,
+			" behind=", is_behind)
+		if is_behind or not world_rect.has_point(projected):
+			push_error("Automotive lesson orb outside portrait viewport: index=%d local=%s global=%s camera=%s viewport=%s projected=%s behind=%s" % [
+				orb_index, orb.position, orb.global_position, world_camera.global_position,
+				world_camera.get_viewport().get_visible_rect(), projected, is_behind
+			])
+			quit(1)
+			return
 	assert(app.get("active_world").has_signal("cockpit_action_requested"), "Automotive world must expose a signal for real touchscreen interactions")
 	assert(app.get("active_world").has_method("show_cockpit_guide"), "EON must be able to point out the selected cockpit control with a holographic guide")
 	for hotspot_name in ["CockpitTouch_Wifi", "CockpitTouch_Bluetooth", "CockpitTouch_Navigation", "CockpitTouch_Settings", "CockpitTouch_Media"]:
