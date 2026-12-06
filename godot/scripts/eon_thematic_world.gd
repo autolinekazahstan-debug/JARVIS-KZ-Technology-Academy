@@ -173,9 +173,35 @@ func _build_automotive_world() -> void:
 	_sphere(self, "HeadUnitAlbumArt", 0.29, Vector3(-1.55, -2.48, 0.60), _material(Color("#1b8fc3"), Color("#27caff"), 1.8))
 	_add_screen_label("HeadUnitTrackTitle", "Сейчас играет", Vector3(-1.12, -2.36, 0.615), 17, white)
 	_add_screen_label("HeadUnitTrackSubtitle", "Bluetooth • Медиаплеер", Vector3(-1.12, -2.65, 0.615), 12, muted)
+
+	# Fine titanium details and a restrained status indicator make the unit feel manufactured,
+	# not like a stack of floating rectangles.
+	_box(self, "HeadUnitTopTrim", Vector3(3.72, 0.025, 0.018), Vector3(0.0, 3.20, 0.668), _material(Color("#6d879b"), Color("#2c9dcc"), 0.55, 0.9))
+	_box(self, "HeadUnitBottomTrim", Vector3(3.72, 0.022, 0.018), Vector3(0.0, -3.30, 0.668), _material(Color("#526b7e"), Color("#1a7099"), 0.35, 0.9))
+	_sphere(self, "HeadUnitStatusLed", 0.035, Vector3(1.72, 3.48, 0.645), _material(Color("#69e7ff"), Color("#26caff"), 2.8))
+	# Small animated equalizer bars are part of the media card, not decorative screen clutter.
+	for i in range(9):
+		var bar_height := 0.10 + float((i * 7) % 5) * 0.025
+		_box(self, "HeadUnitEqualizer_%02d" % i, Vector3(0.045, bar_height, 0.018), Vector3(0.92 + float(i) * 0.105, -2.48, 0.625), cyan)
 	_box(self, "HeadUnitPlaybackBar", Vector3(3.35, 0.025, 0.02), Vector3(0.0, -3.16, 0.63), cyan)
 	_box(self, "HeadUnitBottomDock", Vector3(3.90, 0.42, 0.025), Vector3(0.0, -3.52, 0.655), _material(Color("#0b1a2a"), Color("#0a4164"), 0.35))
 	_add_screen_label("HeadUnitDockLabel", "ГЛАВНАЯ       ПРИЛОЖЕНИЯ       ЗВУК       ЭКРАН", Vector3(-1.62, -3.52, 0.62), 13, muted)
+
+
+func _process(_delta: float) -> void:
+	var time := float(Time.get_ticks_msec()) / 1000.0
+	var led := get_node_or_null("HeadUnitStatusLed") as MeshInstance3D
+	if led != null:
+		var led_material := led.material_override as StandardMaterial3D
+		if led_material != null:
+			led_material.emission_energy_multiplier = 1.8 + 1.0 * (0.5 + 0.5 * sin(time * 2.0))
+	for i in range(9):
+		var bar := get_node_or_null("HeadUnitEqualizer_%02d" % i) as MeshInstance3D
+		if bar == null:
+			continue
+		var pulse := 0.5 + 0.5 * sin(time * 3.2 + float(i) * 0.78)
+		var height := 0.08 + pulse * 0.18
+		bar.scale.y = height / maxf(0.001, (bar.mesh as BoxMesh).size.y)
 
 func _add_screen_label(node_name: String, value: String, position: Vector3, size: int, material: Material) -> void:
 	var label := Label3D.new()
