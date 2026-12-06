@@ -9,10 +9,32 @@ var obsidian: StandardMaterial3D
 var gold: StandardMaterial3D
 var cyan: StandardMaterial3D
 var dark: StandardMaterial3D
+var _elapsed := 0.0
+var _fins: Array[MeshInstance3D] = []
+var _eyes: Array[MeshInstance3D] = []
+var _levitation_glow: MeshInstance3D
+var _emblem: MeshInstance3D
 
 func _ready() -> void:
 	_create_materials()
 	_build_character()
+
+func _process(delta: float) -> void:
+	_elapsed += delta
+	var breathe := 1.0 + sin(_elapsed * 1.45) * 0.006
+	scale = Vector3(breathe, 1.0 + sin(_elapsed * 1.45 + 0.4) * 0.009, breathe)
+	for index in range(_fins.size()):
+		var side := -1.0 if index == 0 else 1.0
+		_fins[index].rotation.z = side * (-0.16 + sin(_elapsed * 1.7 + float(index) * 0.8) * 0.035)
+	for index in range(_eyes.size()):
+		var eye_pulse := 1.0 + sin(_elapsed * 2.2 + float(index) * 0.25) * 0.045
+		_eyes[index].scale.y = 0.092 * eye_pulse
+	if _levitation_glow != null:
+		var glow_pulse := 1.0 + sin(_elapsed * 2.6) * 0.16
+		_levitation_glow.scale = Vector3(0.19, 0.025 * glow_pulse, 0.14)
+		_levitation_glow.position.y = -1.055 + sin(_elapsed * 1.8) * 0.012
+	if _emblem != null:
+		_emblem.scale = Vector3(0.047, 0.052, 0.012) * (1.0 + sin(_elapsed * 2.0) * 0.045)
 
 func _create_materials() -> void:
 	pearl = StandardMaterial3D.new()
@@ -55,12 +77,13 @@ func _build_character() -> void:
 	_ellipsoid("Obsidian oval face display", Vector3(0, 0.52, -0.455), Vector3(0.535, 0.335, 0.075), obsidian)
 
 	for side in [-1.0, 1.0]:
-		_ellipsoid("Blue luminous eye", Vector3(side * 0.195, 0.535, -0.535), Vector3(0.145, 0.092, 0.018), cyan)
+		_eyes.append(_ellipsoid("Blue luminous eye", Vector3(side * 0.195, 0.535, -0.535), Vector3(0.145, 0.092, 0.018), cyan))
 
 	# Short, narrow side fins remain close to the body.
 	for side in [-1.0, 1.0]:
 		var fin := _ellipsoid("Compact pearl side fin", Vector3(side * 0.69, -0.10, 0.015), Vector3(0.105, 0.29, 0.105), pearl)
 		fin.rotation.z = side * -0.16
+		_fins.append(fin)
 		_ellipsoid("Gold fin hinge", Vector3(side * 0.625, 0.02, -0.035), Vector3(0.045, 0.075, 0.055), gold)
 
 	# Restrained paired Kazakh қошқар мүйіз inlays on the front surface.
@@ -80,7 +103,7 @@ func _build_character() -> void:
 	_tube("Kazakh ram horn ornament right", mirrored, 0.011, gold)
 
 	# Small emblem and legible brand mark on the lower front.
-	_ellipsoid("Gold central emblem", Vector3(0, -0.23, -0.465), Vector3(0.047, 0.052, 0.012), gold)
+	_emblem = _ellipsoid("Gold central emblem", Vector3(0, -0.23, -0.465), Vector3(0.047, 0.052, 0.012), gold)
 	var mark := Label3D.new()
 	mark.name = "JARVIS KZ mark"
 	mark.text = "JARVIS KZ"
@@ -92,7 +115,7 @@ func _build_character() -> void:
 	add_child(mark)
 
 	# Soft underbody light only; propulsion hardware is intentionally absent.
-	_ellipsoid("Cyan levitation glow", Vector3(0, -1.055, 0.02), Vector3(0.19, 0.025, 0.14), cyan)
+	_levitation_glow = _ellipsoid("Cyan levitation glow", Vector3(0, -1.055, 0.02), Vector3(0.19, 0.025, 0.14), cyan)
 
 func _add_egg_body() -> void:
 	# Profile samples are (height, horizontal radius, depth radius).
