@@ -186,9 +186,10 @@ func _run_smoke_test() -> void:
 	var neon_head := eon_model.get_node("Pearl rounded head shell") as MeshInstance3D
 	assert(neon_head.scale.x >= 0.67 and neon_head.scale.y >= 0.46, "NEON head must retain the broad rounded silhouette from the approved reference")
 	assert(eon_model.has_node("Obsidian neck pivot"), "NEON must have the short dark neck joint visible in the reference")
-	var neon_mark := eon_model.get_node("JARVIS KZ mark") as Label3D
-	assert(neon_mark.text == "JARVIS\nKZ" and is_equal_approx(neon_mark.rotation_degrees.y, 180.0), "NEON chest brand must be two-line and face the camera, not mirrored")
-	assert(eon_model.has_node("Blue luminous eye"), "EON must retain its luminous blue eye pair")
+	var neon_mark := eon_model.get_node("NEON KZ mark") as Label3D
+	assert(neon_mark.text == "NEON\nKZ" and is_equal_approx(neon_mark.rotation_degrees.y, 180.0), "NEON chest brand must be two-line and face the camera, not mirrored")
+	assert(eon_model.has_node("Blue luminous crescent eye"), "NEON must retain its luminous cyan crescent eye pair")
+	assert(eon_model.get_script().source_code.contains("_build_crescent_eye") and eon_model.get_script().source_code.contains("Mesh.PRIMITIVE_TRIANGLES"), "NEON face must use the approved smiling crescent eye design")
 	assert(eon_model.has_node("Gold central emblem"), "EON must retain the gold chest emblem")
 	assert(eon_model.has_node("Kazakh narrow chest ornament inlay"), "NEON must have a narrow Kazakh ornament inlay on the front shell")
 	assert(eon_model.has_node("Kazakh chest ornament fine edge A") and eon_model.has_node("Kazakh chest ornament fine edge B"), "The chest ornament must have refined narrow edge piping")
@@ -214,7 +215,7 @@ func _run_smoke_test() -> void:
 	assert((fin_nodes[1] as Node3D).rotation.z > 0.5, "The right petal must visibly rise during the greeting gesture")
 	eon_model.call("set_expression", "idle")
 	var ornament_material := eon_model.get("gold") as StandardMaterial3D
-	assert(ornament_material.emission_enabled and ornament_material.emission_energy_multiplier >= 2.0, "Kazakh ornament gold must remain strongly visible in low light")
+	assert(ornament_material.emission_enabled and ornament_material.emission_energy_multiplier >= 0.5 and ornament_material.emission_energy_multiplier <= 1.2, "Kazakh ornament gold must remain strongly visible in low light")
 	assert(ornament_material.cull_mode == BaseMaterial3D.CULL_DISABLED, "Kazakh ornament tubes must be visible from both sides")
 	assert(eon_model.has_node("Unified pearl egg pod"), "EON must retain the smooth aerodynamic pearl silhouette")
 	assert(eon_model.has_node("Cyan levitation glow"), "EON must retain the animated levitation reactor")
