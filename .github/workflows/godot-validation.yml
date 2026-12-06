@@ -140,6 +140,7 @@ jobs:
             exit 1
           fi
 
+      # Runtime validation must pass before the Android SDK/export stages can begin.
       - name: Run main scene headlessly
         shell: bash
         run: |
