@@ -236,9 +236,25 @@ func _build_automotive_world() -> void:
 	_sphere(self, "NavigationSignal", 0.09, Vector3(0.72, 1.48, -0.43), cyan)
 	_sphere(self, "SettingsSignal", 0.09, Vector3(0.96, 1.48, -0.43), cyan)
 
+
+func _cockpit_touch_suffix(action_id: String) -> String:
+	match action_id.to_lower():
+		"wifi":
+			return "Wifi"
+		"bluetooth":
+			return "Bluetooth"
+		"navigation":
+			return "Navigation"
+		"settings":
+			return "Settings"
+		"media":
+			return "Media"
+		_:
+			return action_id.capitalize()
+
 func _add_cockpit_touchpoint(action_id: String, label_text: String, position: Vector3, material: Material) -> void:
 	var marker := Node3D.new()
-	marker.name = "CockpitTouch_" + action_id.capitalize()
+	marker.name = "CockpitTouch_" + _cockpit_touch_suffix(action_id)
 	marker.position = position
 	add_child(marker)
 	var label := Label3D.new()
@@ -277,7 +293,7 @@ func _add_cockpit_touchpoint(action_id: String, label_text: String, position: Ve
 
 
 func show_cockpit_guide(action_id: String, guide_origin: Vector3) -> void:
-	var marker := get_node_or_null("CockpitTouch_" + action_id.capitalize()) as Node3D
+	var marker := get_node_or_null("CockpitTouch_" + _cockpit_touch_suffix(action_id)) as Node3D
 	if marker == null:
 		return
 	var old_beam := get_node_or_null("GuideBeam")
@@ -312,7 +328,7 @@ func show_cockpit_guide(action_id: String, guide_origin: Vector3) -> void:
 	fade.tween_callback(Callable(beam, "queue_free"))
 
 func highlight_cockpit_control(action_id: String) -> void:
-	var marker := get_node_or_null("CockpitTouch_" + action_id.capitalize()) as Node3D
+	var marker := get_node_or_null("CockpitTouch_" + _cockpit_touch_suffix(action_id)) as Node3D
 	if marker == null:
 		return
 	var pulse := create_tween()
