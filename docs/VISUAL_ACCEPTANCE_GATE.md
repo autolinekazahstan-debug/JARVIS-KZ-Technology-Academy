@@ -67,5 +67,7 @@ An APK is not accepted until all applicable checks pass:
 ## Current known blockers
 
 - The exact approved interior photo is not currently present in the GitHub build workspace. The photo path is wired into the scene, but the binary has not been committed.
-- The TEYES CC3 is a dimensional reconstruction and still requires visual comparison against the exact hardware reference.
-- The Android build and APK contents must pass the current CI run before an APK is handed over.
+- The headless smoke test now **fails closed** when this photo is missing. A temporary cosmic stage cannot satisfy the interior requirement, and the workflow skips Android export after that failure.
+- The TEYES CC3 is an original dimensional reconstruction, not a vendor model. Runtime metadata and tests explicitly keep its status at `pending_visual_reference_review` until it is compared with the exact hardware reference.
+- The custom launcher icon and 2K cosmic wallpaper were verified inside the 6 December 2026 debug APK artifact. This does not override the blocked interior and CC3 visual checks.
+- No APK is accepted or handed over until every applicable item above is resolved and the APK contents are inspected.
