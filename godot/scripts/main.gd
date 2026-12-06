@@ -240,9 +240,9 @@ func _build_world() -> void:
 	character.position = Vector3(0, 0, 3.6)
 	character.scale = Vector3.ONE * 1.35
 	viewport.add_child(character)
-	# The approved photo currently contains the original NEON. Show it intact rather
-	# than overlaying a second robot until the old figure has been cleanly removed.
-	character.visible = not viewport.get_meta("approved_reference_contains_robot", false)
+	# Always render the actual imported NEON GLB. Reference photos are not
+	# runtime character substitutes and must never suppress the live model.
+	character.visible = true
 
 
 func _sync_world_viewport_size() -> void:
@@ -427,16 +427,9 @@ func _add_lobby_sphere(parent: Node, node_name: String, position: Vector3, radiu
 	return instance
 
 func _add_distant_architecture(viewport: SubViewport) -> void:
-	# The exact approved room photo wins. If it is absent, show the public-domain Hubble Trifid
-	# 2K nebula wallpaper as a full-frame animated texture; never invent a room.
-	const reference_path := "res://assets/reference/NEON_APPROVED_VISUAL_REFERENCE.webp"
-	if ResourceLoader.exists(reference_path):
-		var reference_texture := load(reference_path) as Texture2D
-		if reference_texture != null:
-			_add_background_plane(viewport, reference_texture, "ApprovedInteriorReference", false, 0.0)
-			viewport.set_meta("approved_reference_contains_robot", true)
-			return
-
+	# The approved character reference is a modeling/QA source, never a runtime
+	# background image. Rendering that photo here hides the live 3D NEON model.
+	# Keep the cinematic wallpaper behind the imported rigged GLB instead.
 	const nebula_path := "res://assets/backgrounds/neon_cosmic_wallpaper_2k.png"
 	if ResourceLoader.exists(nebula_path):
 		var nebula_texture := load(nebula_path) as Texture2D
