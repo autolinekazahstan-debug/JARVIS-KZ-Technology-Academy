@@ -84,6 +84,8 @@ jobs:
 
       - name: Check out repository
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          submodules: recursive
 
       - name: Download and verify official Godot 4.7.2
         shell: bash

@@ -50,6 +50,16 @@ func _run_smoke_test() -> void:
 	assert(app.get("camera") is Camera3D, "3D cinematic camera is missing")
 	assert(app.get("portal_controller") is Node3D, "Reusable EON portal controller is missing")
 	assert(viewport.has_node("EONPortalController"), "Portal controller must be attached to the 3D viewport")
+	var vehicle_asset: PackedScene = load("res://assets/vehicles/spectral-gt-rs/spectral_gt_rs_game_ready.glb") as PackedScene
+	assert(vehicle_asset != null, "The pinned CC0 Spectral GT RS GLB must import as a Godot PackedScene")
+	var vehicle_asset_probe := vehicle_asset.instantiate()
+	assert(vehicle_asset_probe is Node3D, "The imported vehicle scene root must be Node3D")
+	var vehicle_animation_player := vehicle_asset_probe.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	assert(vehicle_animation_player != null, "The imported vehicle must preserve its AnimationPlayer")
+	for animation_name in ["Doors_PingPong", "Doors_PingPong.001", "Hood_Service_PingPong", "Steering_Input_PingPong"]:
+		assert(vehicle_animation_player.has_animation(animation_name), "Imported vehicle animation is missing: " + animation_name)
+	vehicle_asset_probe.free()
+
 	var world_script: Script = load("res://scripts/eon_thematic_world.gd")
 	if world_script == null:
 		push_error("Thematic world script failed to load; aborting smoke test before cascading failures.")
@@ -62,7 +72,9 @@ func _run_smoke_test() -> void:
 		world_probe.call("configure", topic_index)
 		assert(world_probe.has_node(expected_world_nodes[topic_index]), "Each technology direction must build its own 3D environment")
 		if topic_index == 0:
-			for cockpit_node in ["VehicleHood", "VehicleRearDeck", "VehicleFrontBumper", "VehicleFrontGrille", "VehicleRoof", "VehicleSideGlass", "VehicleWheelArchFront", "CabinFloor", "LeftDoorInner", "RightDoorInner", "FrontSeatBack", "FrontSeatCushion", "SteeringWheelRim", "InstrumentDisplay", "InfotainmentScreen", "AirVentFrame", "ClimateDial", "GearSelectorKnob", "BrakePedal", "AcceleratorPedal"]:
+			assert(world_probe.has_node("SpectralGT_RS"), "Imported detailed Spectral GT RS vehicle model is missing")
+			assert(not (world_probe.get_node("VehicleLowerBody") as Node3D).visible, "Procedural exterior blockout must be hidden when the real car model loads")
+			for cockpit_node in ["CabinFloor", "LeftDoorInner", "RightDoorInner", "FrontSeatBack", "FrontSeatCushion", "SteeringWheelRim", "InstrumentDisplay", "InfotainmentScreen", "AirVentFrame", "ClimateDial", "GearSelectorKnob", "BrakePedal", "AcceleratorPedal"]:
 				assert(world_probe.has_node(cockpit_node), "Detailed automotive cockpit component is missing: " + cockpit_node)
 			assert((world_probe.get_node("SteeringWheelRim") as MeshInstance3D).mesh is TorusMesh, "Steering wheel must use a real ring mesh")
 			# Keep touchscreen collision paths stable across Godot node auto-naming changes.
@@ -112,7 +124,8 @@ func _run_smoke_test() -> void:
 		portal_wait += 0.1
 	assert(app.get("current_screen") == "world", "Selecting a topic must complete a real portal transition into a separate 3D world")
 	assert(app.get("active_world") is Node3D, "A dedicated thematic 3D world must be instantiated")
-	assert(app.get("active_world").has_node("VehicleLowerBody"), "The first automotive world must contain its 3D vehicle blockout")
+	assert(app.get("active_world").has_node("SpectralGT_RS"), "The first automotive world must contain the imported detailed 3D vehicle")
+	assert(not (app.get("active_world").get_node("VehicleLowerBody") as Node3D).visible, "The procedural car blockout must not cover the imported vehicle")
 	assert((app.get("active_world") as Node3D).scale.is_equal_approx(Vector3.ONE * 0.55), "Automotive cockpit must be scaled to fit the portrait phone viewport")
 	for cockpit_node in ["SteeringWheelRim", "InfotainmentScreen", "FrontSeatBack", "AirVentFrame", "GearSelectorKnob"]:
 		assert(app.get("active_world").has_node(cockpit_node), "The automotive world must expose detailed cockpit geometry: " + cockpit_node)

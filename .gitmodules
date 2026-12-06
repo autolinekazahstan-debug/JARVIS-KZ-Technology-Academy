@@ -1,0 +1,3 @@
+[submodule "godot/assets/vehicles/spectral-gt-rs"]
+	path = godot/assets/vehicles/spectral-gt-rs
+	url = https://github.com/JaronKBragg7337/spectral-gt-rs.git

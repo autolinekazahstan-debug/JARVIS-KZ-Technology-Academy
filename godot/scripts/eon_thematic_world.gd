@@ -165,7 +165,15 @@ func _build_automotive_world() -> void:
 			var hub := _cylinder(self, "WheelHub", 0.22, 0.32, Vector3(axle, -1.30, 1.05 + side * 1.18), metal)
 			hub.rotation_degrees.z = 90.0
 
-	# Open cabin shell, doors, floor and windshield frame.
+	# Replace the crude exterior blockout with a detailed CC0 game-ready vehicle.
+	# Keep the original meshes hidden as a safe fallback if the GLB cannot be imported.
+	var spectral_vehicle_loaded := _add_spectral_vehicle()
+	if spectral_vehicle_loaded:
+		for child in get_children():
+			if child.name.begins_with("Vehicle") or child.name.begins_with("WheelHub"):
+				child.visible = false
+
+	# The instructional cockpit and all touchscreen targets remain separate and interactive.
 	_box(self, "CabinFloor", Vector3(4.25, 0.16, 2.55), Vector3(0.0, -1.02, 0.42), leather)
 	_box(self, "LeftDoorInner", Vector3(0.24, 1.48, 2.25), Vector3(-2.03, -0.18, 0.62), trim)
 	_box(self, "RightDoorInner", Vector3(0.24, 1.48, 2.25), Vector3(2.03, -0.18, 0.62), trim)
@@ -256,6 +264,32 @@ func _build_automotive_world() -> void:
 	_sphere(self, "BluetoothSignal", 0.09, Vector3(0.48, 1.48, -0.43), cyan)
 	_sphere(self, "NavigationSignal", 0.09, Vector3(0.72, 1.48, -0.43), cyan)
 	_sphere(self, "SettingsSignal", 0.09, Vector3(0.96, 1.48, -0.43), cyan)
+
+
+func _add_spectral_vehicle() -> bool:
+	var vehicle_scene := load("res://assets/vehicles/spectral-gt-rs/spectral_gt_rs_game_ready.glb") as PackedScene
+	if vehicle_scene == null:
+		push_warning("Spectral GT RS GLB is unavailable; using the procedural exterior fallback.")
+		return false
+	var vehicle_instance := vehicle_scene.instantiate()
+	if not vehicle_instance is Node3D:
+		push_warning("Spectral GT RS GLB root is not Node3D; using the procedural exterior fallback.")
+		vehicle_instance.queue_free()
+		return false
+	var vehicle := vehicle_instance as Node3D
+	vehicle.name = "SpectralGT_RS"
+	# The model is authored in metres with its nose along +X. The three-quarter pose
+	# makes the complete car readable in portrait while leaving the lesson cockpit in front.
+	vehicle.position = Vector3(0.0, -1.70, 1.35)
+	vehicle.rotation_degrees.y = 35.0
+	vehicle.scale = Vector3.ONE
+	add_child(vehicle)
+	var animation_player := vehicle.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if animation_player != null and animation_player.has_animation("Steering_Input_PingPong"):
+		var steering_animation := animation_player.get_animation("Steering_Input_PingPong")
+		steering_animation.loop_mode = Animation.LOOP_PINGPONG
+		animation_player.play("Steering_Input_PingPong")
+	return true
 
 
 func _cockpit_touch_suffix(action_id: String) -> String:
