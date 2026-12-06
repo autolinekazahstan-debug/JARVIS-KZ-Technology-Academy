@@ -1,3 +1,7 @@
+## Visual acceptance
+
+The mandatory NEON visual requirements and APK gate are documented in [docs/VISUAL_ACCEPTANCE_GATE.md](docs/VISUAL_ACCEPTANCE_GATE.md). Current asset research and known blockers are tracked in [docs/NEON_ASSET_RESEARCH_2026-12-06.md](docs/NEON_ASSET_RESEARCH_2026-12-06.md).
+
 # JARVIS KZ Technology Academy
 
 > **Постоянное имя главного персонажа: NEON (НЕОН).** Имя утверждено пользователем 6 декабря 2026 года и является окончательным. Во всех новых текстах, интерфейсах, озвучке и материалах использовать только NEON. Старые `EON`/`JARVIS_EON` в именах файлов, классов и узлов Godot могут временно сохраняться как технические идентификаторы ради совместимости, но это не имя персонажа.
