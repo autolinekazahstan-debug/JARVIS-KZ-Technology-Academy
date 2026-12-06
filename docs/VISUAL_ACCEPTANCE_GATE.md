@@ -4,7 +4,7 @@ This checklist is mandatory for every Android APK presented as an accepted build
 
 ## 1. Opening cosmic wallpaper
 
-- Use the 2K vertical crop of the Hubble Great Orion Nebula image (NASA/ESA, public domain) and animate it with the offline UV-flow shader.
+- Use the 2K vertical crop of the Hubble Trifid Nebula image (NASA/ESA, public domain) and animate it with the offline UV-flow shader.
 - The wallpaper must cover the full viewport at the actual device aspect ratio. Preserve source aspect ratio and crop deliberately; never stretch the image or leave black bars.
 - No procedural star dots, scattered points, random particles, circle/ring effects, or cheap starfield substitutes.
 - The current workflow downloads the immutable Wikimedia upload URL, verifies its published SHA-1, crops it to 2160×3240, and embeds it in the APK. Runtime internet, API keys, registration, paid services, and credit-based generators are prohibited. The source image is not yet committed to the repository, so fully offline CI remains a follow-up requirement.
