@@ -285,7 +285,8 @@ func _add_cockpit_touchpoint(action_id: String, label_text: String, position: Ve
 	var collision := CollisionShape3D.new()
 	collision.name = "TouchCollisionShape"
 	var shape := SphereShape3D.new()
-	shape.radius = 0.17
+	# Keep adjacent five-button targets distinct; the 0.26-unit icon pitch cannot support overlapping 0.17-unit radii.
+	shape.radius = 0.10
 	collision.shape = shape
 	area.add_child(collision)
 	area.input_event.connect(_on_cockpit_touch_input.bind(action_id))
