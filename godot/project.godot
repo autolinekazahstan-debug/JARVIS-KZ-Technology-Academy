@@ -6,7 +6,7 @@ input_devices/pointing/emulate_mouse_from_touch=true
 [application]
 config/name="JARVIS KZ Technology Academy"
 run/main_scene="res://scenes/main.tscn"
-config/icon="res://assets/icons/neon_launcher.png"
+config/icon="res://assets/icons/neon_launcher.svg"
 
 [display]
 window/size/viewport_width=720
