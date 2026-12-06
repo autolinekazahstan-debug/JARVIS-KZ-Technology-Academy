@@ -159,3 +159,8 @@ On the greeting animation, the right petal rises in a deliberate wave while its 
 - CI validates GLB structure, skin, mesh count and clip names, then uploads a render preview for visual review.
 - The model is an original scripted Blender asset, not an imported low-poly placeholder. Its visual approval remains pending until the render is inspected.
 - The exact approved room image remains a separate binary-asset blocker. The scene intentionally keeps the reference image intact and hides the additional 3D robot while the original figure remains in that image.
+
+
+## Canonical NEON character reference — 7 December 2026
+
+The user supplied the canonical four-view NEON design reference on 7 December 2026. The character must match its smooth white pearl ceramic shell, large rounded head, deep black oval face visor, two bright cyan oval eyes, turquoise Kazakh ornamental scrollwork with restrained gold inlay, broad decorated chest shield, ornamented back, and slim articulated side arms. This image supersedes earlier generic/procedural mascot interpretations. The Blender source `godot/tools/build_neon_character.py` was revised to model these features and export the rigged GLB locally. A successful export or mesh-count check is not visual approval: inspect the rendered preview against the supplied reference before acceptance.
