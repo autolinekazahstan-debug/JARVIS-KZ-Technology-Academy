@@ -1153,6 +1153,7 @@ func _return_to_academy() -> void:
 
 func _restore_academy_topics() -> void:
 	# Rebuild the seven academy orbs through the same entrance animation as first launch.
+	# Keep restored topics at the same final scale as the initial reveal (0.78), never at the spawn scale (0.08).
 	# _create_hologram starts each orb at scale 0.08 and three units behind its final position.
 	for old_panel in holograms:
 		if is_instance_valid(old_panel):
