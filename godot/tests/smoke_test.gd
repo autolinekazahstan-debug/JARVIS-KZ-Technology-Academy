@@ -46,8 +46,7 @@ func _run_smoke_test() -> void:
 	assert(app.get("character").position.is_equal_approx(Vector3(0.0, 0.0, 3.6)), "NEON must greet in place above the pedestal, not approach the camera")
 	var neon_model := app.get("character").get_node_or_null("VisualRoot/NEONModel") as Node3D
 	assert(neon_model != null, "Canonical NEON model node is missing")
-	var neon_brand := neon_model.get_node_or_null("NEON KZ mark") as Label3D
-	assert(neon_brand != null and neon_brand.text == "NEON\nKZ", "Robot chest branding must use the canonical NEON name")
+	assert(neon_model.has_node("ImportedNEONModel"), "Locally-built rigged NEON GLB must be instanced by the character scene")
 	var viewport := app.get_node("ImmersiveWorld/EONWorldViewport")
 	assert(viewport is SubViewport, "Real 3D SubViewport is missing")
 	var cinematic_environment_node: WorldEnvironment
@@ -200,57 +199,39 @@ func _run_smoke_test() -> void:
 
 	var character: Node3D = app.get("character")
 	assert(character.position.z > 3.0, "NEON must begin in the depth of the scene")
-	assert(character.has_node("VisualRoot/NEONModel"), "Approved NEON model must remain the active character visual")
+	assert(character.has_node("VisualRoot/NEONModel"), "Rigged NEON model scene must remain the active character visual")
 	var eon_model := character.get_node("VisualRoot/NEONModel")
-	assert(eon_model.has_method("_process"), "NEON model must run its procedural idle animation")
-	assert(eon_model.has_method("set_expression"), "NEON must expose expressive face states to the character controller")
-	assert(eon_model.get_script().source_code.contains("enum FaceExpression"), "NEON expression enum must not collide with Godot native Expression class")
-	assert(eon_model.get_script().source_code.contains("_blink_timer"), "EON must have natural autonomous blinking")
-	assert(eon_model.get_script().source_code.contains("Expression.LISTENING"), "EON must support distinct listening expression")
+	assert(eon_model.has_method("set_expression"), "Imported NEON rig must expose expression-state playback")
+	assert(eon_model.get_script().resource_path.ends_with("neon_rigged_model_controller.gd"), "NEON must use the imported-rig controller, not procedural geometry")
+	var imported_neon := eon_model.get_node_or_null("ImportedNEONModel") as Node3D
+	assert(imported_neon != null, "The real NEON GLB must be instantiated")
+	var neon_skeleton := imported_neon.find_child("Skeleton3D", true, false) as Skeleton3D
+	assert(neon_skeleton != null and neon_skeleton.get_bone_count() >= 8, "NEON GLB must contain a real articulated skeleton")
+	var neon_animation_player := imported_neon.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	assert(neon_animation_player != null, "NEON GLB must import an AnimationPlayer")
+	var imported_clips := neon_animation_player.get_animation_list()
+	for required_clip in ["Idle", "Greeting", "Listening", "Thinking", "Success"]:
+		var found_clip := false
+		for clip_name in imported_clips:
+			if clip_name == required_clip or clip_name.ends_with("/" + required_clip) or clip_name.ends_with("|" + required_clip):
+				found_clip = true
+		assert(found_clip, "NEON rig is missing required animation clip: " + required_clip)
+	var imported_mesh_count := 0
+	for descendant in imported_neon.find_children("*", "MeshInstance3D", true, false):
+		imported_mesh_count += 1
+	assert(imported_mesh_count >= 15, "NEON GLB must contain a detailed multi-part character mesh")
 	eon_model.call("set_expression", "friendly")
+	assert(neon_animation_player.is_playing() and (neon_animation_player.current_animation == "Greeting" or neon_animation_player.current_animation.ends_with("|Greeting")), "NEON greeting must play its imported rig animation")
+	eon_model.call("set_expression", "listening")
+	assert(neon_animation_player.current_animation.ends_with("Listening"), "NEON listening state must use its dedicated animation")
 	eon_model.call("set_expression", "thinking")
+	assert(neon_animation_player.current_animation.ends_with("Thinking"), "NEON thinking state must use its dedicated animation")
 	eon_model.call("set_expression", "success")
-	assert(eon_model.has_node("Pearl rounded head shell"), "NEON must have the separate rounded pearl head from the approved reference")
-	assert(eon_model.has_node("Pearl greeting petal"), "NEON must have long pearl greeting petals")
-	assert(eon_model.has_node("Obsidian oval face display"), "NEON must retain its glossy black face display")
-	var neon_head := eon_model.get_node("Pearl rounded head shell") as MeshInstance3D
-	assert(neon_head.scale.x >= 0.67 and neon_head.scale.y >= 0.46, "NEON head must retain the broad rounded silhouette from the approved reference")
-	assert(eon_model.has_node("Obsidian neck pivot"), "NEON must have the short dark neck joint visible in the reference")
-	var neon_mark := eon_model.get_node("NEON KZ mark") as Label3D
-	assert(neon_mark.text == "NEON\nKZ" and is_equal_approx(neon_mark.rotation_degrees.y, 180.0), "NEON chest brand must be two-line and face the camera, not mirrored")
-	assert(eon_model.has_node("Blue luminous crescent eye"), "NEON must retain its luminous cyan crescent eye pair")
-	assert(eon_model.get_script().source_code.contains("_build_crescent_eye") and eon_model.get_script().source_code.contains("Mesh.PRIMITIVE_TRIANGLES"), "NEON face must use the approved smiling crescent eye design")
-	var neon_eyes: Array = eon_model.get("_eyes")
-	assert(neon_eyes.size() == 2, "Both expressive cyan eyes must be built")
-	for neon_eye in neon_eyes:
-		assert((neon_eye as MeshInstance3D).scale.x >= 0.99, "NEON eyes must not be shrunk to near-invisible slivers")
-	assert(eon_model.has_node("Gold central emblem"), "EON must retain the gold chest emblem")
-	assert(eon_model.has_node("Kazakh narrow chest ornament inlay"), "NEON must have a narrow Kazakh ornament inlay on the front shell")
-	assert(eon_model.has_node("Kazakh chest ornament fine edge A") and eon_model.has_node("Kazakh chest ornament fine edge B"), "The chest ornament must have refined narrow edge piping")
-	assert(not eon_model.has_node("Kazakh Qoshqar Muiiz left spiral") and not eon_model.has_node("Kazakh Qoshqar Muiiz right spiral"), "Oversized chest curls must not return")
-	var tumarsha_count := 0
-	for ornament_child in eon_model.get_children():
-		if str(ornament_child.name).begins_with("Kazakh Tumarsha stitch"):
-			tumarsha_count += 1
-	assert(tumarsha_count == 10, "The chest inlay must contain five paired small қошқар мүйіз motifs")
-	var fin_nodes: Array = eon_model.get("_fins")
-	assert(fin_nodes.size() == 2, "Both greeting petals must exist")
-	for fin_node in fin_nodes:
-		for petal_child in fin_node.get_children():
-			assert(not str(petal_child.name).begins_with("Kazakh Kus Kanaty"), "Moving side petals must remain smooth pearl-white, without detached gold feather decorations")
-	assert(eon_model.get_script().source_code.contains("_front_shell_point"), "The chest ornament must follow the curved front shell")
-	assert(eon_model.get_script().source_code.contains("_friendly_elapsed"), "Greeting petal must animate from the greeting state, not global idle time")
-	eon_model.call("set_expression", "friendly")
-	eon_model.call("_process", 0.67)
-	assert((fin_nodes[1] as Node3D).rotation.z > 0.05 and (fin_nodes[1] as Node3D).rotation.z < 0.5, "The right petal must make a restrained, natural greeting gesture")
+	assert(neon_animation_player.current_animation.ends_with("Success"), "NEON success state must use its dedicated animation")
 	eon_model.call("set_expression", "idle")
-	var ornament_material := eon_model.get("gold") as StandardMaterial3D
-	assert(ornament_material.emission_enabled and ornament_material.emission_energy_multiplier >= 0.5 and ornament_material.emission_energy_multiplier <= 1.2, "Kazakh ornament gold must remain strongly visible in low light")
-	assert(ornament_material.cull_mode == BaseMaterial3D.CULL_DISABLED, "Kazakh ornament tubes must be visible from both sides")
-	assert(eon_model.has_node("Unified pearl egg pod"), "EON must retain the smooth aerodynamic pearl silhouette")
-	assert(eon_model.has_node("Cyan levitation glow"), "EON must retain the animated levitation reactor")
+	assert(neon_animation_player.current_animation.ends_with("Idle"), "NEON must return to its idle animation")
 	var eon_controller_script: Script = character.get_script()
-	assert(eon_controller_script != null and eon_controller_script.source_code.contains("_state_yaw"), "EON controller must include expressive greeting and thinking gestures")
+	assert(eon_controller_script != null and eon_controller_script.source_code.contains("_state_yaw"), "NEON controller must include restrained greeting and thinking gestures")
 	app.call("_skip_intro")
 	await process_frame
 	assert(app.get("current_screen") == "universe", "Skip should reveal the interactive technology universe")
