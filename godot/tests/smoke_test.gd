@@ -51,6 +51,25 @@ func _run_smoke_test() -> void:
 	assert(app.get("portal_controller") is Node3D, "Reusable EON portal controller is missing")
 	assert(viewport.has_node("EONPortalController"), "Portal controller must be attached to the 3D viewport")
 
+	# Validate the new cinematic plasma aperture independently of the live transition.
+	var portal_script: Script = load("res://scripts/eon_portal_controller.gd")
+	assert(portal_script != null, "Cinematic portal controller script is missing")
+	var portal_probe := Node3D.new()
+	portal_probe.set_script(portal_script)
+	root.add_child(portal_probe)
+	var portal_preview: Node3D = portal_probe.call("create_portal", root, Vector3(0.0, 0.0, 0.0))
+	assert(portal_preview.has_node("PortalRim") and portal_preview.has_node("PortalDepth"), "Portal aperture rim and animated energy core must exist")
+	assert(not portal_preview.has_node("PortalOrbit_0") and not portal_preview.has_node("PortalOrbit_1"), "Portal must not use stacked decorative orbit rings")
+	var plasma_arc_count := 0
+	for portal_child in portal_preview.get_children():
+		if str(portal_child.name).begins_with("PlasmaArc_") or str(portal_child.name).begins_with("PlasmaBranch_"):
+			plasma_arc_count += 1
+	assert(plasma_arc_count >= 80, "Portal must contain a dense branching electrical plasma structure")
+	var portal_depth := portal_preview.get_node("PortalDepth") as MeshInstance3D
+	var portal_shader_material := portal_depth.material_override as ShaderMaterial
+	assert(portal_shader_material != null and portal_shader_material.shader.code.contains("fracture"), "Portal core must render animated plasma fractures")
+	portal_probe.free()
+
 	var world_script: Script = load("res://scripts/eon_thematic_world.gd")
 	if world_script == null:
 		push_error("Thematic world script failed to load; aborting smoke test before cascading failures.")
