@@ -333,13 +333,26 @@ def render_preview(output_path):
     scene = bpy.context.scene
     scene.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items.keys() else "BLENDER_EEVEE"
     if hasattr(scene, "eevee"):
-        scene.eevee.taa_render_samples = 96
-    scene.render.resolution_x = 720
-    scene.render.resolution_y = 720
+        scene.eevee.taa_render_samples = 160
+        if hasattr(scene.eevee, "use_gtao"):
+            scene.eevee.use_gtao = True
+            scene.eevee.gtao_distance = 3.0
+            scene.eevee.gtao_factor = 1.35
+        if hasattr(scene.eevee, "use_soft_shadows"):
+            scene.eevee.use_soft_shadows = True
+    scene.render.resolution_x = 1200
+    scene.render.resolution_y = 1200
+    scene.render.resolution_percentage = 100
+    scene.render.image_settings.color_mode = "RGBA"
+    scene.render.image_settings.color_depth = "8"
+    scene.render.film_transparent = False
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "PNG"
     scene.world.color = (0.012, 0.02, 0.045)
     scene.view_settings.view_transform = "Standard"
+    scene.view_settings.look = "Medium High Contrast"
+    scene.view_settings.exposure = 0.0
+    scene.view_settings.gamma = 1.0
 
     # Camera locations look at the same target. Orthographic scale keeps all
     # four reference views at the same character size for direct comparison.
@@ -359,7 +372,7 @@ def render_preview(output_path):
         rendered.append(bpy.data.images.load(scene.render.filepath, check_existing=False))
 
     # Assemble a single 2x2 review sheet without external Python packages.
-    tile = 720
+    tile = 1200
     sheet = bpy.data.images.new("NEON Canonical Four View Review", width=tile * 2, height=tile * 2, alpha=True)
     pixels = array.array("f", [0.0]) * (tile * tile * 4 * 4)
     for index, image in enumerate(rendered):
