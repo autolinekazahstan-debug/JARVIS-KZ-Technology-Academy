@@ -243,6 +243,21 @@ func _run_smoke_test() -> void:
 	]
 	for part_name in required_character_parts:
 		assert(imported_neon.find_child(part_name, true, false) != null, "Imported NEON GLB is missing required character part: " + part_name)
+	var required_ornament_parts := [
+		"NEON Chest Sun Medallion Outer",
+		"NEON Chest Medallion Core",
+		"NEON Torso Ram Horn Motif L",
+		"NEON Torso Ram Horn Motif R",
+		"NEON Back Sun Medallion",
+		"NEON Back Ram Horn Motif L",
+		"NEON Back Ram Horn Motif R",
+		"NEON Forehead Ornament",
+		"NEON Forehead Turquoise Jewel",
+		"NEON Floating Petal Ornament L",
+		"NEON Floating Petal Ornament R"
+	]
+	for ornament_name in required_ornament_parts:
+		assert(imported_neon.find_child(ornament_name, true, false) != null, "Approved Kazakh ornament component is missing: " + ornament_name)
 	var imported_mesh_count := imported_neon.find_children("*", "MeshInstance3D", true, false).size()
 	assert(imported_mesh_count >= 12, "NEON GLB must preserve all 12 generated mesh components; found %d" % imported_mesh_count)
 	eon_model.call("set_expression", "friendly")
