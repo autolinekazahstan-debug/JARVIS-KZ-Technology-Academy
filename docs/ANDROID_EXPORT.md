@@ -99,3 +99,8 @@ Workflow:
 - Preserve all seven academy directions, the portal return path, the automotive 3D cockpit, five infotainment touch actions, practical lessons and local progress.
 - This commit explicitly requests Godot 4.7.2 validation and Android ARM64 debug APK export for this exact branch. A successful result must include passing import/parse, main-scene startup, smoke test, export, uploaded artifact and APK package inspection.
 - The PR remains draft and unmerged. Do not merge automatically. A successful CI build is not a substitute for visual testing on the user's Xiaomi Note 11S.
+
+
+## NEON launcher icon pipeline
+
+The Android build workflow downloads the user-generated NEON icon and its transparent BiRefNet foreground cutout from the Kolbo CDN, then creates the legacy 192×192 icon and 432×432 adaptive foreground/background assets before Godot import. No API key or runtime network request is required by the installed APK. The original binary source is hosted by Kolbo and is not yet committed to this repository.
