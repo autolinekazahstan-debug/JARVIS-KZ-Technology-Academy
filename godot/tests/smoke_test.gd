@@ -225,5 +225,5 @@ func _run_smoke_test() -> void:
 	app.call("_toggle_sound")
 	assert(app.get("sound_enabled") == true, "Sound preference did not toggle on")
 
-	print("JARVIS KZ first-scene smoke test passed: black opening, visible star field, 3D stage, synthesized cinematic audio, segmented dialogue, callback-driven TTS, hidden captions, seven selectable spherical holograms, topic selection and first practical lesson.")
+	print("JARVIS KZ smoke test passed: cinematic opening, 3D stage, offline audio/TTS fallback, seven holograms, automotive cockpit geometry, five real infotainment touchscreen actions (Wi-Fi/Bluetooth/Navigation/Settings/Media), practical lesson entry/exit, complete portal return to academy, and local preference persistence.")
 	quit(0)
