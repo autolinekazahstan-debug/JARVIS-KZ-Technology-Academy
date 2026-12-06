@@ -347,6 +347,20 @@ func _build_smart_home_world() -> void:
 	_box(self, "SmartControlPanel", Vector3(1.0, 1.5, 0.15), Vector3(2.0, 0.0, 1.35), _material(Color("#10293a"), Color("#1aaeff"), 0.8))
 	for i in range(3):
 		_sphere(self, "SmartDevice_%d" % i, 0.18, Vector3(-2.3 + i * 2.3, -1.3, 0.9), _material(Color("#b8dfff"), Color("#27bfff"), 2.0))
+	# Clear teaching props for the hub, Alice speaker and universal remote.
+	var hub_body := _material(Color("#e7f1f7"), Color("#57cfff"), 0.35, 0.28)
+	var hub_glass := _material(Color("#061525"), Color("#20bfff"), 1.35, 0.2)
+	_box(self, "SmartHomeHubBody", Vector3(0.78, 0.92, 0.34), Vector3(1.95, 0.45, 0.92), hub_body)
+	_box(self, "SmartHomeHubDisplay", Vector3(0.54, 0.42, 0.025), Vector3(1.95, 0.50, 0.735), hub_glass)
+	_sphere(self, "SmartHomeHubStatus", 0.055, Vector3(1.95, 0.12, 0.72), _material(Color("#79eaff"), Color("#28cfff"), 2.8))
+	_cylinder(self, "AliceSpeakerBody", 0.28, 0.72, Vector3(-2.45, -0.45, 0.82), _material(Color("#dbe6ee"), Color("#56cfff"), 0.3, 0.18))
+	_torus(self, "AliceSpeakerHalo", 0.20, 0.235, Vector3(-2.45, -0.45, 0.82), _material(Color("#54dfff"), Color("#27cfff"), 1.6))
+	_box(self, "SmartIRRemoteBody", Vector3(0.34, 1.08, 0.16), Vector3(0.85, -1.0, 0.82), _material(Color("#202d3a"), Color("#1c78a5"), 0.35, 0.45))
+	for button_index in range(4):
+		_sphere(self, "SmartIRRemoteButton_%d" % button_index, 0.055, Vector3(0.85, -0.62 - button_index * 0.20, 0.72), _material(Color("#9fe9ff"), Color("#32bfff"), 1.8))
+	for node_index in range(4):
+		var node_x := -1.45 + float(node_index) * 0.92
+		_sphere(self, "SmartHomeStatusNode_%d" % node_index, 0.075, Vector3(node_x, 1.55, 1.18), _material(Color("#b9edff"), Color("#39cfff"), 2.0))
 
 func _build_ai_world() -> void:
 	var node_material := _material(Color("#6bcfff"), Color("#20aaff"), 2.5)
