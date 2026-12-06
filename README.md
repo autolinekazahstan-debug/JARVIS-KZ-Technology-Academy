@@ -74,6 +74,7 @@ JARVIS KZ Technology Academy — Android-приложение в формате 
 - [Автоматическая проверка Godot в GitHub Actions](docs/CI_VALIDATION.md)
 - [Android debug APK export](docs/ANDROID_EXPORT.md)
 - [Утверждённый визуальный эталон NEON](docs/JARVIS_VISUAL_REFERENCE.md)
+- [Обязательные визуальные критерии приёмки: живой космос, интерьер, TEYES CC3 и иконка](docs/VISUAL_ACCEPTANCE_GATE.md)
 - [Визуальный бриф NEON](docs/JARVIS_CHARACTER_BRIEF.md)
 - [Библиотека визуальных референсов](docs/JARVIS_VISUAL_REFERENCE_LIBRARY.md)
 - [Требования к 3D-ассету и проверке модели](docs/3D_ASSET_PIPELINE.md)
