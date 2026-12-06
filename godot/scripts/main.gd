@@ -665,7 +665,7 @@ func _create_hologram(index: int) -> Node3D:
 	glass.shader = Shader.new()
 	glass.shader.code = """
 shader_type spatial;
-render_mode blend_mix, depth_draw_alpha_prepass, cull_back;
+render_mode blend_mix, depth_prepass_alpha, cull_back;
 uniform vec3 shell_tint : source_color = vec3(0.08, 0.55, 0.88);
 uniform vec3 rim_tint : source_color = vec3(0.24, 0.82, 1.0);
 void fragment() {
@@ -850,6 +850,15 @@ func _enter_thematic_world(index: int) -> void:
 	world_viewport.add_child(active_world)
 	var portal: Node3D = portal_controller.call("create_portal", world_viewport, Vector3(0.0, 0.0, -2.35))
 	await portal_controller.call("transition_to_world", camera, character, portal, active_world, Vector3(0.0, 0.0, 0.0), opening_darkness)
+	if index == 0:
+		# Portrait-phone composition: reveal the cabin, then move to a readable infotainment close-up.
+		var cockpit_focus := create_tween().set_parallel(true)
+		cockpit_focus.tween_property(camera, "position", Vector3(0.0, 0.18, -5.8), 1.05).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+		cockpit_focus.tween_property(camera, "fov", 48.0, 1.05).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+		await cockpit_focus.finished
+		camera.look_at(Vector3(0.0, 0.10, -0.25), Vector3.UP)
+		character.position = Vector3(1.48, -0.48, 0.55)
+		character.scale = Vector3.ONE * 0.82
 	current_screen = "world"
 	controls.get_child(0).text = "В академию"
 	lesson_controls.visible = false
@@ -865,8 +874,10 @@ func _show_world_holograms(topic_index: int) -> void:
 	for i in range(topics.size()):
 		var orb := Node3D.new()
 		orb.name = "WorldSubtopic_%02d" % i
-		var spread := (float(i) - float(topics.size() - 1) * 0.5) * 1.18
-		orb.position = Vector3(spread, -1.55, -1.35)
+		# Two-column layout stays inside a portrait phone viewport.
+		var column := i % 2
+		var row := int(i / 2)
+		orb.position = Vector3(-0.72 + float(column) * 1.44, -1.05 - float(row) * 0.68, -1.35)
 		world_viewport.add_child(orb)
 		var sphere := MeshInstance3D.new()
 		var mesh := SphereMesh.new()
