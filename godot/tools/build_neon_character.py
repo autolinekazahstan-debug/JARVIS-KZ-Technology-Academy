@@ -87,20 +87,20 @@ def add_shield_body(name, center_z, mat, bone):
     # Denser profile with a rounded lower keel. The previous sparse profile
     # produced an overly sharp droplet silhouette after subdivision.
     profiles = [
-        (0.10, 0.060, 0.075),
-        (0.15, 0.105, 0.105),
-        (0.23, 0.175, 0.155),
-        (0.34, 0.265, 0.215),
-        (0.49, 0.370, 0.275),
-        (0.68, 0.470, 0.320),
-        (0.90, 0.555, 0.365),
-        (1.13, 0.605, 0.385),
-        (1.31, 0.600, 0.375),
-        (1.45, 0.555, 0.345),
-        (1.56, 0.455, 0.295),
-        (1.63, 0.315, 0.225),
-        (1.67, 0.170, 0.145),
-        (1.685, 0.060, 0.065),
+        (0.08, 0.105, 0.105),
+        (0.14, 0.155, 0.135),
+        (0.23, 0.225, 0.185),
+        (0.36, 0.315, 0.245),
+        (0.53, 0.420, 0.300),
+        (0.73, 0.520, 0.345),
+        (0.95, 0.605, 0.385),
+        (1.17, 0.660, 0.405),
+        (1.35, 0.665, 0.400),
+        (1.49, 0.605, 0.365),
+        (1.59, 0.485, 0.305),
+        (1.66, 0.330, 0.235),
+        (1.70, 0.165, 0.145),
+        (1.715, 0.065, 0.065),
     ]
     segments = 96
     vertices = []
@@ -149,24 +149,23 @@ def add_tapered_pod(name, location, radius, depth, mat, bone):
     return obj
 
 def add_floating_petal(name, side, center, mat, bone):
-    """Continuous, softly drooping ceramic petal with rounded tapered ends."""
-    longitudinal_steps = 40
+    """Vertical, softly tapered ceramic side fin, hanging beside the torso."""
+    longitudinal_steps = 48
     segments = 64
     vertices = []
     for ring in range(longitudinal_steps):
         s = ring / (longitudinal_steps - 1)
-        # Elliptical leaf profile: fuller toward the inner third, tapered at both ends.
-        envelope = max(0.012, math.sin(math.pi * s) ** 0.82)
-        radius = 0.158 * envelope * (1.12 - 0.20 * s)
-        along = (s - 0.5) * 0.76
-        # The outer tip hangs slightly lower, giving the appendage a natural,
-        # petal-like gesture rather than a horizontal flying-saucer silhouette.
-        center_z = center[2] - 0.105 * (s - 0.5)
+        envelope = max(0.012, math.sin(math.pi * s) ** 0.84)
+        radius_x = 0.118 * envelope * (1.10 - 0.18 * s)
+        radius_y = 0.078 * envelope
+        # The fin hangs vertically; its lower tip angles gently outward from the body.
+        z = center[2] + (0.5 - s) * 0.88
+        center_x = center[0] + side * 0.045 * (s - 0.5)
         for i in range(segments):
             angle = 2.0 * math.pi * i / segments
-            y = math.cos(angle) * radius * 0.70
-            z = math.sin(angle) * radius
-            vertices.append((center[0] + side * along, center[1] + y, center_z + z))
+            x = center_x + math.cos(angle) * radius_x
+            y = center[1] + math.sin(angle) * radius_y
+            vertices.append((x, y, z))
     faces = []
     for ring in range(longitudinal_steps - 1):
         for i in range(segments):
@@ -186,7 +185,7 @@ def add_floating_petal(name, side, center, mat, bone):
     bpy.context.collection.objects.link(obj)
     for poly in mesh.polygons:
         poly.use_smooth = True
-    subdiv = obj.modifiers.new("Silky ceramic petal curvature", "SUBSURF")
+    subdiv = obj.modifiers.new("Silky ceramic vertical fin curvature", "SUBSURF")
     subdiv.levels = 2
     subdiv.render_levels = 2
     bind(obj, bone)
@@ -216,9 +215,9 @@ def make_rig():
         ("Root", (0, 0, 0.05), (0, 0, 0.42), None),
         ("Torso", (0, 0, 0.42), (0, 0, 1.45), "Root"),
         ("Head", (0, 0, 1.42), (0, 0, 2.45), "Torso"),
-        # Detached side petals: no shoulders, elbows, wrists or hands.
-        ("Petal.L", (-0.91, 0, 1.00), (-1.20, 0, 1.00), "Root"),
-        ("Petal.R", (0.91, 0, 1.00), (1.20, 0, 1.00), "Root"),
+        # Vertical detached side fins: no humanoid shoulders, elbows, wrists or hands.
+        ("Petal.L", (-0.80, -0.005, 1.40), (-0.86, -0.005, 0.58), "Root"),
+        ("Petal.R", (0.80, -0.005, 1.40), (0.86, -0.005, 0.58), "Root"),
     ]
     edit = {}
     for name, head, tail, parent_name in bones:
@@ -313,10 +312,9 @@ def build_character():
     add_uv("NEON Floating Neck Connector", (0, 0.015, 1.56), (0.19, 0.19, 0.16), dark, "Torso")
     add_uv("NEON Neck Pearl Collar", (0, -0.005, 1.57), (0.28, 0.22, 0.085), pearl_edge, "Torso")
 
-    # Two detached, floating white ceramic petals. They are separate from
-    # the torso with a visible air gap: no shoulder caps, arm tubes, elbows or hands.
-    add_floating_petal("NEON Floating Pearl Petal L", -1, (-1.035, -0.005, 1.08), pearl, "Petal.L")
-    add_floating_petal("NEON Floating Pearl Petal R", 1, (1.035, -0.005, 1.08), pearl, "Petal.R")
+    # Two vertical detached pearl fins hang beside the torso with a clear air gap.
+    add_floating_petal("NEON Floating Pearl Petal L", -1, (-0.80, -0.025, 0.99), pearl, "Petal.L")
+    add_floating_petal("NEON Floating Pearl Petal R", 1, (0.80, -0.025, 0.99), pearl, "Petal.R")
 
     # Rounded EVE-like head and deep black oval visor.
     add_uv("NEON Rounded Pearl Head", (0, 0, 2.12), (0.84, 0.57, 0.65), pearl, "Head", 128, 96)
