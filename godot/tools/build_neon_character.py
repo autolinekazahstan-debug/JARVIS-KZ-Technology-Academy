@@ -83,6 +83,7 @@ def add_curve(name, points, bevel, mat, bone, cyclic=False):
 
 def add_shield_body(name, center_z, mat, bone):
     """Smooth, tapered shield shell matching the approved front silhouette."""
+    # NEON refinement pass 2: soften the lower keel and preserve the broad chest.
     # Denser profile with a rounded lower keel. The previous sparse profile
     # produced an overly sharp droplet silhouette after subdivision.
     profiles = [
