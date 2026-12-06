@@ -145,7 +145,6 @@ func _build_world() -> void:
 	environment.glow_bloom = 0.12
 	environment.glow_hdr_threshold = 1.15
 	environment.glow_hdr_scale = 1.0
-	environment.glow_levels = [true, true, true, false, false]
 	environment.fog_enabled = true
 	environment.fog_light_color = Color("#10284b")
 	environment.fog_light_energy = 0.48
