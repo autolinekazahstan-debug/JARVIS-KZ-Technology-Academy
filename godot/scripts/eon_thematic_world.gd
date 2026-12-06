@@ -153,8 +153,11 @@ func _build_automotive_world() -> void:
 	for side in [-1.0, 1.0]:
 		var side_glass := _box(self, "VehicleSideGlass", Vector3(2.62, 0.88, 0.045), Vector3(-0.15, 1.70, 1.03 + side * 1.02), glass)
 		side_glass.rotation_degrees.z = -5.0
-		_box(self, "VehicleWheelArchFront", Vector3(0.22, 0.92, 1.18), Vector3(1.72, -1.12, 1.03 + side * 1.19), body)
-		_box(self, "VehicleWheelArchRear", Vector3(0.22, 0.92, 1.18), Vector3(-1.72, -1.12, 1.03 + side * 1.19), body)
+		var front_arch := _torus(self, "VehicleWheelArchFront", 0.48, 0.56, Vector3(1.72, -1.30, 1.05 + side * 1.18), metal)
+		front_arch.rotation_degrees.z = 90.0
+		var rear_arch := _torus(self, "VehicleWheelArchRear", 0.48, 0.56, Vector3(-1.72, -1.30, 1.05 + side * 1.18), metal)
+		rear_arch.rotation_degrees.z = 90.0
+		_box(self, "VehicleSideMirror", Vector3(0.34, 0.16, 0.18), Vector3(0.72, 1.18, 1.03 + side * 1.24), body)
 	for side in [-1.0, 1.0]:
 		for axle in [-1.72, 1.72]:
 			var wheel := _cylinder(self, "VehicleWheel", 0.49, 0.30, Vector3(axle, -1.30, 1.05 + side * 1.18), rubber)
