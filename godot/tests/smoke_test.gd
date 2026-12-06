@@ -48,7 +48,7 @@ func _run_smoke_test() -> void:
 	await process_frame
 	var immersive_host := app.get_node("ImmersiveWorld") as SubViewportContainer
 	assert(immersive_host != null, "Full-screen world host is missing")
-	assert(immersive_host.get_anchors_preset() == Control.PRESET_FULL_RECT, "3D world host must occupy the full root viewport")
+	assert(is_equal_approx(immersive_host.anchor_left, 0.0) and is_equal_approx(immersive_host.anchor_top, 0.0) and is_equal_approx(immersive_host.anchor_right, 1.0) and is_equal_approx(immersive_host.anchor_bottom, 1.0), "3D world host must occupy the full root viewport")
 	assert(viewport.size.x > 0 and viewport.size.y > 0, "3D viewport must have a non-zero runtime size")
 	assert(viewport.size == Vector2i(immersive_host.size.round()), "3D viewport must track the actual full-screen host size without fixed portrait stretching")
 	assert(app.get("caption") != null, "Caption control should remain available for accessibility evolution")
@@ -238,7 +238,7 @@ func _run_smoke_test() -> void:
 	assert(app.get("active_world").has_node("HeadUnitScreen"), "The automotive world must open the standalone head-unit screen")
 	assert(not app.get("active_world").has_node("SpectralGT_RS"), "Automotive world must not instantiate a car model")
 	assert((app.get("active_world") as Node3D).scale.is_equal_approx(Vector3.ONE * 0.55), "Head-unit screen must be scaled for the portrait phone viewport")
-	for screen_node in ["HeadUnitWelcomeTitle", "HeadUnitTile_0", "HeadUnitTile_5", "HeadUnitNowPlaying", "HeadUnitBottomDock"]:
+	for screen_node in ["HeadUnitWelcomeTitle", "HeadUnitTile_0", "HeadUnitTile_4", "HeadUnitNowPlaying", "HeadUnitBottomDock"]:
 		assert(app.get("active_world").has_node(screen_node), "The head-unit launcher component is missing: " + screen_node)
 	assert(app.get("world_holograms").is_empty(), "Automotive lessons must be selected on the head-unit screen, not through floating orbs")
 	var world_camera := app.get("camera") as Camera3D
