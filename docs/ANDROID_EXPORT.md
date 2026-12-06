@@ -89,3 +89,13 @@ Workflow:
 - This commit updates the export instructions and uses the documented `[build-apk]` push trigger to request a fresh ARM64 debug APK for the current automotive PR branch.
 - Expected artifact name: `jarvis-kz-academy-debug-apk` (7-day retention).
 - Do not treat the prior historical APK hashes as evidence for this revision. Verify the new artifact and APK package contents before sharing a download link.
+
+
+## EON visual upgrade APK request — 2026-12-06
+
+- Build target: draft PR #17, branch `visual/eon-cosmos-portals-vehicle`.
+- This revision layers the portrait-framed deep-space star field, animated nebula/plasma energy spheres, portal travel polish and detailed exterior vehicle silhouette over the tested automotive cockpit and lesson interactions.
+- Preserve the approved EON visual canon in `docs/JARVIS_VISUAL_REFERENCE.md`; do not replace the white pearlescent floating companion, black oval face, cyan eyes or subtle gold Kazakh ornament.
+- Preserve all seven academy directions, the portal return path, the automotive 3D cockpit, five infotainment touch actions, practical lessons and local progress.
+- This commit explicitly requests Godot 4.7.2 validation and Android ARM64 debug APK export for this exact branch. A successful result must include passing import/parse, main-scene startup, smoke test, export, uploaded artifact and APK package inspection.
+- The PR remains draft and unmerged. Do not merge automatically. A successful CI build is not a substitute for visual testing on the user's Xiaomi Note 11S.

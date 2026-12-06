@@ -4,15 +4,87 @@ class_name JarvisEonModel
 ## JARVIS EON: unified floating egg-pod silhouette.
 ## Y is up; the glossy face and cyan eyes point toward -Z.
 
+enum FaceExpression { IDLE, FRIENDLY, LISTENING, THINKING, SUCCESS }
+
 var pearl: StandardMaterial3D
 var obsidian: StandardMaterial3D
 var gold: StandardMaterial3D
 var cyan: StandardMaterial3D
 var dark: StandardMaterial3D
+var _elapsed := 0.0
+var _fins: Array[MeshInstance3D] = []
+var _eyes: Array[MeshInstance3D] = []
+var _levitation_glow: MeshInstance3D
+var _emblem: MeshInstance3D
+var _expression: FaceExpression = FaceExpression.IDLE
+var _blink_timer := 2.8
+var _blink_remaining := 0.0
 
 func _ready() -> void:
 	_create_materials()
 	_build_character()
+
+func set_expression(expression_name: String) -> void:
+	match expression_name:
+		"friendly":
+			_expression = FaceExpression.FRIENDLY
+		"listening":
+			_expression = FaceExpression.LISTENING
+		"thinking":
+			_expression = FaceExpression.THINKING
+		"success":
+			_expression = FaceExpression.SUCCESS
+		_:
+			_expression = FaceExpression.IDLE
+
+func _process(delta: float) -> void:
+	_elapsed += delta
+	var breathe := 1.0 + sin(_elapsed * 1.45) * 0.006
+	scale = Vector3(breathe, 1.0 + sin(_elapsed * 1.45 + 0.4) * 0.009, breathe)
+	for index in range(_fins.size()):
+		var side := -1.0 if index == 0 else 1.0
+		_fins[index].rotation.z = side * (-0.16 + sin(_elapsed * 1.7 + float(index) * 0.8) * 0.035)
+
+	# Natural blink cadence with a short, smooth eyelid-like eye compression.
+	if _blink_remaining > 0.0:
+		_blink_remaining = maxf(0.0, _blink_remaining - delta)
+	else:
+		_blink_timer -= delta
+		if _blink_timer <= 0.0:
+			_blink_remaining = 0.17
+			_blink_timer = randf_range(2.6, 5.1)
+	var blink_phase := 1.0 - clampf(_blink_remaining / 0.17, 0.0, 1.0)
+	var blink_factor := 1.0 - 0.96 * sin(blink_phase * PI) if _blink_remaining > 0.0 else 1.0
+	var eye_height := 0.092
+	match _expression:
+		FaceExpression.FRIENDLY:
+			eye_height = 0.105
+		FaceExpression.LISTENING:
+			eye_height = 0.112
+		FaceExpression.THINKING:
+			eye_height = 0.078
+		FaceExpression.SUCCESS:
+			eye_height = 0.108
+	for index in range(_eyes.size()):
+		var eye_pulse := 1.0 + sin(_elapsed * 2.2 + float(index) * 0.25) * 0.035
+		var expression_height := eye_height * (0.96 if _expression == FaceExpression.THINKING and index == 1 else 1.0)
+		_eyes[index].scale.y = expression_height * eye_pulse * blink_factor
+		_eyes[index].scale.x = 0.145 * (1.035 if _expression == FaceExpression.SUCCESS else 1.0)
+	if cyan != null:
+		var expression_glow := 2.25
+		if _expression == FaceExpression.LISTENING:
+			expression_glow = 2.75
+		elif _expression == FaceExpression.THINKING:
+			expression_glow = 1.9
+		elif _expression == FaceExpression.SUCCESS:
+			expression_glow = 3.1
+		cyan.emission_energy_multiplier = expression_glow + sin(_elapsed * 2.4) * 0.18
+	if _levitation_glow != null:
+		var glow_pulse := 1.0 + sin(_elapsed * 2.6) * 0.16
+		_levitation_glow.scale = Vector3(0.19, 0.025 * glow_pulse, 0.14)
+		_levitation_glow.position.y = -1.055 + sin(_elapsed * 1.8) * 0.012
+	if _emblem != null:
+		_emblem.scale = Vector3(0.047, 0.052, 0.012) * (1.0 + sin(_elapsed * 2.0) * 0.045)
 
 func _create_materials() -> void:
 	pearl = StandardMaterial3D.new()
@@ -30,9 +102,13 @@ func _create_materials() -> void:
 	obsidian.clearcoat = 1.0
 
 	gold = StandardMaterial3D.new()
-	gold.albedo_color = Color(0.86, 0.61, 0.24)
-	gold.metallic = 0.82
+	gold.albedo_color = Color(1.0, 0.76, 0.34)
+	gold.metallic = 0.58
 	gold.roughness = 0.2
+	gold.cull_mode = BaseMaterial3D.CULL_DISABLED
+	gold.emission_enabled = true
+	gold.emission = Color(0.95, 0.43, 0.075)
+	gold.emission_energy_multiplier = 2.1
 
 	cyan = StandardMaterial3D.new()
 	cyan.albedo_color = Color(0.08, 0.78, 1.0)
@@ -55,32 +131,71 @@ func _build_character() -> void:
 	_ellipsoid("Obsidian oval face display", Vector3(0, 0.52, -0.455), Vector3(0.535, 0.335, 0.075), obsidian)
 
 	for side in [-1.0, 1.0]:
-		_ellipsoid("Blue luminous eye", Vector3(side * 0.195, 0.535, -0.535), Vector3(0.145, 0.092, 0.018), cyan)
+		_eyes.append(_ellipsoid("Blue luminous eye", Vector3(side * 0.195, 0.535, -0.535), Vector3(0.145, 0.092, 0.018), cyan))
 
 	# Short, narrow side fins remain close to the body.
 	for side in [-1.0, 1.0]:
 		var fin := _ellipsoid("Compact pearl side fin", Vector3(side * 0.69, -0.10, 0.015), Vector3(0.105, 0.29, 0.105), pearl)
 		fin.rotation.z = side * -0.16
+		_fins.append(fin)
 		_ellipsoid("Gold fin hinge", Vector3(side * 0.625, 0.02, -0.035), Vector3(0.045, 0.075, 0.055), gold)
 
-	# Restrained paired Kazakh қошқар мүйіз inlays on the front surface.
-	var ornament := PackedVector3Array([
-		Vector3(-0.31, -0.06, -0.405),
-		Vector3(-0.24, 0.015, -0.455),
-		Vector3(-0.15, 0.025, -0.475),
-		Vector3(-0.105, -0.035, -0.48),
-		Vector3(-0.145, -0.105, -0.468),
-		Vector3(-0.225, -0.12, -0.445),
-		Vector3(-0.255, -0.07, -0.438)
-	])
-	var mirrored := PackedVector3Array()
-	for point in ornament:
-		mirrored.append(Vector3(-point.x, point.y, point.z))
-	_tube("Kazakh ram horn ornament left", ornament, 0.011, gold)
-	_tube("Kazakh ram horn ornament right", mirrored, 0.011, gold)
+	# Signature Kazakh ornament: large, high-contrast қошқар мүйіз motifs.
+	# All paths are projected onto the visible front shell and use a double-sided,
+	# bright gold material so they remain readable on a phone-sized character.
+	var horn_left_xy := [
+		Vector2(-0.48, -0.02), Vector2(-0.55, 0.10), Vector2(-0.51, 0.23),
+		Vector2(-0.40, 0.29), Vector2(-0.28, 0.24), Vector2(-0.25, 0.13),
+		Vector2(-0.32, 0.07), Vector2(-0.40, 0.10), Vector2(-0.41, 0.17),
+		Vector2(-0.36, 0.19), Vector2(-0.33, 0.15)
+	]
+	var horn_right_xy := []
+	for point in horn_left_xy:
+		horn_right_xy.append(Vector2(-point.x, point.y))
+	var horn_left := PackedVector3Array()
+	var horn_right := PackedVector3Array()
+	for point in horn_left_xy:
+		horn_left.append(_front_shell_point(point.x, point.y, 0.042))
+	for point in horn_right_xy:
+		horn_right.append(_front_shell_point(point.x, point.y, 0.042))
+	_tube("KAZAKH QOSHqar HORN LEFT", horn_left, 0.034, gold)
+	_tube("KAZAKH QOSHqar HORN RIGHT", horn_right, 0.034, gold)
+
+	# A broad ornamental collar frames the face and visually anchors the pattern.
+	var collar_xy := [
+		Vector2(-0.49, 0.02), Vector2(-0.43, -0.10), Vector2(-0.30, -0.17),
+		Vector2(-0.15, -0.20), Vector2(0.0, -0.205), Vector2(0.15, -0.20),
+		Vector2(0.30, -0.17), Vector2(0.43, -0.10), Vector2(0.49, 0.02)
+	]
+	var collar := PackedVector3Array()
+	for point in collar_xy:
+		collar.append(_front_shell_point(point.x, point.y, 0.046))
+	_tube("Kazakh gold chest collar", collar, 0.027, gold)
+
+	# Lower chest braid: a bold, unmistakable geometric Kazakh band.
+	var braid_xy := [
+		Vector2(-0.36, -0.43), Vector2(-0.25, -0.53), Vector2(-0.13, -0.43),
+		Vector2(0.0, -0.54), Vector2(0.13, -0.43), Vector2(0.25, -0.53),
+		Vector2(0.36, -0.43)
+	]
+	var braid := PackedVector3Array()
+	for point in braid_xy:
+		braid.append(_front_shell_point(point.x, point.y, 0.045))
+	_tube("Kazakh geometric chest braid", braid, 0.031, gold)
+
+	# Two raised shoulder accents make the ornament visible in three-quarter views.
+	for side in [-1.0, 1.0]:
+		var shoulder_xy := [
+			Vector2(side * 0.53, 0.30), Vector2(side * 0.61, 0.20),
+			Vector2(side * 0.59, 0.08), Vector2(side * 0.49, 0.015)
+		]
+		var shoulder := PackedVector3Array()
+		for point in shoulder_xy:
+			shoulder.append(_front_shell_point(point.x, point.y, 0.04))
+		_tube("Kazakh shoulder gold inlay", shoulder, 0.028, gold)
 
 	# Small emblem and legible brand mark on the lower front.
-	_ellipsoid("Gold central emblem", Vector3(0, -0.23, -0.465), Vector3(0.047, 0.052, 0.012), gold)
+	_emblem = _ellipsoid("Gold central emblem", Vector3(0, -0.23, -0.465), Vector3(0.047, 0.052, 0.012), gold)
 	var mark := Label3D.new()
 	mark.name = "JARVIS KZ mark"
 	mark.text = "JARVIS KZ"
@@ -92,21 +207,45 @@ func _build_character() -> void:
 	add_child(mark)
 
 	# Soft underbody light only; propulsion hardware is intentionally absent.
-	_ellipsoid("Cyan levitation glow", Vector3(0, -1.055, 0.02), Vector3(0.19, 0.025, 0.14), cyan)
+	_levitation_glow = _ellipsoid("Cyan levitation glow", Vector3(0, -1.055, 0.02), Vector3(0.19, 0.025, 0.14), cyan)
+
+func _front_shell_point(x: float, y: float, lift: float = 0.02) -> Vector3:
+	var profile := [
+		Vector3(-1.02, 0.055, 0.055),
+		Vector3(-0.88, 0.25, 0.20),
+		Vector3(-0.60, 0.46, 0.34),
+		Vector3(-0.24, 0.61, 0.435),
+		Vector3(0.16, 0.69, 0.49),
+		Vector3(0.52, 0.70, 0.49),
+		Vector3(0.79, 0.59, 0.43),
+		Vector3(0.99, 0.35, 0.28),
+		Vector3(1.06, 0.045, 0.045)
+	]
+	var lower := 0
+	while lower < profile.size() - 2 and y > profile[lower + 1].x:
+		lower += 1
+	var a: Vector3 = profile[lower]
+	var b: Vector3 = profile[lower + 1]
+	var blend := clampf((y - a.x) / maxf(0.0001, b.x - a.x), 0.0, 1.0)
+	blend = blend * blend * (3.0 - 2.0 * blend)
+	var radius_x := lerpf(a.y, b.y, blend)
+	var radius_z := lerpf(a.z, b.z, blend)
+	var side_factor := sqrt(maxf(0.0, 1.0 - pow(x / maxf(radius_x, 0.001), 2.0)))
+	return Vector3(x, y, -radius_z * side_factor - lift)
 
 func _add_egg_body() -> void:
 	# Profile samples are (height, horizontal radius, depth radius).
 	# Smooth interpolation creates a broad upper shoulder and a tapered lower tip.
 	var profile := [
-		Vector3(-1.02, 0.035, 0.035),
-		Vector3(-0.86, 0.22, 0.18),
-		Vector3(-0.58, 0.43, 0.32),
-		Vector3(-0.22, 0.59, 0.42),
-		Vector3(0.18, 0.68, 0.48),
-		Vector3(0.52, 0.69, 0.485),
-		Vector3(0.78, 0.58, 0.42),
-		Vector3(0.98, 0.34, 0.27),
-		Vector3(1.06, 0.025, 0.025)
+		Vector3(-1.02, 0.055, 0.055),
+		Vector3(-0.88, 0.25, 0.20),
+		Vector3(-0.60, 0.46, 0.34),
+		Vector3(-0.24, 0.61, 0.435),
+		Vector3(0.16, 0.69, 0.49),
+		Vector3(0.52, 0.70, 0.49),
+		Vector3(0.79, 0.59, 0.43),
+		Vector3(0.99, 0.35, 0.28),
+		Vector3(1.06, 0.045, 0.045)
 	]
 	const ROWS := 56
 	const SIDES := 64
@@ -212,3 +351,5 @@ func _tube(node_name: String, points: PackedVector3Array, radius: float, materia
 	instance.mesh = surface.commit()
 	instance.material_override = material
 	add_child(instance)
+
+# Visual acceptance checkpoint: prominent projected Kazakh ornaments are required in the Android build.

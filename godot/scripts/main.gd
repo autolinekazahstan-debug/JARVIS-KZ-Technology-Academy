@@ -32,7 +32,15 @@ const LESSONS := [
 	{"title":"Подключить телефон к магнитоле по Bluetooth","steps":["На магнитоле откройте раздел Bluetooth и включите обнаружение устройств.","На телефоне откройте «Настройки» и выберите Bluetooth.","Включите Bluetooth на телефоне и дождитесь появления названия магнитолы.","Нажмите на название магнитолы в списке доступных устройств.","Если на обоих экранах появится код, подтвердите совпадение.","После сопряжения выберите Bluetooth как источник звука."]},
 	{"title":"Настроить навигацию на магнитоле","steps":["Подключите магнитолу к интернету через Wi-Fi или мобильную точку доступа.","Откройте приложение навигации.","Разрешите доступ к геопозиции, если приложение его запрашивает.","Введите адрес или название места назначения.","Проверьте маршрут и нажмите «Начать». Не настраивайте маршрут во время движения."]},
 	{"title":"Разобраться с настройками магнитолы","steps":["Откройте главный экран магнитолы и найдите значок «Настройки».","В разделе «Экран» настройте яркость и режим отображения.","В разделе «Звук» проверьте громкость и баланс каналов.","В разделе «Подключения» проверьте Wi-Fi и Bluetooth.","Меняйте по одному параметру и проверяйте результат. Не меняйте неизвестные системные настройки."]},
-	{"title":"Включить музыку и выбрать источник","steps":["Откройте приложение музыки на магнитоле.","Выберите доступный источник: Bluetooth, USB или локальные файлы.","Если используете Bluetooth, сначала подключите телефон.","Выберите композицию и нажмите воспроизведение.","Настройте комфортную громкость до начала движения."]}
+	{"title":"Включить музыку и выбрать источник","steps":["Откройте приложение музыки на магнитоле.","Выберите доступный источник: Bluetooth, USB или локальные файлы.","Если используете Bluetooth, сначала подключите телефон.","Выберите композицию и нажмите воспроизведение.","Настройте комфортную громкость до начала движения."]},
+	{"title":"Проверить и диагностировать магнитолу","steps":["Поставьте автомобиль на стоянку и включите магнитолу.","Проверьте питание: экран должен включаться без самопроизвольных перезапусков.","Откройте настройки и проверьте версии системы и MCU. Не устанавливайте неизвестные прошивки.","Проверьте Wi-Fi и Bluetooth по отдельности, затем убедитесь, что телефон подключается.","Проверьте звук на небольшой громкости и баланс левого и правого каналов.","Если проблема сохраняется, запишите модель устройства, версию системы и точный симптом перед обращением в сервис."]},
+	{"title":"Подключить умный дом к Wi-Fi","steps":["Проверьте, что домашний роутер раздаёт Wi-Fi и интернет работает на телефоне.","Для первого подключения используйте сеть 2,4 ГГц: многие лампы, розетки и датчики не поддерживают 5 ГГц.","Включите режим сопряжения устройства по инструкции производителя. Обычно индикатор начинает мигать.","Откройте приложение производителя или «Дом с Алисой» и выберите добавление устройства.","Выберите тип устройства, сеть 2,4 ГГц и введите пароль Wi-Fi.","Дождитесь подключения, задайте устройству имя и проверьте управление из приложения.","Если устройство не находится, сбросьте только его сетевые настройки по инструкции и повторите сопряжение."]},
+	{"title":"Подключить Алису и добавить устройство","steps":["Установите официальное приложение «Дом с Алисой» и войдите в нужный аккаунт Яндекса.","Подключите телефон к домашнему Wi-Fi и держите колонку или хаб рядом с роутером.","Нажмите «Добавить устройство» и выберите колонку, хаб или категорию устройства.","Следуйте подсказкам приложения, выберите дом и комнату и дождитесь подключения.","Для совместимой техники другого бренда выберите производителя в каталоге. Иногда сначала нужно добавить устройство в родное приложение.","Проверьте голосовое управление простой командой. Если Алиса не видит устройство, проверьте аккаунт и выбранный дом."]},
+	{"title":"Создать и настроить умный хаб","steps":["Определите протокол устройств: Zigbee-датчикам и лампам обычно нужен совместимый Zigbee-хаб, а Wi-Fi-устройства могут работать напрямую.","До настройки проверьте совместимость хаба с экосистемой и конкретными устройствами.","Подключите хаб к питанию. Если доступен Ethernet, соедините его кабелем с роутером; иначе настройте Wi-Fi по инструкции.","Добавьте хаб в приложение и завершите привязку к дому. Установите обновление прошивки, если оно предложено.","Переведите первое Zigbee-устройство в режим сопряжения и добавьте его через меню хаба.","Разместите хаб ближе к центру дома, подальше от металлических шкафов. Проверьте связь в разных комнатах."]},
+	{"title":"Подключить умный пульт для телевизора и техники","steps":["Определите тип пульта: ИК подходит для техники с инфракрасным приёмником; RF и Bluetooth требуют отдельной совместимости.","Подключите универсальный ИК-пульт к питанию и добавьте его в приложение как новое устройство. Wi-Fi-модели обычно требуют сеть 2,4 ГГц.","Разместите пульт так, чтобы ИК-излучатель был направлен на телевизор или кондиционер без препятствий.","Выберите бренд и модель техники или запустите автоматический подбор кодов.","Проверьте питание, громкость и основные команды. Если модель не найдена, используйте обучение кнопок, если оно поддерживается.","Переименуйте пульт и проверьте команды из приложения и через Алису. ИК-пульт обычно должен находиться в прямой видимости техники."]},
+	{"title":"Добавить Zigbee-лампу или датчик к хабу","steps":["Убедитесь, что хаб поддерживает Zigbee и конкретный тип устройства. Обычный Wi-Fi-роутер сам по себе не всегда является Zigbee-хабом.","Откройте приложение хаба и выберите добавление нового Zigbee-устройства.","Включите режим сопряжения на лампе или датчике по инструкции производителя.","Держите устройство рядом с хабом, пока оно не появится в списке. Не отключайте питание во время добавления.","Назначьте комнату и понятное имя, например «Датчик движения — коридор».","Проверьте состояние и уровень сигнала. Перенесите устройство на постоянное место и проверьте связь повторно."]},
+	{"title":"Создать сценарий умного дома","steps":["Откройте в приложении раздел «Сценарии», «Автоматизация» или «Умный дом».","Создайте сценарий и задайте имя, например «Доброе утро» или «Ушёл из дома».","Выберите условие запуска: голосовая команда, расписание, датчик движения или открытие двери.","Добавьте действия: включить свет, изменить яркость или управлять совместимой розеткой.","Настройте порядок действий и дополнительные условия, если они доступны.","Сохраните сценарий и проверьте его вручную, затем протестируйте автоматический запуск. Не превышайте допустимую мощность умной розетки."]},
+	{"title":"Если умное устройство не подключается","steps":["Проверьте питание, расстояние до роутера или хаба и интернет на телефоне.","Убедитесь, что устройство поддерживает Wi-Fi 2,4 ГГц, если оно подключается по Wi-Fi. Проверьте пароль с учётом регистра.","Проверьте, что телефон, хаб и устройство добавляются в нужный дом и аккаунт. Временно отключите VPN, если приложение не обнаруживает устройство.","Перезапустите только устройство и приложение, затем повторите режим сопряжения.","Проверьте обновления приложения и прошивки хаба. Не устанавливайте файлы из неизвестных источников.","Если проблема осталась, запишите модель устройства, роутера и текст ошибки. Не сбрасывайте всю сеть наугад."]}
 ]
 
 var progress := ConfigFile.new()
@@ -43,10 +51,14 @@ var character: Node3D
 var camera: Camera3D
 var key_light: DirectionalLight3D
 var rim_light: OmniLight3D
+var cinematic_rim_spot: SpotLight3D
+var gold_kicker_spot: SpotLight3D
 var caption: Label
 var opening_darkness: ColorRect
 var controls: HBoxContainer
 var lesson_controls: HBoxContainer
+var lesson_text: Label
+var _lesson_sequence_generation := 0
 var holograms: Array[Node3D] = []
 var world_holograms: Array[Node3D] = []
 var world_viewport: SubViewport
@@ -116,12 +128,46 @@ func _build_world() -> void:
 
 	var environment_node := WorldEnvironment.new()
 	var environment := Environment.new()
-	environment.background_mode = Environment.BG_COLOR
+	# A procedural dark sky is also used as an image-based reflection source.
+	# This gives the pearl shell, obsidian face and gold trim a real environment
+	# to reflect, rather than leaving their glossy surfaces visually flat.
+	var cinematic_sky := Sky.new()
+	var sky_material := ProceduralSkyMaterial.new()
+	sky_material.sky_top_color = Color("#030817")
+	sky_material.sky_horizon_color = Color("#173b68")
+	sky_material.ground_bottom_color = Color("#02040c")
+	sky_material.ground_horizon_color = Color("#0b1930")
+	sky_material.sky_curve = 0.22
+	sky_material.ground_curve = 0.28
+	sky_material.energy_multiplier = 0.72
+	cinematic_sky.sky_material = sky_material
+	environment.background_mode = Environment.BG_SKY
+	environment.sky = cinematic_sky
 	environment.background_color = Color("#02050d")
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color("#9fcfff")
 	environment.ambient_light_energy = 0.16
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	# Restrained cinematic post-processing: luminous plasma blooms, while the
+	# dark space floor and EON's pearl shell retain contrast and readable detail.
+	environment.glow_enabled = true
+	environment.glow_intensity = 0.72
+	environment.glow_strength = 0.82
+	environment.glow_bloom = 0.12
+	environment.glow_hdr_threshold = 1.15
+	environment.glow_hdr_scale = 1.0
+	environment.fog_enabled = true
+	environment.fog_light_color = Color("#10284b")
+	environment.fog_light_energy = 0.48
+	environment.fog_density = 0.009
+	environment.fog_sky_affect = 0.12
+	environment.fog_depth_begin = 7.0
+	environment.fog_depth_end = 34.0
+	environment.fog_depth_curve = 1.25
+	environment.adjustment_enabled = true
+	environment.adjustment_brightness = 1.015
+	environment.adjustment_contrast = 1.08
+	environment.adjustment_saturation = 1.07
 	environment_node.environment = environment
 	viewport.add_child(environment_node)
 
@@ -155,6 +201,30 @@ func _build_world() -> void:
 	warm_light.light_energy = 0.22
 	warm_light.omni_range = 7.0
 	viewport.add_child(warm_light)
+
+	# Two restrained cinematic spot sources sculpt the hero silhouette:
+	# a cool back rim separates pearl from space, while a warm kicker catches gold.
+	cinematic_rim_spot = SpotLight3D.new()
+	cinematic_rim_spot.name = "EONCinematicRimSpot"
+	cinematic_rim_spot.position = Vector3(-2.6, 2.3, 0.2)
+	cinematic_rim_spot.light_color = Color("#55bfff")
+	cinematic_rim_spot.light_energy = 1.05
+	cinematic_rim_spot.spot_range = 12.0
+	cinematic_rim_spot.spot_angle = 48.0
+	cinematic_rim_spot.shadow_enabled = false
+	viewport.add_child(cinematic_rim_spot)
+	cinematic_rim_spot.look_at(Vector3(0.0, 0.0, 3.6), Vector3.UP)
+
+	gold_kicker_spot = SpotLight3D.new()
+	gold_kicker_spot.name = "EONGoldKickerSpot"
+	gold_kicker_spot.position = Vector3(2.4, 0.45, 1.2)
+	gold_kicker_spot.light_color = Color("#d6a65d")
+	gold_kicker_spot.light_energy = 0.52
+	gold_kicker_spot.spot_range = 8.5
+	gold_kicker_spot.spot_angle = 40.0
+	gold_kicker_spot.shadow_enabled = false
+	viewport.add_child(gold_kicker_spot)
+	gold_kicker_spot.look_at(Vector3(0.0, -0.1, 3.6), Vector3.UP)
 
 	_add_depth_particles(viewport)
 	_add_distant_architecture(viewport)
@@ -196,70 +266,172 @@ func _add_depth_particles(viewport: SubViewport) -> void:
 	particles.emitting = true
 
 func _add_distant_architecture(viewport: SubViewport) -> void:
-	# Broad, visible nebula clouds made from soft emissive spheres behind EON.
-	for cloud_data in [
-		{"position": Vector3(-2.8, 2.4, 4.2), "scale": Vector3(3.8, 2.6, 0.35), "color": Color(0.035, 0.22, 0.58, 0.22)},
-		{"position": Vector3(2.7, -1.8, 4.8), "scale": Vector3(3.4, 2.8, 0.32), "color": Color(0.12, 0.055, 0.34, 0.18)},
-		{"position": Vector3(0.0, 4.2, 6.0), "scale": Vector3(5.0, 1.5, 0.28), "color": Color(0.025, 0.30, 0.48, 0.16)}
-	]:
-		var cloud := MeshInstance3D.new()
-		cloud.name = "NebulaCloud"
-		var cloud_mesh := SphereMesh.new()
-		cloud_mesh.radius = 1.0
-		cloud_mesh.height = 2.0
-		cloud_mesh.radial_segments = 48
-		cloud_mesh.rings = 24
-		cloud.mesh = cloud_mesh
-		cloud.scale = cloud_data.scale
-		cloud.position = cloud_data.position
-		var cloud_material := StandardMaterial3D.new()
-		cloud_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		cloud_material.albedo_color = cloud_data.color
-		cloud_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		cloud_material.emission_enabled = true
-		cloud_material.emission = cloud_data.color
-		cloud_material.emission_energy_multiplier = 1.8
-		cloud.material_override = cloud_material
-		viewport.add_child(cloud)
+	# Full-screen animated nebula wallpaper. Procedural shader keeps it offline,
+	# seamless in motion, and independent from the lesson/portal scene logic.
+	var wallpaper := MeshInstance3D.new()
+	wallpaper.name = "CosmicLiveWallpaper"
+	var quad := QuadMesh.new()
+	quad.size = Vector2(18.0, 32.0)
+	wallpaper.mesh = quad
+	wallpaper.position = Vector3(0.0, 0.0, 18.0)
 
-	# Distant star field: visible even before the reveal lights turn on.
-	var star_material := StandardMaterial3D.new()
-	star_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	star_material.albedo_color = Color("#a8eaff")
-	star_material.emission_enabled = true
-	star_material.emission = Color("#4bcaff")
-	star_material.emission_energy_multiplier = 2.4
+	var material := ShaderMaterial.new()
+	var shader := Shader.new()
+	shader.code = """
+shader_type spatial;
+render_mode unshaded, cull_disabled, depth_draw_never;
+
+float hash21(vec2 p) {
+	p = fract(p * vec2(123.34, 456.21));
+	p += dot(p, p + 45.32);
+	return fract(p.x * p.y);
+}
+
+float noise2d(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	float a = hash21(i);
+	float b = hash21(i + vec2(1.0, 0.0));
+	float c = hash21(i + vec2(0.0, 1.0));
+	float d = hash21(i + vec2(1.0, 1.0));
+	return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+
+float fbm(vec2 p) {
+	float value = 0.0;
+	float amplitude = 0.52;
+	mat2 turn = mat2(vec2(0.80, -0.60), vec2(0.60, 0.80));
+	for (int i = 0; i < 4; i++) {
+		value += noise2d(p) * amplitude;
+		p = turn * p * 2.03 + vec2(13.7, 8.2);
+		amplitude *= 0.48;
+	}
+	return value;
+}
+
+float star_layer(vec2 uv, float density, float cutoff, float speed) {
+	vec2 grid = uv * density;
+	vec2 cell = floor(grid);
+	vec2 local = fract(grid) - 0.5;
+	float seed = hash21(cell);
+	vec2 jitter = vec2(hash21(cell + 17.1), hash21(cell + 41.7)) - 0.5;
+	float distance_to_star = length(local - jitter * 0.72);
+	float twinkle = 0.66 + 0.34 * sin(TIME * speed + seed * 31.0);
+	float point = smoothstep(0.040, 0.006, distance_to_star);
+	return point * step(cutoff, seed) * twinkle;
+}
+
+void fragment() {
+	vec2 uv = UV;
+	vec2 p = (uv * 2.0 - 1.0);
+	p.x *= 0.58;
+	p *= 2.25;
+
+	// Slow, continuous drift creates the living-wallpaper effect without a video decoder.
+	vec2 drift = vec2(TIME * 0.0060, -TIME * 0.0038);
+	vec2 domain = p + drift;
+	vec2 warp = vec2(
+		fbm(domain * 1.05 + vec2(1.7, 4.2)),
+		fbm(domain * 1.05 + vec2(8.3, 2.1))
+	);
+	float cloud_a = fbm(domain * 1.45 + warp * 1.75);
+	float cloud_b = fbm(domain * 2.75 - warp * 1.05 + vec2(4.0, 7.0));
+	float filaments = smoothstep(0.43, 0.76, cloud_a * 0.78 + cloud_b * 0.32);
+
+	vec3 deep = vec3(0.003, 0.008, 0.027);
+	vec3 indigo = vec3(0.018, 0.045, 0.16);
+	vec3 blue = vec3(0.018, 0.20, 0.43);
+	vec3 cyan = vec3(0.025, 0.43, 0.58);
+	vec3 violet = vec3(0.19, 0.045, 0.31);
+	float blue_cloud = smoothstep(0.39, 0.73, cloud_a + 0.08);
+	float violet_cloud = smoothstep(0.47, 0.79, cloud_b + 0.04);
+	vec3 nebula = mix(deep, indigo, blue_cloud * 0.92);
+	nebula = mix(nebula, blue, blue_cloud * 0.68);
+	nebula = mix(nebula, cyan, filaments * 0.42);
+	nebula = mix(nebula, violet, violet_cloud * 0.46);
+
+	float distant_glow = exp(-length((uv - vec2(0.34, 0.67)) * vec2(1.25, 1.0)) * 3.1);
+	float soft_core = exp(-length((uv - vec2(0.70, 0.30)) * vec2(1.0, 0.78)) * 4.2);
+	nebula += vec3(0.018, 0.11, 0.22) * distant_glow;
+	nebula += vec3(0.12, 0.035, 0.18) * soft_core;
+
+	float stars_far = star_layer(uv + vec2(0.0, TIME * 0.0007), 112.0, 0.989, 1.35);
+	float stars_near = star_layer(uv + vec2(TIME * 0.0005, 0.0), 188.0, 0.995, 2.15);
+	float star_bloom = stars_far * 0.55 + stars_near * 1.25;
+	vec3 star_color = mix(vec3(0.42, 0.69, 1.0), vec3(0.76, 0.91, 1.0), stars_near);
+	nebula += star_color * star_bloom;
+
+	// Keep the central reading area calm and the edges cinematic.
+	float vignette = 1.0 - smoothstep(0.34, 1.32, length(p)) * 0.42;
+	nebula *= vignette;
+	float grain = hash21(floor(uv * vec2(900.0, 1600.0)) + floor(TIME * 12.0)) - 0.5;
+	nebula += grain * 0.006;
+
+	ALBEDO = nebula;
+	EMISSION = nebula * 1.35;
+}
+"""
+	material.shader = shader
+	wallpaper.material_override = material
+	wallpaper.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	viewport.add_child(wallpaper)
+
+	# A light foreground dust layer adds depth above the wallpaper.
+	var dust := GPUParticles3D.new()
+	dust.name = "CosmicForegroundDust"
+	dust.amount = 72
+	dust.lifetime = 14.0
+	dust.position = Vector3(0.0, 0.0, 7.5)
+	var dust_mesh := SphereMesh.new()
+	dust_mesh.radius = 0.009
+	dust_mesh.height = 0.018
+	var dust_material := StandardMaterial3D.new()
+	dust_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	dust_material.albedo_color = Color("#8edfff")
+	dust_material.emission_enabled = true
+	dust_material.emission = Color("#49bfff")
+	dust_material.emission_energy_multiplier = 1.4
+	dust_mesh.material = dust_material
+	dust.draw_pass_1 = dust_mesh
+	var dust_process := ParticleProcessMaterial.new()
+	dust_process.direction = Vector3(0.12, 0.22, 0.0)
+	dust_process.spread = 180.0
+	dust_process.initial_velocity_min = 0.012
+	dust_process.initial_velocity_max = 0.045
+	dust_process.gravity = Vector3(0.0, 0.003, 0.0)
+	dust_process.scale_min = 0.35
+	dust_process.scale_max = 0.9
+	dust.process_material = dust_process
+	viewport.add_child(dust)
+	dust.emitting = true
+
+	# Lightweight depth stars remain as actual scene nodes for subtle foreground parallax.
+	# The dense distant star field itself is rendered by the wallpaper shader above.
 	for i in range(150):
 		var star := MeshInstance3D.new()
 		star.name = "DistantStar_%03d" % i
 		var star_mesh := SphereMesh.new()
-		var radius := randf_range(0.012, 0.035)
+		var radius := randf_range(0.004, 0.010)
 		star_mesh.radius = radius
 		star_mesh.height = radius * 2.0
-		star_mesh.radial_segments = 6
-		star_mesh.rings = 4
+		star_mesh.radial_segments = 5
+		star_mesh.rings = 3
 		star.mesh = star_mesh
+		var star_material := StandardMaterial3D.new()
+		star_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		star_material.albedo_color = Color("#a8eaff")
+		star_material.emission_enabled = true
+		star_material.emission = Color("#4bcaff")
+		star_material.emission_energy_multiplier = randf_range(0.45, 1.2)
 		star.material_override = star_material
-		star.position = Vector3(randf_range(-6.0, 6.0), randf_range(-9.0, 9.0), randf_range(3.0, 8.0))
+		star.position = Vector3(randf_range(-2.15, 2.15), randf_range(-3.8, 3.8), randf_range(3.0, 8.0))
+		star.set_meta("base_position", star.position)
+		star.set_meta("parallax_phase", randf_range(0.0, TAU))
+		star.set_meta("parallax_depth", remap(star.position.z, 3.0, 8.0, 1.0, 0.22))
+		star.set_meta("twinkle_phase", randf_range(0.0, TAU))
+		star.set_meta("base_energy", star_material.emission_energy_multiplier)
 		viewport.add_child(star)
-
-	# Tall luminous structures establish depth and scale around the character.
-	for side in [-1.0, 1.0]:
-		var pillar := MeshInstance3D.new()
-		pillar.name = "DistantLightPillar"
-		var box := BoxMesh.new()
-		box.size = Vector3(0.055, 7.5, 0.055)
-		pillar.mesh = box
-		var material := StandardMaterial3D.new()
-		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		material.albedo_color = Color(0.10, 0.62, 0.96, 0.55)
-		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		material.emission_enabled = true
-		material.emission = Color("#168dff")
-		material.emission_energy_multiplier = 1.6
-		pillar.material_override = material
-		pillar.position = Vector3(side * 4.0, 0.0, 2.0)
-		viewport.add_child(pillar)
 
 func _build_overlay() -> void:
 	opening_darkness = ColorRect.new()
@@ -334,6 +506,41 @@ func _build_overlay() -> void:
 	lesson_controls.add_theme_constant_override("separation", 12)
 	lesson_controls.visible = false
 	layer.add_child(lesson_controls)
+
+	var lesson_panel := PanelContainer.new()
+	lesson_panel.name = "LessonInstructionPanel"
+	lesson_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	lesson_panel.anchor_left = 0.07
+	lesson_panel.anchor_right = 0.93
+	lesson_panel.anchor_top = 0.67
+	lesson_panel.anchor_bottom = 0.88
+	lesson_panel.offset_left = 0
+	lesson_panel.offset_right = 0
+	lesson_panel.offset_top = 0
+	lesson_panel.offset_bottom = 0
+	var lesson_panel_style := StyleBoxFlat.new()
+	lesson_panel_style.bg_color = Color(0.015, 0.045, 0.085, 0.92)
+	lesson_panel_style.border_color = Color(0.20, 0.68, 0.88, 0.78)
+	lesson_panel_style.set_border_width_all(2)
+	lesson_panel_style.set_corner_radius_all(18)
+	lesson_panel_style.content_margin_left = 22
+	lesson_panel_style.content_margin_right = 22
+	lesson_panel_style.content_margin_top = 14
+	lesson_panel_style.content_margin_bottom = 14
+	lesson_panel.add_theme_stylebox_override("panel", lesson_panel_style)
+	lesson_panel.visible = false
+	layer.add_child(lesson_panel)
+
+	lesson_text = Label.new()
+	lesson_text.name = "LessonInstructionText"
+	lesson_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lesson_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	lesson_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	lesson_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lesson_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	lesson_text.add_theme_font_size_override("font_size", 19)
+	lesson_text.add_theme_color_override("font_color", Color("#eff9ff"))
+	lesson_panel.add_child(lesson_text)
 
 	var back_step := Button.new()
 	back_step.text = "Назад"
@@ -605,38 +812,28 @@ func _present_all_topics() -> void:
 			await get_tree().create_timer(0.05).timeout
 
 func _estimate_speech_duration(message: String) -> float:
-	# Used only as a safety watchdog; normal progression waits for Android's TTS callback.
-	return maxf(3.0, float(message.length()) / 13.0)
+	# Russian Android voices speak slower than the previous 13 chars/sec assumption.
+	# Include a margin for punctuation and short pauses between clauses.
+	return maxf(3.2, float(message.length()) / 10.0 + 1.2)
 
 func _on_tts_utterance_finished(utterance_id: int) -> void:
 	_tts_last_completed_id = maxi(_tts_last_completed_id, utterance_id)
 	tts_utterance_finished.emit(utterance_id)
 
 func _say(message: String, fallback_duration: float) -> void:
-	# Dialogue is audio-only. Never display the spoken line as a lower-third caption.
-	if not sound_enabled or speech_voice.is_empty():
-		await get_tree().create_timer(fallback_duration).timeout
-		return
-
-	_tts_next_utterance_id += 1
-	var utterance_id := _tts_next_utterance_id
+	# Serialize Android TTS by a conservative text-length estimate. The old
+	# 8-second watchdog called tts_stop() and cut every longer instruction off.
 	var cancel_generation := _tts_cancel_generation
-	DisplayServer.tts_speak(message, speech_voice, 100, 0.96, 0.94, utterance_id, true)
-	var watchdog_seconds := maxf(fallback_duration + 3.0, 6.0)
-	var elapsed := 0.0
-	while _tts_last_completed_id < utterance_id and cancel_generation == _tts_cancel_generation:
-		if not is_inside_tree():
-			return
-		if elapsed >= watchdog_seconds:
-			push_warning("Android TTS completion callback timed out for utterance %d." % utterance_id)
-			DisplayServer.tts_stop()
-			_tts_last_completed_id = utterance_id
-			break
-		await get_tree().create_timer(0.1).timeout
-		elapsed += 0.1
-
-	if cancel_generation == _tts_cancel_generation and sound_enabled:
-		await get_tree().create_timer(0.05).timeout
+	var speech_duration := maxf(fallback_duration, _estimate_speech_duration(message))
+	if sound_enabled and not speech_voice.is_empty():
+		_tts_next_utterance_id += 1
+		var utterance_id := _tts_next_utterance_id
+		DisplayServer.tts_speak(message, speech_voice, 100, 0.96, 0.94, utterance_id, true)
+		await get_tree().create_timer(speech_duration).timeout
+	else:
+		await get_tree().create_timer(maxf(1.0, minf(speech_duration, 3.0))).timeout
+	if cancel_generation != _tts_cancel_generation:
+		return
 
 func _create_hologram(index: int) -> Node3D:
 	var viewport := get_node("ImmersiveWorld/EONWorldViewport") as SubViewport
@@ -652,94 +849,74 @@ func _create_hologram(index: int) -> Node3D:
 	orb.scale = Vector3.ONE * 0.08
 	viewport.add_child(orb)
 
-	var shell := MeshInstance3D.new()
-	shell.name = "GlowingGlassSphere"
-	var sphere := SphereMesh.new()
-	sphere.radius = 0.44
-	sphere.height = 0.88
-	sphere.radial_segments = 48
-	sphere.rings = 28
-	shell.mesh = sphere
-	# Fresnel-lit energy glass: a restrained transparent shell with a bright rim.
-	var glass := ShaderMaterial.new()
-	glass.shader = Shader.new()
-	glass.shader.code = """
+
+	# A single contained plasma body: no orbit rings, no decorative hoops.
+	var core_container := Node3D.new()
+	core_container.name = "LuminousCore"
+	orb.add_child(core_container)
+	var core := MeshInstance3D.new()
+	core.name = "GlowingGlassSphere"
+	var core_mesh := SphereMesh.new()
+	core_mesh.radius = 0.43
+	core_mesh.height = 0.86
+	core_mesh.radial_segments = 64
+	core_mesh.rings = 40
+	core.mesh = core_mesh
+	var plasma_material := ShaderMaterial.new()
+	var plasma_shader := Shader.new()
+	plasma_shader.code = """
 shader_type spatial;
-render_mode blend_mix, depth_prepass_alpha, cull_back;
-uniform vec3 shell_tint : source_color = vec3(0.08, 0.55, 0.88);
-uniform vec3 rim_tint : source_color = vec3(0.24, 0.82, 1.0);
+render_mode unshaded, blend_add, cull_disabled, depth_draw_never;
+
+float hash21(vec2 p) {
+	p = fract(p * vec2(127.1, 311.7));
+	p += dot(p, p + 19.19);
+	return fract(p.x * p.y);
+}
+float noise21(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x),
+		mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x), f.y);
+}
 void fragment() {
-	float facing = clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0);
-	float fresnel = pow(1.0 - facing, 2.8);
-	float wave = 0.5 + 0.5 * sin(TIME * 1.4 + VERTEX.y * 8.0);
-	ALBEDO = mix(shell_tint, rim_tint, fresnel * 0.72);
-	METALLIC = 0.28;
-	ROUGHNESS = 0.16;
-	ALPHA = clamp(0.035 + fresnel * 0.34 + wave * 0.025, 0.035, 0.42);
-	EMISSION = rim_tint * (0.12 + fresnel * 1.7 + wave * 0.08);
+	vec2 uv = UV;
+	float time = TIME;
+	float latitude = (uv.y - 0.5) * 3.14159;
+	float longitude = uv.x * 6.28318;
+	vec2 flow = vec2(longitude * 2.0 + sin(latitude * 5.0 - time * 1.8),
+		latitude * 7.0 + time * 2.4);
+	float turbulence = noise21(flow * 3.2 + vec2(time * 0.8, -time * 0.55));
+	float filament_a = pow(max(0.0, sin(flow.x * 3.2 + turbulence * 8.0 + sin(flow.y * 2.0) * 2.0)), 15.0);
+	float filament_b = pow(max(0.0, sin(flow.y * 4.0 - flow.x * 1.7 + time * 3.1)), 22.0);
+	float branching = pow(max(0.0, sin(flow.x * 7.0 + sin(flow.y * 3.0 + time) * 2.8)), 28.0);
+	float arcs = clamp(filament_a * 0.8 + filament_b * 0.65 + branching * 0.45, 0.0, 1.0);
+	float core_glow = exp(-abs(latitude) * 3.4) * (0.62 + turbulence * 0.38);
+	float limb = smoothstep(0.0, 0.28, abs(latitude));
+	vec3 deep_blue = vec3(0.008, 0.075, 0.22);
+	vec3 electric = vec3(0.025, 0.42, 0.92);
+	vec3 cyan = vec3(0.22, 0.86, 1.0);
+	vec3 plasma = mix(deep_blue, electric, 0.35 + turbulence * 0.42);
+	plasma = mix(plasma, cyan, arcs * 0.88 + core_glow * 0.18);
+	float hot_center = pow(max(0.0, 1.0 - abs(latitude) * 2.7), 5.0);
+	plasma = mix(plasma, vec3(0.78, 0.96, 1.0), hot_center * (0.22 + arcs * 0.35));
+	ALBEDO = plasma;
+	EMISSION = plasma * (0.75 + arcs * 5.0 + core_glow * 1.6);
+	ALPHA = clamp(0.22 + limb * 0.20 + arcs * 0.72, 0.22, 0.94);
 }
 """
-	shell.material_override = glass
-	orb.add_child(shell)
+	plasma_material.shader = plasma_shader
+	core.material_override = plasma_material
+	core_container.add_child(core)
+	_add_plasma_lightning(core_container, index)
 
-	var core := MeshInstance3D.new()
-	core.name = "LuminousCore"
-	var core_mesh := SphereMesh.new()
-	core_mesh.radius = 0.22
-	core_mesh.height = 0.44
-	core_mesh.radial_segments = 32
-	core_mesh.rings = 20
-	core.mesh = core_mesh
-	var core_material := StandardMaterial3D.new()
-	core_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	core_material.albedo_color = Color(0.18, 0.76, 1.0, 0.42)
-	core_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	core_material.emission_enabled = true
-	core_material.emission = Color("#7cecff")
-	core_material.emission_energy_multiplier = 3.2
-	core.material_override = core_material
-	orb.add_child(core)
-
-	# Three thin, differently tilted energy loops create a contained ball-lightning effect.
-	for ring_index in range(3):
-		var ring := MeshInstance3D.new()
-		ring.name = "OrbOrbit_%d" % ring_index
-		var torus := TorusMesh.new()
-		torus.inner_radius = 0.43 + float(ring_index) * 0.055
-		torus.outer_radius = 0.447 + float(ring_index) * 0.055
-		torus.rings = 32
-		torus.ring_segments = 8
-		ring.mesh = torus
-		var ring_material := StandardMaterial3D.new()
-		ring_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		ring_material.albedo_color = Color("#8cecff")
-		ring_material.emission_enabled = true
-		ring_material.emission = Color("#24bfff")
-		ring_material.emission_energy_multiplier = 2.6
-		ring.material_override = ring_material
-		ring.rotation_degrees = Vector3(24.0 + ring_index * 53.0, 18.0 * ring_index, 32.0 * ring_index)
-		orb.add_child(ring)
-
-	# Tiny hot points around the shell suggest electrical sparks without heavy particles.
-	for spark_index in range(6):
-		var spark := MeshInstance3D.new()
-		spark.name = "EnergySpark_%d" % spark_index
-		var spark_mesh := SphereMesh.new()
-		spark_mesh.radius = 0.018
-		spark_mesh.height = 0.036
-		spark_mesh.radial_segments = 8
-		spark_mesh.rings = 5
-		spark.mesh = spark_mesh
-		var spark_material := StandardMaterial3D.new()
-		spark_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		spark_material.albedo_color = Color("#d8fbff")
-		spark_material.emission_enabled = true
-		spark_material.emission = Color("#8cecff")
-		spark_material.emission_energy_multiplier = 4.0
-		spark.material_override = spark_material
-		var spark_angle := TAU * float(spark_index) / 6.0
-		spark.position = Vector3(cos(spark_angle) * 0.39, sin(spark_angle * 1.7) * 0.27, sin(spark_angle) * 0.39)
-		orb.add_child(spark)
+	var plasma_light := OmniLight3D.new()
+	plasma_light.name = "PlasmaCoreLight"
+	plasma_light.light_color = Color("#31bfff")
+	plasma_light.light_energy = 1.15
+	plasma_light.omni_range = 2.0
+	orb.add_child(plasma_light)
 
 	var title := Label3D.new()
 	title.name = "HologramTitle"
@@ -766,7 +943,7 @@ void fragment() {
 	orb.add_child(area)
 
 	var glow := OmniLight3D.new()
-	glow.name = "OrbGlow"
+	glow.name = "OrbAmbientGlow"
 	glow.light_color = Color("#37cfff")
 	glow.light_energy = 0.72
 	glow.omni_range = 1.7
@@ -774,9 +951,93 @@ void fragment() {
 	holograms.append(orb)
 	return orb
 
+func _add_plasma_lightning(parent: Node3D, topic_index: int) -> void:
+	# A handful of irregular branching discharges make each sphere read as contained ball lightning.
+	# The arcs sit just above the glass surface and rotate with the plasma core, never forming rings.
+	var arc_material := StandardMaterial3D.new()
+	arc_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	arc_material.albedo_color = Color("#a8f5ff")
+	arc_material.emission_enabled = true
+	arc_material.emission = Color("#38cfff")
+	arc_material.emission_energy_multiplier = 5.2
+	arc_material.roughness = 0.22
+
+	for arc_index in range(4):
+		var points: Array[Vector3] = []
+		var base_angle := -PI * 0.5 + (float(arc_index) - 1.5) * 0.34 + float(topic_index) * 0.13
+		for step in range(8):
+			var t := float(step) / 7.0
+			var latitude := lerpf(-0.82, 0.82, t) + sin(t * TAU * 1.5 + float(topic_index) * 0.7 + float(arc_index)) * 0.055
+			var longitude := base_angle + sin(t * 7.0 + float(arc_index) * 1.2) * 0.075
+			var radius := 0.445
+			points.append(Vector3(cos(latitude) * cos(longitude), sin(latitude), cos(latitude) * sin(longitude)) * radius)
+		for segment_index in range(points.size() - 1):
+			_add_plasma_segment(parent, "LightningArc_%02d_%02d" % [arc_index, segment_index], points[segment_index], points[segment_index + 1], 0.0042, arc_material)
+		for branch_index in [2, 5]:
+			var branch_start: Vector3 = points[branch_index]
+			var branch_side := -1.0 if (arc_index + branch_index) % 2 == 0 else 1.0
+			var branch_end := (branch_start.normalized() + Vector3(branch_side * 0.12, 0.16 * branch_side, 0.10)).normalized() * 0.49
+			_add_plasma_segment(parent, "LightningBranch_%02d_%02d" % [arc_index, branch_index], branch_start, branch_end, 0.0028, arc_material)
+			var spark := MeshInstance3D.new()
+			spark.name = "LightningSpark_%02d_%02d" % [arc_index, branch_index]
+			var spark_mesh := SphereMesh.new()
+			spark_mesh.radius = 0.012
+			spark_mesh.height = 0.024
+			spark_mesh.radial_segments = 10
+			spark_mesh.rings = 6
+			spark.mesh = spark_mesh
+			spark.position = branch_end
+			spark.material_override = arc_material
+			parent.add_child(spark)
+
+func _add_plasma_segment(parent: Node3D, node_name: String, start: Vector3, finish: Vector3, radius: float, material: Material) -> void:
+	var direction := finish - start
+	if direction.length_squared() < 0.000001:
+		return
+	var segment_mesh := CylinderMesh.new()
+	segment_mesh.top_radius = radius * 0.42
+	segment_mesh.bottom_radius = radius
+	segment_mesh.height = direction.length()
+	segment_mesh.radial_segments = 5
+	var segment := MeshInstance3D.new()
+	segment.name = node_name
+	segment.mesh = segment_mesh
+	segment.position = (start + finish) * 0.5
+	segment.quaternion = Quaternion(Vector3.UP, direction.normalized())
+	segment.material_override = material
+	parent.add_child(segment)
+
 func _process(delta: float) -> void:
 	var clock := float(Time.get_ticks_msec()) / 1000.0
+	# Slow parallax and twinkle keep the deep-space backdrop visibly alive on every screen.
+	if world_viewport != null:
+		for child in world_viewport.get_children():
+			if child is MeshInstance3D and str(child.name).begins_with("DistantStar_"):
+				var phase := float(child.get_meta("twinkle_phase", 0.0))
+				var energy := float(child.get_meta("base_energy", 2.0))
+				var star_material := child.material_override as StandardMaterial3D
+				if star_material != null:
+					star_material.emission_energy_multiplier = energy * (0.72 + 0.28 * sin(clock * 1.8 + phase))
+				var base_position: Vector3 = child.get_meta("base_position", child.position)
+				var parallax_phase := float(child.get_meta("parallax_phase", 0.0))
+				var parallax_depth := float(child.get_meta("parallax_depth", 0.5))
+				child.position = base_position + Vector3(sin(clock * 0.17 + parallax_phase) * 0.035 * parallax_depth, cos(clock * 0.13 + parallax_phase) * 0.045 * parallax_depth, 0.0)
+			elif child is MeshInstance3D and str(child.name) == "NebulaCloud":
+				child.rotation.z += delta * 0.0025
 	if current_screen == "universe":
+		# Barely perceptible camera drift and rim-light breathing add a cinematic sense of depth.
+		if is_instance_valid(camera):
+			camera.position.x = sin(clock * 0.11) * 0.045
+			camera.position.y = 0.12 + sin(clock * 0.15 + 0.8) * 0.035
+		if is_instance_valid(rim_light):
+			rim_light.light_energy = 1.55 + sin(clock * 0.72) * 0.055
+		if is_instance_valid(cinematic_rim_spot):
+			cinematic_rim_spot.light_energy = 1.05 + sin(clock * 0.56) * 0.045
+		if is_instance_valid(gold_kicker_spot):
+			gold_kicker_spot.light_energy = 0.52 + sin(clock * 0.43 + 1.1) * 0.025
+		if is_instance_valid(camera):
+			camera.position.z = -8.2 + sin(clock * 0.09 + 0.3) * 0.025
+			camera.rotation.z = sin(clock * 0.075) * 0.0025
 		for orb in holograms:
 			if not is_instance_valid(orb):
 				continue
@@ -786,11 +1047,8 @@ func _process(delta: float) -> void:
 			if core != null:
 				var pulse := 1.0 + sin(clock * 2.8 + phase) * 0.09
 				core.scale = Vector3.ONE * pulse
-			for ring_index in range(3):
-				var ring := orb.get_node_or_null("OrbOrbit_%d" % ring_index) as Node3D
-				if ring != null:
-					ring.rotation.y += delta * (0.42 if ring_index % 2 == 0 else -0.31)
-					ring.rotation.z += delta * (0.22 if ring_index == 1 else -0.16)
+				core.rotation.y += delta * 0.22
+				core.rotation.x = sin(clock * 0.34 + phase) * 0.035
 	elif current_screen == "world":
 		for orb in world_holograms:
 			if not is_instance_valid(orb):
@@ -799,11 +1057,6 @@ func _process(delta: float) -> void:
 			if core != null:
 				var pulse := 1.0 + sin(clock * 3.1 + float(orb.get_index())) * 0.12
 				core.scale = Vector3.ONE * pulse
-			for ring_index in range(2):
-				var ring := orb.get_node_or_null("SubtopicOrbit_%d" % ring_index) as Node3D
-				if ring != null:
-					ring.rotation.y += delta * (0.62 if ring_index == 0 else -0.44)
-					ring.rotation.z += delta * 0.24
 
 func _reveal_hologram(orb: Node3D) -> Tween:
 	var destination := orb.position - Vector3(0, 0, 3.0)
@@ -826,6 +1079,8 @@ func _open_track(index: int) -> void:
 	lesson_controls.visible = false
 	current_screen = "portal"
 	sequence_running = false
+	if is_instance_valid(character) and character.has_method("think"):
+		character.call("think")
 	_tts_cancel_generation += 1
 	if DisplayServer.tts_is_speaking():
 		DisplayServer.tts_stop()
@@ -852,6 +1107,10 @@ func _enter_thematic_world(index: int) -> void:
 	world_viewport.add_child(active_world)
 	var portal: Node3D = portal_controller.call("create_portal", world_viewport, Vector3(0.0, 0.0, -2.35))
 	await portal_controller.call("transition_to_world", camera, character, portal, active_world, Vector3(0.0, 0.0, 0.0), opening_darkness)
+	if index == 0:
+		# EON becomes a compact guide beside the car instead of covering the vehicle silhouette.
+		character.position = Vector3(1.55, 2.05, 0.25)
+		character.scale = Vector3.ONE * 0.40
 	current_screen = "world"
 	controls.get_child(0).text = "В академию"
 	lesson_controls.visible = false
@@ -863,12 +1122,15 @@ func _show_world_holograms(topic_index: int) -> void:
 		if is_instance_valid(old_orb):
 			old_orb.queue_free()
 	world_holograms.clear()
+	# Automotive learning is presented directly on the head-unit launcher, not as floating orbs.
+	if topic_index == 0:
+		return
 	var topics: Array[String] = _world_subtopics(topic_index)
 	for i in range(topics.size()):
 		var orb := Node3D.new()
 		orb.name = "WorldSubtopic_%02d" % i
 		if topic_index == 0:
-			# Portrait-safe two-column layout; no automotive lesson orb is clipped off-screen.
+			# Portrait-safe two-column layout; retain the existing touch positions.
 			var car_positions := [
 				Vector3(-0.72, -1.05, -1.35),
 				Vector3(0.72, -1.05, -1.35),
@@ -880,58 +1142,47 @@ func _show_world_holograms(topic_index: int) -> void:
 			var spread := (float(i) - float(topics.size() - 1) * 0.5) * 1.18
 			orb.position = Vector3(spread, -1.55, -1.35)
 		world_viewport.add_child(orb)
-		var sphere := MeshInstance3D.new()
-		var mesh := SphereMesh.new()
-		mesh.radius = 0.24
-		mesh.height = 0.48
-		mesh.radial_segments = 28
-		mesh.rings = 18
-		sphere.mesh = mesh
-		var material := StandardMaterial3D.new()
-		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		material.albedo_color = Color("#54dfff")
-		material.emission_enabled = true
-		material.emission = Color("#1ebcff")
-		material.emission_energy_multiplier = 2.6
-		sphere.material_override = material
-		orb.add_child(sphere)
-		var core := MeshInstance3D.new()
-		core.name = "SubtopicCore"
-		var core_mesh := SphereMesh.new()
-		core_mesh.radius = 0.11
-		core_mesh.height = 0.22
-		core.mesh = core_mesh
-		var core_material := StandardMaterial3D.new()
-		core_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		core_material.albedo_color = Color("#d9fbff")
-		core_material.emission_enabled = true
-		core_material.emission = Color("#78eaff")
-		core_material.emission_energy_multiplier = 3.4
-		core.material_override = core_material
-		orb.add_child(core)
-		for ring_index in range(2):
-			var ring := MeshInstance3D.new()
-			ring.name = "SubtopicOrbit_%d" % ring_index
-			var torus := TorusMesh.new()
-			torus.inner_radius = 0.255 + float(ring_index) * 0.065
-			torus.outer_radius = 0.27 + float(ring_index) * 0.065
-			torus.rings = 28
-			torus.ring_segments = 7
-			ring.mesh = torus
-			ring.rotation_degrees = Vector3(28.0 + ring_index * 68.0, 20.0 * ring_index, 34.0 * ring_index)
-			ring.material_override = material
-			orb.add_child(ring)
-		for spark_index in range(3):
-			var spark := MeshInstance3D.new()
-			spark.name = "SubtopicSpark_%d" % spark_index
-			var spark_mesh := SphereMesh.new()
-			spark_mesh.radius = 0.014
-			spark_mesh.height = 0.028
-			spark.mesh = spark_mesh
-			spark.material_override = core_material
-			var spark_angle := TAU * float(spark_index) / 3.0
-			spark.position = Vector3(cos(spark_angle) * 0.27, sin(spark_angle) * 0.2, 0.0)
-			orb.add_child(spark)
+
+		var plasma := MeshInstance3D.new()
+		plasma.name = "SubtopicCore"
+		var plasma_mesh := SphereMesh.new()
+		plasma_mesh.radius = 0.235
+		plasma_mesh.height = 0.47
+		plasma_mesh.radial_segments = 48
+		plasma_mesh.rings = 32
+		plasma.mesh = plasma_mesh
+		var plasma_material := ShaderMaterial.new()
+		var plasma_shader := Shader.new()
+		plasma_shader.code = """
+shader_type spatial;
+render_mode unshaded, blend_add, cull_disabled, depth_draw_never;
+float hash21(vec2 p) {
+	p = fract(p * vec2(127.1, 311.7));
+	p += dot(p, p + 19.19);
+	return fract(p.x * p.y);
+}
+void fragment() {
+	vec2 uv = UV;
+	float t = TIME;
+	float a = uv.x * 6.28318;
+	float b = (uv.y - 0.5) * 3.14159;
+	float n = hash21(floor(vec2(a * 13.0, b * 17.0) + t * 0.7));
+	float arc1 = pow(max(0.0, sin(a * 8.0 + sin(b * 13.0 - t * 2.8) * 2.6 + t * 3.0)), 17.0);
+	float arc2 = pow(max(0.0, sin(a * 5.0 - b * 18.0 + sin(a * 9.0 + t * 2.0) * 2.0)), 22.0);
+	float arc3 = pow(max(0.0, sin(a * 13.0 + b * 7.0 - t * 4.0 + n)), 26.0);
+	float arcs = clamp(arc1 * 0.8 + arc2 * 0.65 + arc3 * 0.5, 0.0, 1.0);
+	float nucleus = exp(-abs(b) * 4.0);
+	vec3 energy = mix(vec3(0.012, 0.12, 0.36), vec3(0.12, 0.76, 1.0), 0.25 + arcs * 0.8);
+	energy = mix(energy, vec3(0.86, 0.98, 1.0), nucleus * 0.48 + arcs * 0.42);
+	ALBEDO = energy;
+	EMISSION = energy * (1.0 + arcs * 4.8 + nucleus * 1.5);
+	ALPHA = 0.30 + arcs * 0.62;
+}
+"""
+		plasma_material.shader = plasma_shader
+		plasma.material_override = plasma_material
+		orb.add_child(plasma)
+
 		var label := Label3D.new()
 		label.name = "SubtopicLabel"
 		label.text = topics[i]
@@ -942,6 +1193,7 @@ func _show_world_holograms(topic_index: int) -> void:
 		label.no_depth_test = true
 		label.modulate = Color("#eafaff")
 		orb.add_child(label)
+
 		var area := Area3D.new()
 		area.name = "TouchTarget"
 		area.input_ray_pickable = true
@@ -959,7 +1211,7 @@ func _world_subtopics(topic_index: int) -> Array[String]:
 		0:
 			return ["Android-магнитола", "Bluetooth", "Навигация", "Диагностика"]
 		1:
-			return ["Wi-Fi", "Освещение", "Устройства", "Автоматизация"]
+			return ["Подключить Wi-Fi", "Алиса", "Умный хаб", "Умный пульт", "Zigbee-устройства", "Сценарии", "Решение проблем"]
 		2:
 			return ["Настройки Android", "Подключения", "Приложения", "Файлы"]
 		3:
@@ -986,6 +1238,9 @@ func _open_world_subtopic(topic_index: int, subtopic_index: int) -> void:
 	if topic_index == 0:
 		var car_lessons := [0, 3, 4, 5]
 		_show_lesson(car_lessons[clampi(subtopic_index, 0, car_lessons.size() - 1)])
+	elif topic_index == 1:
+		var smart_home_lessons := [8, 9, 10, 11, 12, 13, 14]
+		_show_lesson(smart_home_lessons[clampi(subtopic_index, 0, smart_home_lessons.size() - 1)])
 	elif topic_index == 3 and subtopic_index == 0:
 		_show_lesson(1)
 	elif topic_index == 4 and subtopic_index == 0:
@@ -1006,7 +1261,8 @@ func _on_cockpit_action_requested(action_id: String) -> void:
 		"bluetooth": 3,
 		"navigation": 4,
 		"settings": 5,
-		"media": 6
+		"media": 6,
+		"diagnostics": 7
 	}
 	if lesson_by_action.has(action_id):
 		active_world.call("highlight_cockpit_control", action_id)
@@ -1027,28 +1283,68 @@ func _show_topic_or_lesson(title: String) -> void:
 
 func _show_lesson(index: int) -> void:
 	current_screen = "world_lesson" if is_instance_valid(active_world) else "track"
+	if is_instance_valid(character) and character.has_method("greet"):
+		character.call("greet")
 	current_lesson = index
 	lesson_step = 0
 	lesson_controls.visible = true
 	lesson_controls.get_child(0).visible = true
-	_present_lesson_step()
+	lesson_text.visible = true
+	var lesson_panel := get_node("CinematicCaptions/LessonInstructionPanel") as PanelContainer
+	lesson_panel.visible = true
+	_lesson_sequence_generation += 1
+	var sequence_id := _lesson_sequence_generation
+	_present_lesson_step(false)
+	call_deferred("_run_lesson_sequence", sequence_id, index)
+
+func _run_lesson_sequence(sequence_id: int, lesson_index: int) -> void:
+	if lesson_index < 0 or lesson_index >= LESSONS.size():
+		return
+	var lesson: Dictionary = LESSONS[lesson_index]
+	var steps: Array = lesson.steps
+	for step_index in range(steps.size()):
+		if sequence_id != _lesson_sequence_generation or current_lesson != lesson_index or not is_inside_tree():
+			return
+		lesson_step = step_index
+		_present_lesson_step(false)
+		var spoken_line := "Шаг %d из %d. %s" % [step_index + 1, steps.size(), str(steps[step_index])]
+		if step_index == 0 and selected_track == 1 and current_screen == "world_lesson":
+			spoken_line = "Следующий урок: %s. %s" % [lesson.title, spoken_line]
+		await _say(spoken_line, _estimate_speech_duration(spoken_line))
+		if sequence_id != _lesson_sequence_generation or current_lesson != lesson_index:
+			return
+		await get_tree().create_timer(0.65).timeout
+	if sequence_id != _lesson_sequence_generation or current_lesson != lesson_index:
+		return
+	lesson_step = steps.size()
+	_present_lesson_step(false)
+	var finish_line := "Отлично. Мы прошли урок «%s». Можно повторить шаги или вернуться к темам." % lesson.title
+	await _say(finish_line, _estimate_speech_duration(finish_line))
 
 func _next_lesson_step() -> void:
 	if current_lesson < 0:
 		return
 	var lesson: Dictionary = LESSONS[current_lesson]
 	if lesson_step < lesson.steps.size():
+		_lesson_sequence_generation += 1
 		lesson_step += 1
-	_present_lesson_step()
+		_present_lesson_step(true)
 
 func _previous_lesson_step() -> void:
 	if current_lesson < 0:
 		return
+	_lesson_sequence_generation += 1
 	lesson_step = maxi(0, lesson_step - 1)
-	_present_lesson_step()
+	_present_lesson_step(true)
 
 func _close_lesson() -> void:
+	_lesson_sequence_generation += 1
 	current_lesson = -1
+	if is_instance_valid(lesson_text):
+		lesson_text.visible = false
+	var lesson_panel := get_node_or_null("CinematicCaptions/LessonInstructionPanel") as PanelContainer
+	if lesson_panel != null:
+		lesson_panel.visible = false
 	lesson_controls.visible = false
 	lesson_controls.get_child(0).visible = true
 	caption.text = ""
@@ -1059,12 +1355,10 @@ func _close_lesson() -> void:
 		_show_world_holograms(selected_track)
 	else:
 		current_screen = "universe"
-		for index in range(TRACKS.size()):
-			var panel := _create_hologram(index)
-			panel.position -= Vector3(0, 0, 3.0)
+		_restore_academy_topics()
 		controls.get_child(0).text = "К темам"
 
-func _present_lesson_step() -> void:
+func _present_lesson_step(announce: bool = true) -> void:
 	if current_lesson < 0 or current_lesson >= LESSONS.size():
 		return
 	var lesson: Dictionary = LESSONS[current_lesson]
@@ -1073,13 +1367,23 @@ func _present_lesson_step() -> void:
 	var previous_button := lesson_controls.get_child(0) as Button
 	previous_button.disabled = lesson_step == 0
 	if lesson_step >= steps.size():
+		if is_instance_valid(character) and character.has_method("celebrate_success"):
+			character.call("celebrate_success")
 		next_button.text = "Урок завершён"
 		next_button.disabled = true
-		_say("Отлично. Мы прошли этот урок. Вы можете вернуться к темам или повторить шаги.", 3.0)
+		lesson_text.text = "УРОК ЗАВЕРШЁН\n\n%s\n\nВсе шаги пройдены." % lesson.title
+		if announce:
+			var finish_line := "Отлично. Мы прошли урок «%s»." % lesson.title
+			_say(finish_line, _estimate_speech_duration(finish_line))
 		return
 	next_button.disabled = false
 	next_button.text = "Следующий шаг"
-	_say("%s. Шаг %d из %d. %s" % [lesson.title, lesson_step + 1, steps.size(), steps[lesson_step]], 5.0)
+	lesson_text.text = "УРОК: %s\nШАГ %d ИЗ %d\n\n%s" % [lesson.title, lesson_step + 1, steps.size(), str(steps[lesson_step])]
+	if announce:
+		var spoken_line := "Шаг %d из %d. %s" % [lesson_step + 1, steps.size(), str(steps[lesson_step])]
+		if selected_track == 1 and current_screen == "world_lesson" and lesson_step == 0:
+			spoken_line = "Следующий урок: %s. %s" % [lesson.title, spoken_line]
+		_say(spoken_line, _estimate_speech_duration(spoken_line))
 
 func _skip_intro() -> void:
 	if not sequence_running:
@@ -1098,9 +1402,7 @@ func _skip_intro() -> void:
 		if is_instance_valid(panel):
 			panel.queue_free()
 	holograms.clear()
-	for index in range(TRACKS.size()):
-		var panel := _create_hologram(index)
-		panel.position -= Vector3(0, 0, 3.0)
+	_restore_academy_topics()
 	current_screen = "universe"
 	controls.get_child(0).text = "К темам"
 	intro_seen = true
@@ -1121,9 +1423,19 @@ func _return_to_academy() -> void:
 	active_world = null
 	current_screen = "universe"
 	controls.get_child(0).text = "К темам"
+	_restore_academy_topics()
+
+func _restore_academy_topics() -> void:
+	# Rebuild the seven academy orbs through the same entrance animation as first launch.
+	# Keep restored topics at the same final scale as the initial reveal (0.78), never at the spawn scale (0.08).
+	# _create_hologram starts each orb at scale 0.08 and three units behind its final position.
+	for old_panel in holograms:
+		if is_instance_valid(old_panel):
+			old_panel.queue_free()
+	holograms.clear()
 	for index in range(TRACKS.size()):
 		var panel := _create_hologram(index)
-		panel.position -= Vector3(0, 0, 3.0)
+		_reveal_hologram(panel)
 
 func _returning_visit() -> void:
 	# Returning users get a short welcome, not the full cinematic again.
@@ -1135,9 +1447,8 @@ func _returning_visit() -> void:
 	controls.get_child(0).text = "К темам"
 	lesson_controls.visible = false
 	current_screen = "universe"
-	for index in range(TRACKS.size()):
-		var panel := _create_hologram(index)
-		panel.position -= Vector3(0, 0, 3.0)
+	# Use the same reveal path as every other return so returning users never see spawn-scale orbs.
+	_restore_academy_topics()
 	await _say("С возвращением! Я Ион. Продолжим изучать технологии вместе.", 3.4)
 	caption.text = ""
 	caption.visible = false

@@ -20,6 +20,27 @@ func _run_smoke_test() -> void:
 	# Inspect the synchronous first-frame state before the deferred intro tween begins.
 	assert(app.get("current_screen") == "intro", "First launch must begin with the cinematic introduction")
 	assert(app.get("character") != null, "3D JARVIS EON character is missing")
+	var viewport := app.get_node("ImmersiveWorld/EONWorldViewport")
+	assert(viewport is SubViewport, "Real 3D SubViewport is missing")
+	var cinematic_environment_node: WorldEnvironment
+	for viewport_child in viewport.get_children():
+		if viewport_child is WorldEnvironment:
+			cinematic_environment_node = viewport_child
+	assert(cinematic_environment_node != null, "Cinematic world environment is missing")
+	assert(cinematic_environment_node.environment.glow_enabled, "Controlled cinematic plasma bloom must remain enabled")
+	assert(cinematic_environment_node.environment.fog_enabled, "Atmospheric depth fog must remain enabled")
+	assert(cinematic_environment_node.environment.tonemap_mode == Environment.TONE_MAPPER_FILMIC, "Filmic color response must remain enabled")
+	assert(cinematic_environment_node.environment.background_mode == Environment.BG_SKY, "Procedural cinematic sky must remain available")
+	assert(cinematic_environment_node.environment.sky != null, "Procedural sky must remain assigned for the scene background and sky lighting")
+	assert(viewport.has_node("EONCinematicRimSpot"), "Cool cinematic rim spotlight must separate EON from the cosmos")
+	assert(viewport.has_node("EONGoldKickerSpot"), "Warm kicker spotlight must reveal the gold ornament and shell details")
+	assert(viewport.get_node("EONCinematicRimSpot") is SpotLight3D and viewport.get_node("EONGoldKickerSpot") is SpotLight3D, "Hero lighting must use real 3D spotlights")
+	var star_count := 0
+	for child in viewport.get_children():
+		if child is MeshInstance3D and str(child.name).begins_with("DistantStar_"):
+			star_count += 1
+			assert(absf(child.position.x) <= 2.15 and absf(child.position.y) <= 3.8, "Cosmos star must remain inside the portrait camera composition")
+	assert(star_count >= 150, "The opening must contain a visible deep-space star field")
 	assert(app.get("opening_darkness") != null, "Opening darkness overlay is missing")
 	assert(app.get("opening_darkness").color.a == 1.0, "First frame must be fully dark")
 	await process_frame
@@ -35,41 +56,73 @@ func _run_smoke_test() -> void:
 	assert(app.get("_estimate_speech_duration").call("Короткая фраза.") >= 3.0, "TTS fallback timing must remain valid")
 	assert(app.get("_tts_next_utterance_id") == 0, "TTS utterance IDs should begin cleanly")
 	assert(app.get("controls") != null, "Accessibility controls are missing")
+	assert(app.get("lesson_text") is Label, "Lesson instructions must be visible on screen")
+	assert(app.has_method("_run_lesson_sequence"), "Lessons must have a sequential narrated playback routine")
 	assert(app.get("controls").visible == false, "Controls must not appear over the opening darkness")
 	assert(ProjectSettings.get_setting("audio/general/text_to_speech", false) == true, "Native text-to-speech is not enabled")
 
-	var viewport := app.get_node("ImmersiveWorld/EONWorldViewport")
-	assert(viewport is SubViewport, "Real 3D SubViewport is missing")
 	assert(viewport.physics_object_picking, "3D hologram touch picking is not enabled")
 	assert(app.get("camera") is Camera3D, "3D cinematic camera is missing")
 	assert(app.get("portal_controller") is Node3D, "Reusable EON portal controller is missing")
 	assert(viewport.has_node("EONPortalController"), "Portal controller must be attached to the 3D viewport")
+
+	# Validate the new cinematic plasma aperture independently of the live transition.
+	var portal_script: Script = load("res://scripts/eon_portal_controller.gd")
+	assert(portal_script != null, "Cinematic portal controller script is missing")
+	var portal_probe := Node3D.new()
+	portal_probe.set_script(portal_script)
+	root.add_child(portal_probe)
+	var portal_preview: Node3D = portal_probe.call("create_portal", root, Vector3(0.0, 0.0, 0.0))
+	assert(portal_preview.has_node("PortalRim") and portal_preview.has_node("PortalDepth"), "Portal aperture rim and animated energy core must exist")
+	assert(portal_preview.has_node("PortalPlasmaBounceLight"), "Portal must cast animated cyan light into nearby 3D geometry")
+	assert(portal_preview.get_node("PortalPlasmaBounceLight") is OmniLight3D, "Portal plasma bounce must use a real 3D light")
+	assert(not portal_preview.has_node("PortalOrbit_0") and not portal_preview.has_node("PortalOrbit_1"), "Portal must not use stacked decorative orbit rings")
+	var plasma_arc_count := 0
+	for portal_child in portal_preview.get_children():
+		if str(portal_child.name).begins_with("PlasmaArc_") or str(portal_child.name).begins_with("PlasmaBranch_"):
+			plasma_arc_count += 1
+	assert(plasma_arc_count >= 75, "Portal must contain a dense branching electrical plasma structure")
+	var portal_depth := portal_preview.get_node("PortalDepth") as MeshInstance3D
+	var portal_shader_material := portal_depth.material_override as ShaderMaterial
+	assert(portal_shader_material != null and portal_shader_material.shader.code.contains("fracture"), "Portal core must render animated plasma fractures")
+	portal_probe.free()
+
 	var world_script: Script = load("res://scripts/eon_thematic_world.gd")
 	if world_script == null:
 		push_error("Thematic world script failed to load; aborting smoke test before cascading failures.")
 		quit(1)
 		return
-	var expected_world_nodes := ["VehicleLowerBody", "SmartHomeWall", "SmartphoneBody", "TelevisionFrame", "NeuralCore", "ApplicationTile_0", "MediaStudioDesk"]
+	var expected_world_nodes := ["HeadUnitRearHousing", "SmartHomeWall", "SmartphoneBody", "TelevisionFrame", "NeuralCore", "ApplicationTile_0", "MediaStudioDesk"]
 	for topic_index in range(7):
 		var world_probe := Node3D.new()
 		world_probe.set_script(world_script)
 		world_probe.call("configure", topic_index)
 		assert(world_probe.has_node(expected_world_nodes[topic_index]), "Each technology direction must build its own 3D environment")
 		if topic_index == 0:
-			for cockpit_node in ["CabinFloor", "LeftDoorInner", "RightDoorInner", "FrontSeatBack", "FrontSeatCushion", "SteeringWheelRim", "InstrumentDisplay", "InfotainmentScreen", "AirVentFrame", "ClimateDial", "GearSelectorKnob", "BrakePedal", "AcceleratorPedal"]:
-				assert(world_probe.has_node(cockpit_node), "Detailed automotive cockpit component is missing: " + cockpit_node)
-			assert((world_probe.get_node("SteeringWheelRim") as MeshInstance3D).mesh is TorusMesh, "Steering wheel must use a real ring mesh")
-			# Keep touchscreen collision paths stable across Godot node auto-naming changes.
-			for action_id in ["Wifi", "Bluetooth", "Navigation", "Settings", "Media"]:
-				assert(world_probe.has_node("CockpitTouch_" + action_id + "/TouchHalo"), "Cockpit control must have a visible touch halo: " + action_id)
-				assert(world_probe.has_node("CockpitTouch_" + action_id + "/TouchArea/TouchCollisionShape"), "Cockpit control must have a named physics touch shape: " + action_id)
+			assert(world_probe.has_node("HeadUnitScreen"), "Full-screen Android head-unit display is missing")
+			assert(world_probe.has_node("HeadUnitWelcomeTitle"), "Head-unit launcher header is missing")
+			assert(world_probe.has_node("HeadUnitNowPlaying"), "Head-unit media player card is missing")
+			assert(world_probe.has_node("HeadUnitTopTrim") and world_probe.has_node("HeadUnitBottomTrim"), "Head-unit precision trim is missing")
+			assert(world_probe.has_node("HeadUnitStatusLed"), "Head-unit status indicator is missing")
+			for equalizer_index in range(9):
+				assert(world_probe.has_node("HeadUnitEqualizer_%02d" % equalizer_index), "Animated media equalizer bar is missing")
+			assert(not world_probe.has_node("SpectralGT_RS"), "Automotive world must show the head unit, not a car model")
+			for action_id in ["Wifi", "Bluetooth", "Navigation", "Settings", "Media", "Diagnostics"]:
+				assert(world_probe.has_node("CockpitTouch_" + action_id + "/TouchHalo"), "Head-unit app tile must have a visible touch halo: " + action_id)
+				assert(world_probe.has_node("CockpitTouch_" + action_id + "/TouchArea/TouchCollisionShape"), "Head-unit app tile must have a named touch shape: " + action_id)
 				var touch_shape := world_probe.get_node("CockpitTouch_" + action_id + "/TouchArea/TouchCollisionShape") as CollisionShape3D
-				assert((touch_shape.shape as SphereShape3D).radius <= 0.1001, "Adjacent infotainment hitboxes must not overlap: " + action_id)
-			assert(world_probe.get_child_count() >= 60, "Automotive scene should contain a detailed cabin, not the former sparse blockout")
+				assert((touch_shape.shape as SphereShape3D).radius <= 0.1001, "Adjacent head-unit hitboxes must not overlap: " + action_id)
+			assert(not world_probe.has_node("SteeringWheelRim") and not world_probe.has_node("VehicleRoof"), "Car cabin geometry must not clutter the head-unit learning screen")
 		assert(app.call("_world_subtopics", topic_index).size() >= 3, "Each 3D world must expose contextual subtopics")
+		if topic_index == 1:
+			assert(app.call("_world_subtopics", 1).size() == 7, "Smart-home world must expose seven practical lessons")
+			for prop_name in ["SmartHomeHubBody", "SmartHomeHubDisplay", "AliceSpeakerBody", "SmartIRRemoteBody", "SmartHomeStatusNode_0"]:
+				assert(world_probe.has_node(prop_name), "Smart-home teaching prop is missing: " + prop_name)
 		world_probe.free()
 	assert(app.get("key_light") is DirectionalLight3D, "Dawn reveal light is missing")
 	assert(viewport.has_node("DistantStar_000"), "Visible star field is missing")
+	var parallax_star := viewport.get_node("DistantStar_000")
+	assert(parallax_star.has_meta("base_position") and parallax_star.has_meta("parallax_depth"), "Cosmic foreground stars must carry depth-aware parallax data")
 	assert(app.has_node("CinematicWhoosh"), "Cinematic whoosh sound player is missing")
 	assert(app.has_node("HologramChime"), "Hologram chime sound player is missing")
 	for sound_name in ["PortalOpeningSound", "PortalTravelSound", "PortalArrivalSound", "PortalReturnSound"]:
@@ -83,6 +136,35 @@ func _run_smoke_test() -> void:
 
 	var character: Node3D = app.get("character")
 	assert(character.position.z > 3.0, "EON must begin in the depth of the scene")
+	assert(character.has_node("VisualRoot/JarvisEONModel"), "Approved EON model must remain the active character visual")
+	var eon_model := character.get_node("VisualRoot/JarvisEONModel")
+	assert(eon_model.has_method("_process"), "EON model must run its procedural idle animation")
+	assert(eon_model.has_method("set_expression"), "EON must expose expressive face states to the character controller")
+	assert(eon_model.get_script().source_code.contains("enum FaceExpression"), "EON expression enum must not collide with Godot native Expression class")
+	assert(eon_model.get_script().source_code.contains("_blink_timer"), "EON must have natural autonomous blinking")
+	assert(eon_model.get_script().source_code.contains("Expression.LISTENING"), "EON must support distinct listening expression")
+	eon_model.call("set_expression", "friendly")
+	eon_model.call("set_expression", "thinking")
+	eon_model.call("set_expression", "success")
+	assert(eon_model.has_node("Obsidian oval face display"), "EON must retain its glossy black face display")
+	assert(eon_model.has_node("Blue luminous eye"), "EON must retain its luminous blue eye pair")
+	assert(eon_model.has_node("Gold central emblem"), "EON must retain the gold chest emblem")
+	assert(eon_model.has_node("KAZAKH QOSHqar HORN LEFT"), "EON must display the large left Kazakh ram-horn motif")
+	assert(eon_model.has_node("KAZAKH QOSHqar HORN RIGHT"), "EON must display the large right Kazakh ram-horn motif")
+	assert(eon_model.has_node("Kazakh gold chest collar"), "EON must display the gold ornamental chest collar")
+	assert(eon_model.has_node("Kazakh geometric chest braid"), "EON must display the geometric Kazakh chest braid")
+	assert(eon_model.has_node("Kazakh shoulder gold inlay"), "EON must display shoulder ornament accents")
+	for ornament_name in ["KAZAKH QOSHqar HORN LEFT", "KAZAKH QOSHqar HORN RIGHT", "Kazakh gold chest collar", "Kazakh geometric chest braid", "Kazakh shoulder gold inlay"]:
+		var ornament_mesh := eon_model.get_node(ornament_name) as MeshInstance3D
+		assert(ornament_mesh != null and ornament_mesh.mesh != null, "Kazakh ornament geometry must be generated: " + ornament_name)
+		assert(ornament_mesh.mesh.get_aabb().position.z < -0.15, "Kazakh ornament must be projected onto the visible front shell: " + ornament_name)
+	var ornament_material := eon_model.get("gold") as StandardMaterial3D
+	assert(ornament_material.emission_enabled and ornament_material.emission_energy_multiplier >= 2.0, "Kazakh ornament gold must remain strongly visible in low light")
+	assert(ornament_material.cull_mode == BaseMaterial3D.CULL_DISABLED, "Kazakh ornament tubes must be visible from both sides")
+	assert(eon_model.has_node("Unified pearl egg pod"), "EON must retain the smooth aerodynamic pearl silhouette")
+	assert(eon_model.has_node("Cyan levitation glow"), "EON must retain the animated levitation reactor")
+	var eon_controller_script: Script = character.get_script()
+	assert(eon_controller_script != null and eon_controller_script.source_code.contains("_state_yaw"), "EON controller must include expressive greeting and thinking gestures")
 	app.call("_skip_intro")
 	await process_frame
 	assert(app.get("current_screen") == "universe", "Skip should reveal the interactive technology universe")
@@ -90,14 +172,20 @@ func _run_smoke_test() -> void:
 	assert(app.get("holograms").size() == 7, "Seven spatial technology holograms must be created")
 	for panel in app.get("holograms"):
 		assert(panel is Node3D, "Technology direction must be a 3D object")
-		assert(panel.has_node("GlowingGlassSphere"), "Topic must use a glowing spherical hologram")
-		assert(panel.has_node("LuminousCore"), "Energy sphere must have a luminous central core")
-		assert(panel.has_node("OrbOrbit_0") and panel.has_node("OrbOrbit_1") and panel.has_node("OrbOrbit_2"), "Energy sphere must have three orbiting arcs")
-		assert(panel.has_node("EnergySpark_0"), "Energy sphere must include small electrical sparks")
+		assert(panel.has_node("LuminousCore/GlowingGlassSphere"), "Topic must use a glowing spherical plasma hologram")
+		assert(panel.has_node("LuminousCore"), "Energy sphere must retain its animated luminous core container")
+		assert(panel.has_node("LuminousCore/LightningArc_00_00"), "Energy sphere must show physical branching ball-lightning discharges")
+		assert(panel.has_node("LuminousCore/LightningBranch_00_02"), "Energy sphere must include secondary electrical branches")
+		assert(panel.has_node("LuminousCore/LightningSpark_00_02"), "Electrical branches must terminate in bright plasma sparks")
+		assert(not panel.has_node("OrbOrbit_0") and not panel.has_node("OrbOrbit_1") and not panel.has_node("OrbOrbit_2"), "Modern plasma spheres must not use decorative orbit rings")
+		assert(not panel.has_node("EnergySpark_0"), "Plasma filaments replace the old orbiting decorative sparks")
 		assert(panel.has_node("TouchTarget"), "Spherical hologram must remain touch-selectable")
 		assert(panel.position.z < character.position.z, "Technology spheres must be in front of EON, on the camera side")
-		var shell_mesh := (panel.get_node("GlowingGlassSphere") as MeshInstance3D).mesh as SphereMesh
+		var plasma_sphere := panel.get_node("LuminousCore/GlowingGlassSphere") as MeshInstance3D
+		var shell_mesh := plasma_sphere.mesh as SphereMesh
 		assert(shell_mesh.radius <= 0.45, "Technology spheres must be smaller than the previous oversized version")
+		var plasma_material := plasma_sphere.material_override as ShaderMaterial
+		assert(plasma_material != null and plasma_material.shader.code.contains("filament_a"), "Plasma sphere must render animated branching electrical filaments")
 
 	app.call("_open_track", 0)
 	var portal_wait := 0.0
@@ -106,11 +194,12 @@ func _run_smoke_test() -> void:
 		portal_wait += 0.1
 	assert(app.get("current_screen") == "world", "Selecting a topic must complete a real portal transition into a separate 3D world")
 	assert(app.get("active_world") is Node3D, "A dedicated thematic 3D world must be instantiated")
-	assert(app.get("active_world").has_node("VehicleLowerBody"), "The first automotive world must contain its 3D vehicle blockout")
-	assert((app.get("active_world") as Node3D).scale.is_equal_approx(Vector3.ONE * 0.55), "Automotive cockpit must be scaled to fit the portrait phone viewport")
-	for cockpit_node in ["SteeringWheelRim", "InfotainmentScreen", "FrontSeatBack", "AirVentFrame", "GearSelectorKnob"]:
-		assert(app.get("active_world").has_node(cockpit_node), "The automotive world must expose detailed cockpit geometry: " + cockpit_node)
-	assert(app.get("world_holograms").size() == 4, "The automotive world must expose four contextual subtopics")
+	assert(app.get("active_world").has_node("HeadUnitScreen"), "The automotive world must open the standalone head-unit screen")
+	assert(not app.get("active_world").has_node("SpectralGT_RS"), "Automotive world must not instantiate a car model")
+	assert((app.get("active_world") as Node3D).scale.is_equal_approx(Vector3.ONE * 0.55), "Head-unit screen must be scaled for the portrait phone viewport")
+	for screen_node in ["HeadUnitWelcomeTitle", "HeadUnitTile_0", "HeadUnitTile_5", "HeadUnitNowPlaying", "HeadUnitBottomDock"]:
+		assert(app.get("active_world").has_node(screen_node), "The head-unit launcher component is missing: " + screen_node)
+	assert(app.get("world_holograms").is_empty(), "Automotive lessons must be selected on the head-unit screen, not through floating orbs")
 	var world_camera := app.get("camera") as Camera3D
 	var world_rect := Rect2(Vector2.ZERO, Vector2(viewport.size))
 	for orb_index in range(app.get("world_holograms").size()):
@@ -141,16 +230,30 @@ func _run_smoke_test() -> void:
 			return
 		var hotspot_area := app.get("active_world").get_node(hotspot_name + "/TouchArea") as Area3D
 		assert(hotspot_area.input_ray_pickable, "Infotainment hotspot must accept touch ray picking")
-	assert(app.get("world_holograms")[0].has_node("SubtopicCore"), "World subtopics must have luminous energy cores")
-	assert(app.get("world_holograms")[0].has_node("SubtopicOrbit_0") and app.get("world_holograms")[0].has_node("SubtopicOrbit_1"), "World subtopics must use animated energy orbits")
+	assert(app.get("world_holograms").is_empty(), "Automotive launcher should not be obscured by floating lesson orbs")
 	app.call("_open_world_subtopic", 0, 0)
 	await process_frame
 	assert(app.get("current_screen") == "world_lesson", "A world subtopic must open its practical lesson without leaving the world")
 	assert(app.get("current_lesson") == 0, "Car Wi-Fi practical lesson must be available")
 	assert(app.get("lesson_step") == 0, "Practical lesson must start from its first step")
 	app.call("_close_lesson")
+	var smart_lesson_ids := [8, 9, 10, 11, 12, 13, 14]
+	var smart_lesson_titles := ["Подключить умный дом к Wi-Fi", "Подключить Алису и добавить устройство", "Создать и настроить умный хаб", "Подключить умный пульт для телевизора и техники", "Добавить Zigbee-лампу или датчик к хабу", "Создать сценарий умного дома", "Если умное устройство не подключается"]
+	var lesson_catalog: Array = app.get("LESSONS")
+	for smart_index in range(smart_lesson_ids.size()):
+		var lesson_id: int = smart_lesson_ids[smart_index]
+		assert(lesson_catalog[lesson_id].title == smart_lesson_titles[smart_index], "Smart-home lesson title mismatch")
+		assert(lesson_catalog[lesson_id].steps.size() >= 5, "Smart-home lesson must contain detailed steps")
+	assert(app.call("_world_subtopics", 1).size() == smart_lesson_ids.size(), "Smart-home subtopics and lessons must stay aligned")
+	app.call("_show_lesson", 8)
+	await process_frame
+	assert(app.get("lesson_text").text.contains("ШАГ 1 ИЗ"), "Lesson screen must show the active step text")
+	assert(app.get("lesson_text").visible, "Lesson instruction panel must be visible during a lesson")
+	assert(app.get("_estimate_speech_duration").call("Длинная русская инструкция для подключения и настройки умного устройства.") > 7.0, "TTS timing must not use the old short fixed watchdog")
+	app.call("_close_lesson")
+	await process_frame
 	assert(app.get("current_screen") == "world", "Closing a lesson must return to its thematic 3D world")
-	var cockpit_action_lessons := {"wifi": 0, "bluetooth": 3, "navigation": 4, "settings": 5, "media": 6}
+	var cockpit_action_lessons := {"wifi": 0, "bluetooth": 3, "navigation": 4, "settings": 5, "media": 6, "diagnostics": 7}
 	var touch_viewport := app.get("world_viewport") as SubViewport
 	var touch_host := app.get_node("ImmersiveWorld") as SubViewportContainer
 	var touch_camera := app.get("camera") as Camera3D
@@ -225,5 +328,5 @@ func _run_smoke_test() -> void:
 	app.call("_toggle_sound")
 	assert(app.get("sound_enabled") == true, "Sound preference did not toggle on")
 
-	print("JARVIS KZ smoke test passed: cinematic opening, 3D stage, offline audio/TTS fallback, seven holograms, automotive cockpit geometry, five real infotainment touchscreen actions (Wi-Fi/Bluetooth/Navigation/Settings/Media), practical lesson entry/exit, complete portal return to academy, and local preference persistence.")
+	print("JARVIS KZ smoke test passed: cinematic opening, 3D stage, offline audio/TTS fallback, seven holograms, Teyes-inspired head-unit launcher, six touchscreen app actions including diagnostics, practical lesson entry/exit, complete portal return to academy, and local preference persistence.")
 	quit(0)

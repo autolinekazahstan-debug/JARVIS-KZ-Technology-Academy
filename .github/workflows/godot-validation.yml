@@ -10,6 +10,7 @@ on:
       - feat/eon-portal-transition-foundation
       - feat/eon-automotive-cockpit-world
       - fix/eon-portrait-cockpit-and-shader
+      - visual/eon-cosmos-portals-vehicle
     paths:
       - "godot/**"
       - ".github/workflows/godot-validation.yml"
@@ -17,11 +18,13 @@ on:
   pull_request:
     branches:
       - feat/eon-automotive-cockpit-world
+      - fix/eon-portrait-cockpit-and-shader
       - main
       - feat/jarvis-character-runtime
       - feat/immersive-eon-companion-home
       - feat/eon-front-energy-orbs
       - feat/eon-portal-transition-foundation
+      - visual/eon-cosmos-portals-vehicle
     paths:
       - "godot/**"
       - ".github/workflows/godot-validation.yml"
@@ -73,15 +76,43 @@ jobs:
             core.info(`Found ${obsolete.size} older queued/pending/running run(s) on ${branch}.`);
             for (const run of obsolete.values()) {
               core.info(`Cancelling stale run #${run.run_number} (id ${run.id}, sha ${run.head_sha}).`);
-              await github.rest.actions.cancelWorkflowRun({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                run_id: run.id,
-              });
+              try {
+                await github.rest.actions.cancelWorkflowRun({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  run_id: run.id,
+                });
+              } catch (error) {
+                // A run can finish or leave the cancellable state between listing and cancellation.
+                // Stale-run cleanup is best-effort and must never block the current APK validation.
+                if (error.status === 409 || error.status === 422) {
+                  const latest = await github.rest.actions.getWorkflowRun({
+                    owner: context.repo.owner,
+                    repo: context.repo.repo,
+                    run_id: run.id,
+                  });
+                  core.warning(`Skipped stale run #${run.run_number}: state changed to ${latest.data.status}/${latest.data.conclusion} before cancellation.`);
+                  continue;
+                }
+                throw error;
+              }
             }
 
       - name: Check out repository
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          submodules: recursive
+
+      - name: Keep only the game-ready vehicle asset
+        shell: bash
+        run: |
+          set -euo pipefail
+          VEHICLE_DIR="godot/assets/vehicles/spectral-gt-rs"
+          test -s "$VEHICLE_DIR/spectral_gt_rs_game_ready.glb"
+          # The upstream repo also contains Blender source and preview renders.
+          # They are not runtime dependencies and the .blend importer requires Blender in headless CI.
+          find "$VEHICLE_DIR" -maxdepth 1 -type f ! -name 'spectral_gt_rs_game_ready.glb' ! -name 'LICENSE' ! -name 'README.md' -delete
+          test -s "$VEHICLE_DIR/spectral_gt_rs_game_ready.glb"
 
       - name: Download and verify official Godot 4.7.2
         shell: bash
@@ -104,12 +135,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          "$GODOT_BIN" --headless --path godot --editor --quit 2>&1 | tee "$RUNNER_TEMP/godot-editor.log"
+          "$GODOT_BIN" --headless --path godot --editor --import --quit 2>&1 | tee "$RUNNER_TEMP/godot-editor.log"
           if grep -E "SCRIPT ERROR|Parse Error" "$RUNNER_TEMP/godot-editor.log"; then
             echo "Godot editor reported a script parse/runtime error."
             exit 1
           fi
 
+      # Runtime validation must pass before the Android SDK/export stages can begin.
       - name: Run main scene headlessly
         shell: bash
         run: |

@@ -123,118 +123,100 @@ func _add_lighting() -> void:
 	add_child(rim)
 
 func _build_automotive_world() -> void:
-	# Cockpit-first composition: the viewer looks into an open, detailed cabin.
-	var body := _material(Color("#111d29"), Color("#092f49"), 0.22, 0.82)
-	var leather := _material(Color("#171c23"), Color("#111c28"), 0.08, 0.12)
-	var trim := _material(Color("#28323b"), Color("#142c3b"), 0.12, 0.18)
-	var glass := _material(Color("#061522"), Color("#0b4268"), 0.35, 0.48)
-	var rubber := _material(Color("#05070a"))
-	var metal := _material(Color("#8498a8"), Color("#3d9bc8"), 0.18, 0.92)
-	var chrome := _material(Color("#b6c7d2"), Color("#68cfff"), 0.28, 0.96)
-	var display := _material(Color("#020a14"), Color("#087fca"), 1.15, 0.12)
-	var cyan := _material(Color("#38cfff"), Color("#18aaff"), 2.2, 0.35)
-	var amber := _material(Color("#f1ad54"), Color("#ff8a26"), 1.0, 0.2)
+	# A standalone premium Android head-unit interface, inspired by the layout language
+	# of Teyes CC3. No car body, cabin blockout or decorative automotive stripes.
+	var chassis := _material(Color("#111923"), Color("#102b40"), 0.18, 0.86)
+	var bezel := _material(Color("#263542"), Color("#1b6a91"), 0.24, 0.78)
+	var glass := _material(Color("#020914"), Color("#063d69"), 0.62, 0.18)
+	var cyan := _material(Color("#21c8ff"), Color("#13aaff"), 2.1, 0.25)
+	var white := _material(Color("#e8f5ff"), Color("#8ccfff"), 0.18)
+	var muted := _material(Color("#8ea7bd"), Color("#31536e"), 0.10)
+	var gold := _material(Color("#e9b86b"), Color("#b77b2e"), 0.55, 0.35)
 
-	# Exterior silhouette and wheels.
-	_box(self, "VehicleLowerBody", Vector3(5.4, 0.62, 2.35), Vector3(0.0, -1.38, 1.05), body)
-	for side in [-1.0, 1.0]:
-		for axle in [-1.72, 1.72]:
-			var wheel := _cylinder(self, "VehicleWheel", 0.49, 0.30, Vector3(axle, -1.30, 1.05 + side * 1.18), rubber)
-			wheel.rotation_degrees.z = 90.0
-			var hub := _cylinder(self, "WheelHub", 0.22, 0.32, Vector3(axle, -1.30, 1.05 + side * 1.18), metal)
-			hub.rotation_degrees.z = 90.0
+	# Floating head unit, front-facing and filling the portrait composition.
+	_box(self, "HeadUnitRearHousing", Vector3(4.50, 8.05, 0.34), Vector3(0.0, 0.0, 1.05), chassis)
+	_box(self, "HeadUnitBezel", Vector3(4.38, 7.94, 0.12), Vector3(0.0, 0.0, 0.82), bezel)
+	_box(self, "HeadUnitScreen", Vector3(4.16, 7.68, 0.055), Vector3(0.0, 0.0, 0.735), glass)
+	_box(self, "HeadUnitScreenGlow", Vector3(4.06, 7.56, 0.012), Vector3(0.0, 0.0, 0.700), _material(Color("#071a2d"), Color("#082e50"), 0.28))
 
-	# Open cabin shell, doors, floor and windshield frame.
-	_box(self, "CabinFloor", Vector3(4.25, 0.16, 2.55), Vector3(0.0, -1.02, 0.42), leather)
-	_box(self, "LeftDoorInner", Vector3(0.24, 1.48, 2.25), Vector3(-2.03, -0.18, 0.62), trim)
-	_box(self, "RightDoorInner", Vector3(0.24, 1.48, 2.25), Vector3(2.03, -0.18, 0.62), trim)
-	_box(self, "WindshieldHeader", Vector3(4.0, 0.20, 0.24), Vector3(0.0, 2.18, 0.98), body)
-	_box(self, "LeftWindshieldPillar", Vector3(0.18, 2.35, 0.22), Vector3(-1.92, 1.05, 0.92), metal)
-	_box(self, "RightWindshieldPillar", Vector3(0.18, 2.35, 0.22), Vector3(1.92, 1.05, 0.92), metal)
-	_box(self, "RearCabinGlass", Vector3(3.55, 1.0, 0.045), Vector3(0.0, 1.45, 1.42), glass)
+	# Status/header bar.
+	_box(self, "HeadUnitStatusBar", Vector3(3.90, 0.34, 0.025), Vector3(0.0, 3.48, 0.675), _material(Color("#0b1d30"), Color("#0b5b88"), 0.55))
+	_add_screen_label("HeadUnitClock", "09:41", Vector3(-1.88, 3.48, 0.64), 25, white)
+	_add_screen_label("HeadUnitStatus", "Wi-Fi  •  BT  •  4G", Vector3(0.48, 3.48, 0.64), 15, muted)
 
-	# Separate seat cushions, backs, bolsters and headrests.
-	for seat_side in [-1.0, 1.0]:
-		var sx: float = float(seat_side) * 0.92
-		var back := _box(self, "FrontSeatBack", Vector3(1.18, 1.62, 0.46), Vector3(sx, -0.02, 1.38), trim)
-		back.rotation_degrees.x = -7.0
-		_box(self, "FrontSeatCushion", Vector3(1.22, 0.34, 1.12), Vector3(sx, -0.78, 0.92), leather)
-		_box(self, "SeatHeadrest", Vector3(0.72, 0.46, 0.34), Vector3(sx, 1.0, 1.40), leather)
-		_box(self, "SeatSideBolster", Vector3(0.16, 1.15, 0.50), Vector3(sx - 0.53, -0.02, 1.32), leather)
-		_box(self, "SeatSideBolster", Vector3(0.16, 1.15, 0.50), Vector3(sx + 0.53, -0.02, 1.32), leather)
+	# Welcome panel with a restrained luminous accent.
+	_box(self, "HeadUnitWelcomeCard", Vector3(3.75, 0.95, 0.035), Vector3(0.0, 2.55, 0.655), _material(Color("#102b43"), Color("#0b6091"), 0.62, 0.28))
+	_add_screen_label("HeadUnitWelcomeTitle", "МОЯ МАГНИТОЛА", Vector3(-1.55, 2.72, 0.62), 25, white)
+	_add_screen_label("HeadUnitWelcomeSubtitle", "Мультимедиа и управление автомобилем", Vector3(-1.55, 2.36, 0.62), 13, muted)
 
-	# Layered dashboard and instrument cluster.
-	_box(self, "DashboardUpper", Vector3(4.15, 0.48, 0.82), Vector3(0.0, 0.76, -0.18), trim)
-	_box(self, "DashboardLower", Vector3(3.92, 0.56, 0.70), Vector3(0.0, 0.30, -0.04), body)
-	_box(self, "DashboardMetalTrim", Vector3(3.82, 0.055, 0.055), Vector3(0.0, 0.62, -0.56), chrome)
-	_box(self, "InstrumentHood", Vector3(1.12, 0.38, 0.55), Vector3(-1.28, 1.02, -0.36), body)
-	_box(self, "InstrumentDisplay", Vector3(0.88, 0.28, 0.035), Vector3(-1.28, 1.04, -0.065), display)
-	for i in range(3):
-		_box(self, "InstrumentGauge_%d" % i, Vector3(0.18, 0.035, 0.018), Vector3(-1.52 + i * 0.24, 1.04, -0.035), cyan)
-
-	# Steering wheel with rim, spokes, hub and illuminated buttons.
-	var rim := _torus(self, "SteeringWheelRim", 0.34, 0.43, Vector3(-1.30, 0.12, -0.72), rubber)
-	rim.rotation_degrees.x = 90.0
-	_sphere(self, "SteeringWheelHub", 0.19, Vector3(-1.30, 0.12, -0.69), body)
-	_box(self, "SteeringSpokeTop", Vector3(0.10, 0.30, 0.09), Vector3(-1.30, 0.43, -0.70), metal)
-	_box(self, "SteeringSpokeLeft", Vector3(0.31, 0.09, 0.09), Vector3(-1.52, -0.02, -0.70), metal)
-	_box(self, "SteeringSpokeRight", Vector3(0.31, 0.09, 0.09), Vector3(-1.08, -0.02, -0.70), metal)
-	_sphere(self, "SteeringButtonLeft", 0.055, Vector3(-1.55, 0.02, -0.62), cyan)
-	_sphere(self, "SteeringButtonRight", 0.055, Vector3(-1.05, 0.02, -0.62), cyan)
-
-	# Infotainment display with map route, status bar and app shortcuts.
-	_box(self, "InfotainmentScreenFrame", Vector3(1.48, 0.98, 0.18), Vector3(0.0, 1.03, -0.63), chrome)
-	_box(self, "InfotainmentScreen", Vector3(1.34, 0.82, 0.045), Vector3(0.0, 1.03, -0.51), display)
-	_box(self, "ScreenStatusBar", Vector3(1.18, 0.045, 0.018), Vector3(0.0, 1.37, -0.478), cyan)
-	_box(self, "ScreenNavigationRoad", Vector3(0.66, 0.035, 0.018), Vector3(-0.20, 0.98, -0.478), cyan)
-	_box(self, "ScreenNavigationRoadBranch", Vector3(0.035, 0.30, 0.018), Vector3(0.12, 1.10, -0.478), cyan)
-	_sphere(self, "ScreenMapPosition", 0.065, Vector3(-0.20, 0.98, -0.455), amber)
-	var screen_actions := [
-		{"id": "wifi", "label": "WI-FI", "x": -0.52},
-		{"id": "bluetooth", "label": "BT", "x": -0.26},
-		{"id": "navigation", "label": "КАРТА", "x": 0.0},
-		{"id": "settings", "label": "НАСТР.", "x": 0.26},
-		{"id": "media", "label": "МЕДИА", "x": 0.52}
+	# Large app tiles arranged like a modern Android launcher.
+	var actions := [
+		{"id":"wifi", "title":"Wi-Fi", "subtitle":"Сеть", "x":-0.95, "y":1.25, "tone":cyan},
+		{"id":"bluetooth", "title":"Bluetooth", "subtitle":"Телефон", "x":1.12, "y":1.25, "tone":cyan},
+		{"id":"navigation", "title":"Навигация", "subtitle":"Карты", "x":-1.12, "y":0.05, "tone":gold},
+		{"id":"media", "title":"Музыка", "subtitle":"Плеер", "x":1.12, "y":0.05, "tone":cyan},
+		{"id":"settings", "title":"Настройки", "subtitle":"Система", "x":-1.12, "y":-1.15, "tone":muted},
+		{"id":"diagnostics", "title":"Диагностика", "subtitle":"Проверка", "x":1.12, "y":-1.15, "tone":gold}
 	]
-	for i in range(screen_actions.size()):
-		var action: Dictionary = screen_actions[i]
-		var icon_position := Vector3(float(action.x), 0.70, -0.565)
-		_box(self, "ScreenAppIcon_%d" % i, Vector3(0.19, 0.15, 0.025), icon_position, cyan)
-		_add_cockpit_touchpoint(str(action.id), str(action.label), icon_position + Vector3(0.0, 0.0, -0.035), chrome)
-	_box(self, "ScreenHomeIndicator", Vector3(0.26, 0.018, 0.018), Vector3(0.0, 0.64, -0.475), chrome)
+	for i in range(actions.size()):
+		var action: Dictionary = actions[i]
+		var x := float(action.x)
+		var y := float(action.y)
+		_box(self, "HeadUnitTile_%d" % i, Vector3(1.78, 0.94, 0.045), Vector3(x, y, 0.655), _material(Color("#10263a"), Color("#0b527a"), 0.42, 0.25))
+		_box(self, "HeadUnitTileAccent_%d" % i, Vector3(0.055, 0.62, 0.025), Vector3(x - 0.66, y, 0.62), action.tone)
+		_add_screen_label("HeadUnitTileTitle_%d" % i, str(action.title), Vector3(x - 0.78, y + 0.10, 0.615), 18, white)
+		_add_screen_label("HeadUnitTileSubtitle_%d" % i, str(action.subtitle), Vector3(x - 0.78, y - 0.22, 0.615), 12, muted)
+		_add_cockpit_touchpoint(str(action.id), str(action.title), Vector3(x, y, 0.56), action.tone)
 
-	# Air vents, climate dials and tactile buttons.
-	for vx in [-1.05, 1.05]:
-		_box(self, "AirVentFrame", Vector3(0.66, 0.28, 0.10), Vector3(vx, 1.05, -0.58), metal)
-		for slat in range(4):
-			_box(self, "AirVentSlat", Vector3(0.54, 0.025, 0.035), Vector3(vx, 0.96 + slat * 0.06, -0.50), rubber)
-		_sphere(self, "ClimateDial", 0.105, Vector3(vx, 0.48, -0.49), chrome)
-		_sphere(self, "ClimateDialCenter", 0.045, Vector3(vx, 0.48, -0.385), cyan)
-	for i in range(3):
-		_sphere(self, "ClimateButton_%d" % i, 0.055, Vector3(-0.30 + i * 0.30, 0.48, -0.49), amber if i == 1 else cyan)
+	# Compact now-playing card and persistent bottom navigation.
+	_box(self, "HeadUnitNowPlaying", Vector3(3.75, 0.92, 0.04), Vector3(0.0, -2.48, 0.655), _material(Color("#14283a"), Color("#0c527c"), 0.42, 0.25))
+	_sphere(self, "HeadUnitAlbumArt", 0.29, Vector3(-1.55, -2.48, 0.60), _material(Color("#1b8fc3"), Color("#27caff"), 1.8))
+	_add_screen_label("HeadUnitTrackTitle", "Сейчас играет", Vector3(-1.12, -2.36, 0.615), 17, white)
+	_add_screen_label("HeadUnitTrackSubtitle", "Bluetooth • Медиаплеер", Vector3(-1.12, -2.65, 0.615), 12, muted)
 
-	# Center tunnel, selector, cup holders and pedals.
-	_box(self, "CenterTunnel", Vector3(1.05, 0.30, 1.62), Vector3(0.0, -0.72, 0.30), body)
-	_box(self, "GearSelectorBase", Vector3(0.52, 0.12, 0.48), Vector3(0.0, -0.49, -0.08), metal)
-	var lever := _cylinder(self, "GearSelectorStem", 0.055, 0.42, Vector3(0.0, -0.25, -0.08), chrome)
-	lever.rotation_degrees.x = -18.0
-	_sphere(self, "GearSelectorKnob", 0.13, Vector3(0.0, -0.04, -0.14), trim)
-	for cx in [-0.30, 0.30]:
-		_cylinder(self, "CupHolder", 0.13, 0.055, Vector3(cx, -0.52, 0.60), rubber)
-	_box(self, "DriverFootwell", Vector3(1.18, 0.12, 0.82), Vector3(-1.30, -0.96, -0.10), rubber)
-	_box(self, "BrakePedal", Vector3(0.24, 0.32, 0.08), Vector3(-1.55, -0.66, -0.32), metal)
-	_box(self, "AcceleratorPedal", Vector3(0.18, 0.38, 0.08), Vector3(-1.22, -0.64, -0.32), metal)
+	# Fine titanium details and a restrained status indicator make the unit feel manufactured,
+	# not like a stack of floating rectangles.
+	_box(self, "HeadUnitTopTrim", Vector3(3.72, 0.025, 0.018), Vector3(0.0, 3.20, 0.668), _material(Color("#6d879b"), Color("#2c9dcc"), 0.55, 0.9))
+	_box(self, "HeadUnitBottomTrim", Vector3(3.72, 0.022, 0.018), Vector3(0.0, -3.30, 0.668), _material(Color("#526b7e"), Color("#1a7099"), 0.35, 0.9))
+	_sphere(self, "HeadUnitStatusLed", 0.035, Vector3(1.72, 3.48, 0.645), _material(Color("#69e7ff"), Color("#26caff"), 2.8))
+	# Small animated equalizer bars are part of the media card, not decorative screen clutter.
+	for i in range(9):
+		var bar_height := 0.10 + float((i * 7) % 5) * 0.025
+		_box(self, "HeadUnitEqualizer_%02d" % i, Vector3(0.045, bar_height, 0.018), Vector3(0.92 + float(i) * 0.105, -2.48, 0.625), cyan)
+	_box(self, "HeadUnitPlaybackBar", Vector3(3.35, 0.025, 0.02), Vector3(0.0, -3.16, 0.63), cyan)
+	_box(self, "HeadUnitBottomDock", Vector3(3.90, 0.42, 0.025), Vector3(0.0, -3.52, 0.655), _material(Color("#0b1a2a"), Color("#0a4164"), 0.35))
+	_add_screen_label("HeadUnitDockLabel", "ГЛАВНАЯ       ПРИЛОЖЕНИЯ       ЗВУК       ЭКРАН", Vector3(-1.62, -3.52, 0.62), 13, muted)
 
-	# Door handles, ambient light strips, speaker details and status beacons.
-	for side in [-1.0, 1.0]:
-		_box(self, "DoorHandle", Vector3(0.09, 0.10, 0.42), Vector3(side * 1.88, -0.06, -0.30), chrome)
-		_box(self, "DoorAmbientStrip", Vector3(0.035, 0.045, 1.35), Vector3(side * 1.88, 0.38, 0.54), cyan)
-		for row in range(5):
-			_sphere(self, "DoorSpeakerDot", 0.025, Vector3(side * 1.88, -0.62 + row * 0.11, 0.88), metal)
-	_box(self, "WindshieldLowerTrim", Vector3(3.92, 0.10, 0.18), Vector3(0.0, 1.82, 0.72), metal)
-	_sphere(self, "BluetoothSignal", 0.09, Vector3(0.48, 1.48, -0.43), cyan)
-	_sphere(self, "NavigationSignal", 0.09, Vector3(0.72, 1.48, -0.43), cyan)
-	_sphere(self, "SettingsSignal", 0.09, Vector3(0.96, 1.48, -0.43), cyan)
+
+func _process(_delta: float) -> void:
+	var time := float(Time.get_ticks_msec()) / 1000.0
+	var led := get_node_or_null("HeadUnitStatusLed") as MeshInstance3D
+	if led != null:
+		var led_material := led.material_override as StandardMaterial3D
+		if led_material != null:
+			led_material.emission_energy_multiplier = 1.8 + 1.0 * (0.5 + 0.5 * sin(time * 2.0))
+	for i in range(9):
+		var bar := get_node_or_null("HeadUnitEqualizer_%02d" % i) as MeshInstance3D
+		if bar == null:
+			continue
+		var pulse := 0.5 + 0.5 * sin(time * 3.2 + float(i) * 0.78)
+		var height := 0.08 + pulse * 0.18
+		bar.scale.y = height / maxf(0.001, (bar.mesh as BoxMesh).size.y)
+
+func _add_screen_label(node_name: String, value: String, position: Vector3, size: int, material: Material) -> void:
+	var label := Label3D.new()
+	label.name = node_name
+	label.text = value
+	label.font_size = size
+	label.pixel_size = 0.0035
+	label.position = position
+	label.modulate = Color("#eaf6ff")
+	label.outline_size = 4
+	label.outline_modulate = Color("#061321")
+	label.no_depth_test = true
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	add_child(label)
+
 
 
 func _cockpit_touch_suffix(action_id: String) -> String:
@@ -249,6 +231,8 @@ func _cockpit_touch_suffix(action_id: String) -> String:
 			return "Settings"
 		"media":
 			return "Media"
+		"diagnostics":
+			return "Diagnostics"
 		_:
 			return action_id.capitalize()
 
@@ -363,6 +347,20 @@ func _build_smart_home_world() -> void:
 	_box(self, "SmartControlPanel", Vector3(1.0, 1.5, 0.15), Vector3(2.0, 0.0, 1.35), _material(Color("#10293a"), Color("#1aaeff"), 0.8))
 	for i in range(3):
 		_sphere(self, "SmartDevice_%d" % i, 0.18, Vector3(-2.3 + i * 2.3, -1.3, 0.9), _material(Color("#b8dfff"), Color("#27bfff"), 2.0))
+	# Clear teaching props for the hub, Alice speaker and universal remote.
+	var hub_body := _material(Color("#e7f1f7"), Color("#57cfff"), 0.35, 0.28)
+	var hub_glass := _material(Color("#061525"), Color("#20bfff"), 1.35, 0.2)
+	_box(self, "SmartHomeHubBody", Vector3(0.78, 0.92, 0.34), Vector3(1.95, 0.45, 0.92), hub_body)
+	_box(self, "SmartHomeHubDisplay", Vector3(0.54, 0.42, 0.025), Vector3(1.95, 0.50, 0.735), hub_glass)
+	_sphere(self, "SmartHomeHubStatus", 0.055, Vector3(1.95, 0.12, 0.72), _material(Color("#79eaff"), Color("#28cfff"), 2.8))
+	_cylinder(self, "AliceSpeakerBody", 0.28, 0.72, Vector3(-2.45, -0.45, 0.82), _material(Color("#dbe6ee"), Color("#56cfff"), 0.3, 0.18))
+	_torus(self, "AliceSpeakerHalo", 0.20, 0.235, Vector3(-2.45, -0.45, 0.82), _material(Color("#54dfff"), Color("#27cfff"), 1.6))
+	_box(self, "SmartIRRemoteBody", Vector3(0.34, 1.08, 0.16), Vector3(0.85, -1.0, 0.82), _material(Color("#202d3a"), Color("#1c78a5"), 0.35, 0.45))
+	for button_index in range(4):
+		_sphere(self, "SmartIRRemoteButton_%d" % button_index, 0.055, Vector3(0.85, -0.62 - button_index * 0.20, 0.72), _material(Color("#9fe9ff"), Color("#32bfff"), 1.8))
+	for node_index in range(4):
+		var node_x := -1.45 + float(node_index) * 0.92
+		_sphere(self, "SmartHomeStatusNode_%d" % node_index, 0.075, Vector3(node_x, 1.55, 1.18), _material(Color("#b9edff"), Color("#39cfff"), 2.0))
 
 func _build_ai_world() -> void:
 	var node_material := _material(Color("#6bcfff"), Color("#20aaff"), 2.5)
