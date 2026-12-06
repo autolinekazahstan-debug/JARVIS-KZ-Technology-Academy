@@ -207,7 +207,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: neon-character-preview
-          path: \${{ runner.temp }}/neon-character-preview.png
+          path: ${{ runner.temp }}/neon-character-preview.png
           if-no-files-found: error
           retention-days: 7
 
