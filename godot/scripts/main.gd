@@ -845,12 +845,10 @@ func _first_launch_sequence() -> void:
 	await reveal.finished
 	await light_tween.finished
 
-	# The approach has its own soft air-sweep accent and visible world-space travel.
-	_play_cinematic_sfx("whoosh_player")
-	var approach := create_tween().set_parallel(true)
-	approach.tween_property(character, "position", Vector3(0, 0, 0.0), 4.0).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	approach.tween_property(camera, "position", Vector3(0, 0.12, -7.4), 4.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	await approach.finished
+	# NEON stays anchored above the academy landing pedestal. The camera does not dolly in.
+	# Only the lighting, face expression and greeting petal animate during the reveal.
+	character.position = Vector3(0.0, 0.0, 3.6)
+	camera.position = Vector3(0.0, 0.12, -8.2)
 	_play_cinematic_sfx("chime_player")
 	if character.has_method("greet"):
 		character.call("greet")
@@ -1176,8 +1174,8 @@ func _enter_thematic_world(index: int) -> void:
 	active_world.set_script(world_script)
 	active_world.call("configure", index)
 	if index == 0:
-		# Fit the complete cabin into the narrow 9:16 phone viewport.
-		active_world.scale = Vector3.ONE * 0.55
+		# The landscape CC3 face fills the portrait phone width without cropping.
+		active_world.scale = Vector3.ONE * 0.36
 		active_world.connect("cockpit_action_requested", Callable(self, "_on_cockpit_action_requested"))
 	active_world.visible = false
 	world_viewport.add_child(active_world)
