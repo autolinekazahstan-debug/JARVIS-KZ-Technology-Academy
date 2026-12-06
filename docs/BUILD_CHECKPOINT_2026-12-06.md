@@ -116,3 +116,18 @@
 - ABI проверен: `arm64-v8a`; присутствуют `classes.dex`, `AndroidManifest.xml` и `lib/arm64-v8a/libgodot_android.so`.
 
 Сборка и автоматические тесты успешны. Фактический визуальный эффект новых прожекторов и движения камеры нужно оценить на устройстве; не считать это заменой визуальной приёмки.
+
+
+## Smart-home lessons and EON refinement — 2026-12-06
+
+- Added seven practical lessons to the Smart Home world: Wi-Fi setup, Yandex Alice/device onboarding, smart hub setup, universal IR remote setup, Zigbee device pairing, automation scenarios, and troubleshooting.
+- Smart Home topic selection now routes to these complete lessons instead of placeholder topic narration.
+- Lesson narration announces "Следующий урок: [title]" at lesson entry, then reads only step number and instruction. It does not repeatedly announce the current world.
+- Added 3D learning props for the smart hub, Alice speaker, universal remote and connected-device status nodes.
+- Refined EON's continuous pearl-pod silhouette and added paired Kazakh-inspired gold shoulder and lower-shell filigree, preserving the glossy black face and blue eyes.
+- Added smoke-test coverage for all seven lesson mappings, minimum lesson detail, smart-home scene props and EON ornaments.
+- GitHub Actions run #424: https://github.com/autolinekazahstan-debug/JARVIS-KZ-Technology-Academy/actions/runs/47634716279 — completed successfully, including Godot import, headless scene, navigation/progress tests and Android APK export.
+- Build commit: `39751513513dc9fed4c214b1fd59366d3a89dead`.
+- APK artifact: `15981651143`; verified package size 32,716,863 bytes, contains AndroidManifest.xml, classes.dex and `lib/arm64-v8a/libgodot_android.so`.
+- APK SHA-256: `54ee77d912a3df8fb35dfb46cff4f0cd3a449a4c0011f3a57539abbaae17f620`.
+- Device-level visual acceptance of the revised EON and Smart Home scene remains pending.
