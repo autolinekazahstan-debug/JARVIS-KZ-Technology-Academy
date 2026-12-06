@@ -39,6 +39,9 @@ This checklist is mandatory for every Android APK presented as an accepted build
 
 - Show a recognizable wide landscape TEYES CC3 2K 9.5-inch device, not a portrait cabinet, random rectangle, or a screen with a TEYES label pasted on it.
 - Reference dimensions: 228 × 130 mm outer face; 2000 × 1200 (5:3) display.
+- Gather the visual reference set from independent public resources first: owner installation reports, automotive forums, community photo galleries, marketplace buyer reviews, and independent installer write-ups. Do not use the official TEYES website or official vendor product pages as the source for the reference-photo set.
+- Collect multiple views where available: straight-on front, side profile, rear/connectors, and real dashboard installation. Cross-check that each image depicts the same CC3 2K 9.5-inch variant; exclude CC3L, older CC3, 13-inch, and 10.36-inch variants from dimensional decisions.
+- Public images are reference evidence, not automatically app assets. Prefer building an original accurate 3D reconstruction from the cross-checked public references. Only package third-party photos or models when the license or explicit permission allows redistribution; otherwise keep attribution/source records and use the references only for modelling and visual verification.
 - Current app model is an original dimensional reconstruction based on public product references, not an official vendor GLB. It must be visually checked against the exact hardware variant before being marked accepted.
 - The dimensional BoxMesh reconstruction is not accepted as the final device. Required packaged asset: `godot/assets/models/teyes_cc3.glb`, with an imported `TEYES_CC3_ImportedModel` node and explicit redistribution rights recorded. CI must stop before Android export until the asset is present and visually verified.
 - Do not claim the reconstruction is an official vendor asset.
