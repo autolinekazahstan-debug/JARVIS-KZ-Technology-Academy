@@ -89,3 +89,13 @@ Workflow:
 - This commit updates the export instructions and uses the documented `[build-apk]` push trigger to request a fresh ARM64 debug APK for the current automotive PR branch.
 - Expected artifact name: `jarvis-kz-academy-debug-apk` (7-day retention).
 - Do not treat the prior historical APK hashes as evidence for this revision. Verify the new artifact and APK package contents before sharing a download link.
+
+
+## Portrait automotive cockpit correction — 2026-12-06
+
+- Camera now moves into a portrait-friendly infotainment close-up after entering the automotive world.
+- Infotainment screen and five touch targets have been enlarged.
+- Automotive lesson orbs use a two-column portrait layout.
+- Corrected the unsupported spatial shader render mode from `depth_draw_alpha_prepass` to `depth_prepass_alpha`.
+- Added smoke-test assertions for portrait camera framing and on-screen lesson orbs.
+- Validation and Android ARM64 APK export requested by this commit. Treat the result as unverified until the workflow and artifact are inspected.
