@@ -214,6 +214,16 @@ func _run_smoke_test() -> void:
 			assert(neon_skeleton.find_bone(bone_name) >= 0, "NEON articulated skeleton is missing required bone: " + bone_name)
 	var neon_animation_player := imported_neon.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	assert(neon_animation_player != null, "NEON GLB must import an AnimationPlayer")
+	var eye_meshes: Array[MeshInstance3D] = []
+	for candidate in imported_neon.find_children("*", "MeshInstance3D", true, false):
+		var eye_mesh := candidate as MeshInstance3D
+		if eye_mesh != null and eye_mesh.get_blend_shape_count() > 0:
+			eye_meshes.append(eye_mesh)
+	assert(eye_meshes.size() >= 2, "Both NEON eyes must import facial blend shapes")
+	for eye_mesh in eye_meshes:
+		assert(eye_mesh.find_blend_shape_by_name("Blink") >= 0, "NEON eye is missing the Blink morph target")
+		assert(eye_mesh.find_blend_shape_by_name("Soft_Squint") >= 0, "NEON eye is missing the Soft_Squint morph target")
+		assert(eye_mesh.find_blend_shape_by_name("Bright_Wide") >= 0, "NEON eye is missing the Bright_Wide morph target")
 	var imported_clips := neon_animation_player.get_animation_list()
 	for required_clip in ["Idle", "Greeting", "Listening", "Thinking", "Success"]:
 		var found_clip := false
@@ -241,8 +251,14 @@ func _run_smoke_test() -> void:
 	assert(neon_animation_player.current_animation.ends_with("Listening"), "NEON listening state must use its dedicated animation")
 	eon_model.call("set_expression", "thinking")
 	assert(neon_animation_player.current_animation.ends_with("Thinking"), "NEON thinking state must use its dedicated animation")
+	for eye_mesh in eye_meshes:
+		var squint_index := eye_mesh.find_blend_shape_by_name("Soft_Squint")
+		assert(is_equal_approx(eye_mesh.get_blend_shape_value(squint_index), 0.30), "Thinking must apply a restrained eye squint")
 	eon_model.call("set_expression", "success")
 	assert(neon_animation_player.current_animation.ends_with("Success"), "NEON success state must use its dedicated animation")
+	for eye_mesh in eye_meshes:
+		var wide_index := eye_mesh.find_blend_shape_by_name("Bright_Wide")
+		assert(is_equal_approx(eye_mesh.get_blend_shape_value(wide_index), 0.34), "Success must widen the cyan eyes")
 	eon_model.call("set_expression", "idle")
 	assert(neon_animation_player.current_animation.ends_with("Idle"), "NEON must return to its idle animation")
 	var eon_controller_script: Script = character.get_script()
