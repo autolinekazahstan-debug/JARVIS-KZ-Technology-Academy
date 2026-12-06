@@ -155,18 +155,19 @@ func _run_smoke_test() -> void:
 	assert(eon_model.has_node("Kazakh Su Ornegi ribbon outer edge"), "A continuous Kazakh water-pattern ribbon must wrap the shell")
 	assert(eon_model.has_node("Kazakh Su Ornegi ribbon inner edge"), "The wrapped ornament ribbon must have a second raised edge")
 	var tumarsha_count := 0
-	var kus_kanaty_count := 0
 	for ornament_child in eon_model.get_children():
 		if str(ornament_child.name).begins_with("Kazakh Tumarsha ribbon stitch"):
 			tumarsha_count += 1
-		if str(ornament_child.name).begins_with("Kazakh Kus Kanaty"):
-			kus_kanaty_count += 1
 	assert(tumarsha_count == 18, "The full-body ribbon must contain eighteen repeating тұмарша motifs")
-	assert(kus_kanaty_count == 8, "Both moving petals must carry a spine and three құс қанаты feathers")
 	var fin_nodes: Array = eon_model.get("_fins")
 	assert(fin_nodes.size() == 2, "Both greeting petals must exist")
+	var kus_kanaty_count := 0
 	for fin_node in fin_nodes:
 		assert(fin_node.get_child_count() >= 4, "Kazakh feather ornaments must be attached to the moving petal")
+		for feather_node in fin_node.get_children():
+			if str(feather_node.name).begins_with("Kazakh Kus Kanaty"):
+				kus_kanaty_count += 1
+	assert(kus_kanaty_count == 8, "Both moving petals must carry a spine and three құс қанаты feathers")
 	assert(eon_model.get_script().source_code.contains("_shell_point_around"), "The decorative ribbon must follow the complete 3D shell")
 	assert(eon_model.get_script().source_code.contains("_friendly_elapsed"), "Greeting petal must animate from the greeting state, not global idle time")
 	eon_model.call("set_expression", "friendly")
