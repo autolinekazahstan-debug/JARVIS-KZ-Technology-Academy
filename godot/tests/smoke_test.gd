@@ -100,6 +100,8 @@ func _run_smoke_test() -> void:
 		world_probe.free()
 	assert(app.get("key_light") is DirectionalLight3D, "Dawn reveal light is missing")
 	assert(viewport.has_node("DistantStar_000"), "Visible star field is missing")
+	var parallax_star := viewport.get_node("DistantStar_000")
+	assert(parallax_star.has_meta("base_position") and parallax_star.has_meta("parallax_depth"), "Cosmic foreground stars must carry depth-aware parallax data")
 	assert(app.has_node("CinematicWhoosh"), "Cinematic whoosh sound player is missing")
 	assert(app.has_node("HologramChime"), "Hologram chime sound player is missing")
 	for sound_name in ["PortalOpeningSound", "PortalTravelSound", "PortalArrivalSound", "PortalReturnSound"]:
