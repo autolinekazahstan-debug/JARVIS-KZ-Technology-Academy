@@ -135,8 +135,26 @@ func _build_automotive_world() -> void:
 	var cyan := _material(Color("#38cfff"), Color("#18aaff"), 2.2, 0.35)
 	var amber := _material(Color("#f1ad54"), Color("#ff8a26"), 1.0, 0.2)
 
-	# Exterior silhouette and wheels.
+	# Exterior silhouette and wheels. The open upper cabin remains a cutaway so the cockpit lesson stays visible.
 	_box(self, "VehicleLowerBody", Vector3(5.4, 0.62, 2.35), Vector3(0.0, -1.38, 1.05), body)
+	_box(self, "VehicleHood", Vector3(1.85, 0.30, 2.22), Vector3(1.78, -0.98, 0.98), body)
+	_box(self, "VehicleRearDeck", Vector3(1.05, 0.25, 2.18), Vector3(-2.12, -1.00, 1.00), body)
+	_box(self, "VehicleFrontBumper", Vector3(0.22, 0.30, 2.48), Vector3(2.72, -1.43, 1.03), chrome)
+	_box(self, "VehicleRearBumper", Vector3(0.20, 0.28, 2.42), Vector3(-2.72, -1.42, 1.03), metal)
+	_box(self, "VehicleFrontGrille", Vector3(0.045, 0.30, 0.92), Vector3(2.84, -1.23, 1.03), rubber)
+	_box(self, "VehicleGrilleAccent", Vector3(0.055, 0.045, 0.68), Vector3(2.87, -1.18, 1.03), chrome)
+	for side in [-1.0, 1.0]:
+		_box(self, "VehicleHeadlamp", Vector3(0.10, 0.18, 0.58), Vector3(2.79, -1.10, 1.03 + side * 0.78), cyan)
+		_box(self, "VehicleTailLamp", Vector3(0.10, 0.16, 0.48), Vector3(-2.68, -1.12, 1.03 + side * 0.82), amber)
+		_box(self, "VehicleSideSill", Vector3(3.7, 0.18, 0.12), Vector3(0.0, -1.42, 1.03 + side * 1.20), metal)
+	# A roof arc and glass side panels make the silhouette read as a complete car, not a bare cockpit.
+	_box(self, "VehicleRoof", Vector3(2.75, 0.18, 2.12), Vector3(-0.18, 2.22, 1.02), body)
+	_box(self, "VehicleRoofGlass", Vector3(2.35, 0.06, 1.62), Vector3(-0.18, 2.12, 1.02), glass)
+	for side in [-1.0, 1.0]:
+		var side_glass := _box(self, "VehicleSideGlass", Vector3(2.62, 0.88, 0.045), Vector3(-0.15, 1.70, 1.03 + side * 1.02), glass)
+		side_glass.rotation_degrees.z = -5.0
+		_box(self, "VehicleWheelArchFront", Vector3(0.22, 0.92, 1.18), Vector3(1.72, -1.12, 1.03 + side * 1.19), body)
+		_box(self, "VehicleWheelArchRear", Vector3(0.22, 0.92, 1.18), Vector3(-1.72, -1.12, 1.03 + side * 1.19), body)
 	for side in [-1.0, 1.0]:
 		for axle in [-1.72, 1.72]:
 			var wheel := _cylinder(self, "VehicleWheel", 0.49, 0.30, Vector3(axle, -1.30, 1.05 + side * 1.18), rubber)
