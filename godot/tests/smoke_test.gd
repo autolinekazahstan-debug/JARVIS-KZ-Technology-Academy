@@ -124,7 +124,11 @@ func _run_smoke_test() -> void:
 	assert(viewport.has_node("AcademyReflectiveFloor") and viewport.has_node("NEONLandingPlatformBase"), "NEON academy lobby floor and circular landing platform are missing")
 	assert(viewport.has_node("AcademyRearWall") and viewport.has_node("AstanaLandmarkGoldenCrown"), "Blue-and-gold academy architecture and Astana skyline landmark are missing")
 	assert(viewport.has_node("AcademyLearningKiosk") and viewport.has_node("AcademyLearningRussianText"), "The left learning kiosk from the approved reference is missing")
+	var learning_sign := viewport.get_node("AcademyLearningRussianText") as Label3D
+	assert(is_equal_approx(learning_sign.rotation_degrees.y, 180.0), "The Russian learning sign must face the camera and remain readable")
 	assert(viewport.has_node("JARVISAcademyBrandPanel") and viewport.has_node("JARVISAcademyTitle"), "The right academy identity wall from the approved reference is missing")
+	var academy_sign := viewport.get_node("JARVISAcademyTitle") as Label3D
+	assert(is_equal_approx(academy_sign.rotation_degrees.y, 180.0), "The academy title must face the camera and remain readable")
 	assert(viewport.has_node("AcademyLoungeSofaSeat") and viewport.has_node("AcademyPlanter_0"), "The lounge and indoor plants from the approved reference are missing")
 	var parallax_star := viewport.get_node("DistantStar_000")
 	assert(parallax_star.has_meta("base_position") and parallax_star.has_meta("parallax_depth"), "Cosmic foreground stars must carry depth-aware parallax data")
@@ -154,6 +158,11 @@ func _run_smoke_test() -> void:
 	assert(eon_model.has_node("Pearl rounded head shell"), "NEON must have the separate rounded pearl head from the approved reference")
 	assert(eon_model.has_node("Pearl greeting petal"), "NEON must have long pearl greeting petals")
 	assert(eon_model.has_node("Obsidian oval face display"), "NEON must retain its glossy black face display")
+	var neon_head := eon_model.get_node("Pearl rounded head shell") as MeshInstance3D
+	assert(neon_head.scale.x >= 0.67 and neon_head.scale.y >= 0.46, "NEON head must retain the broad rounded silhouette from the approved reference")
+	assert(eon_model.has_node("Obsidian neck pivot"), "NEON must have the short dark neck joint visible in the reference")
+	var neon_mark := eon_model.get_node("JARVIS KZ mark") as Label3D
+	assert(neon_mark.text == "JARVIS\\nKZ" and is_equal_approx(neon_mark.rotation_degrees.y, 180.0), "NEON chest brand must be two-line and face the camera, not mirrored")
 	assert(eon_model.has_node("Blue luminous eye"), "EON must retain its luminous blue eye pair")
 	assert(eon_model.has_node("Gold central emblem"), "EON must retain the gold chest emblem")
 	assert(eon_model.has_node("Kazakh narrow chest ornament inlay"), "NEON must have a narrow Kazakh ornament inlay on the front shell")
