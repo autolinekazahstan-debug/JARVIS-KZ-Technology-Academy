@@ -162,7 +162,7 @@ func _run_smoke_test() -> void:
 	assert(neon_head.scale.x >= 0.67 and neon_head.scale.y >= 0.46, "NEON head must retain the broad rounded silhouette from the approved reference")
 	assert(eon_model.has_node("Obsidian neck pivot"), "NEON must have the short dark neck joint visible in the reference")
 	var neon_mark := eon_model.get_node("JARVIS KZ mark") as Label3D
-	assert(neon_mark.text == "JARVIS\\nKZ" and is_equal_approx(neon_mark.rotation_degrees.y, 180.0), "NEON chest brand must be two-line and face the camera, not mirrored")
+	assert(neon_mark.text == "JARVIS\nKZ" and is_equal_approx(neon_mark.rotation_degrees.y, 180.0), "NEON chest brand must be two-line and face the camera, not mirrored")
 	assert(eon_model.has_node("Blue luminous eye"), "EON must retain its luminous blue eye pair")
 	assert(eon_model.has_node("Gold central emblem"), "EON must retain the gold chest emblem")
 	assert(eon_model.has_node("Kazakh narrow chest ornament inlay"), "NEON must have a narrow Kazakh ornament inlay on the front shell")
