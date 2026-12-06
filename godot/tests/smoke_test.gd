@@ -123,6 +123,9 @@ func _run_smoke_test() -> void:
 	assert(viewport.has_node("DistantStar_000"), "Visible star field is missing")
 	assert(viewport.has_node("AcademyReflectiveFloor") and viewport.has_node("NEONLandingPlatformBase"), "NEON academy lobby floor and circular landing platform are missing")
 	assert(viewport.has_node("AcademyRearWall") and viewport.has_node("AstanaLandmarkGoldenCrown"), "Blue-and-gold academy architecture and Astana skyline landmark are missing")
+	assert(viewport.has_node("AcademyLearningKiosk") and viewport.has_node("AcademyLearningRussianText"), "The left learning kiosk from the approved reference is missing")
+	assert(viewport.has_node("JARVISAcademyBrandPanel") and viewport.has_node("JARVISAcademyTitle"), "The right academy identity wall from the approved reference is missing")
+	assert(viewport.has_node("AcademyLoungeSofaSeat") and viewport.has_node("AcademyPlanter_0"), "The lounge and indoor plants from the approved reference are missing")
 	var parallax_star := viewport.get_node("DistantStar_000")
 	assert(parallax_star.has_meta("base_position") and parallax_star.has_meta("parallax_depth"), "Cosmic foreground stars must carry depth-aware parallax data")
 	assert(app.has_node("CinematicWhoosh"), "Cinematic whoosh sound player is missing")
@@ -153,14 +156,14 @@ func _run_smoke_test() -> void:
 	assert(eon_model.has_node("Obsidian oval face display"), "NEON must retain its glossy black face display")
 	assert(eon_model.has_node("Blue luminous eye"), "EON must retain its luminous blue eye pair")
 	assert(eon_model.has_node("Gold central emblem"), "EON must retain the gold chest emblem")
-	assert(eon_model.has_node("Kazakh ornamental wrapped ribbon"), "EON must wear a continuous physical-width Kazakh sash around the shell")
-	assert(eon_model.has_node("Kazakh ribbon fine upper piping") and eon_model.has_node("Kazakh ribbon fine lower piping"), "The sash must have refined narrow edge piping")
+	assert(eon_model.has_node("Kazakh narrow chest ornament inlay"), "NEON must have a narrow Kazakh ornament inlay on the front shell")
+	assert(eon_model.has_node("Kazakh chest ornament fine edge A") and eon_model.has_node("Kazakh chest ornament fine edge B"), "The chest ornament must have refined narrow edge piping")
 	assert(not eon_model.has_node("Kazakh Qoshqar Muiiz left spiral") and not eon_model.has_node("Kazakh Qoshqar Muiiz right spiral"), "Oversized chest curls must not return")
 	var tumarsha_count := 0
 	for ornament_child in eon_model.get_children():
 		if str(ornament_child.name).begins_with("Kazakh Tumarsha stitch"):
 			tumarsha_count += 1
-	assert(tumarsha_count == 24, "The wrapped sash must contain twenty-four small repeating тұмарша stitches")
+	assert(tumarsha_count == 10, "The chest inlay must contain five paired small қошқар мүйіз motifs")
 	var fin_nodes: Array = eon_model.get("_fins")
 	assert(fin_nodes.size() == 2, "Both greeting petals must exist")
 	var kus_kanaty_count := 0
@@ -170,7 +173,7 @@ func _run_smoke_test() -> void:
 			if str(feather_node.name).begins_with("Kazakh Kus Kanaty"):
 				kus_kanaty_count += 1
 	assert(kus_kanaty_count == 8, "Both moving petals must carry a spine and three құс қанаты feathers")
-	assert(eon_model.get_script().source_code.contains("_shell_point_around"), "The decorative ribbon must follow the complete 3D shell")
+	assert(eon_model.get_script().source_code.contains("_front_shell_point"), "The chest ornament must follow the curved front shell")
 	assert(eon_model.get_script().source_code.contains("_friendly_elapsed"), "Greeting petal must animate from the greeting state, not global idle time")
 	eon_model.call("set_expression", "friendly")
 	eon_model.call("_process", 0.67)
