@@ -375,10 +375,7 @@ func _ellipsoid(node_name: String, position: Vector3, radii: Vector3, material: 
 	instance.scale = radii
 	instance.position = position
 	instance.material_override = material
-	if target_parent == null:
-		add_child(instance)
-	else:
-		target_parent.add_child(instance)
+	add_child(instance)
 	return instance
 
 func _tube(node_name: String, points: PackedVector3Array, radius: float, material: Material, target_parent: Node3D = null) -> void:
@@ -424,7 +421,10 @@ func _tube(node_name: String, points: PackedVector3Array, radius: float, materia
 	instance.name = node_name
 	instance.mesh = surface.commit()
 	instance.material_override = material
-	add_child(instance)
+	if target_parent == null:
+		add_child(instance)
+	else:
+		target_parent.add_child(instance)
 
 # Visual acceptance checkpoint: prominent projected Kazakh ornaments are required in the Android build.
 
