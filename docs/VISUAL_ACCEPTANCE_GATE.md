@@ -42,7 +42,7 @@ This checklist is mandatory for every Android APK presented as an accepted build
 - RideoFrenzy: https://rideofrenzy.com/maruti-dzire-2017-2023-9-inch-android-infotainment-system-11563.html
 - Manuals.plus CUSP CV-9213 manual: https://manuals.plus/asin/B0999G8KK9.pdf
 - Additional 9-inch floating-screen construction reference: https://manuals.plus/ae/1005005186250049
-- Target model is an original project-authored generic reconstruction, not an exact replica or vendor scan. Nominal outer face 228 × 130 mm; active display 16:9, 1920 × 1080, 9-inch diagonal.
+- Target model is an original project-authored generic reconstruction, not an exact replica or vendor scan. Approximate visual envelope 228 × 130 mm (not a measured specification); active display 16:9, 1920 × 1080, 9-inch diagonal.
 - Required asset: `godot/assets/models/android_head_unit_9inch.glb`. Original geometry authored for this repository and released under CC0 1.0. Godot node: `Android_9inch_ImportedModel`.
 - Screen UI is project-designed and may use a TEYES-inspired visual language, but the physical unit must not be labeled as an actual TEYES model.
 - Do not use official TEYES/vendor images as reference-photo sources. Do not package third-party reference photos.
