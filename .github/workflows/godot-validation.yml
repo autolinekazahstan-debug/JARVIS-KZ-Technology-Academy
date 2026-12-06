@@ -16,6 +16,7 @@ on:
       - "docs/ANDROID_EXPORT.md"
   pull_request:
     branches:
+      - feat/eon-automotive-cockpit-world
       - main
       - feat/jarvis-character-runtime
       - feat/immersive-eon-companion-home
