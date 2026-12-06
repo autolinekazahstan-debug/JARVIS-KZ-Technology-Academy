@@ -149,36 +149,6 @@ func _build_character() -> void:
 	for side in [-1.0, 1.0]:
 		_eyes.append(_build_crescent_eye(side))
 
-func _build_crescent_eye(side: float) -> MeshInstance3D:
-	var surface := SurfaceTool.new()
-	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	const SEGMENTS := 28
-	for i in range(SEGMENTS):
-		var t0 := float(i) / float(SEGMENTS)
-		var t1 := float(i + 1) / float(SEGMENTS)
-		var x0 := lerpf(-0.155, 0.155, t0)
-		var x1 := lerpf(-0.155, 0.155, t1)
-		var curve0 := sin(PI * t0)
-		var curve1 := sin(PI * t1)
-		var upper0 := Vector3(x0, curve0 * 0.105, 0.0)
-		var upper1 := Vector3(x1, curve1 * 0.105, 0.0)
-		var lower0 := Vector3(x0, curve0 * 0.105 - curve0 * 0.058 - 0.002, 0.0)
-		var lower1 := Vector3(x1, curve1 * 0.105 - curve1 * 0.058 - 0.002, 0.0)
-		surface.add_vertex(upper0)
-		surface.add_vertex(lower1)
-		surface.add_vertex(lower0)
-		surface.add_vertex(upper0)
-		surface.add_vertex(upper1)
-		surface.add_vertex(lower1)
-	surface.generate_normals()
-	var eye := MeshInstance3D.new()
-	eye.name = "Blue luminous crescent eye"
-	eye.mesh = surface.commit()
-	eye.position = Vector3(side * 0.215, 0.885, -0.495)
-	eye.material_override = cyan
-	eye.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(eye)
-	return eye
 	for side in [-1.0, 1.0]:
 		var fin := _ellipsoid("Pearl greeting petal", Vector3(side * 0.715, -0.145, -0.005), Vector3(0.185, 0.535, 0.11), pearl)
 		fin.rotation.z = side * -0.13
@@ -269,6 +239,37 @@ func _build_crescent_eye(side: float) -> MeshInstance3D:
 
 	# Soft underbody light only; propulsion hardware is intentionally absent.
 	_levitation_glow = _ellipsoid("Cyan levitation glow", Vector3(0, -1.055, 0.02), Vector3(0.19, 0.025, 0.14), cyan)
+
+func _build_crescent_eye(side: float) -> MeshInstance3D:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	const SEGMENTS := 28
+	for i in range(SEGMENTS):
+		var t0 := float(i) / float(SEGMENTS)
+		var t1 := float(i + 1) / float(SEGMENTS)
+		var x0 := lerpf(-0.155, 0.155, t0)
+		var x1 := lerpf(-0.155, 0.155, t1)
+		var curve0 := sin(PI * t0)
+		var curve1 := sin(PI * t1)
+		var upper0 := Vector3(x0, curve0 * 0.105, 0.0)
+		var upper1 := Vector3(x1, curve1 * 0.105, 0.0)
+		var lower0 := Vector3(x0, curve0 * 0.105 - curve0 * 0.058 - 0.002, 0.0)
+		var lower1 := Vector3(x1, curve1 * 0.105 - curve1 * 0.058 - 0.002, 0.0)
+		surface.add_vertex(upper0)
+		surface.add_vertex(lower1)
+		surface.add_vertex(lower0)
+		surface.add_vertex(upper0)
+		surface.add_vertex(upper1)
+		surface.add_vertex(lower1)
+	surface.generate_normals()
+	var eye := MeshInstance3D.new()
+	eye.name = "Blue luminous crescent eye"
+	eye.mesh = surface.commit()
+	eye.position = Vector3(side * 0.215, 0.885, -0.495)
+	eye.material_override = cyan
+	eye.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(eye)
+	return eye
 
 func _front_shell_point(x: float, y: float, lift: float = 0.02) -> Vector3:
 	var profile := [
