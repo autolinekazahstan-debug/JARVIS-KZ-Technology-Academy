@@ -149,16 +149,14 @@ func _run_smoke_test() -> void:
 	assert(eon_model.has_node("Obsidian oval face display"), "EON must retain its glossy black face display")
 	assert(eon_model.has_node("Blue luminous eye"), "EON must retain its luminous blue eye pair")
 	assert(eon_model.has_node("Gold central emblem"), "EON must retain the gold chest emblem")
-	assert(eon_model.has_node("Kazakh Qoshqar Muiiz left spiral"), "EON must display the traditional left ram-horn spiral")
-	assert(eon_model.has_node("Kazakh Qoshqar Muiiz right spiral"), "EON must display the traditional right ram-horn spiral")
-	assert(eon_model.has_node("Kazakh Qoshqar Muiiz central stem"), "The paired ram-horn curls must share one central stem")
-	assert(eon_model.has_node("Kazakh Su Ornegi ribbon outer edge"), "A continuous Kazakh water-pattern ribbon must wrap the shell")
-	assert(eon_model.has_node("Kazakh Su Ornegi ribbon inner edge"), "The wrapped ornament ribbon must have a second raised edge")
+	assert(eon_model.has_node("Kazakh ornamental wrapped ribbon"), "EON must wear a continuous physical-width Kazakh sash around the shell")
+	assert(eon_model.has_node("Kazakh ribbon fine upper piping") and eon_model.has_node("Kazakh ribbon fine lower piping"), "The sash must have refined narrow edge piping")
+	assert(not eon_model.has_node("Kazakh Qoshqar Muiiz left spiral") and not eon_model.has_node("Kazakh Qoshqar Muiiz right spiral"), "Oversized chest curls must not return")
 	var tumarsha_count := 0
 	for ornament_child in eon_model.get_children():
-		if str(ornament_child.name).begins_with("Kazakh Tumarsha ribbon stitch"):
+		if str(ornament_child.name).begins_with("Kazakh Tumarsha stitch"):
 			tumarsha_count += 1
-	assert(tumarsha_count == 18, "The full-body ribbon must contain eighteen repeating тұмарша motifs")
+	assert(tumarsha_count == 24, "The wrapped sash must contain twenty-four small repeating тұмарша stitches")
 	var fin_nodes: Array = eon_model.get("_fins")
 	assert(fin_nodes.size() == 2, "Both greeting petals must exist")
 	var kus_kanaty_count := 0
