@@ -1,7 +1,7 @@
 extends Node3D
 class_name JarvisCharacterController
 
-## Runtime controller for the approved JARVIS EON model.
+## Runtime controller for the approved NEON model.
 ## Assign the approved GLB scene to model_scene in the Inspector when the asset is ready.
 ## The controller deliberately does not generate substitute geometry.
 
@@ -39,7 +39,7 @@ func _ready() -> void:
 			push_error("JARVIS model scene root must be Node3D.")
 			model.queue_free()
 	else:
-		push_warning("JARVIS EON model is not assigned yet. No substitute character geometry will be shown.")
+		push_warning("NEON model is not assigned yet. No substitute character geometry will be shown.")
 	_apply_model_expression()
 
 func _apply_model_expression() -> void:
