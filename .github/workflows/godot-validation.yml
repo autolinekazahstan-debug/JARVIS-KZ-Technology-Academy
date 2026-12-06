@@ -132,12 +132,12 @@ jobs:
               print(f"Validated {filename}: {actual[0]}x{actual[1]}")
           PY
           mkdir -p godot/assets/backgrounds
-          ORION_URL="https://upload.wikimedia.org/wikipedia/commons/e/e3/The_Great_Orion_Nebula_%281994-10-143%29.jpg"
-          ORION_SHA1="d804c646468d7cbc60ec5d3cc656293fefb6f358"
-          curl --fail --location --retry 3 --output "$RUNNER_TEMP/orion_nebula_source.jpg" "$ORION_URL"
-          echo "$ORION_SHA1  $RUNNER_TEMP/orion_nebula_source.jpg" | sha1sum --check
+          TRIFID_URL="https://www.nasa.gov/wp-content/uploads/2026/04/full-res-for-display.png"
+          TRIFID_SHA1="c73b9e467a7970e2fe9e94499eb7cad1befd0f6d"
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/trifid_nebula_source.png" "$TRIFID_URL"
+          echo "$TRIFID_SHA1  $RUNNER_TEMP/trifid_nebula_source.png" | sha1sum --check
           python3 -m pip install --quiet Pillow
-          python3 - "$RUNNER_TEMP/orion_nebula_source.jpg" <<'PY'
+          python3 - "$RUNNER_TEMP/trifid_nebula_source.png" <<'PY'
           from PIL import Image
           import sys
 
@@ -149,7 +149,7 @@ jobs:
           source = source.crop((left, 0, left + crop_width, height))
           wallpaper = source.resize((2160, 3240), Image.Resampling.LANCZOS)
           wallpaper.save("godot/assets/backgrounds/neon_cosmic_wallpaper_2k.png", format="PNG", optimize=True)
-          print(f"Prepared offline Hubble wallpaper: {wallpaper.width}x{wallpaper.height}")
+          print(f"Prepared offline Hubble Trifid wallpaper: {wallpaper.width}x{wallpaper.height}")
           PY
           test -s godot/assets/backgrounds/neon_cosmic_wallpaper_2k.png
 
