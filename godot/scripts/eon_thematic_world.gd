@@ -230,6 +230,8 @@ func _cockpit_touch_suffix(action_id: String) -> String:
 			return "Settings"
 		"media":
 			return "Media"
+		"diagnostics":
+			return "Diagnostics"
 		_:
 			return action_id.capitalize()
 
