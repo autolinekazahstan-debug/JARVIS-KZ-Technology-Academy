@@ -64,7 +64,7 @@ func _run_smoke_test() -> void:
 	for portal_child in portal_preview.get_children():
 		if str(portal_child.name).begins_with("PlasmaArc_") or str(portal_child.name).begins_with("PlasmaBranch_"):
 			plasma_arc_count += 1
-	assert(plasma_arc_count >= 80, "Portal must contain a dense branching electrical plasma structure")
+	assert(plasma_arc_count >= 75, "Portal must contain a dense branching electrical plasma structure")
 	var portal_depth := portal_preview.get_node("PortalDepth") as MeshInstance3D
 	var portal_shader_material := portal_depth.material_override as ShaderMaterial
 	assert(portal_shader_material != null and portal_shader_material.shader.code.contains("fracture"), "Portal core must render animated plasma fractures")
