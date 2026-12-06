@@ -183,23 +183,23 @@ func _build_automotive_world() -> void:
 	_sphere(self, "SteeringButtonRight", 0.055, Vector3(-1.05, 0.02, -0.62), cyan)
 
 	# Infotainment display with map route, status bar and app shortcuts.
-	_box(self, "InfotainmentScreenFrame", Vector3(1.48, 0.98, 0.18), Vector3(0.0, 1.03, -0.63), chrome)
-	_box(self, "InfotainmentScreen", Vector3(1.34, 0.82, 0.045), Vector3(0.0, 1.03, -0.51), display)
+	_box(self, "InfotainmentScreenFrame", Vector3(1.92, 1.12, 0.18), Vector3(0.0, 1.03, -0.63), chrome)
+	_box(self, "InfotainmentScreen", Vector3(1.78, 0.96, 0.045), Vector3(0.0, 1.03, -0.51), display)
 	_box(self, "ScreenStatusBar", Vector3(1.18, 0.045, 0.018), Vector3(0.0, 1.37, -0.478), cyan)
 	_box(self, "ScreenNavigationRoad", Vector3(0.66, 0.035, 0.018), Vector3(-0.20, 0.98, -0.478), cyan)
 	_box(self, "ScreenNavigationRoadBranch", Vector3(0.035, 0.30, 0.018), Vector3(0.12, 1.10, -0.478), cyan)
 	_sphere(self, "ScreenMapPosition", 0.065, Vector3(-0.20, 0.98, -0.455), amber)
 	var screen_actions := [
-		{"id": "wifi", "label": "WI-FI", "x": -0.52},
-		{"id": "bluetooth", "label": "BT", "x": -0.26},
+		{"id": "wifi", "label": "WI-FI", "x": -0.68},
+		{"id": "bluetooth", "label": "BT", "x": -0.34},
 		{"id": "navigation", "label": "КАРТА", "x": 0.0},
-		{"id": "settings", "label": "НАСТР.", "x": 0.26},
-		{"id": "media", "label": "МЕДИА", "x": 0.52}
+		{"id": "settings", "label": "НАСТР.", "x": 0.34},
+		{"id": "media", "label": "МЕДИА", "x": 0.68}
 	]
 	for i in range(screen_actions.size()):
 		var action: Dictionary = screen_actions[i]
 		var icon_position := Vector3(float(action.x), 0.70, -0.565)
-		_box(self, "ScreenAppIcon_%d" % i, Vector3(0.19, 0.15, 0.025), icon_position, cyan)
+		_box(self, "ScreenAppIcon_%d" % i, Vector3(0.25, 0.19, 0.025), icon_position, cyan)
 		_add_cockpit_touchpoint(str(action.id), str(action.label), icon_position + Vector3(0.0, 0.0, -0.035), chrome)
 	_box(self, "ScreenHomeIndicator", Vector3(0.26, 0.018, 0.018), Vector3(0.0, 0.64, -0.475), chrome)
 
@@ -244,7 +244,7 @@ func _add_cockpit_touchpoint(action_id: String, label_text: String, position: Ve
 	var label := Label3D.new()
 	label.name = "TouchLabel"
 	label.text = label_text
-	label.font_size = 13
+	label.font_size = 17
 	label.pixel_size = 0.0025
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.no_depth_test = true
@@ -268,7 +268,7 @@ func _add_cockpit_touchpoint(action_id: String, label_text: String, position: Ve
 	area.collision_mask = 0
 	var collision := CollisionShape3D.new()
 	var shape := SphereShape3D.new()
-	shape.radius = 0.17
+	shape.radius = 0.22
 	collision.shape = shape
 	area.add_child(collision)
 	area.input_event.connect(_on_cockpit_touch_input.bind(action_id))
