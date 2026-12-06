@@ -3,7 +3,7 @@
 ## Decisions applied in the current visual branch
 
 - The old procedural 150-node star field and two particle layers are removed from the opening scene.
-- The opening background uses an original 2K vertical nebula image animated offline by a UV-flow shader. The workflow currently downloads the source at build time and embeds it in the APK; the installed app does not need network access for playback. The source binary is not yet committed to the repository, so reproducible/offline CI builds remain a separate improvement.
+- The opening background now uses a 2160×3240 vertical crop of the Hubble Great Orion Nebula (NASA/ESA, public domain), animated offline by the existing UV-flow shader. CI downloads the immutable Wikimedia upload, checks its published SHA-1, and embeds it in the APK. The installed app does not need network access. The derived image is not yet committed, so fully offline CI remains a follow-up.
 - Camera framing is locked during the academy view. NEON's controller no longer adds horizontal drift; its idle hover is limited to subtle vertical movement.
 - The old procedural lobby is disabled. Until the exact user-approved photo is present at `godot/assets/reference/NEON_APPROVED_VISUAL_REFERENCE.webp`, the scene shows only the cosmic stage and pedestal. The approved room requirement remains blocked.
 - The automotive scene contains a wide dimensional reconstruction, not a finished scan or vendor-supplied 3D model. The current mesh is not accepted as visually verified.
@@ -57,10 +57,60 @@ Also evaluated:
 ## Still blocked / not accepted
 
 1. The original approved academy photo is not committed to the GitHub build workspace. The reference plane is wired to the canonical path, but the binary asset has not been committed. The room remains incomplete.
-2. The NEON launcher icon is generated in Kolbo and a transparent foreground cutout was created with BiRefNet HD. The workflow downloads public CDN assets at build time and prepares legacy/adaptive PNGs. The source binaries are not committed to GitHub, and CDN dependency/usage terms still need a durable review. No mandatory API key is used by the installed APK.
+2. The former Kolbo/BiRefNet icon pipeline has been removed. Four original SVG assets (main, adaptive foreground/background, monochrome) are now committed in godot/assets/icons/ and referenced by the Android export preset. Godot import/export validation is still pending.
 3. The CC3 mesh is an original dimensional reconstruction, not a scanned model or official GLB. Rear and side views, exact variant match, visual comparison and final model gate are still incomplete.
 4. No accepted APK exists for this branch. A green import/headless main-scene run is not sufficient; smoke tests, Android export, APK content inspection and visual review remain mandatory.
 
 ## Acceptance status
 
 The animated nebula, fixed camera, reduced NEON drift and landscape CC3 reconstruction are implementation changes, not final acceptance. The approved room photo, real rigged NEON model, visually verified CC3 model, durable icon/wallpaper assets and passing APK pipeline remain blockers.
+
+
+## GitHub Scout research — 6 December 2026
+
+The user's AI Agent Universe repository is autolinekazahstan-debug/AI-Development-Team. Its read-only scout is runtime/github_scout.py on the default branch. The script uses Python's standard library and the public GitHub Search API; it reports repository metadata and SPDX identifiers, but it does not run autonomously. The Secure Laboratory foundation remains an open, unmerged PR (#29). Its own README explicitly states that sandboxing, malware scanning, dependency scanning, and dynamic analysis are not yet implemented. For this NEON research pass, GitHub Scout's read-only discovery role was exercised through GitHub repository/file searches; no discovered code was executed.
+
+### Candidate: RobotExpressive
+
+- Source repository: https://github.com/mrdoob/three.js
+- Pinned source commit: eba30de865cfbf31ac736f792defd9a60ff28d57
+- Model: examples/models/gltf/RobotExpressive/RobotExpressive.glb
+- Model README: https://github.com/mrdoob/three.js/blob/eba30de865cfbf31ac736f792defd9a60ff28d57/examples/models/gltf/RobotExpressive/README.md
+- The upstream README states CC0 1.0, credits Tomás Laulhé, and records modifications by Don McCurdy including three facial expression morph targets.
+- Verdict: CANDIDATE ONLY. Inspect the actual mesh, skeleton, materials, scale, animation clips, and Android import behavior before adoption. It is not yet proven to match NEON's pearl-white compact mascot design and is not integrated.
+
+### Candidate: Quaternius Universal Animation Library
+
+- Official page: https://quaternius.com/packs/universalanimationlibrary.html
+- The publisher describes 120+ humanoid animations, GLB/FBX/Blend formats, and compatibility with Godot, Unity, and Unreal.
+- The standard download is listed as free and the pack is CC0 1.0. Paid Pro/Source tiers are excluded; do not use them.
+- Verdict: STRONG ANIMATION CANDIDATE, subject to inspecting the free standard archive, rig mapping, animation names, and exact asset license file. No archive has been downloaded or imported yet.
+
+### Candidate: KinemiQ Free Game Animations
+
+- Repository: https://github.com/Kinemiq/free-game-animations
+- The repository describes 35 CC0 humanoid animations and GLB/FBX releases.
+- Verdict: SECONDARY CANDIDATE. The supplied mannequin may not match NEON; use only the motion clips if the rig and terms are independently verified.
+
+### Candidate: Assets2Godot
+
+- Repository: https://github.com/ikonnow/Assets2Godot
+- Editor plugin license: GPL-2.0. It exposes Poly Haven and ambientCG CC0 catalogues without an account, but its BlendKit tab uses a separate client/daemon and account/login workflow.
+- Verdict: NOT INTEGRATED. GPL-2.0 editor code and the mixed provider workflow are unnecessary for the current build; use the underlying CC0 asset sources directly if needed.
+
+### Selected wallpaper source
+
+- Image: The Great Orion Nebula (1994-10-143), 4194×4134 JPEG, 13.36 MB.
+- Wikimedia file page: https://commons.wikimedia.org/wiki/File:The_Great_Orion_Nebula_(1994-10-143).jpg
+- Original upload: https://upload.wikimedia.org/wikipedia/commons/e/e3/The_Great_Orion_Nebula_%281994-10-143%29.jpg
+- Published SHA-1: d804c646468d7cbc60ec5d3cc656293fefb6f358
+- Rights: public domain NASA/ESA Hubble material; credit NASA, STScI, and/or ESA as specified by the source page.
+- CI crops the center to 2:3 and resizes to 2160×3240 before bundling. The image is a real astronomical photograph, not a procedural point/star field.
+- Verdict: SELECTED FOR BUILD PIPELINE, NOT YET COMMITTED AS A PROJECT BINARY. Confirm the crop visually before final acceptance.
+
+### Scout safety boundary
+
+- Discovery is not approval. No external repository code, model binary, archive, script, or workflow has been executed.
+- Unknown/missing license means BLOCKED for reuse.
+- No paid or credit-limited generator was used.
+- No changes were made to the AI-Development-Team repository; its scout remains a read-only research role in this session, not a persistent background worker.
