@@ -127,6 +127,8 @@ func _build_automotive_world() -> void:
 	# Official reference: 228 x 130 mm body, 2000 x 1200 display (5:3).
 	# This is our own mesh/UI reconstruction, not a redistributed vendor photograph.
 	set_meta("device_model", "TEYES CC3 2K")
+	set_meta("device_asset_status", "pending_visual_reference_review")
+	set_meta("device_asset_source", "original_dimensional_mesh_reconstruction_not_vendor_model")
 	set_meta("physical_width_mm", 228)
 	set_meta("physical_height_mm", 130)
 	set_meta("display_diagonal_in", 9.5)
