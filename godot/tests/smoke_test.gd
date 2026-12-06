@@ -20,6 +20,9 @@ func _run_smoke_test() -> void:
 	# Inspect the synchronous first-frame state before the deferred intro tween begins.
 	assert(app.get("current_screen") == "intro", "First launch must begin with the cinematic introduction")
 	assert(app.get("character") != null, "3D NEON character is missing")
+	var intro_camera := app.get("camera") as Camera3D
+	assert(intro_camera.position.is_equal_approx(Vector3(0.0, 0.12, -8.2)), "Camera must keep fixed opening framing without a dolly toward the viewer")
+	assert(app.get("character").position.is_equal_approx(Vector3(0.0, 0.0, 3.6)), "NEON must greet in place above the pedestal, not approach the camera")
 	var neon_model := app.get("character").get_node_or_null("VisualRoot/NEONModel") as Node3D
 	assert(neon_model != null, "Canonical NEON model node is missing")
 	var neon_brand := neon_model.get_node_or_null("NEON KZ mark") as Label3D
