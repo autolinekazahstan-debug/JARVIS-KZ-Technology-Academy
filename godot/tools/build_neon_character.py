@@ -175,7 +175,8 @@ def add_floating_petal(name, side, center, mat, bone):
     bevel = obj.modifiers.new("Soft petal edge", "BEVEL")
     bevel.width = 0.025
     bevel.segments = 4
-    obj.modifiers.new("Petal weighted normals", "WEIGHTED_NORMAL")
+    # Smooth shading is sufficient for this continuous surface. Avoid the
+    # Weighted Normal modifier: Blender 3.x reports it as invalid without Auto Smooth.
     bind(obj, bone)
     return obj
 
