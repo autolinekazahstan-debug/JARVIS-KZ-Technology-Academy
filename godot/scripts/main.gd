@@ -645,7 +645,7 @@ func _create_hologram(index: int) -> Node3D:
 	var orb := Node3D.new()
 	orb.name = "TopicOrb_%02d" % index
 	# Negative Z is the camera side. Keep every topic in front of EON, never behind him.
-	var target := Vector3(sin(angle) * 1.35, cos(angle) * 1.42, -1.65)
+	var target := Vector3(sin(angle) * 0.62, cos(angle) * 1.58, -1.65)
 	orb.position = target + Vector3(0, 0, 3.0)
 	orb.set_meta("float_phase", float(index) * 0.82)
 	orb.set_meta("base_y", target.y)
