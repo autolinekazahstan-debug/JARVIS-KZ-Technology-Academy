@@ -57,7 +57,7 @@ func _run_smoke_test() -> void:
 	var vehicle_animation_player := vehicle_asset_probe.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	assert(vehicle_animation_player != null, "The imported vehicle must preserve its AnimationPlayer")
 	print("SPECTRAL_GT_ANIMATIONS ", vehicle_animation_player.get_animation_list())
-	for animation_name in ["Doors_PingPong", "Doors_PingPong.001", "Hood_Service_PingPong", "Steering_Input_PingPong"]:
+	for animation_name in ["Doors_PingPong", "Doors_PingPong_001", "Hood_Service_PingPong", "Steering_Input_PingPong"]:
 		assert(vehicle_animation_player.has_animation(animation_name), "Imported vehicle animation is missing: " + animation_name)
 	vehicle_asset_probe.free()
 
