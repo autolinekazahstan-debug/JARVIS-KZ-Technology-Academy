@@ -5,8 +5,8 @@ uniform sampler2D background_texture : source_color, filter_linear_mipmap;
 uniform float texture_aspect = 0.5625;
 uniform float viewport_aspect = 0.5625;
 uniform bool animate_flow = true;
-uniform float flow_amount : hint_range(0.0, 0.02, 0.0005) = 0.0035;
-uniform float emission_strength : hint_range(0.0, 0.5, 0.01) = 0.12;
+uniform float flow_amount : hint_range(0.0, 0.04, 0.0005) = 0.012;
+uniform float emission_strength : hint_range(0.0, 0.5, 0.01) = 0.16;
 
 void fragment() {
 	vec2 uv = vec2(UV.x, 1.0 - UV.y);
@@ -22,16 +22,24 @@ void fragment() {
 		uv.x = (uv.x - 0.5) * crop + 0.5;
 	}
 
+	vec3 nebula;
 	if (animate_flow) {
 		float t = TIME;
-		vec2 drift = vec2(
-			sin(uv.y * 5.2 + t * 0.032),
-			cos(uv.x * 4.3 - t * 0.025)
+		// Broad, slow-moving gas currents. No particles, dots, stars or geometric overlays.
+		vec2 flow_a = vec2(
+			sin(uv.y * 3.8 + t * 0.11),
+			cos(uv.x * 3.1 - t * 0.085)
 		) * flow_amount;
-		uv += drift;
+		vec2 flow_b = vec2(
+			cos(uv.y * 2.2 - t * 0.065),
+			sin(uv.x * 2.7 + t * 0.075)
+		) * flow_amount * 0.52;
+		vec3 cloud_a = texture(background_texture, clamp(uv + flow_a, vec2(0.001), vec2(0.999))).rgb;
+		vec3 cloud_b = texture(background_texture, clamp(uv - flow_b, vec2(0.001), vec2(0.999))).rgb;
+		nebula = mix(cloud_a, cloud_b, 0.22);
+	} else {
+		nebula = texture(background_texture, clamp(uv, vec2(0.001), vec2(0.999))).rgb;
 	}
-
-	vec3 nebula = texture(background_texture, clamp(uv, vec2(0.001), vec2(0.999))).rgb;
 	ALBEDO = nebula;
 	EMISSION = nebula * emission_strength;
 }
