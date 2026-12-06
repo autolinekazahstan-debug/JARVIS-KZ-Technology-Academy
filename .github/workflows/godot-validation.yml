@@ -153,6 +153,15 @@ jobs:
           PY
           test -s godot/assets/backgrounds/neon_cosmic_wallpaper_2k.png
 
+      - name: Upload NEON wallpaper preview for visual review
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: neon-wallpaper-preview
+          path: godot/assets/backgrounds/neon_cosmic_wallpaper_2k.png
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Keep only the game-ready vehicle asset
         shell: bash
         run: |
