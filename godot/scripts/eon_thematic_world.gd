@@ -227,11 +227,11 @@ func _add_screen_label(node_name: String, value: String, position: Vector3, size
 	var label := Label3D.new()
 	label.name = node_name
 	label.text = value
-	label.font_size = size
-	label.pixel_size = 0.0035
+	label.font_size = maxi(size, 22)
+	label.pixel_size = 0.0055
 	label.position = position
 	label.modulate = Color("#eaf6ff")
-	label.outline_size = 4
+	label.outline_size = 5
 	label.outline_modulate = Color("#061321")
 	label.no_depth_test = true
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -264,8 +264,8 @@ func _add_cockpit_touchpoint(action_id: String, label_text: String, position: Ve
 	var label := Label3D.new()
 	label.name = "TouchLabel"
 	label.text = label_text
-	label.font_size = 20
-	label.pixel_size = 0.0040
+	label.font_size = 24
+	label.pixel_size = 0.0055
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.no_depth_test = true
 	label.modulate = Color("#f3fcff")
