@@ -106,3 +106,8 @@ An APK is not accepted until all applicable checks pass:
 - Do not approve the model based on source code or a successful export alone. Inspect the render artifact and verify the silhouette, face, Kazakh ornament, material response and pose before accepting.
 - The RobotExpressive sample was inspected visually and rejected as the final NEON: it is a yellow low-poly humanoid robot, unlike the approved pearl-white floating mascot. Its CC0 licence does not make its visual style acceptable.
 - The approved interior source exists in the user's Library and has been inspected. It depicts the original robot in the room. The scene therefore shows the exact photo intact and hides the additional 3D model to prevent duplicate robots. The original binary still needs to be committed at `godot/assets/reference/NEON_APPROVED_VISUAL_REFERENCE.webp`.
+
+
+## Canonical NEON character reference — 7 December 2026
+
+The user supplied the canonical four-view NEON design reference on 7 December 2026. The character must match its smooth white pearl ceramic shell, large rounded head, deep black oval face visor, two bright cyan oval eyes, turquoise Kazakh ornamental scrollwork with restrained gold inlay, broad decorated chest shield, ornamented back, and slim articulated side arms. This image supersedes earlier generic/procedural mascot interpretations. The Blender source `godot/tools/build_neon_character.py` was revised to model these features and export the rigged GLB locally. A successful export or mesh-count check is not visual approval: inspect the rendered preview against the supplied reference before acceptance.
