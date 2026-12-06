@@ -45,6 +45,11 @@ func _run_smoke_test() -> void:
 	assert(app.get("opening_darkness").color.a == 1.0, "First frame must be fully dark")
 	await process_frame
 	await process_frame
+	var immersive_host := app.get_node("ImmersiveWorld") as SubViewportContainer
+	assert(immersive_host != null, "Full-screen world host is missing")
+	assert(immersive_host.get_anchors_preset() == Control.PRESET_FULL_RECT, "3D world host must occupy the full root viewport")
+	assert(viewport.size.x > 0 and viewport.size.y > 0, "3D viewport must have a non-zero runtime size")
+	assert(viewport.size == Vector2i(immersive_host.size.round()), "3D viewport must track the actual full-screen host size without fixed portrait stretching")
 	assert(app.get("caption") != null, "Caption control should remain available for accessibility evolution")
 	assert(app.get("caption").visible == false, "Spoken dialogue must not be duplicated as lower-screen text")
 	assert(app.get("INTRO_LINES").size() == 10, "The approved first-meeting dialogue must remain split into natural speech phrases")
