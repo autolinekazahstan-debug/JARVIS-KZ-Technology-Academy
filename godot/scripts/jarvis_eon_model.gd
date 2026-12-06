@@ -1,7 +1,7 @@
 extends Node3D
 class_name JarvisEonModel
 
-## JARVIS EON: unified floating egg-pod silhouette.
+## JARVIS EON: separate pearl head and tapered floating torso silhouette.
 ## Y is up; the glossy face and cyan eyes point toward -Z.
 
 enum FaceExpression { IDLE, FRIENDLY, LISTENING, THINKING, SUCCESS }
@@ -231,13 +231,11 @@ func _front_shell_point(x: float, y: float, lift: float = 0.02) -> Vector3:
 	var profile := [
 		Vector3(-1.02, 0.055, 0.055),
 		Vector3(-0.88, 0.25, 0.20),
-		Vector3(-0.60, 0.46, 0.34),
-		Vector3(-0.24, 0.61, 0.435),
-		Vector3(0.16, 0.69, 0.49),
-		Vector3(0.52, 0.70, 0.49),
-		Vector3(0.79, 0.59, 0.43),
-		Vector3(0.99, 0.35, 0.28),
-		Vector3(1.06, 0.045, 0.045)
+		Vector3(-0.60, 0.44, 0.33),
+		Vector3(-0.24, 0.58, 0.40),
+		Vector3(0.12, 0.61, 0.42),
+		Vector3(0.34, 0.55, 0.38),
+		Vector3(0.48, 0.40, 0.30)
 	]
 	var lower := 0
 	while lower < profile.size() - 2 and y > profile[lower + 1].x:
@@ -279,13 +277,11 @@ func _shell_point_around(angle: float, y: float, lift: float = 0.02) -> Vector3:
 	var profile := [
 		Vector3(-1.02, 0.055, 0.055),
 		Vector3(-0.88, 0.25, 0.20),
-		Vector3(-0.60, 0.46, 0.34),
-		Vector3(-0.24, 0.61, 0.435),
-		Vector3(0.16, 0.69, 0.49),
-		Vector3(0.52, 0.70, 0.49),
-		Vector3(0.79, 0.59, 0.43),
-		Vector3(0.99, 0.35, 0.28),
-		Vector3(1.06, 0.045, 0.045)
+		Vector3(-0.60, 0.44, 0.33),
+		Vector3(-0.24, 0.58, 0.40),
+		Vector3(0.12, 0.61, 0.42),
+		Vector3(0.34, 0.55, 0.38),
+		Vector3(0.48, 0.40, 0.30)
 	]
 	var lower := 0
 	while lower < profile.size() - 2 and y > profile[lower + 1].x:
