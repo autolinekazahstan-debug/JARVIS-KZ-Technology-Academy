@@ -336,6 +336,30 @@ void fragment() {
 	viewport.add_child(dust)
 	dust.emitting = true
 
+	# Lightweight depth stars remain as actual scene nodes for subtle foreground parallax.
+	# The dense distant star field itself is rendered by the wallpaper shader above.
+	for i in range(150):
+		var star := MeshInstance3D.new()
+		star.name = "DistantStar_%03d" % i
+		var star_mesh := SphereMesh.new()
+		var radius := randf_range(0.004, 0.010)
+		star_mesh.radius = radius
+		star_mesh.height = radius * 2.0
+		star_mesh.radial_segments = 5
+		star_mesh.rings = 3
+		star.mesh = star_mesh
+		var star_material := StandardMaterial3D.new()
+		star_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		star_material.albedo_color = Color("#a8eaff")
+		star_material.emission_enabled = true
+		star_material.emission = Color("#4bcaff")
+		star_material.emission_energy_multiplier = randf_range(0.45, 1.2)
+		star.material_override = star_material
+		star.position = Vector3(randf_range(-2.15, 2.15), randf_range(-3.8, 3.8), randf_range(3.0, 8.0))
+		star.set_meta("twinkle_phase", randf_range(0.0, TAU))
+		star.set_meta("base_energy", star_material.emission_energy_multiplier)
+		viewport.add_child(star)
+
 func _build_overlay() -> void:
 	opening_darkness = ColorRect.new()
 	opening_darkness.name = "OpeningDarkness"
@@ -727,106 +751,70 @@ func _create_hologram(index: int) -> Node3D:
 	orb.scale = Vector3.ONE * 0.08
 	viewport.add_child(orb)
 
-	var shell := MeshInstance3D.new()
-	shell.name = "GlowingGlassSphere"
-	var sphere := SphereMesh.new()
-	sphere.radius = 0.44
-	sphere.height = 0.88
-	sphere.radial_segments = 48
-	sphere.rings = 28
-	shell.mesh = sphere
-	# Fresnel-lit energy glass: a restrained transparent shell with a bright rim.
-	var glass := ShaderMaterial.new()
-	glass.shader = Shader.new()
-	glass.shader.code = """
-shader_type spatial;
-render_mode blend_mix, depth_prepass_alpha, cull_back;
-uniform vec3 shell_tint : source_color = vec3(0.08, 0.55, 0.88);
-uniform vec3 rim_tint : source_color = vec3(0.24, 0.82, 1.0);
-void fragment() {
-	float facing = clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0);
-	float fresnel = pow(1.0 - facing, 2.8);
-	float wave = 0.5 + 0.5 * sin(TIME * 1.4 + VERTEX.y * 8.0);
-	ALBEDO = mix(shell_tint, rim_tint, fresnel * 0.72);
-	METALLIC = 0.28;
-	ROUGHNESS = 0.16;
-	ALPHA = clamp(0.035 + fresnel * 0.34 + wave * 0.025, 0.035, 0.42);
-	EMISSION = rim_tint * (0.12 + fresnel * 1.7 + wave * 0.08);
-}
-"""
-	shell.material_override = glass
-	orb.add_child(shell)
 
+	# A single contained plasma body: no orbit rings, no decorative hoops.
 	var core := MeshInstance3D.new()
 	core.name = "LuminousCore"
 	var core_mesh := SphereMesh.new()
-	core_mesh.radius = 0.22
-	core_mesh.height = 0.44
-	core_mesh.radial_segments = 32
-	core_mesh.rings = 20
+	core_mesh.radius = 0.43
+	core_mesh.height = 0.86
+	core_mesh.radial_segments = 64
+	core_mesh.rings = 40
 	core.mesh = core_mesh
-	var core_material := ShaderMaterial.new()
-	core_material.shader = Shader.new()
-	core_material.shader.code = """
+	var plasma_material := ShaderMaterial.new()
+	var plasma_shader := Shader.new()
+	plasma_shader.code = """
 shader_type spatial;
 render_mode unshaded, blend_add, cull_disabled, depth_draw_never;
+
+float hash21(vec2 p) {
+	p = fract(p * vec2(127.1, 311.7));
+	p += dot(p, p + 19.19);
+	return fract(p.x * p.y);
+}
+float noise21(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x),
+		mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x), f.y);
+}
 void fragment() {
-	vec2 p = UV * 2.0 - 1.0;
-	float radius = length(p);
-	float angle = atan(p.y, p.x);
-	float spiral = sin(angle * 5.0 + radius * 24.0 - TIME * 3.4);
-	float filaments = pow(max(0.0, 0.5 + 0.5 * sin(angle * 9.0 - radius * 31.0 + TIME * 2.2)), 5.0);
-	float core_glow = exp(-radius * 4.2);
-	float edge = 1.0 - smoothstep(0.72, 1.0, radius);
-	vec3 plasma = vec3(0.025, 0.32, 0.78) + vec3(0.10, 0.68, 1.0) * (0.25 + 0.35 * spiral + filaments);
+	vec2 uv = UV;
+	float time = TIME;
+	float latitude = (uv.y - 0.5) * 3.14159;
+	float longitude = uv.x * 6.28318;
+	vec2 flow = vec2(longitude * 2.0 + sin(latitude * 5.0 - time * 1.8),
+		latitude * 7.0 + time * 2.4);
+	float turbulence = noise21(flow * 3.2 + vec2(time * 0.8, -time * 0.55));
+	float filament_a = pow(max(0.0, sin(flow.x * 3.2 + turbulence * 8.0 + sin(flow.y * 2.0) * 2.0)), 15.0);
+	float filament_b = pow(max(0.0, sin(flow.y * 4.0 - flow.x * 1.7 + time * 3.1)), 22.0);
+	float branching = pow(max(0.0, sin(flow.x * 7.0 + sin(flow.y * 3.0 + time) * 2.8)), 28.0);
+	float arcs = clamp(filament_a * 0.8 + filament_b * 0.65 + branching * 0.45, 0.0, 1.0);
+	float core_glow = exp(-abs(latitude) * 3.4) * (0.62 + turbulence * 0.38);
+	float limb = smoothstep(0.0, 0.28, abs(latitude));
+	vec3 deep_blue = vec3(0.008, 0.075, 0.22);
+	vec3 electric = vec3(0.025, 0.42, 0.92);
+	vec3 cyan = vec3(0.22, 0.86, 1.0);
+	vec3 plasma = mix(deep_blue, electric, 0.35 + turbulence * 0.42);
+	plasma = mix(plasma, cyan, arcs * 0.88 + core_glow * 0.18);
+	float hot_center = pow(max(0.0, 1.0 - abs(latitude) * 2.7), 5.0);
+	plasma = mix(plasma, vec3(0.78, 0.96, 1.0), hot_center * (0.22 + arcs * 0.35));
 	ALBEDO = plasma;
-	EMISSION = plasma * (1.0 + core_glow * 2.6 + filaments * 1.8);
-	ALPHA = edge * (0.22 + core_glow * 0.62 + filaments * 0.22);
+	EMISSION = plasma * (0.75 + arcs * 5.0 + core_glow * 1.6);
+	ALPHA = clamp(0.22 + limb * 0.20 + arcs * 0.72, 0.22, 0.94);
 }
 """
-	core.material_override = core_material
+	plasma_material.shader = plasma_shader
+	core.material_override = plasma_material
 	orb.add_child(core)
 
-	# Three thin, differently tilted energy loops create a contained ball-lightning effect.
-	for ring_index in range(3):
-		var ring := MeshInstance3D.new()
-		ring.name = "OrbOrbit_%d" % ring_index
-		var torus := TorusMesh.new()
-		torus.inner_radius = 0.43 + float(ring_index) * 0.055
-		torus.outer_radius = 0.447 + float(ring_index) * 0.055
-		torus.rings = 32
-		torus.ring_segments = 8
-		ring.mesh = torus
-		var ring_material := StandardMaterial3D.new()
-		ring_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		ring_material.albedo_color = Color("#8cecff")
-		ring_material.emission_enabled = true
-		ring_material.emission = Color("#24bfff")
-		ring_material.emission_energy_multiplier = 2.6
-		ring.material_override = ring_material
-		ring.rotation_degrees = Vector3(24.0 + ring_index * 53.0, 18.0 * ring_index, 32.0 * ring_index)
-		orb.add_child(ring)
-
-	# Tiny hot points around the shell suggest electrical sparks without heavy particles.
-	for spark_index in range(6):
-		var spark := MeshInstance3D.new()
-		spark.name = "EnergySpark_%d" % spark_index
-		var spark_mesh := SphereMesh.new()
-		spark_mesh.radius = 0.018
-		spark_mesh.height = 0.036
-		spark_mesh.radial_segments = 8
-		spark_mesh.rings = 5
-		spark.mesh = spark_mesh
-		var spark_material := StandardMaterial3D.new()
-		spark_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		spark_material.albedo_color = Color("#d8fbff")
-		spark_material.emission_enabled = true
-		spark_material.emission = Color("#8cecff")
-		spark_material.emission_energy_multiplier = 4.0
-		spark.material_override = spark_material
-		var spark_angle := TAU * float(spark_index) / 6.0
-		spark.position = Vector3(cos(spark_angle) * 0.39, sin(spark_angle * 1.7) * 0.27, sin(spark_angle) * 0.39)
-		orb.add_child(spark)
+	var glow := OmniLight3D.new()
+	glow.name = "OrbGlow"
+	glow.light_color = Color("#31bfff")
+	glow.light_energy = 1.15
+	glow.omni_range = 2.0
+	orb.add_child(glow)
 
 	var title := Label3D.new()
 	title.name = "HologramTitle"
@@ -884,11 +872,6 @@ func _process(delta: float) -> void:
 			if core != null:
 				var pulse := 1.0 + sin(clock * 2.8 + phase) * 0.09
 				core.scale = Vector3.ONE * pulse
-			for ring_index in range(3):
-				var ring := orb.get_node_or_null("OrbOrbit_%d" % ring_index) as Node3D
-				if ring != null:
-					ring.rotation.y += delta * (0.42 if ring_index % 2 == 0 else -0.31)
-					ring.rotation.z += delta * (0.22 if ring_index == 1 else -0.16)
 	elif current_screen == "world":
 		for orb in world_holograms:
 			if not is_instance_valid(orb):
@@ -897,11 +880,6 @@ func _process(delta: float) -> void:
 			if core != null:
 				var pulse := 1.0 + sin(clock * 3.1 + float(orb.get_index())) * 0.12
 				core.scale = Vector3.ONE * pulse
-			for ring_index in range(2):
-				var ring := orb.get_node_or_null("SubtopicOrbit_%d" % ring_index) as Node3D
-				if ring != null:
-					ring.rotation.y += delta * (0.62 if ring_index == 0 else -0.44)
-					ring.rotation.z += delta * 0.24
 
 func _reveal_hologram(orb: Node3D) -> Tween:
 	var destination := orb.position - Vector3(0, 0, 3.0)
@@ -970,7 +948,7 @@ func _show_world_holograms(topic_index: int) -> void:
 		var orb := Node3D.new()
 		orb.name = "WorldSubtopic_%02d" % i
 		if topic_index == 0:
-			# Portrait-safe two-column layout; no automotive lesson orb is clipped off-screen.
+			# Portrait-safe two-column layout; retain the existing touch positions.
 			var car_positions := [
 				Vector3(-0.72, -1.05, -1.35),
 				Vector3(0.72, -1.05, -1.35),
@@ -982,58 +960,47 @@ func _show_world_holograms(topic_index: int) -> void:
 			var spread := (float(i) - float(topics.size() - 1) * 0.5) * 1.18
 			orb.position = Vector3(spread, -1.55, -1.35)
 		world_viewport.add_child(orb)
-		var sphere := MeshInstance3D.new()
-		var mesh := SphereMesh.new()
-		mesh.radius = 0.24
-		mesh.height = 0.48
-		mesh.radial_segments = 28
-		mesh.rings = 18
-		sphere.mesh = mesh
-		var material := StandardMaterial3D.new()
-		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		material.albedo_color = Color("#54dfff")
-		material.emission_enabled = true
-		material.emission = Color("#1ebcff")
-		material.emission_energy_multiplier = 2.6
-		sphere.material_override = material
-		orb.add_child(sphere)
-		var core := MeshInstance3D.new()
-		core.name = "SubtopicCore"
-		var core_mesh := SphereMesh.new()
-		core_mesh.radius = 0.11
-		core_mesh.height = 0.22
-		core.mesh = core_mesh
-		var core_material := StandardMaterial3D.new()
-		core_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		core_material.albedo_color = Color("#d9fbff")
-		core_material.emission_enabled = true
-		core_material.emission = Color("#78eaff")
-		core_material.emission_energy_multiplier = 3.4
-		core.material_override = core_material
-		orb.add_child(core)
-		for ring_index in range(2):
-			var ring := MeshInstance3D.new()
-			ring.name = "SubtopicOrbit_%d" % ring_index
-			var torus := TorusMesh.new()
-			torus.inner_radius = 0.255 + float(ring_index) * 0.065
-			torus.outer_radius = 0.27 + float(ring_index) * 0.065
-			torus.rings = 28
-			torus.ring_segments = 7
-			ring.mesh = torus
-			ring.rotation_degrees = Vector3(28.0 + ring_index * 68.0, 20.0 * ring_index, 34.0 * ring_index)
-			ring.material_override = material
-			orb.add_child(ring)
-		for spark_index in range(3):
-			var spark := MeshInstance3D.new()
-			spark.name = "SubtopicSpark_%d" % spark_index
-			var spark_mesh := SphereMesh.new()
-			spark_mesh.radius = 0.014
-			spark_mesh.height = 0.028
-			spark.mesh = spark_mesh
-			spark.material_override = core_material
-			var spark_angle := TAU * float(spark_index) / 3.0
-			spark.position = Vector3(cos(spark_angle) * 0.27, sin(spark_angle) * 0.2, 0.0)
-			orb.add_child(spark)
+
+		var plasma := MeshInstance3D.new()
+		plasma.name = "SubtopicCore"
+		var plasma_mesh := SphereMesh.new()
+		plasma_mesh.radius = 0.235
+		plasma_mesh.height = 0.47
+		plasma_mesh.radial_segments = 48
+		plasma_mesh.rings = 32
+		plasma.mesh = plasma_mesh
+		var plasma_material := ShaderMaterial.new()
+		var plasma_shader := Shader.new()
+		plasma_shader.code = """
+shader_type spatial;
+render_mode unshaded, blend_add, cull_disabled, depth_draw_never;
+float hash21(vec2 p) {
+	p = fract(p * vec2(127.1, 311.7));
+	p += dot(p, p + 19.19);
+	return fract(p.x * p.y);
+}
+void fragment() {
+	vec2 uv = UV;
+	float t = TIME;
+	float a = uv.x * 6.28318;
+	float b = (uv.y - 0.5) * 3.14159;
+	float n = hash21(floor(vec2(a * 13.0, b * 17.0) + t * 0.7));
+	float arc1 = pow(max(0.0, sin(a * 8.0 + sin(b * 13.0 - t * 2.8) * 2.6 + t * 3.0)), 17.0);
+	float arc2 = pow(max(0.0, sin(a * 5.0 - b * 18.0 + sin(a * 9.0 + t * 2.0) * 2.0)), 22.0);
+	float arc3 = pow(max(0.0, sin(a * 13.0 + b * 7.0 - t * 4.0 + n)), 26.0);
+	float arcs = clamp(arc1 * 0.8 + arc2 * 0.65 + arc3 * 0.5, 0.0, 1.0);
+	float nucleus = exp(-abs(b) * 4.0);
+	vec3 energy = mix(vec3(0.012, 0.12, 0.36), vec3(0.12, 0.76, 1.0), 0.25 + arcs * 0.8);
+	energy = mix(energy, vec3(0.86, 0.98, 1.0), nucleus * 0.48 + arcs * 0.42);
+	ALBEDO = energy;
+	EMISSION = energy * (1.0 + arcs * 4.8 + nucleus * 1.5);
+	ALPHA = 0.30 + arcs * 0.62;
+}
+"""
+		plasma_material.shader = plasma_shader
+		plasma.material_override = plasma_material
+		orb.add_child(plasma)
+
 		var label := Label3D.new()
 		label.name = "SubtopicLabel"
 		label.text = topics[i]
@@ -1044,6 +1011,7 @@ func _show_world_holograms(topic_index: int) -> void:
 		label.no_depth_test = true
 		label.modulate = Color("#eafaff")
 		orb.add_child(label)
+
 		var area := Area3D.new()
 		area.name = "TouchTarget"
 		area.input_ray_pickable = true
