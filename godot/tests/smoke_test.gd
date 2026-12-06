@@ -345,3 +345,5 @@ func _run_smoke_test() -> void:
 
 	print("JARVIS KZ smoke test passed: cinematic opening, 3D stage, offline audio/TTS fallback, seven holograms, Teyes-inspired head-unit launcher, six touchscreen app actions including diagnostics, practical lesson entry/exit, complete portal return to academy, and local preference persistence.")
 	quit(0)
+
+# [build-apk] Final acceptance run for traditional Kazakh ornament geometry and greeting motion.
