@@ -143,10 +143,11 @@ func _build_character() -> void:
 	# Canonical NEON silhouette: separate rounded pearl head, black oval face,
 	# tapered floating torso and two long pearl greeting petals.
 	_add_egg_body()
-	_ellipsoid("Pearl rounded head shell", Vector3(0.0, 0.66, -0.015), Vector3(0.675, 0.465, 0.425), pearl)
-	_ellipsoid("Obsidian oval face display", Vector3(0.0, 0.675, -0.415), Vector3(0.585, 0.335, 0.074), obsidian)
+	_ellipsoid("Pearl rounded head shell", Vector3(0.0, 0.86, -0.015), Vector3(0.675, 0.465, 0.425), pearl)
+	_ellipsoid("Obsidian oval face display", Vector3(0.0, 0.875, -0.415), Vector3(0.585, 0.335, 0.074), obsidian)
+	_ellipsoid("Obsidian neck pivot", Vector3(0.0, 0.475, -0.015), Vector3(0.235, 0.125, 0.205), obsidian)
 	for side in [-1.0, 1.0]:
-		_eyes.append(_ellipsoid("Blue luminous eye", Vector3(side * 0.215, 0.685, -0.485), Vector3(0.158, 0.098, 0.020), cyan))
+		_eyes.append(_ellipsoid("Blue luminous eye", Vector3(side * 0.215, 0.885, -0.485), Vector3(0.158, 0.098, 0.020), cyan))
 	for side in [-1.0, 1.0]:
 		var fin := _ellipsoid("Pearl greeting petal", Vector3(side * 0.715, -0.145, -0.005), Vector3(0.155, 0.555, 0.105), pearl)
 		fin.rotation.z = side * -0.13
@@ -162,8 +163,8 @@ func _build_character() -> void:
 		var t := float(step) / float(RIBBON_STEPS)
 		var y := lerpf(0.34, -0.91, t)
 		var x := -0.235 + sin(t * TAU * 2.1) * 0.030
-		ribbon_upper.append(_front_shell_point(x - 0.035, y, 0.045))
-		ribbon_lower.append(_front_shell_point(x + 0.035, y, 0.045))
+		ribbon_upper.append(_front_shell_point(x - 0.055, y, 0.045))
+		ribbon_lower.append(_front_shell_point(x + 0.055, y, 0.045))
 	_build_sash_mesh("Kazakh narrow chest ornament inlay", ribbon_upper, ribbon_lower, gold)
 	_tube("Kazakh chest ornament fine edge A", ribbon_upper, 0.006, gold)
 	_tube("Kazakh chest ornament fine edge B", ribbon_lower, 0.006, gold)
@@ -178,7 +179,7 @@ func _build_character() -> void:
 		for point_index in range(13):
 			var u := float(point_index) / 12.0
 			var angle := u * PI * 1.35
-			var radius := 0.012 + u * 0.045
+			var radius := 0.014 + u * 0.055
 			curl_left.append(_front_shell_point(x - 0.018 - cos(angle) * radius, y + sin(angle) * radius, 0.058))
 			curl_right.append(_front_shell_point(x + 0.018 + cos(angle) * radius, y + sin(angle) * radius, 0.058))
 		_tube("Kazakh Tumarsha stitch %02d L" % motif_index, curl_left, 0.008, gold)
@@ -214,23 +215,23 @@ func _build_character() -> void:
 		_tube("Kazakh shoulder connector %s" % str(side), shoulder, 0.023, gold)
 
 	# Small emblem and legible brand mark on the lower front.
-	_emblem = _ellipsoid("Gold central emblem", Vector3(0, -0.23, -0.465), Vector3(0.047, 0.052, 0.012), gold)
+	_emblem = _ellipsoid("Gold central emblem", Vector3(0, 0.16, -0.435), Vector3(0.082, 0.082, 0.016), gold)
 	var sun_disc := _ellipsoid("Kazakh golden sun chest medallion", Vector3(0.0, -0.20, -0.462), Vector3(0.092, 0.092, 0.018), gold)
 	for ray_index in range(16):
 		var ray_angle := TAU * float(ray_index) / 16.0
 		var ray_points := PackedVector3Array([
-			Vector3(cos(ray_angle) * 0.105, -0.20 + sin(ray_angle) * 0.105, -0.458),
-			Vector3(cos(ray_angle) * 0.145, -0.20 + sin(ray_angle) * 0.145, -0.452)
+			Vector3(cos(ray_angle) * 0.095, 0.16 + sin(ray_angle) * 0.095, -0.438),
+			Vector3(cos(ray_angle) * 0.135, 0.16 + sin(ray_angle) * 0.135, -0.432)
 		])
 		_tube("Kazakh sun ray %02d" % ray_index, ray_points, 0.009, gold)
 	var mark := Label3D.new()
 	mark.name = "JARVIS KZ mark"
-	mark.text = "JARVIS KZ"
+	mark.text = "JARVIS\nKZ"
 	mark.font_size = 22
 	mark.pixel_size = 0.0015
-	mark.modulate = Color(0.95, 0.72, 0.36)
+	mark.modulate = Color(0.08, 0.58, 0.86)
 	mark.outline_size = 2
-	mark.position = Vector3(0, -0.43, -0.455)
+	mark.position = Vector3(0, -0.12, -0.425)
 	mark.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 	mark.rotation_degrees.y = 180.0 # Keep the chest inscription readable from the camera.
 	add_child(mark)
