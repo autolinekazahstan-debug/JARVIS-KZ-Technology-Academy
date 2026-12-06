@@ -10,7 +10,10 @@ func _run_smoke_test() -> void:
 		assert(remove_error == OK, "Could not reset test progress file")
 
 	var packed_scene: PackedScene = load("res://scenes/main.tscn")
-	assert(packed_scene != null, "Main scene could not be loaded")
+	if packed_scene == null:
+		push_error("Main scene could not be loaded; aborting smoke test.")
+		quit(1)
+		return
 	var app: Control = packed_scene.instantiate()
 	root.add_child(app)
 
@@ -42,6 +45,10 @@ func _run_smoke_test() -> void:
 	assert(app.get("portal_controller") is Node3D, "Reusable EON portal controller is missing")
 	assert(viewport.has_node("EONPortalController"), "Portal controller must be attached to the 3D viewport")
 	var world_script: Script = load("res://scripts/eon_thematic_world.gd")
+	if world_script == null:
+		push_error("Thematic world script failed to load; aborting smoke test before cascading failures.")
+		quit(1)
+		return
 	var expected_world_nodes := ["VehicleLowerBody", "SmartHomeWall", "SmartphoneBody", "TelevisionFrame", "NeuralCore", "ApplicationTile_0", "MediaStudioDesk"]
 	for topic_index in range(7):
 		var world_probe := Node3D.new()
