@@ -139,3 +139,8 @@ During this pass:
 - No chest logo, no colored trim, no ornamental geometry in this temporary white pass. Hidden mechanical joints and restrained cyan eye glow remain allowed.
 
 The current Blender script implementation is a source change only. It is not visually accepted until the generated four-view preview is inspected and the GLB is verified in Godot.
+
+
+## Floating petal appendages (current geometry correction)
+
+The side appendages are **not humanoid arms**. NEON has two separate, floating, smooth white ceramic petals, one on each side of the torso, inspired by the detached levitating appendages of EVE. Keep a visible air gap between each petal and the torso. There must be no shoulder caps, upper-arm tubes, elbows, wrists, hands, fingers, or dark joint cuffs. The petals are compact, softly tapered leaf/teardrop forms with rounded volume and pointed ends; they hover beside the body and receive subtle independent motion through Petal.L and Petal.R rig controls. Preserve the large rounded head, black oval face panel, cyan eyes, compact shield torso, and the approved four-view proportions. The temporary Pure White pass remains in force: no turquoise/gold ornaments or chest lettering until the later ornament pass.
