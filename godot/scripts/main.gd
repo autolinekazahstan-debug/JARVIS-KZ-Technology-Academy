@@ -231,10 +231,10 @@ func _build_world() -> void:
 
 	var model_scene: PackedScene = load("res://scenes/jarvis_character.tscn")
 	if model_scene == null:
-		push_error("Не удалось загрузить сцену JARVIS EON")
+		push_error("Не удалось загрузить сцену NEON")
 		return
 	character = model_scene.instantiate()
-	character.name = "JARVIS_EON_LeadCharacter"
+	character.name = "NEON_LeadCharacter"
 	character.position = Vector3(0, 0, 3.6)
 	character.scale = Vector3.ONE * 1.35
 	viewport.add_child(character)
