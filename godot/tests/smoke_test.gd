@@ -19,7 +19,7 @@ func _run_smoke_test() -> void:
 
 	# Inspect the synchronous first-frame state before the deferred intro tween begins.
 	assert(app.get("current_screen") == "intro", "First launch must begin with the cinematic introduction")
-	assert(app.get("character") != null, "3D JARVIS EON character is missing")
+	assert(app.get("character") != null, "3D NEON character is missing")
 	var viewport := app.get_node("ImmersiveWorld/EONWorldViewport")
 	assert(viewport is SubViewport, "Real 3D SubViewport is missing")
 	var cinematic_environment_node: WorldEnvironment
@@ -45,6 +45,11 @@ func _run_smoke_test() -> void:
 	assert(app.get("opening_darkness").color.a == 1.0, "First frame must be fully dark")
 	await process_frame
 	await process_frame
+	var immersive_host := app.get_node("ImmersiveWorld") as SubViewportContainer
+	assert(immersive_host != null, "Full-screen world host is missing")
+	assert(immersive_host.get_anchors_preset() == Control.PRESET_FULL_RECT, "3D world host must occupy the full root viewport")
+	assert(viewport.size.x > 0 and viewport.size.y > 0, "3D viewport must have a non-zero runtime size")
+	assert(viewport.size == Vector2i(immersive_host.size.round()), "3D viewport must track the actual full-screen host size without fixed portrait stretching")
 	assert(app.get("caption") != null, "Caption control should remain available for accessibility evolution")
 	assert(app.get("caption").visible == false, "Spoken dialogue must not be duplicated as lower-screen text")
 	assert(app.get("INTRO_LINES").size() == 10, "The approved first-meeting dialogue must remain split into natural speech phrases")
@@ -121,6 +126,15 @@ func _run_smoke_test() -> void:
 		world_probe.free()
 	assert(app.get("key_light") is DirectionalLight3D, "Dawn reveal light is missing")
 	assert(viewport.has_node("DistantStar_000"), "Visible star field is missing")
+	assert(viewport.has_node("AcademyReflectiveFloor") and viewport.has_node("NEONLandingPlatformBase"), "NEON academy lobby floor and circular landing platform are missing")
+	assert(viewport.has_node("AcademyRearWall") and viewport.has_node("AstanaLandmarkGoldenCrown"), "Blue-and-gold academy architecture and Astana skyline landmark are missing")
+	assert(viewport.has_node("AcademyLearningKiosk") and viewport.has_node("AcademyLearningRussianText"), "The left learning kiosk from the approved reference is missing")
+	var learning_sign := viewport.get_node("AcademyLearningRussianText") as Label3D
+	assert(is_equal_approx(learning_sign.rotation_degrees.y, 180.0), "The Russian learning sign must face the camera and remain readable")
+	assert(viewport.has_node("JARVISAcademyBrandPanel") and viewport.has_node("JARVISAcademyTitle"), "The right academy identity wall from the approved reference is missing")
+	var academy_sign := viewport.get_node("JARVISAcademyTitle") as Label3D
+	assert(is_equal_approx(academy_sign.rotation_degrees.y, 180.0), "The academy title must face the camera and remain readable")
+	assert(viewport.has_node("AcademyLoungeSofaSeat") and viewport.has_node("AcademyPlanter_0"), "The lounge and indoor plants from the approved reference are missing")
 	var parallax_star := viewport.get_node("DistantStar_000")
 	assert(parallax_star.has_meta("base_position") and parallax_star.has_meta("parallax_depth"), "Cosmic foreground stars must carry depth-aware parallax data")
 	assert(app.has_node("CinematicWhoosh"), "Cinematic whoosh sound player is missing")
@@ -135,8 +149,8 @@ func _run_smoke_test() -> void:
 		assert(sound_stream.mix_rate == 24000, "Portal transition audio must use the optimized 24 kHz mix rate")
 
 	var character: Node3D = app.get("character")
-	assert(character.position.z > 3.0, "EON must begin in the depth of the scene")
-	assert(character.has_node("VisualRoot/JarvisEONModel"), "Approved EON model must remain the active character visual")
+	assert(character.position.z > 3.0, "NNNEON must begin in the depth of the scene")
+	assert(character.has_node("VisualRoot/JarvisEONModel"), "Approved NNEON model must remain the active character visual")
 	var eon_model := character.get_node("VisualRoot/JarvisEONModel")
 	assert(eon_model.has_method("_process"), "EON model must run its procedural idle animation")
 	assert(eon_model.has_method("set_expression"), "EON must expose expressive face states to the character controller")
@@ -146,18 +160,39 @@ func _run_smoke_test() -> void:
 	eon_model.call("set_expression", "friendly")
 	eon_model.call("set_expression", "thinking")
 	eon_model.call("set_expression", "success")
-	assert(eon_model.has_node("Obsidian oval face display"), "EON must retain its glossy black face display")
+	assert(eon_model.has_node("Pearl rounded head shell"), "NEON must have the separate rounded pearl head from the approved reference")
+	assert(eon_model.has_node("Pearl greeting petal"), "NEON must have long pearl greeting petals")
+	assert(eon_model.has_node("Obsidian oval face display"), "NEON must retain its glossy black face display")
+	var neon_head := eon_model.get_node("Pearl rounded head shell") as MeshInstance3D
+	assert(neon_head.scale.x >= 0.67 and neon_head.scale.y >= 0.46, "NEON head must retain the broad rounded silhouette from the approved reference")
+	assert(eon_model.has_node("Obsidian neck pivot"), "NEON must have the short dark neck joint visible in the reference")
+	var neon_mark := eon_model.get_node("JARVIS KZ mark") as Label3D
+	assert(neon_mark.text == "JARVIS\nKZ" and is_equal_approx(neon_mark.rotation_degrees.y, 180.0), "NEON chest brand must be two-line and face the camera, not mirrored")
 	assert(eon_model.has_node("Blue luminous eye"), "EON must retain its luminous blue eye pair")
 	assert(eon_model.has_node("Gold central emblem"), "EON must retain the gold chest emblem")
-	assert(eon_model.has_node("KAZAKH QOSHqar HORN LEFT"), "EON must display the large left Kazakh ram-horn motif")
-	assert(eon_model.has_node("KAZAKH QOSHqar HORN RIGHT"), "EON must display the large right Kazakh ram-horn motif")
-	assert(eon_model.has_node("Kazakh gold chest collar"), "EON must display the gold ornamental chest collar")
-	assert(eon_model.has_node("Kazakh geometric chest braid"), "EON must display the geometric Kazakh chest braid")
-	assert(eon_model.has_node("Kazakh shoulder gold inlay"), "EON must display shoulder ornament accents")
-	for ornament_name in ["KAZAKH QOSHqar HORN LEFT", "KAZAKH QOSHqar HORN RIGHT", "Kazakh gold chest collar", "Kazakh geometric chest braid", "Kazakh shoulder gold inlay"]:
-		var ornament_mesh := eon_model.get_node(ornament_name) as MeshInstance3D
-		assert(ornament_mesh != null and ornament_mesh.mesh != null, "Kazakh ornament geometry must be generated: " + ornament_name)
-		assert(ornament_mesh.mesh.get_aabb().position.z < -0.15, "Kazakh ornament must be projected onto the visible front shell: " + ornament_name)
+	assert(eon_model.has_node("Kazakh narrow chest ornament inlay"), "NEON must have a narrow Kazakh ornament inlay on the front shell")
+	assert(eon_model.has_node("Kazakh chest ornament fine edge A") and eon_model.has_node("Kazakh chest ornament fine edge B"), "The chest ornament must have refined narrow edge piping")
+	assert(not eon_model.has_node("Kazakh Qoshqar Muiiz left spiral") and not eon_model.has_node("Kazakh Qoshqar Muiiz right spiral"), "Oversized chest curls must not return")
+	var tumarsha_count := 0
+	for ornament_child in eon_model.get_children():
+		if str(ornament_child.name).begins_with("Kazakh Tumarsha stitch"):
+			tumarsha_count += 1
+	assert(tumarsha_count == 10, "The chest inlay must contain five paired small қошқар мүйіз motifs")
+	var fin_nodes: Array = eon_model.get("_fins")
+	assert(fin_nodes.size() == 2, "Both greeting petals must exist")
+	var kus_kanaty_count := 0
+	for fin_node in fin_nodes:
+		assert(fin_node.get_child_count() >= 4, "Kazakh feather ornaments must be attached to the moving petal")
+		for feather_node in fin_node.get_children():
+			if str(feather_node.name).begins_with("Kazakh Kus Kanaty"):
+				kus_kanaty_count += 1
+	assert(kus_kanaty_count == 8, "Both moving petals must carry a spine and three құс қанаты feathers")
+	assert(eon_model.get_script().source_code.contains("_front_shell_point"), "The chest ornament must follow the curved front shell")
+	assert(eon_model.get_script().source_code.contains("_friendly_elapsed"), "Greeting petal must animate from the greeting state, not global idle time")
+	eon_model.call("set_expression", "friendly")
+	eon_model.call("_process", 0.67)
+	assert((fin_nodes[1] as Node3D).rotation.z > 0.5, "The right petal must visibly rise during the greeting gesture")
+	eon_model.call("set_expression", "idle")
 	var ornament_material := eon_model.get("gold") as StandardMaterial3D
 	assert(ornament_material.emission_enabled and ornament_material.emission_energy_multiplier >= 2.0, "Kazakh ornament gold must remain strongly visible in low light")
 	assert(ornament_material.cull_mode == BaseMaterial3D.CULL_DISABLED, "Kazakh ornament tubes must be visible from both sides")
@@ -330,3 +365,7 @@ func _run_smoke_test() -> void:
 
 	print("JARVIS KZ smoke test passed: cinematic opening, 3D stage, offline audio/TTS fallback, seven holograms, Teyes-inspired head-unit launcher, six touchscreen app actions including diagnostics, practical lesson entry/exit, complete portal return to academy, and local preference persistence.")
 	quit(0)
+
+# [build-apk] Final acceptance run for traditional Kazakh ornament geometry and greeting motion.
+
+# [build-apk] Acceptance checks count the petal ornaments beneath their moving parent nodes.

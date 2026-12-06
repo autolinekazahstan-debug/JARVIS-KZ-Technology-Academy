@@ -11,6 +11,7 @@ on:
       - feat/eon-automotive-cockpit-world
       - fix/eon-portrait-cockpit-and-shader
       - visual/eon-cosmos-portals-vehicle
+      - visual/kazakh-ornament-ribbon-greeting
     paths:
       - "godot/**"
       - ".github/workflows/godot-validation.yml"
