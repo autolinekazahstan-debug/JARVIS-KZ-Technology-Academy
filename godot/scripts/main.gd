@@ -840,11 +840,8 @@ func _first_launch_sequence() -> void:
 	await light_tween.finished
 
 	# The approach has its own soft air-sweep accent and visible world-space travel.
-	_play_cinematic_sfx("whoosh_player")
-	var approach := create_tween().set_parallel(true)
-	approach.tween_property(character, "position", Vector3(0, 0, 0.0), 4.0).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	approach.tween_property(camera, "position", Vector3(0, 0.12, -7.4), 4.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	await approach.finished
+	# NEON greets on the pedestal. Keep both character and camera at their authored
+	# positions; the intro must not push the character toward the viewer or dolly the camera.
 	_play_cinematic_sfx("chime_player")
 	if character.has_method("greet"):
 		character.call("greet")
