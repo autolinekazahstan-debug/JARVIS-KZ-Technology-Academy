@@ -124,3 +124,8 @@ The EON character uses a historically grounded Kazakh decorative composition rat
 - **Құс қанаты**: feather-like motifs attached directly to both moving side petals.
 
 On the greeting animation, the right petal rises in a deliberate wave while its feather ornament moves with it. Smoke tests check the ribbon, motif count, petal attachment, and actual greeting rotation. This is a visual implementation checkpoint; final appearance still requires inspection on a physical Android display. Validation request: full ARM64 Android APK build for the wrapped ornament and greeting-petal pass.
+
+
+## Утверждённый визуальный эталон NEON
+
+С 6 декабря 2026 года канонический образ NEON — белый глянцевый перламутровый робот с отдельной округлой головой, чёрной овальной лицевой панелью, двумя голубыми глазами-полумесяцами, вытянутыми боковыми лопастями и аккуратной золотой казахской отделкой. Фон академии — футуристический сине-золотой интерьер с панорамным ночным городом Астана и круглой светящейся голубой платформой. Интерьер и персонаж реализуются как 3D-сцена; NEON не является плоской картинкой.
