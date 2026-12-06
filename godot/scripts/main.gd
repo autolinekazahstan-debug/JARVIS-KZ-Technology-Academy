@@ -13,7 +13,7 @@ const TRACKS := [
 ]
 
 const INTRO_LINES := [
-	"Привет! Я Ион.",
+	"Привет! Я NEON.",
 	"Рад нашему знакомству.",
 	"Я твой персональный проводник в мире современных технологий.",
 	"Я могу помочь тебе разобраться с телефоном, автомобильной магнитолой, телевизором, умным домом и искусственным интеллектом.",
@@ -239,6 +239,123 @@ func _build_world() -> void:
 	character.scale = Vector3.ONE * 1.35
 	viewport.add_child(character)
 
+
+func _build_academy_lobby(viewport: SubViewport) -> void:
+	var blue_glow := StandardMaterial3D.new()
+	blue_glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	blue_glow.albedo_color = Color("#087cff")
+	blue_glow.emission_enabled = true
+	blue_glow.emission = Color("#087cff")
+	blue_glow.emission_energy_multiplier = 2.8
+	var cyan_glow := StandardMaterial3D.new()
+	cyan_glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	cyan_glow.albedo_color = Color("#24cfff")
+	cyan_glow.emission_enabled = true
+	cyan_glow.emission = Color("#24cfff")
+	cyan_glow.emission_energy_multiplier = 3.2
+	var gold_trim := StandardMaterial3D.new()
+	gold_trim.albedo_color = Color("#d9a64f")
+	gold_trim.metallic = 0.72
+	gold_trim.roughness = 0.24
+	gold_trim.emission_enabled = true
+	gold_trim.emission = Color("#9a5b19")
+	gold_trim.emission_energy_multiplier = 0.45
+	var dark_blue := StandardMaterial3D.new()
+	dark_blue.albedo_color = Color("#061b3c")
+	dark_blue.metallic = 0.48
+	dark_blue.roughness = 0.28
+	var floor_mat := StandardMaterial3D.new()
+	floor_mat.albedo_color = Color("#071329")
+	floor_mat.metallic = 0.62
+	floor_mat.roughness = 0.19
+
+	# Reflective floor and the signature circular cyan landing platform.
+	_add_lobby_box(viewport, "AcademyReflectiveFloor", Vector3(0, -1.48, 10.0), Vector3(18, 0.12, 26), floor_mat)
+	_add_lobby_cylinder(viewport, "NEONLandingPlatformBase", Vector3(0, -1.31, 3.45), 1.72, 0.16, dark_blue)
+	_add_lobby_torus(viewport, "NEONLandingPlatformOuterRing", Vector3(0, -1.205, 3.45), 1.68, 1.76, cyan_glow)
+	_add_lobby_torus(viewport, "NEONLandingPlatformInnerRing", Vector3(0, -1.205, 3.45), 1.22, 1.29, blue_glow)
+	_add_lobby_cylinder(viewport, "NEONLandingPlatformCore", Vector3(0, -1.205, 3.45), 1.18, 0.025, cyan_glow)
+
+	# Deep-blue academy wall, framed panoramic window, and luminous architectural ribs.
+	_add_lobby_box(viewport, "AcademyRearWall", Vector3(0, 1.0, 18.0), Vector3(18, 8, 0.35), dark_blue)
+	for side in [-1.0, 1.0]:
+		_add_lobby_box(viewport, "AcademyVerticalBlueRib_%s" % str(side), Vector3(side * 4.75, 0.2, 14.0), Vector3(0.09, 5.6, 0.12), blue_glow)
+		_add_lobby_box(viewport, "AcademyVerticalCyanRib_%s" % str(side), Vector3(side * 4.55, 0.2, 14.0), Vector3(0.035, 5.2, 0.08), cyan_glow)
+		_add_lobby_box(viewport, "KazakhGoldOrnamentPanel_%s" % str(side), Vector3(side * 4.12, 0.15, 14.15), Vector3(0.30, 4.3, 0.08), gold_trim)
+	_add_lobby_box(viewport, "AcademyTopLightBand", Vector3(0, 3.18, 14.0), Vector3(9.6, 0.08, 0.12), cyan_glow)
+	_add_lobby_box(viewport, "AcademyWindowLowerBand", Vector3(0, -0.86, 14.0), Vector3(9.4, 0.055, 0.12), blue_glow)
+
+	# A compact stylized Astana skyline behind the panoramic window.
+	var building_specs := [
+		Vector3(-3.25, -0.10, 0.62), Vector3(-2.55, 0.28, 0.48),
+		Vector3(-1.86, 0.06, 0.72), Vector3(-1.18, 0.42, 0.46),
+		Vector3(1.35, 0.18, 0.52), Vector3(2.08, 0.48, 0.42),
+		Vector3(2.78, 0.02, 0.66), Vector3(3.42, 0.24, 0.48)
+	]
+	for index in range(building_specs.size()):
+		var spec: Vector3 = building_specs[index]
+		var height := 1.2 + spec.y * 1.7
+		_add_lobby_box(viewport, "AstanaSkylineTower_%02d" % index, Vector3(spec.x, -0.86 + height * 0.5, 17.35), Vector3(spec.z, height, 0.34), dark_blue)
+		_add_lobby_box(viewport, "AstanaSkylineLight_%02d" % index, Vector3(spec.x, -0.86 + height * 0.5, 17.12), Vector3(0.025, height * 0.86, 0.025), blue_glow)
+	# Bayterek-inspired landmark silhouette and golden crown.
+	_add_lobby_cylinder(viewport, "AstanaLandmarkTower", Vector3(0.0, -0.05, 16.75), 0.055, 1.75, gold_trim)
+	_add_lobby_sphere(viewport, "AstanaLandmarkGoldenCrown", Vector3(0.0, 0.93, 16.75), 0.22, gold_trim)
+	_add_lobby_torus(viewport, "AstanaLandmarkCrownHalo", Vector3(0.0, 0.93, 16.75), 0.24, 0.27, gold_trim)
+
+	# Warm ceiling spots and subtle gold vertical details.
+	for index in range(5):
+		var x := -3.2 + float(index) * 1.6
+		_add_lobby_sphere(viewport, "AcademyCeilingSpot_%02d" % index, Vector3(x, 3.28, 10.5), 0.055, gold_trim)
+
+func _add_lobby_box(parent: Node3D, node_name: String, position: Vector3, dimensions: Vector3, material: Material) -> void:
+	var instance := MeshInstance3D.new()
+	instance.name = node_name
+	var mesh := BoxMesh.new()
+	mesh.size = dimensions
+	instance.mesh = mesh
+	instance.position = position
+	instance.material_override = material
+	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(instance)
+
+func _add_lobby_cylinder(parent: Node3D, node_name: String, position: Vector3, radius: float, height: float, material: Material) -> void:
+	var instance := MeshInstance3D.new()
+	instance.name = node_name
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = radius
+	mesh.bottom_radius = radius
+	mesh.height = height
+	mesh.radial_segments = 64
+	instance.mesh = mesh
+	instance.position = position
+	instance.material_override = material
+	parent.add_child(instance)
+
+func _add_lobby_torus(parent: Node3D, node_name: String, position: Vector3, inner_radius: float, outer_radius: float, material: Material) -> void:
+	var instance := MeshInstance3D.new()
+	instance.name = node_name
+	var mesh := TorusMesh.new()
+	mesh.inner_radius = inner_radius
+	mesh.outer_radius = outer_radius
+	mesh.rings = 72
+	mesh.ring_segments = 12
+	instance.mesh = mesh
+	instance.position = position
+	instance.rotation.x = PI * 0.5
+	instance.material_override = material
+	parent.add_child(instance)
+
+func _add_lobby_sphere(parent: Node3D, node_name: String, position: Vector3, radius: float, material: Material) -> void:
+	var instance := MeshInstance3D.new()
+	instance.name = node_name
+	var mesh := SphereMesh.new()
+	mesh.radius = radius
+	mesh.height = radius * 2.0
+	instance.mesh = mesh
+	instance.position = position
+	instance.material_override = material
+	parent.add_child(instance)
+
 func _add_depth_particles(viewport: SubViewport) -> void:
 	var particles := GPUParticles3D.new()
 	particles.name = "DeepSpaceParticles"
@@ -266,116 +383,8 @@ func _add_depth_particles(viewport: SubViewport) -> void:
 	particles.emitting = true
 
 func _add_distant_architecture(viewport: SubViewport) -> void:
-	# Full-screen animated nebula wallpaper. Procedural shader keeps it offline,
-	# seamless in motion, and independent from the lesson/portal scene logic.
-	var wallpaper := MeshInstance3D.new()
-	wallpaper.name = "CosmicLiveWallpaper"
-	var quad := QuadMesh.new()
-	quad.size = Vector2(18.0, 32.0)
-	wallpaper.mesh = quad
-	wallpaper.position = Vector3(0.0, 0.0, 18.0)
-
-	var material := ShaderMaterial.new()
-	var shader := Shader.new()
-	shader.code = """
-shader_type spatial;
-render_mode unshaded, cull_disabled, depth_draw_never;
-
-float hash21(vec2 p) {
-	p = fract(p * vec2(123.34, 456.21));
-	p += dot(p, p + 45.32);
-	return fract(p.x * p.y);
-}
-
-float noise2d(vec2 p) {
-	vec2 i = floor(p);
-	vec2 f = fract(p);
-	f = f * f * (3.0 - 2.0 * f);
-	float a = hash21(i);
-	float b = hash21(i + vec2(1.0, 0.0));
-	float c = hash21(i + vec2(0.0, 1.0));
-	float d = hash21(i + vec2(1.0, 1.0));
-	return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
-}
-
-float fbm(vec2 p) {
-	float value = 0.0;
-	float amplitude = 0.52;
-	mat2 turn = mat2(vec2(0.80, -0.60), vec2(0.60, 0.80));
-	for (int i = 0; i < 4; i++) {
-		value += noise2d(p) * amplitude;
-		p = turn * p * 2.03 + vec2(13.7, 8.2);
-		amplitude *= 0.48;
-	}
-	return value;
-}
-
-float star_layer(vec2 uv, float density, float cutoff, float speed) {
-	vec2 grid = uv * density;
-	vec2 cell = floor(grid);
-	vec2 local = fract(grid) - 0.5;
-	float seed = hash21(cell);
-	vec2 jitter = vec2(hash21(cell + 17.1), hash21(cell + 41.7)) - 0.5;
-	float distance_to_star = length(local - jitter * 0.72);
-	float twinkle = 0.66 + 0.34 * sin(TIME * speed + seed * 31.0);
-	float point = smoothstep(0.040, 0.006, distance_to_star);
-	return point * step(cutoff, seed) * twinkle;
-}
-
-void fragment() {
-	vec2 uv = UV;
-	vec2 p = (uv * 2.0 - 1.0);
-	p.x *= 0.58;
-	p *= 2.25;
-
-	// Slow, continuous drift creates the living-wallpaper effect without a video decoder.
-	vec2 drift = vec2(TIME * 0.0060, -TIME * 0.0038);
-	vec2 domain = p + drift;
-	vec2 warp = vec2(
-		fbm(domain * 1.05 + vec2(1.7, 4.2)),
-		fbm(domain * 1.05 + vec2(8.3, 2.1))
-	);
-	float cloud_a = fbm(domain * 1.45 + warp * 1.75);
-	float cloud_b = fbm(domain * 2.75 - warp * 1.05 + vec2(4.0, 7.0));
-	float filaments = smoothstep(0.43, 0.76, cloud_a * 0.78 + cloud_b * 0.32);
-
-	vec3 deep = vec3(0.003, 0.008, 0.027);
-	vec3 indigo = vec3(0.018, 0.045, 0.16);
-	vec3 blue = vec3(0.018, 0.20, 0.43);
-	vec3 cyan = vec3(0.025, 0.43, 0.58);
-	vec3 violet = vec3(0.19, 0.045, 0.31);
-	float blue_cloud = smoothstep(0.39, 0.73, cloud_a + 0.08);
-	float violet_cloud = smoothstep(0.47, 0.79, cloud_b + 0.04);
-	vec3 nebula = mix(deep, indigo, blue_cloud * 0.92);
-	nebula = mix(nebula, blue, blue_cloud * 0.68);
-	nebula = mix(nebula, cyan, filaments * 0.42);
-	nebula = mix(nebula, violet, violet_cloud * 0.46);
-
-	float distant_glow = exp(-length((uv - vec2(0.34, 0.67)) * vec2(1.25, 1.0)) * 3.1);
-	float soft_core = exp(-length((uv - vec2(0.70, 0.30)) * vec2(1.0, 0.78)) * 4.2);
-	nebula += vec3(0.018, 0.11, 0.22) * distant_glow;
-	nebula += vec3(0.12, 0.035, 0.18) * soft_core;
-
-	float stars_far = star_layer(uv + vec2(0.0, TIME * 0.0007), 112.0, 0.989, 1.35);
-	float stars_near = star_layer(uv + vec2(TIME * 0.0005, 0.0), 188.0, 0.995, 2.15);
-	float star_bloom = stars_far * 0.55 + stars_near * 1.25;
-	vec3 star_color = mix(vec3(0.42, 0.69, 1.0), vec3(0.76, 0.91, 1.0), stars_near);
-	nebula += star_color * star_bloom;
-
-	// Keep the central reading area calm and the edges cinematic.
-	float vignette = 1.0 - smoothstep(0.34, 1.32, length(p)) * 0.42;
-	nebula *= vignette;
-	float grain = hash21(floor(uv * vec2(900.0, 1600.0)) + floor(TIME * 12.0)) - 0.5;
-	nebula += grain * 0.006;
-
-	ALBEDO = nebula;
-	EMISSION = nebula * 1.35;
-}
-"""
-	material.shader = shader
-	wallpaper.material_override = material
-	wallpaper.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	viewport.add_child(wallpaper)
+	# NEON's approved blue-and-gold academy lobby, built as real offline 3D geometry.
+	_build_academy_lobby(viewport)
 
 	# A light foreground dust layer adds depth above the wallpaper.
 	var dust := GPUParticles3D.new()
@@ -1449,7 +1458,7 @@ func _returning_visit() -> void:
 	current_screen = "universe"
 	# Use the same reveal path as every other return so returning users never see spawn-scale orbs.
 	_restore_academy_topics()
-	await _say("С возвращением! Я Ион. Продолжим изучать технологии вместе.", 3.4)
+	await _say("С возвращением! Я NEON. Продолжим изучать технологии вместе.", 3.4)
 	caption.text = ""
 	caption.visible = false
 
