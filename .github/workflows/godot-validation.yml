@@ -113,6 +113,7 @@ jobs:
           sudo apt-get install --yes --no-install-recommends blender python3-numpy
           blender --version
           mkdir -p godot/assets/models
+          export PYTHONPATH="/usr/lib/python3/dist-packages${PYTHONPATH:+:$PYTHONPATH}"
           blender --background --factory-startup --python godot/tools/build_neon_character.py -- \
             --output godot/assets/models/neon_character.glb \
             --preview "$RUNNER_TEMP/neon-character-preview.png"
