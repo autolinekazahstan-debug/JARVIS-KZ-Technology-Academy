@@ -357,6 +357,9 @@ void fragment() {
 		star_material.emission_energy_multiplier = randf_range(0.45, 1.2)
 		star.material_override = star_material
 		star.position = Vector3(randf_range(-2.15, 2.15), randf_range(-3.8, 3.8), randf_range(3.0, 8.0))
+		star.set_meta("base_position", star.position)
+		star.set_meta("parallax_phase", randf_range(0.0, TAU))
+		star.set_meta("parallax_depth", remap(star.position.z, 3.0, 8.0, 1.0, 0.22))
 		star.set_meta("twinkle_phase", randf_range(0.0, TAU))
 		star.set_meta("base_energy", star_material.emission_energy_multiplier)
 		viewport.add_child(star)
@@ -864,9 +867,19 @@ func _process(delta: float) -> void:
 				var star_material := child.material_override as StandardMaterial3D
 				if star_material != null:
 					star_material.emission_energy_multiplier = energy * (0.72 + 0.28 * sin(clock * 1.8 + phase))
+				var base_position: Vector3 = child.get_meta("base_position", child.position)
+				var parallax_phase := float(child.get_meta("parallax_phase", 0.0))
+				var parallax_depth := float(child.get_meta("parallax_depth", 0.5))
+				child.position = base_position + Vector3(sin(clock * 0.17 + parallax_phase) * 0.035 * parallax_depth, cos(clock * 0.13 + parallax_phase) * 0.045 * parallax_depth, 0.0)
 			elif child is MeshInstance3D and str(child.name) == "NebulaCloud":
 				child.rotation.z += delta * 0.0025
 	if current_screen == "universe":
+		# Barely perceptible camera drift and rim-light breathing add a cinematic sense of depth.
+		if is_instance_valid(camera):
+			camera.position.x = sin(clock * 0.11) * 0.045
+			camera.position.y = 0.12 + sin(clock * 0.15 + 0.8) * 0.035
+		if is_instance_valid(rim_light):
+			rim_light.light_energy = 1.55 + sin(clock * 0.72) * 0.055
 		for orb in holograms:
 			if not is_instance_valid(orb):
 				continue
