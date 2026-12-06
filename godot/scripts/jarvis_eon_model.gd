@@ -56,8 +56,8 @@ func _process(delta: float) -> void:
 			var greeting_envelope := sin(greeting_t * PI)
 			var wave := 0.82 + 0.18 * cos(greeting_t * TAU * 2.0)
 			var greeting_lift := greeting_envelope * wave
-			_fins[index].rotation.z = lerpf(idle_angle, 0.92, greeting_lift)
-			_fins[index].position.y = -0.10 + greeting_lift * 0.13
+			_fins[index].rotation.z = lerpf(idle_angle, 0.34, greeting_lift)
+			_fins[index].position.y = -0.10 + greeting_lift * 0.045
 		else:
 			_fins[index].rotation.z = idle_angle
 			_fins[index].position.y = -0.10
@@ -86,7 +86,7 @@ func _process(delta: float) -> void:
 		var eye_pulse := 1.0 + sin(_elapsed * 2.2 + float(index) * 0.25) * 0.035
 		var expression_height := eye_height * (0.96 if _expression == FaceExpression.THINKING and index == 1 else 1.0)
 		_eyes[index].scale.y = expression_height * eye_pulse * blink_factor
-		_eyes[index].scale.x = 0.145 * (1.035 if _expression == FaceExpression.SUCCESS else 1.0)
+		_eyes[index].scale.x = 1.0 * (1.035 if _expression == FaceExpression.SUCCESS else 1.0)
 	if cyan != null:
 		var expression_glow := 1.8
 		if _expression == FaceExpression.LISTENING:
@@ -186,34 +186,9 @@ func _build_character() -> void:
 		_tube("Kazakh Tumarsha stitch %02d L" % motif_index, curl_left, 0.008, gold)
 		_tube("Kazakh Tumarsha stitch %02d R" % motif_index, curl_right, 0.008, gold)
 
-	# The two moving petals carry a small құс қанаты feather motif.
-	for fin_index in range(_fins.size()):
-		var fin := _fins[fin_index]
-		var wing_spine := PackedVector3Array([
-			Vector3(0.0, -0.19, -0.098),
-			Vector3(0.0, -0.05, -0.106),
-			Vector3(0.0, 0.10, -0.105),
-			Vector3(0.0, 0.20, -0.082)
-		])
-		_tube("Kazakh Kus Kanaty spine %d" % fin_index, wing_spine, 0.010, gold, fin)
-		for feather_index in range(3):
-			var y := -0.07 + float(feather_index) * 0.085
-			var feather := PackedVector3Array([
-				Vector3(0.0, y, -0.105),
-				Vector3(0.045, y + 0.045, -0.087),
-				Vector3(0.078, y + 0.072, -0.060)
-			])
-			_tube("Kazakh Kus Kanaty feather %d %d" % [fin_index, feather_index], feather, 0.008, gold, fin)
+	# Side petals remain smooth pearl-white; the approved design does not use
+	# separate gold feather decorations on the arms.
 
-	# Raised gold shoulder plaques connect the body ribbon to the petals.
-	for side in [-1.0, 1.0]:
-		var shoulder := PackedVector3Array([
-			_front_shell_point(side * 0.53, 0.36, 0.05),
-			_front_shell_point(side * 0.62, 0.24, 0.05),
-			_front_shell_point(side * 0.59, 0.10, 0.05),
-			_front_shell_point(side * 0.48, 0.015, 0.05)
-		])
-		_tube("Kazakh shoulder connector %s" % str(side), shoulder, 0.023, gold)
 
 	# Small emblem and legible brand mark on the lower front.
 	_emblem = _ellipsoid("Gold central emblem", Vector3(0, 0.16, -0.435), Vector3(0.082, 0.082, 0.016), gold)
