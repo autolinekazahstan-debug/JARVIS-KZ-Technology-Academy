@@ -302,6 +302,51 @@ func _build_academy_lobby(viewport: SubViewport) -> void:
 	_add_lobby_sphere(viewport, "AstanaLandmarkGoldenCrown", Vector3(0.0, 0.93, 16.75), 0.22, gold_trim)
 	_add_lobby_torus(viewport, "AstanaLandmarkCrownHalo", Vector3(0.0, 0.93, 16.75), 0.24, 0.27, gold_trim)
 
+	# Reference composition: left learning kiosk with cyan frame and Russian learning message.
+	_add_lobby_box(viewport, "AcademyLearningKiosk", Vector3(-3.55, 0.72, 13.72), Vector3(2.25, 3.65, 0.16), dark_blue)
+	for edge_x in [-4.68, -2.42]:
+		_add_lobby_box(viewport, "LearningKioskFrame_%s" % str(edge_x), Vector3(edge_x, 0.72, 13.60), Vector3(0.045, 3.72, 0.055), cyan_glow)
+	_add_lobby_box(viewport, "LearningBookLeftPage", Vector3(-3.88, 1.55, 13.57), Vector3(0.34, 0.48, 0.035), cyan_glow)
+	_add_lobby_box(viewport, "LearningBookRightPage", Vector3(-3.48, 1.55, 13.57), Vector3(0.34, 0.48, 0.035), cyan_glow)
+	var learning_text := Label3D.new()
+	learning_text.name = "AcademyLearningRussianText"
+	learning_text.text = "Учись\\nРазвивайся\\nСоздавай\\nбудущее"
+	learning_text.font_size =  48
+	learning_text.pixel_size = 0.006
+	learning_text.modulate = Color("#b9eaff")
+	learning_text.position = Vector3(-4.30, 0.35, 13.54)
+	learning_text.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+	viewport.add_child(learning_text)
+
+	# Right-side academy identity wall with a warm sun emblem and clear title.
+	_add_lobby_box(viewport, "JARVISAcademyBrandPanel", Vector3(2.75, 2.12, 13.82), Vector3(4.0, 2.65, 0.16), dark_blue)
+	var academy_title := Label3D.new()
+	academy_title.name = "JARVISAcademyTitle"
+	academy_title.text = "JARVIS KZ\\nTECHNOLOGY\\nACADEMY"
+	academy_title.font_size =  64
+	academy_title.pixel_size = 0.006
+	academy_title.modulate = Color("#54cfff")
+	academy_title.position = Vector3(2.55, 1.58, 13.70)
+	academy_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	viewport.add_child(academy_title)
+	_add_lobby_sphere(viewport, "AcademyGoldSunEmblem", Vector3(2.55, 3.05, 13.68), 0.20, gold_trim)
+	_add_lobby_torus(viewport, "AcademyGoldSunHalo", Vector3(2.55, 3.05, 13.66), 0.27, 0.30, gold_trim)
+
+	# Lounge seating under the panoramic skyline, kept low so it does not compete with NEON.
+	_add_lobby_box(viewport, "AcademyLoungeSofaSeat", Vector3(2.55, -1.02, 13.10), Vector3(3.6, 0.34, 0.72), dark_blue)
+	_add_lobby_box(viewport, "AcademyLoungeSofaBack", Vector3(2.55, -0.68, 13.43), Vector3(3.6, 0.72, 0.22), dark_blue)
+	_add_lobby_box(viewport, "AcademyLoungeSofaArmLeft", Vector3(0.70, -0.88, 13.18), Vector3(0.32, 0.62, 0.78), gold_trim)
+	_add_lobby_box(viewport, "AcademyLoungeSofaArmRight", Vector3(4.40, -0.88, 13.18), Vector3(0.32, 0.62, 0.78), gold_trim)
+	_add_lobby_cylinder(viewport, "AcademyLoungeSideTable", Vector3(-1.65, -1.17, 12.85), 0.48, 0.10, gold_trim)
+
+	# Green indoor plants in metallic planters frame the lobby like the approved reference.
+	for plant_index in range(2):
+		var plant_x := -5.05 + float(plant_index) * 1.05
+		_add_lobby_cylinder(viewport, "AcademyPlanter_%d" % plant_index, Vector3(plant_x, -1.12, 12.65), 0.34, 0.52, gold_trim)
+		for leaf_index in range(7):
+			var leaf := _add_lobby_sphere(viewport, "AcademyPlantLeaf_%d_%d" % [plant_index, leaf_index], Vector3(plant_x + sin(float(leaf_index) * TAU / 7.0) * 0.42, -0.05 + float(leaf_index % 3) * 0.17, 12.65 + cos(float(leaf_index) * TAU / 7.0) * 0.20), 0.22, _plant_material())
+			leaf.scale = Vector3(1.8, 0.52, 0.62)
+
 	# Warm ceiling spots and subtle gold vertical details.
 	for index in range(5):
 		var x := -3.2 + float(index) * 1.6
