@@ -104,6 +104,48 @@ jobs:
         with:
           submodules: recursive
 
+      - name: Prepare NEON launcher icon assets from Kolbo generation
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p godot/assets/icons
+          ICON_URL="https://media.kolbo.ai/kolboai-media/generated-images/6b08570036b2d1d4f078386b/6b15802110d19a81ebca7047/Create-one-finished-premi-6b15802310d19a81ebca704c-gpt-image-26-sunburs.png"
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/neon_icon_source.png" "$ICON_URL"
+          python3 -m pip install --quiet Pillow
+          python3 - "$RUNNER_TEMP/neon_icon_source.png" <<'PY'
+          from PIL import Image, ImageDraw
+          import sys
+          source = Image.open(sys.argv[1]).convert("RGBA")
+          width, height = source.size
+          side = min(width, height)
+          left = (width - side) // 2
+          top = (height - side) // 2
+          source = source.crop((left, top, left + side, top + side))
+          source.resize((512, 512), Image.Resampling.LANCZOS).save("godot/assets/icons/neon_launcher.png")
+          source.resize((192, 192), Image.Resampling.LANCZOS).save("godot/assets/icons/neon_legacy_192.png")
+          source.resize((432, 432), Image.Resampling.LANCZOS).save("godot/assets/icons/neon_adaptive_foreground_432.png")
+          background = Image.new("RGBA", (432, 432))
+          pixels = background.load()
+          for y in range(432):
+              for x in range(432):
+                  dx = (x - 216.0) / 216.0
+                  dy = (y - 216.0) / 216.0
+                  radius = (dx * dx + dy * dy) ** 0.5
+                  glow = max(0.0, 1.0 - radius)
+                  gold_rim = max(0.0, 1.0 - abs(radius - 0.78) / 0.08)
+                  pixels[x, y] = (
+                      min(255, 3 + int(4 * glow + 8 * gold_rim)),
+                      min(255, 8 + int(24 * glow + 12 * gold_rim)),
+                      min(255, 22 + int(48 * glow + 4 * gold_rim)),
+                      255,
+                  )
+          background.save("godot/assets/icons/neon_adaptive_background_432.png")
+          PY
+          test -s godot/assets/icons/neon_launcher.png
+          test -s godot/assets/icons/neon_legacy_192.png
+          test -s godot/assets/icons/neon_adaptive_foreground_432.png
+          test -s godot/assets/icons/neon_adaptive_background_432.png
+
       - name: Keep only the game-ready vehicle asset
         shell: bash
         run: |
