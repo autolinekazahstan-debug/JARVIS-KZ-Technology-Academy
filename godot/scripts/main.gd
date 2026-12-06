@@ -111,13 +111,15 @@ func _build_world() -> void:
 
 	var viewport := SubViewport.new()
 	viewport.name = "EONWorldViewport"
-	viewport.size = Vector2i(900, 1600)
+	viewport.size = Vector2i(720, 1280)
 	viewport.transparent_bg = false
 	viewport.handle_input_locally = true
 	viewport.physics_object_picking = true
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	world_viewport = viewport
 	host.add_child(viewport)
+	host.resized.connect(_sync_world_viewport_size)
+	call_deferred("_sync_world_viewport_size")
 
 	var portal_script: Script = load("res://scripts/eon_portal_controller.gd")
 	portal_controller = Node3D.new()
@@ -238,6 +240,17 @@ func _build_world() -> void:
 	character.position = Vector3(0, 0, 3.6)
 	character.scale = Vector3.ONE * 1.35
 	viewport.add_child(character)
+
+
+func _sync_world_viewport_size() -> void:
+	if not is_instance_valid(world_viewport):
+		return
+	var host := get_node_or_null("ImmersiveWorld") as SubViewportContainer
+	if host == null:
+		return
+	var target_size := Vector2i(maxi(1, roundi(host.size.x)), maxi(1, roundi(host.size.y)))
+	if world_viewport.size != target_size:
+		world_viewport.size = target_size
 
 
 func _build_academy_lobby(viewport: SubViewport) -> void:
