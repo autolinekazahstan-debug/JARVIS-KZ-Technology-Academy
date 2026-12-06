@@ -211,7 +211,7 @@ func _build_character() -> void:
 			_shell_point_around(angle - 0.075, center_y, 0.062),
 			_shell_point_around(angle, center_y + 0.035, 0.062)
 		])
-		_tube("Kazakh Tumарsha ribbon stitch %02d" % motif_index, diamond, 0.012, gold)
+		_tube("Kazakh Tumarsha ribbon stitch %02d" % motif_index, diamond, 0.012, gold)
 
 	# The two moving petals carry a small құс қанаты feather motif.
 	for fin_index in range(_fins.size()):
