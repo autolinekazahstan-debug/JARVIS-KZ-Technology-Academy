@@ -144,19 +144,9 @@ func _run_smoke_test() -> void:
 	assert(not viewport.has_node("AcademyRearWall"), "The old procedural room must not masquerade as the approved interior photo")
 	assert(not viewport.has_node("AcademyLearningKiosk"), "The old procedural kiosk must not masquerade as the approved reference")
 	assert(not viewport.has_node("AcademyLoungeSofaSeat"), "The old procedural sofa must not masquerade as the approved reference")
-	if ResourceLoader.exists("res://assets/reference/NEON_APPROVED_VISUAL_REFERENCE.webp"):
-		assert(viewport.has_node("ApprovedInteriorReference"), "Approved interior photo must be shown as one intact reference image")
-		assert(app.get("character").visible == false, "Do not overlay a second 3D robot on the original photo while it contains the old robot")
-	else:
-		assert(not viewport.has_node("ApprovedInteriorReference"), "Do not fabricate an approved photo node when the source image is absent")
-		assert(app.get("character").visible, "NEON must remain visible on the temporary cosmic stage while the room photo is unavailable")
-		if ResourceLoader.exists("res://assets/backgrounds/neon_cosmic_wallpaper_2k.png"):
-			assert(viewport.has_node("NEONLiveCosmicWallpaper"), "Full-frame 2K cosmic wallpaper is missing")
-			var wallpaper := viewport.get_node("NEONLiveCosmicWallpaper") as MeshInstance3D
-			var wallpaper_mesh := wallpaper.mesh as QuadMesh
-			assert(is_equal_approx(wallpaper_mesh.size.x / wallpaper_mesh.size.y, float(viewport.size.x) / float(viewport.size.y)), "Cosmic wallpaper plane must fill the viewport without black bars")
-			var wallpaper_material := wallpaper.material_override as ShaderMaterial
-			assert(wallpaper_material != null and wallpaper_material.get_shader_parameter("animate_flow") == true, "Cosmic wallpaper must animate subtly without star particles")
+	assert(ResourceLoader.exists("res://assets/reference/NEON_APPROVED_VISUAL_REFERENCE.webp"), "VISUAL ACCEPTANCE BLOCKED: the exact user-approved academy interior photo must be committed before an APK can pass")
+	assert(viewport.has_node("ApprovedInteriorReference"), "Approved interior photo must be shown as one intact reference image")
+	assert(app.get("character").visible == false, "Do not overlay a second 3D robot on the original photo while it contains the old robot")
 	assert(app.has_node("CinematicWhoosh"), "Cinematic whoosh sound player is missing")
 	assert(app.has_node("HologramChime"), "Hologram chime sound player is missing")
 	for sound_name in ["PortalOpeningSound", "PortalTravelSound", "PortalArrivalSound", "PortalReturnSound"]:
