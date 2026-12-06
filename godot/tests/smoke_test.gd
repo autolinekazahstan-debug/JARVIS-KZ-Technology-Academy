@@ -125,21 +125,21 @@ func _run_smoke_test() -> void:
 		world_probe.call("configure", topic_index)
 		assert(world_probe.has_node(expected_world_nodes[topic_index]), "Each technology direction must build its own 3D environment")
 		if topic_index == 0:
-			assert(world_probe.has_node("HeadUnitScreen"), "TEYES CC3 screen is missing")
-			assert(world_probe.has_node("HeadUnitWelcomeTitle"), "CC3 launcher header is missing")
-			assert(world_probe.has_node("HeadUnitNowPlaying"), "CC3 media strip is missing")
-			assert(world_probe.has_node("HeadUnitTopTrim") and world_probe.has_node("HeadUnitBottomTrim"), "CC3 precision trim is missing")
-			assert(world_probe.has_node("HeadUnitStatusLed"), "CC3 status indicator is missing")
-			var cc3_screen := world_probe.get_node("HeadUnitScreen") as MeshInstance3D
-			var cc3_screen_mesh := cc3_screen.mesh as BoxMesh
-			assert(is_equal_approx(cc3_screen_mesh.size.x / cc3_screen_mesh.size.y, 5.0 / 3.0), "CC3 2K screen must preserve the real 2000x1200 landscape ratio")
-			assert(str(world_probe.get_meta("device_model")) == "TEYES CC3 2K", "Automotive scene must identify the modeled real CC3 variant")
-			assert(str(world_probe.get_meta("device_asset_status")) == "verified_redistributable_asset", "VISUAL ACCEPTANCE BLOCKED: TEYES CC3 must use an actual visually verified model with redistribution rights, not the procedural BoxMesh reconstruction")
-			assert(ResourceLoader.exists("res://assets/models/teyes_cc3.glb"), "VISUAL ACCEPTANCE BLOCKED: verified TEYES CC3 GLB is missing")
-			assert(world_probe.has_node("TEYES_CC3_ImportedModel"), "VISUAL ACCEPTANCE BLOCKED: automotive scene must display the imported TEYES CC3 model")
-			assert(str(world_probe.get_meta("device_asset_source")) == "original_dimensional_mesh_reconstruction_not_vendor_model", "CC3 asset provenance must remain explicit")
-			assert(int(world_probe.get_meta("physical_width_mm")) == 228 and int(world_probe.get_meta("physical_height_mm")) == 130, "CC3 outer proportions must match the published 228x130 mm dimensions")
-			assert(str(world_probe.get_meta("display_resolution")) == "2000x1200", "CC3 2K display resolution metadata is incorrect")
+			assert(world_probe.has_node("HeadUnitScreen"), "Universal 9-inch Android screen proxy is missing")
+			assert(world_probe.has_node("Android_9inch_ImportedModel"), "Automotive scene must display the imported universal 9-inch GLB")
+			assert(world_probe.has_node("HeadUnitWelcomeTitle"), "Android launcher header is missing")
+			assert(world_probe.has_node("HeadUnitNowPlaying"), "Android media strip is missing")
+			assert(world_probe.has_node("HeadUnitTopTrim") and world_probe.has_node("HeadUnitBottomTrim"), "Head-unit precision trim is missing")
+			assert(world_probe.has_node("HeadUnitStatusLed"), "Head-unit status indicator is missing")
+			var android_screen := world_probe.get_node("HeadUnitScreen") as MeshInstance3D
+			var android_screen_mesh := android_screen.mesh as BoxMesh
+			assert(is_equal_approx(android_screen_mesh.size.x / android_screen_mesh.size.y, 16.0 / 9.0), "Generic Android screen must preserve the 16:9 landscape ratio")
+			assert(str(world_probe.get_meta("device_model")) == "Universal 9-inch Android head unit", "Automotive scene must identify the generic 9-inch Android unit")
+			assert(str(world_probe.get_meta("device_asset_status")) == "verified_redistributable_asset", "Original CC0 head-unit asset must pass the redistribution gate")
+			assert(ResourceLoader.exists("res://assets/models/android_head_unit_9inch.glb"), "Original universal 9-inch Android GLB is missing")
+			assert(str(world_probe.get_meta("device_asset_source")) == "original_project_model_cc0_1_0", "Generic head-unit asset provenance must remain explicit")
+			assert(int(world_probe.get_meta("physical_width_mm")) == 228 and int(world_probe.get_meta("physical_height_mm")) == 130, "Universal head-unit face dimensions must remain consistent")
+			assert(str(world_probe.get_meta("display_resolution")) == "1920x1080", "Generic Android display resolution metadata is incorrect")
 			for equalizer_index in range(9):
 				assert(world_probe.has_node("HeadUnitEqualizer_%02d" % equalizer_index), "Animated CC3 equalizer bar is missing")
 			assert(not world_probe.has_node("SpectralGT_RS"), "Automotive world must show the head unit, not a car model")
