@@ -157,7 +157,7 @@ func _run_smoke_test() -> void:
 	var tumarsha_count := 0
 	var kus_kanaty_count := 0
 	for ornament_child in eon_model.get_children():
-		if str(ornament_child.name).begins_with("Kazakh Tumарsha ribbon stitch"):
+		if str(ornament_child.name).begins_with("Kazakh Tumarsha ribbon stitch"):
 			tumarsha_count += 1
 		if str(ornament_child.name).begins_with("Kazakh Kus Kanaty"):
 			kus_kanaty_count += 1
