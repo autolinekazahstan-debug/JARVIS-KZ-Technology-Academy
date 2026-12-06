@@ -4,7 +4,7 @@ class_name JarvisEonModel
 ## JARVIS EON: unified floating egg-pod silhouette.
 ## Y is up; the glossy face and cyan eyes point toward -Z.
 
-enum Expression { IDLE, FRIENDLY, LISTENING, THINKING, SUCCESS }
+enum FaceExpression { IDLE, FRIENDLY, LISTENING, THINKING, SUCCESS }
 
 var pearl: StandardMaterial3D
 var obsidian: StandardMaterial3D
@@ -16,7 +16,7 @@ var _fins: Array[MeshInstance3D] = []
 var _eyes: Array[MeshInstance3D] = []
 var _levitation_glow: MeshInstance3D
 var _emblem: MeshInstance3D
-var _expression: Expression = Expression.IDLE
+var _expression: FaceExpression = FaceExpression.IDLE
 var _blink_timer := 2.8
 var _blink_remaining := 0.0
 
@@ -27,15 +27,15 @@ func _ready() -> void:
 func set_expression(expression_name: String) -> void:
 	match expression_name:
 		"friendly":
-			_expression = Expression.FRIENDLY
+			_expression = FaceExpression.FRIENDLY
 		"listening":
-			_expression = Expression.LISTENING
+			_expression = FaceExpression.LISTENING
 		"thinking":
-			_expression = Expression.THINKING
+			_expression = FaceExpression.THINKING
 		"success":
-			_expression = Expression.SUCCESS
+			_expression = FaceExpression.SUCCESS
 		_:
-			_expression = Expression.IDLE
+			_expression = FaceExpression.IDLE
 
 func _process(delta: float) -> void:
 	_elapsed += delta
@@ -57,26 +57,26 @@ func _process(delta: float) -> void:
 	var blink_factor := 1.0 - 0.96 * sin(blink_phase * PI) if _blink_remaining > 0.0 else 1.0
 	var eye_height := 0.092
 	match _expression:
-		Expression.FRIENDLY:
+		FaceExpression.FRIENDLY:
 			eye_height = 0.105
-		Expression.LISTENING:
+		FaceExpression.LISTENING:
 			eye_height = 0.112
-		Expression.THINKING:
+		FaceExpression.THINKING:
 			eye_height = 0.078
-		Expression.SUCCESS:
+		FaceExpression.SUCCESS:
 			eye_height = 0.108
 	for index in range(_eyes.size()):
 		var eye_pulse := 1.0 + sin(_elapsed * 2.2 + float(index) * 0.25) * 0.035
-		var expression_height := eye_height * (0.96 if _expression == Expression.THINKING and index == 1 else 1.0)
+		var expression_height := eye_height * (0.96 if _expression == FaceExpression.THINKING and index == 1 else 1.0)
 		_eyes[index].scale.y = expression_height * eye_pulse * blink_factor
-		_eyes[index].scale.x = 0.145 * (1.035 if _expression == Expression.SUCCESS else 1.0)
+		_eyes[index].scale.x = 0.145 * (1.035 if _expression == FaceExpression.SUCCESS else 1.0)
 	if cyan != null:
 		var expression_glow := 2.25
-		if _expression == Expression.LISTENING:
+		if _expression == FaceExpression.LISTENING:
 			expression_glow = 2.75
-		elif _expression == Expression.THINKING:
+		elif _expression == FaceExpression.THINKING:
 			expression_glow = 1.9
-		elif _expression == Expression.SUCCESS:
+		elif _expression == FaceExpression.SUCCESS:
 			expression_glow = 3.1
 		cyan.emission_energy_multiplier = expression_glow + sin(_elapsed * 2.4) * 0.18
 	if _levitation_glow != null:
