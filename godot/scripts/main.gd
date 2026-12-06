@@ -62,6 +62,8 @@ var _lesson_sequence_generation := 0
 var holograms: Array[Node3D] = []
 var world_holograms: Array[Node3D] = []
 var world_viewport: SubViewport
+var cosmic_background: MeshInstance3D
+var cosmic_background_material: ShaderMaterial
 var portal_controller: Node3D
 var active_world: Node3D
 var current_screen := "intro"
@@ -252,6 +254,7 @@ func _sync_world_viewport_size() -> void:
 	var target_size := Vector2i(maxi(1, roundi(host.size.x)), maxi(1, roundi(host.size.y)))
 	if world_viewport.size != target_size:
 		world_viewport.size = target_size
+	_sync_background_plane_size()
 
 
 func _build_academy_lobby(viewport: SubViewport) -> void:
@@ -424,30 +427,59 @@ func _add_lobby_sphere(parent: Node, node_name: String, position: Vector3, radiu
 	return instance
 
 func _add_distant_architecture(viewport: SubViewport) -> void:
-	# The approved room photo is the only accepted interior source. Never silently
-	# replace it with the old procedural lobby or a particle/starfield simulation.
+	# The exact approved room photo wins. If it is absent, show the generated 2K
+	# nebula wallpaper as a full-frame animated texture; never invent a room.
 	const reference_path := "res://assets/reference/NEON_APPROVED_VISUAL_REFERENCE.webp"
 	if ResourceLoader.exists(reference_path):
 		var reference_texture := load(reference_path) as Texture2D
 		if reference_texture != null:
-			var backdrop := MeshInstance3D.new()
-			backdrop.name = "ApprovedInteriorReference"
-			var quad := QuadMesh.new()
-			quad.size = Vector2(11.0, 10.05)
-			backdrop.mesh = quad
-			backdrop.position = Vector3(0.0, 0.0, 7.8)
-			var reference_material := StandardMaterial3D.new()
-			reference_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-			reference_material.albedo_texture = reference_texture
-			reference_material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-			reference_material.cull_mode = BaseMaterial3D.CULL_DISABLED
-			backdrop.material_override = reference_material
-			viewport.add_child(backdrop)
+			_add_background_plane(viewport, reference_texture, "ApprovedInteriorReference", false, 0.0)
 			viewport.set_meta("approved_reference_contains_robot", true)
 			return
 
+	const nebula_path := "res://assets/backgrounds/neon_cosmic_wallpaper_2k.png"
+	if ResourceLoader.exists(nebula_path):
+		var nebula_texture := load(nebula_path) as Texture2D
+		if nebula_texture != null:
+			_add_background_plane(viewport, nebula_texture, "NEONLiveCosmicWallpaper", true, 0.12)
+	else:
+		push_warning("NEON: 2K cosmic wallpaper asset is missing; the animated sky shader is being used as a fallback.")
+
 	_build_neon_pedestal(viewport)
-	push_warning("NEON: утверждённая фотография интерьера не включена в проект. Процедурная комната и искусственные звёзды отключены до добавления исходного референса.")
+	push_warning("NEON: утверждённая фотография интерьера не включена в проект. Процедурная комната отключена до добавления исходного референса.")
+
+func _add_background_plane(viewport: SubViewport, texture: Texture2D, node_name: String, animate_flow: bool, emission_strength: float) -> void:
+	var shader := load("res://shaders/neon_cosmic_wallpaper.gdshader") as Shader
+	if shader == null:
+		push_error("Не удалось загрузить shader полноэкранного фона NEON")
+		return
+	cosmic_background = MeshInstance3D.new()
+	cosmic_background.name = node_name
+	var quad := QuadMesh.new()
+	cosmic_background.mesh = quad
+	cosmic_background.position = Vector3(0.0, 0.12, 7.8)
+	cosmic_background_material = ShaderMaterial.new()
+	cosmic_background_material.shader = shader
+	cosmic_background_material.set_shader_parameter("background_texture", texture)
+	cosmic_background_material.set_shader_parameter("texture_aspect", float(texture.get_width()) / maxf(1.0, float(texture.get_height())))
+	cosmic_background_material.set_shader_parameter("animate_flow", animate_flow)
+	cosmic_background_material.set_shader_parameter("emission_strength", emission_strength)
+	cosmic_background.material_override = cosmic_background_material
+	viewport.add_child(cosmic_background)
+	_sync_background_plane_size()
+
+func _sync_background_plane_size() -> void:
+	if not is_instance_valid(cosmic_background) or not is_instance_valid(camera) or not is_instance_valid(world_viewport):
+		return
+	var quad := cosmic_background.mesh as QuadMesh
+	if quad == null:
+		return
+	var distance := absf(cosmic_background.global_position.z - camera.global_position.z)
+	var visible_height := 2.0 * distance * tan(deg_to_rad(camera.fov * 0.5))
+	var aspect := float(maxi(1, world_viewport.size.x)) / float(maxi(1, world_viewport.size.y))
+	quad.size = Vector2(visible_height * aspect, visible_height)
+	if cosmic_background_material != null:
+		cosmic_background_material.set_shader_parameter("viewport_aspect", aspect)
 
 func _build_neon_pedestal(viewport: SubViewport) -> void:
 	var floor := MeshInstance3D.new()
