@@ -128,8 +128,8 @@ func _build_automotive_world() -> void:
 	set_meta("device_model", "Universal 9-inch Android head unit")
 	set_meta("device_asset_status", "verified_redistributable_asset")
 	set_meta("device_asset_source", "original_project_model_cc0_1_0")
-	set_meta("physical_width_mm", 228)
-	set_meta("physical_height_mm", 130)
+	set_meta("nominal_face_width_mm", 228)
+	set_meta("nominal_face_height_mm", 130)
 	set_meta("display_diagonal_in", 9.0)
 	set_meta("display_resolution", "1920x1080")
 
