@@ -10,6 +10,7 @@ on:
       - feat/eon-portal-transition-foundation
       - feat/eon-automotive-cockpit-world
       - fix/eon-portrait-cockpit-and-shader
+      - visual/eon-cosmos-portals-vehicle
     paths:
       - "godot/**"
       - ".github/workflows/godot-validation.yml"
@@ -17,6 +18,7 @@ on:
   pull_request:
     branches:
       - feat/eon-automotive-cockpit-world
+      - fix/eon-portrait-cockpit-and-shader
       - main
       - feat/jarvis-character-runtime
       - feat/immersive-eon-companion-home
