@@ -121,7 +121,9 @@ func _run_smoke_test() -> void:
 			var cc3_screen_mesh := cc3_screen.mesh as BoxMesh
 			assert(is_equal_approx(cc3_screen_mesh.size.x / cc3_screen_mesh.size.y, 5.0 / 3.0), "CC3 2K screen must preserve the real 2000x1200 landscape ratio")
 			assert(str(world_probe.get_meta("device_model")) == "TEYES CC3 2K", "Automotive scene must identify the modeled real CC3 variant")
-			assert(str(world_probe.get_meta("device_asset_status")) == "pending_visual_reference_review", "Do not mark the reconstructed CC3 model accepted before visual comparison")
+			assert(str(world_probe.get_meta("device_asset_status")) == "verified_redistributable_asset", "VISUAL ACCEPTANCE BLOCKED: TEYES CC3 must use an actual visually verified model with redistribution rights, not the procedural BoxMesh reconstruction")
+			assert(ResourceLoader.exists("res://assets/models/teyes_cc3.glb"), "VISUAL ACCEPTANCE BLOCKED: verified TEYES CC3 GLB is missing")
+			assert(world_probe.has_node("TEYES_CC3_ImportedModel"), "VISUAL ACCEPTANCE BLOCKED: automotive scene must display the imported TEYES CC3 model")
 			assert(str(world_probe.get_meta("device_asset_source")) == "original_dimensional_mesh_reconstruction_not_vendor_model", "CC3 asset provenance must remain explicit")
 			assert(int(world_probe.get_meta("physical_width_mm")) == 228 and int(world_probe.get_meta("physical_height_mm")) == 130, "CC3 outer proportions must match the published 228x130 mm dimensions")
 			assert(str(world_probe.get_meta("display_resolution")) == "2000x1200", "CC3 2K display resolution metadata is incorrect")
@@ -149,6 +151,8 @@ func _run_smoke_test() -> void:
 	assert(ResourceLoader.exists("res://assets/reference/NEON_APPROVED_VISUAL_REFERENCE.webp"), "VISUAL ACCEPTANCE BLOCKED: the exact user-approved academy interior photo must be committed before an APK can pass")
 	assert(viewport.has_node("ApprovedInteriorReference"), "Approved interior photo must be shown as one intact reference image")
 	assert(app.get("character").visible == false, "Do not overlay a second 3D robot on the original photo while it contains the old robot")
+	assert(ResourceLoader.exists("res://assets/models/neon_character.glb"), "VISUAL ACCEPTANCE BLOCKED: a real rigged NEON character model is required; procedural GDScript geometry is not an accepted substitute")
+	assert(neon_model.has_node("ImportedNEONModel"), "VISUAL ACCEPTANCE BLOCKED: the approved rigged NEON model is not instantiated")
 	assert(app.has_node("CinematicWhoosh"), "Cinematic whoosh sound player is missing")
 	assert(app.has_node("HologramChime"), "Hologram chime sound player is missing")
 	for sound_name in ["PortalOpeningSound", "PortalTravelSound", "PortalArrivalSound", "PortalReturnSound"]:
