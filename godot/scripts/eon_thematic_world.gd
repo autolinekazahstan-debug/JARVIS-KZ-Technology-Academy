@@ -123,16 +123,15 @@ func _add_lighting() -> void:
 	add_child(rim)
 
 func _build_automotive_world() -> void:
-	# Dimensionally grounded reconstruction of the real TEYES CC3 2K 9.5-inch unit.
-	# Official reference: 228 x 130 mm body, 2000 x 1200 display (5:3).
-	# This is our own mesh/UI reconstruction, not a redistributed vendor photograph.
-	set_meta("device_model", "TEYES CC3 2K")
-	set_meta("device_asset_status", "pending_visual_reference_review")
-	set_meta("device_asset_source", "original_dimensional_mesh_reconstruction_not_vendor_model")
+	# Generic universal 9-inch Android head unit based on public front/side/rear references.
+	# Original project geometry; not branded as TEYES or another specific vendor.
+	set_meta("device_model", "Universal 9-inch Android head unit")
+	set_meta("device_asset_status", "verified_redistributable_asset")
+	set_meta("device_asset_source", "original_project_model_cc0_1_0")
 	set_meta("physical_width_mm", 228)
 	set_meta("physical_height_mm", 130)
-	set_meta("display_diagonal_in", 9.5)
-	set_meta("display_resolution", "2000x1200")
+	set_meta("display_diagonal_in", 9.0)
+	set_meta("display_resolution", "1920x1080")
 
 	var chassis := _material(Color("#080d14"), Color("#111d2c"), 0.24, 0.9)
 	var bezel := _material(Color("#121c29"), Color("#1b4968"), 0.2, 0.82)
@@ -142,11 +141,26 @@ func _build_automotive_world() -> void:
 	var muted := _material(Color("#8ea7bd"), Color("#31536e"), 0.10)
 	var gold := _material(Color("#e9b86b"), Color("#b77b2e"), 0.55, 0.35)
 
-	# Correct wide physical silhouette and 5:3 2K display, not the old portrait box.
-	_box(self, "HeadUnitRearHousing", Vector3(4.56, 2.60, 0.34), Vector3(0.0, 0.0, 1.05), chassis)
-	_box(self, "HeadUnitBezel", Vector3(4.44, 2.50, 0.12), Vector3(0.0, 0.0, 0.82), bezel)
-	_box(self, "HeadUnitScreen", Vector3(4.12, 2.472, 0.055), Vector3(0.0, 0.0, 0.735), glass)
-	_box(self, "HeadUnitScreenGlow", Vector3(4.04, 2.412, 0.012), Vector3(0.0, 0.0, 0.700), _material(Color("#071a2d"), Color("#082e50"), 0.28))
+	# Import the original CC0 universal 9-inch unit: landscape glass, slim bezel,
+	# short 1-DIN chassis, mounting ears, rear cooling ribs and connector bank.
+	var head_unit_scene := load("res://assets/models/android_head_unit_9inch.glb") as PackedScene
+	if head_unit_scene == null:
+		push_error("Universal 9-inch Android head-unit GLB failed to import")
+	else:
+		var imported_head_unit := head_unit_scene.instantiate() as Node3D
+		imported_head_unit.name = "Android_9inch_ImportedModel"
+		imported_head_unit.position = Vector3(0.0, 0.0, 0.865)
+		imported_head_unit.scale = Vector3.ONE * 20.0
+		add_child(imported_head_unit)
+	# Hidden measurement proxy: visible glass is part of the imported GLB.
+	var screen_proxy := MeshInstance3D.new()
+	screen_proxy.name = "HeadUnitScreen"
+	var screen_proxy_mesh := BoxMesh.new()
+	screen_proxy_mesh.size = Vector3(3.98, 2.24, 0.001)
+	screen_proxy.mesh = screen_proxy_mesh
+	screen_proxy.position = Vector3(0.0, 0.0, 0.735)
+	screen_proxy.visible = false
+	add_child(screen_proxy)
 
 	# The left capacitive control rail is a recognizable part of the CC3 front layout.
 	_box(self, "HeadUnitLeftControlRail", Vector3(0.36, 2.30, 0.026), Vector3(-1.82, 0.0, 0.674), _material(Color("#07111f"), Color("#092e4b"), 0.55))
@@ -165,7 +179,7 @@ func _build_automotive_world() -> void:
 
 	# Status row, with restrained contrast and enough room for readable labels.
 	_box(self, "HeadUnitStatusBar", Vector3(3.45, 0.20, 0.025), Vector3(0.18, 1.08, 0.674), _material(Color("#0b1d30"), Color("#0b5b88"), 0.55))
-	_add_screen_label("HeadUnitWelcomeTitle", "TEYES CC3 2K", Vector3(-1.43, 1.08, 0.642), 18, white)
+	_add_screen_label("HeadUnitWelcomeTitle", "ANDROID 9\"", Vector3(-1.43, 1.08, 0.642), 18, white)
 	_add_screen_label("HeadUnitStatus", "4G   Wi-Fi   BT", Vector3(0.78, 1.08, 0.642), 12, muted)
 	_sphere(self, "HeadUnitStatusLed", 0.035, Vector3(1.78, 1.08, 0.64), _material(Color("#69e7ff"), Color("#26caff"), 2.8))
 
