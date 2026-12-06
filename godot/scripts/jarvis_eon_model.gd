@@ -428,4 +428,4 @@ func _tube(node_name: String, points: PackedVector3Array, radius: float, materia
 
 # Visual acceptance checkpoint: prominent projected Kazakh ornaments are required in the Android build.
 
-# [build-apk] Kazakh ribbon, petal feather ornaments, and greeting gesture validation.
+# [build-apk] Kazakh ribbon, petal feather ornaments, greeting gesture, and validated parent attachment.
