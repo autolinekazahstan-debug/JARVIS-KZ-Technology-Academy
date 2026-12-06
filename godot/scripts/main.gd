@@ -123,6 +123,27 @@ func _build_world() -> void:
 	environment.ambient_light_color = Color("#9fcfff")
 	environment.ambient_light_energy = 0.16
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	# Restrained cinematic post-processing: luminous plasma blooms, while the
+	# dark space floor and EON's pearl shell retain contrast and readable detail.
+	environment.glow_enabled = true
+	environment.glow_intensity = 0.72
+	environment.glow_strength = 0.82
+	environment.glow_bloom = 0.12
+	environment.glow_hdr_threshold = 1.15
+	environment.glow_hdr_scale = 1.0
+	environment.glow_levels = [true, true, true, false, false]
+	environment.fog_enabled = true
+	environment.fog_light_color = Color("#10284b")
+	environment.fog_light_energy = 0.48
+	environment.fog_density = 0.009
+	environment.fog_sky_affect = 0.12
+	environment.fog_depth_begin = 7.0
+	environment.fog_depth_end = 34.0
+	environment.fog_depth_curve = 1.25
+	environment.adjustment_enabled = true
+	environment.adjustment_brightness = 1.015
+	environment.adjustment_contrast = 1.08
+	environment.adjustment_saturation = 1.07
 	environment_node.environment = environment
 	viewport.add_child(environment_node)
 
