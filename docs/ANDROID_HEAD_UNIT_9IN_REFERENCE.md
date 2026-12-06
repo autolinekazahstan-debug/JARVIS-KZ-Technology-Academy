@@ -22,7 +22,7 @@ These sources are public non-official references. Their photographs are not incl
 
 - File: `godot/assets/models/android_head_unit_9inch.glb`
 - Format: binary glTF 2.0
-- Geometry: 228 × 130 mm landscape face, 16:9 active glass, short 1-DIN rear housing, mounting ears, cooling ribs and rear connector shapes.
+- Geometry: approximately 228 × 130 mm landscape visual envelope (not a measured specification), 16:9 active glass, short 1-DIN rear housing, mounting ears, cooling ribs and rear connector shapes.
 - Display target: 9-inch, 1920 × 1080.
 - Provenance: original geometry generated for this repository; CC0 1.0 Universal. No third-party mesh or photograph is redistributed.
 - Godot instance: `Android_9inch_ImportedModel`.
