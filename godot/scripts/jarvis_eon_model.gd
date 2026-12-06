@@ -19,12 +19,15 @@ var _emblem: MeshInstance3D
 var _expression: FaceExpression = FaceExpression.IDLE
 var _blink_timer := 2.8
 var _blink_remaining := 0.0
+var _friendly_elapsed := 0.0
 
 func _ready() -> void:
 	_create_materials()
 	_build_character()
 
 func set_expression(expression_name: String) -> void:
+	if expression_name == "friendly":
+		_friendly_elapsed = 0.0
 	match expression_name:
 		"friendly":
 			_expression = FaceExpression.FRIENDLY
@@ -39,6 +42,8 @@ func set_expression(expression_name: String) -> void:
 
 func _process(delta: float) -> void:
 	_elapsed += delta
+	if _expression == FaceExpression.FRIENDLY:
+		_friendly_elapsed += delta
 	var breathe := 1.0 + sin(_elapsed * 1.45) * 0.006
 	scale = Vector3(breathe, 1.0 + sin(_elapsed * 1.45 + 0.4) * 0.009, breathe)
 	for index in range(_fins.size()):
@@ -46,7 +51,7 @@ func _process(delta: float) -> void:
 		var idle_angle := side * (-0.16 + sin(_elapsed * 1.7 + float(index) * 0.8) * 0.035)
 		# During greeting, the right petal lifts in a clear, deliberate wave.
 		if _expression == FaceExpression.FRIENDLY and index == 1:
-			var greeting_lift := sin(clampf(_elapsed * 2.8, 0.0, PI)) 
+			var greeting_lift := sin(clampf(_friendly_elapsed * PI / 1.35, 0.0, PI)) 
 			_fins[index].rotation.z = lerpf(idle_angle, 0.92, greeting_lift)
 			_fins[index].position.y = -0.10 + greeting_lift * 0.12
 		else:
