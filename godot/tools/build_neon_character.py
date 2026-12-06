@@ -140,6 +140,45 @@ def add_tapered_pod(name, location, radius, depth, mat, bone):
     bind(obj, bone)
     return obj
 
+def add_floating_petal(name, side, center, mat, bone):
+    """A single smooth, pointed ceramic petal floating beside the torso."""
+    longitudinal = [(-0.34, 0.018), (-0.23, 0.085), (-0.08, 0.135),
+                    (0.10, 0.125), (0.25, 0.075), (0.34, 0.012)]
+    segments = 48
+    vertices = []
+    for along, radius in longitudinal:
+        for i in range(segments):
+            angle = 2.0 * math.pi * i / segments
+            # Petal axis points outward from the body; cross-section is softly oval.
+            y = math.cos(angle) * radius * 0.72
+            z = math.sin(angle) * radius
+            vertices.append((center[0] + side * along, center[1] + y, center[2] + z))
+    faces = []
+    for ring in range(len(longitudinal) - 1):
+        for i in range(segments):
+            a = ring * segments + i
+            b = ring * segments + (i + 1) % segments
+            c = (ring + 1) * segments + (i + 1) % segments
+            d = (ring + 1) * segments + i
+            faces.append((a, b, c, d))
+    faces.append(tuple(range(segments - 1, -1, -1)))
+    top = (len(longitudinal) - 1) * segments
+    faces.append(tuple(top + i for i in range(segments)))
+    mesh = bpy.data.meshes.new(name + "Mesh")
+    mesh.from_pydata(vertices, [], faces)
+    mesh.materials.append(mat)
+    mesh.update()
+    obj = bpy.data.objects.new(name, mesh)
+    bpy.context.collection.objects.link(obj)
+    for poly in mesh.polygons:
+        poly.use_smooth = True
+    bevel = obj.modifiers.new("Soft petal edge", "BEVEL")
+    bevel.width = 0.025
+    bevel.segments = 4
+    obj.modifiers.new("Petal weighted normals", "WEIGHTED_NORMAL")
+    bind(obj, bone)
+    return obj
+
 def bind(obj, bone_name):
     if obj.type != "MESH":
         return
@@ -164,12 +203,9 @@ def make_rig():
         ("Root", (0, 0, 0.05), (0, 0, 0.42), None),
         ("Torso", (0, 0, 0.42), (0, 0, 1.45), "Root"),
         ("Head", (0, 0, 1.42), (0, 0, 2.45), "Torso"),
-        ("Shoulder.L", (0.48, 0, 1.32), (0.82, 0, 1.10), "Torso"),
-        ("Arm.L", (0.82, 0, 1.10), (1.04, 0, 0.46), "Shoulder.L"),
-        ("Hand.L", (1.04, 0, 0.46), (1.08, 0, 0.22), "Arm.L"),
-        ("Shoulder.R", (-0.48, 0, 1.32), (-0.82, 0, 1.10), "Torso"),
-        ("Arm.R", (-0.82, 0, 1.10), (-1.04, 0, 0.46), "Shoulder.R"),
-        ("Hand.R", (-1.04, 0, 0.46), (-1.08, 0, 0.22), "Arm.R"),
+        # Detached side petals: no shoulders, elbows, wrists or hands.
+        ("Petal.L", (-0.91, 0, 1.00), (-1.20, 0, 1.00), "Root"),
+        ("Petal.R", (0.91, 0, 1.00), (1.20, 0, 1.00), "Root"),
     ]
     edit = {}
     for name, head, tail, parent_name in bones:
@@ -214,33 +250,33 @@ def key_pose(action_name, frames):
 def make_animations():
     zero = (0.0, 0.0, 0.0)
     key_pose("Idle", [
-        (1, {"Head": zero, "Torso": zero, "Arm.L": (0.0, 0.0, -0.035), "Arm.R": (0.0, 0.0, 0.035)}),
-        (30, {"Head": (0.015, 0.0, 0.0), "Torso": (0.0, 0.0, 0.012), "Arm.L": (0.0, 0.0, -0.02), "Arm.R": (0.0, 0.0, 0.02)}),
-        (60, {"Head": zero, "Torso": zero, "Arm.L": (0.0, 0.0, -0.035), "Arm.R": (0.0, 0.0, 0.035)}),
+        (1, {"Head": zero, "Torso": zero, "Petal.L": (0.0, -0.035, -0.035), "Petal.R": (0.0, 0.035, 0.035)}),
+        (30, {"Head": (0.015, 0.0, 0.0), "Torso": (0.0, 0.0, 0.012), "Petal.L": (0.0, -0.02, -0.02), "Petal.R": (0.0, 0.02, 0.02)}),
+        (60, {"Head": zero, "Torso": zero, "Petal.L": (0.0, -0.035, -0.035), "Petal.R": (0.0, 0.035, 0.035)}),
     ])
     key_pose("Greeting", [
-        (1, {"Head": zero, "Arm.R": (0.0, 0.0, 0.035), "Hand.R": zero}),
-        (12, {"Head": (-0.06, 0.0, 0.0), "Arm.R": (0.0, 0.0, -0.55), "Hand.R": (0.0, 0.0, 0.18)}),
-        (22, {"Arm.R": (0.0, 0.0, -0.25), "Hand.R": (0.0, 0.0, -0.22)}),
-        (32, {"Arm.R": (0.0, 0.0, -0.58), "Hand.R": (0.0, 0.0, 0.20)}),
-        (44, {"Head": zero, "Arm.R": (0.0, 0.0, 0.035), "Hand.R": zero}),
+        (1, {"Head": zero, "Petal.L": zero, "Petal.R": zero}),
+        (12, {"Head": (-0.06, 0.0, 0.0), "Petal.R": (0.0, 0.0, -0.20)}),
+        (22, {"Petal.R": (0.0, 0.0, 0.20)}),
+        (32, {"Petal.R": (0.0, 0.0, -0.20)}),
+        (44, {"Head": zero, "Petal.L": zero, "Petal.R": zero}),
     ])
     key_pose("Listening", [
-        (1, {"Head": zero, "Arm.L": (0.0, 0.0, -0.035), "Arm.R": (0.0, 0.0, 0.035)}),
-        (24, {"Head": (0.0, 0.12, 0.04), "Arm.L": (0.0, 0.0, -0.08), "Arm.R": (0.0, 0.0, 0.08)}),
-        (48, {"Head": zero, "Arm.L": (0.0, 0.0, -0.035), "Arm.R": (0.0, 0.0, 0.035)}),
+        (1, {"Head": zero, "Petal.L": zero, "Petal.R": zero}),
+        (24, {"Head": (0.0, 0.12, 0.04), "Petal.L": (0.0, -0.06, -0.04), "Petal.R": (0.0, 0.06, 0.04)}),
+        (48, {"Head": zero, "Petal.L": zero, "Petal.R": zero}),
     ])
     key_pose("Thinking", [
-        (1, {"Head": zero, "Arm.L": zero}),
-        (18, {"Head": (0.10, 0.0, 0.08), "Arm.L": (0.0, 0.0, -0.28)}),
-        (36, {"Head": (0.08, 0.0, 0.04), "Arm.L": (0.0, 0.0, -0.20)}),
-        (54, {"Head": zero, "Arm.L": zero}),
+        (1, {"Head": zero, "Petal.L": zero}),
+        (18, {"Head": (0.10, 0.0, 0.08), "Petal.L": (0.0, -0.16, -0.12)}),
+        (36, {"Head": (0.08, 0.0, 0.04), "Petal.L": (0.0, -0.10, -0.08)}),
+        (54, {"Head": zero, "Petal.L": zero}),
     ])
     key_pose("Success", [
-        (1, {"Head": zero, "Arm.L": zero, "Arm.R": zero}),
-        (12, {"Head": (-0.04, 0.0, 0.0), "Arm.L": (0.0, 0.0, 0.42), "Arm.R": (0.0, 0.0, -0.42)}),
-        (24, {"Head": zero, "Arm.L": (0.0, 0.0, 0.24), "Arm.R": (0.0, 0.0, -0.24)}),
-        (36, {"Head": zero, "Arm.L": zero, "Arm.R": zero}),
+        (1, {"Head": zero, "Petal.L": zero, "Petal.R": zero}),
+        (12, {"Head": (-0.04, 0.0, 0.0), "Petal.L": (0.0, -0.30, -0.22), "Petal.R": (0.0, 0.30, 0.22)}),
+        (24, {"Head": zero, "Petal.L": (0.0, -0.18, -0.12), "Petal.R": (0.0, 0.18, 0.12)}),
+        (36, {"Head": zero, "Petal.L": zero, "Petal.R": zero}),
     ])
 
 def build_character():
@@ -264,22 +300,10 @@ def build_character():
     add_uv("NEON Floating Neck Connector", (0, 0.015, 1.56), (0.19, 0.19, 0.16), dark, "Torso")
     add_uv("NEON Neck Pearl Collar", (0, -0.005, 1.57), (0.28, 0.22, 0.085), pearl_edge, "Torso")
 
-    # Two visible, slim articulated side arms. Each part is independently
-    # weighted to its shoulder/arm/hand bone so the silhouette is not a static
-    # torso with decorative appendages.
-    for side, suffix in ((-1, "L"), (1, "R")):
-        add_uv("NEON Shoulder Pearl Cap " + suffix,
-               (side * 0.66, -0.005, 1.30), (0.19, 0.205, 0.235),
-               pearl, "Shoulder." + suffix, 80, 64)
-        add_uv("NEON Slim Upper Arm " + suffix,
-               (side * 0.79, -0.005, 0.99), (0.125, 0.145, 0.36),
-               pearl, "Arm." + suffix, 80, 64)
-        add_uv("NEON Articulated Elbow " + suffix,
-               (side * 0.82, -0.005, 0.66), (0.105, 0.125, 0.12),
-               dark, "Arm." + suffix, 64, 48)
-        add_uv("NEON Lower Hand Flipper " + suffix,
-               (side * 0.86, -0.005, 0.43), (0.105, 0.14, 0.245),
-               pearl, "Hand." + suffix, 80, 64)
+    # Two detached, floating white ceramic petals. They are separate from
+    # the torso with a visible air gap: no shoulder caps, arm tubes, elbows or hands.
+    add_floating_petal("NEON Floating Pearl Petal L", -1, (-0.93, -0.005, 1.02), pearl, "Petal.L")
+    add_floating_petal("NEON Floating Pearl Petal R", 1, (0.93, -0.005, 1.02), pearl, "Petal.R")
 
     # Rounded EVE-like head and deep black oval visor.
     add_uv("NEON Rounded Pearl Head", (0, 0, 2.12), (0.84, 0.57, 0.65), pearl, "Head", 128, 96)
@@ -334,9 +358,9 @@ def render_preview(output_path):
     bpy.context.scene.camera = camera
 
     for name, location, energy, size, color in [
-        ("Key Softbox", (3, -4, 6), 950, 5.0, (0.66, 0.82, 1.0)),
-        ("Blue Rim", (-4, 1, 4), 1200, 4.0, (0.08, 0.45, 1.0)),
-        ("Warm Gold Fill", (4, 2, 2.5), 750, 3.0, (1.0, 0.60, 0.28)),
+        ("Key Softbox", (3, -4, 6), 520, 5.0, (1.0, 1.0, 1.0)),
+        ("Cool Rim", (-4, 1, 4), 620, 4.0, (0.55, 0.72, 1.0)),
+        ("Neutral Fill", (4, 2, 2.5), 320, 3.0, (1.0, 1.0, 1.0)),
     ]:
         bpy.ops.object.light_add(type="AREA", location=location)
         light = bpy.context.object
@@ -374,7 +398,7 @@ def render_preview(output_path):
         scene.view_settings.look = "Medium High Contrast"
     elif "Medium High Contrast" not in available_looks and "None" in available_looks:
         scene.view_settings.look = "None"
-    scene.view_settings.exposure = 0.0
+    scene.view_settings.exposure = -0.35
     scene.view_settings.gamma = 1.0
 
     # Camera locations look at the same target. Orthographic scale keeps all
