@@ -162,7 +162,7 @@ func _build_automotive_world() -> void:
 	screen_proxy.visible = false
 	add_child(screen_proxy)
 
-	# The left capacitive control rail is a recognizable part of the CC3 front layout.
+	# The left capacitive control rail is a recognizable part of the Android head-unit front layout.
 	_box(self, "HeadUnitLeftControlRail", Vector3(0.36, 2.30, 0.026), Vector3(-1.82, 0.0, 0.674), _material(Color("#07111f"), Color("#092e4b"), 0.55))
 	var rail_actions := [
 		{"id":"wifi", "title":"Wi-Fi", "y":0.78, "tone":cyan},
@@ -183,7 +183,7 @@ func _build_automotive_world() -> void:
 	_add_screen_label("HeadUnitStatus", "4G   Wi-Fi   BT", Vector3(0.78, 1.08, 0.642), 12, muted)
 	_sphere(self, "HeadUnitStatusLed", 0.035, Vector3(1.78, 1.08, 0.64), _material(Color("#69e7ff"), Color("#26caff"), 2.8))
 
-	# Split-screen layout inspired by the real CC3 launcher: media on the left,
+	# Split-screen layout inspired by the real Android head-unit launcher: media on the left,
 	# driving information on the right, and app shortcuts along the lower edge.
 	_box(self, "HeadUnitWelcomeCard", Vector3(1.62, 0.88, 0.035), Vector3(-0.70, 0.34, 0.655), _material(Color("#102b43"), Color("#0b6091"), 0.62, 0.28))
 	_add_screen_label("HeadUnitWelcomeSubtitle", "СЕЙЧАС ИГРАЕТ", Vector3(-1.42, 0.62, 0.62), 12, muted)
