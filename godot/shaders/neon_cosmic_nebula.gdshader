@@ -71,7 +71,7 @@ void sky() {
 	float luminous_core = pow(max(0.0, 1.0 - length((uv - vec2(0.52, 0.54)) * vec2(1.1, 1.8))), 5.0);
 	color += vec3(0.014, 0.105, 0.24) * luminous_core;
 
-	float vignette = smoothstep(1.18, 0.22, length((uv - 0.5) * vec2(1.0, 0.84)));
+	float vignette = 1.0 - smoothstep(0.22, 1.18, length((uv - 0.5) * vec2(1.0, 0.84)));
 	color *= 0.74 + vignette * 0.26;
 	COLOR = max(color * 1.18, vec3(0.0));
 }
