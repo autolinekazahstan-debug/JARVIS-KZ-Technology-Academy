@@ -2,6 +2,8 @@
 
 ## Visual acceptance
 
+The canonical character appearance is locked in [docs/NEON_CHARACTER_CANON.md](docs/NEON_CHARACTER_CANON.md). This specification is the single source of truth for the model, materials, ornament placement, proportions, four required views, animation behavior and acceptance checks. Do not ask the user to redesign or reconfirm these details.
+
 The mandatory NEON visual requirements and APK gate are documented in [docs/VISUAL_ACCEPTANCE_GATE.md](docs/VISUAL_ACCEPTANCE_GATE.md). Current asset research and known blockers are tracked in [docs/NEON_ASSET_RESEARCH_2026-12-06.md](docs/NEON_ASSET_RESEARCH_2026-12-06.md).
 
 
