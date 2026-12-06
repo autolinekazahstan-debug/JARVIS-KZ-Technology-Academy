@@ -19,6 +19,7 @@ func _run_smoke_test() -> void:
 
 	# Inspect the synchronous first-frame state before the deferred intro tween begins.
 	assert(app.get("current_screen") == "intro", "First launch must begin with the cinematic introduction")
+	assert(is_equal_approx((app.get("character") as Node3D).position.z, 3.6), "NEON must start anchored above the academy landing pedestal")
 	assert(app.get("character") != null, "3D NEON character is missing")
 	var viewport := app.get_node("ImmersiveWorld/EONWorldViewport")
 	assert(viewport is SubViewport, "Real 3D SubViewport is missing")
@@ -50,6 +51,7 @@ func _run_smoke_test() -> void:
 	assert(immersive_host.get_anchors_preset() == Control.PRESET_FULL_RECT, "3D world host must occupy the full root viewport")
 	assert(viewport.size.x > 0 and viewport.size.y > 0, "3D viewport must have a non-zero runtime size")
 	assert(viewport.size == Vector2i(immersive_host.size.round()), "3D viewport must track the actual full-screen host size without fixed portrait stretching")
+	assert(app.get("camera").position.is_equal_approx(Vector3(0.0, 0.12, -8.2)), "Intro camera must retain the pedestal framing instead of pushing toward NEON")
 	assert(app.get("caption") != null, "Caption control should remain available for accessibility evolution")
 	assert(app.get("caption").visible == false, "Spoken dialogue must not be duplicated as lower-screen text")
 	assert(app.get("INTRO_LINES").size() == 10, "The approved first-meeting dialogue must remain split into natural speech phrases")
@@ -231,9 +233,12 @@ func _run_smoke_test() -> void:
 	assert(app.get("active_world") is Node3D, "A dedicated thematic 3D world must be instantiated")
 	assert(app.get("active_world").has_node("HeadUnitScreen"), "The automotive world must open the standalone head-unit screen")
 	assert(not app.get("active_world").has_node("SpectralGT_RS"), "Automotive world must not instantiate a car model")
-	assert((app.get("active_world") as Node3D).scale.is_equal_approx(Vector3.ONE * 0.55), "Head-unit screen must be scaled for the portrait phone viewport")
-	for screen_node in ["HeadUnitWelcomeTitle", "HeadUnitTile_0", "HeadUnitTile_5", "HeadUnitNowPlaying", "HeadUnitBottomDock"]:
-		assert(app.get("active_world").has_node(screen_node), "The head-unit launcher component is missing: " + screen_node)
+	assert((app.get("active_world") as Node3D).scale.is_equal_approx(Vector3.ONE * 0.36), "Landscape CC3 head unit must fit the portrait phone viewport without cropping")
+	var cc3_screen := app.get("active_world").get_node("HeadUnitScreen") as MeshInstance3D
+	var cc3_screen_mesh := cc3_screen.mesh as BoxMesh
+	assert(cc3_screen_mesh.size.x > cc3_screen_mesh.size.y * 1.7, "Automotive display must use a true landscape 16:9 head-unit shape, not a portrait cabinet")
+	for screen_node in ["HeadUnitTeyesBadge", "HeadUnitPowerRing", "HeadUnitWelcomeTitle", "HeadUnitTile_0", "HeadUnitTile_5", "HeadUnitNowPlaying", "HeadUnitBottomDock"]:
+		assert(app.get("active_world").has_node(screen_node), "The TEYES CC3 launcher component is missing: " + screen_node)
 	assert(app.get("world_holograms").is_empty(), "Automotive lessons must be selected on the head-unit screen, not through floating orbs")
 	var world_camera := app.get("camera") as Camera3D
 	var world_rect := Rect2(Vector2.ZERO, Vector2(viewport.size))
