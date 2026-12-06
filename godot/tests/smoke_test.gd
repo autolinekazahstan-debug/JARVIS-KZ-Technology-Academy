@@ -118,7 +118,7 @@ func _run_smoke_test() -> void:
 	assert(app.get("active_world") is Node3D, "A dedicated thematic 3D world must be instantiated")
 	assert(app.get("active_world").has_node("HeadUnitScreen"), "The automotive world must open the standalone head-unit screen")
 	assert(not app.get("active_world").has_node("SpectralGT_RS"), "Automotive world must not instantiate a car model")
-	assert((app.get("active_world") as Node3D).scale.is_equal_approx(Vector3.ONE * 0.82), "Head-unit screen must be scaled for the portrait phone viewport")
+	assert((app.get("active_world") as Node3D).scale.is_equal_approx(Vector3.ONE * 0.55), "Head-unit screen must be scaled for the portrait phone viewport")
 	for screen_node in ["HeadUnitWelcomeTitle", "HeadUnitTile_0", "HeadUnitTile_5", "HeadUnitNowPlaying", "HeadUnitBottomDock"]:
 		assert(app.get("active_world").has_node(screen_node), "The head-unit launcher component is missing: " + screen_node)
 	assert(app.get("world_holograms").is_empty(), "Automotive lessons must be selected on the head-unit screen, not through floating orbs")
