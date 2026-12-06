@@ -121,3 +121,7 @@ NEON — компактный дружелюбный парящий робот-�
 - [ ] Проверены кадрирование, освещение, материалы и производительность в Android-сборке.
 
 **Правило против повторных обсуждений:** этот документ является окончательной спецификацией внешности NEON. Не спрашивать пользователя заново о цвете, лице, орнаментах, пропорциях, ракурсах или общем стиле. Исполнитель должен реализовать зафиксированный образ и исправлять несоответствия самостоятельно. Изменения внешности допустимы только по новой прямой команде пользователя.
+
+## 3D implementation refinement — 7 December 2026
+
+The Blender source now builds the torso as a dedicated smooth tapered shield shell, rather than a single ellipsoid. The shell is a high-resolution lathed profile with a broad shoulder/chest section and a narrow rounded lower point, matching the supplied front silhouette more closely. Existing pearl ceramic, black visor, cyan eyes, turquoise/gold ornament placement, rear motif and articulated side-arm design remain part of the canonical implementation. This is a source-level geometry refinement; visual acceptance still depends on a successful Blender GLB export and inspection of the rendered preview.
