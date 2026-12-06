@@ -118,7 +118,7 @@ func _run_smoke_test() -> void:
 		push_error("Thematic world script failed to load; aborting smoke test before cascading failures.")
 		quit(1)
 		return
-	var expected_world_nodes := ["HeadUnitRearHousing", "SmartHomeWall", "SmartphoneBody", "TelevisionFrame", "NeuralCore", "ApplicationTile_0", "MediaStudioDesk"]
+	var expected_world_nodes := ["Android_9inch_ImportedModel", "SmartHomeWall", "SmartphoneBody", "TelevisionFrame", "NeuralCore", "ApplicationTile_0", "MediaStudioDesk"]
 	for topic_index in range(7):
 		var world_probe := Node3D.new()
 		world_probe.set_script(world_script)
