@@ -110,3 +110,15 @@ JARVIS KZ Technology Academy — Android-приложение в формате 
 - усиленное золотое свечение и двусторонние поверхности декоративных трубок, чтобы орнамент не исчезал при изменении угла обзора.
 
 Орнамент строится по кривизне корпуса, а не располагается плоской наклейкой перед роботом. Smoke test теперь проверяет наличие всех крупных элементов, их положение на видимой передней стороне и параметры материала. Новый Android APK должен пройти CI и экспорт, после чего требуется визуальная проверка на телефоне. До этой проверки нельзя считать дизайн принятым.
+
+
+## Kazakh ornament and greeting acceptance
+
+The EON character uses a historically grounded Kazakh decorative composition rather than generic gold swirls:
+
+- **Қошқар мүйіз**: a symmetrical pair of horn curls connected to one central stem on the front shell.
+- **Су өрнегі**: a continuous raised double-edge ribbon spiralling around the complete 3D body, including its sides and back.
+- **Тұмарша**: repeating diamond stitches integrated into the wrapped ribbon.
+- **Құс қанаты**: feather-like motifs attached directly to both moving side petals.
+
+On the greeting animation, the right petal rises in a deliberate wave while its feather ornament moves with it. Smoke tests check the ribbon, motif count, petal attachment, and actual greeting rotation. This is a visual implementation checkpoint; final appearance still requires inspection on a physical Android display.
