@@ -20,6 +20,12 @@ func _run_smoke_test() -> void:
 	# Inspect the synchronous first-frame state before the deferred intro tween begins.
 	assert(app.get("current_screen") == "intro", "First launch must begin with the cinematic introduction")
 	assert(app.get("character") != null, "3D JARVIS EON character is missing")
+	var star_count := 0
+	for child in viewport.get_children():
+		if child is MeshInstance3D and str(child.name).begins_with("DistantStar_"):
+			star_count += 1
+			assert(absf(child.position.x) <= 2.15 and absf(child.position.y) <= 3.8, "Cosmos star must remain inside the portrait camera composition")
+	assert(star_count >= 150, "The opening must contain a visible deep-space star field")
 	assert(app.get("opening_darkness") != null, "Opening darkness overlay is missing")
 	assert(app.get("opening_darkness").color.a == 1.0, "First frame must be fully dark")
 	await process_frame
