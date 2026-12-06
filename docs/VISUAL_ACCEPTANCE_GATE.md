@@ -80,7 +80,7 @@ An APK is not accepted until all applicable checks pass:
 ## Current known blockers
 
 - The exact approved interior photo is not currently present in the GitHub build workspace. The photo path is wired into the scene, but the binary has not been committed.
-- The Hubble wallpaper source is public domain but still downloaded during CI. Commit the exact derived 2160×3240 image and source attribution to remove this remaining build-time asset fetch.
+- The Hubble Trifid wallpaper source is public domain but still downloaded during CI. Commit the exact derived 2160×3240 image and source attribution to remove this remaining build-time asset fetch.
 - The headless smoke test now **fails closed** when this photo is missing. A temporary cosmic stage cannot satisfy the interior requirement, and the workflow skips Android export after that failure.
 - The universal 9-inch Android head unit is an original project-authored CC0 model. It replaces the previous unverified TEYES-specific placeholder; it is not represented as a scanned or branded product.
 - The former Kolbo-based launcher and wallpaper downloads have been removed from the current workflow. The new SVG icon set is committed; the Hubble wallpaper is currently fetched and checksum-verified during CI, not yet committed. Neither change overrides the blocked interior and real NEON model checks.
