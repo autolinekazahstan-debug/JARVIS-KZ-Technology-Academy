@@ -139,3 +139,6 @@ On the greeting animation, the right petal rises in a deliberate wave while its 
 
 
 <!-- [build-apk] Validate the approved NEON reference composition, revised ornament and greeting pass. -->
+
+
+<!-- [build-apk] Verify NEON proportions, front-facing labels and academy composition regression tests. -->
