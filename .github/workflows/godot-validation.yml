@@ -110,7 +110,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install --yes --no-install-recommends blender
+          sudo apt-get install --yes --no-install-recommends blender python3-numpy
           blender --version
           mkdir -p godot/assets/models
           blender --background --factory-startup --python godot/tools/build_neon_character.py -- \
