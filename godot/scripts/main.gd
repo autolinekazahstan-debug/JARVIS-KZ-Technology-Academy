@@ -463,6 +463,7 @@ func _add_background_plane(viewport: SubViewport, texture: Texture2D, node_name:
 	cosmic_background_material.set_shader_parameter("background_texture", texture)
 	cosmic_background_material.set_shader_parameter("texture_aspect", float(texture.get_width()) / maxf(1.0, float(texture.get_height())))
 	cosmic_background_material.set_shader_parameter("animate_flow", animate_flow)
+	cosmic_background_material.set_shader_parameter("flow_amount", 0.026)
 	cosmic_background_material.set_shader_parameter("emission_strength", emission_strength)
 	cosmic_background.material_override = cosmic_background_material
 	viewport.add_child(cosmic_background)
