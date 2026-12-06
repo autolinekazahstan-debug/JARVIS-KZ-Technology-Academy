@@ -38,6 +38,7 @@ concurrency:
 
 jobs:
   validate:
+    # Explicit ARM64 APK validation request for the portrait-safe cockpit follow-up.
     # Build only on an explicit APK-request commit or manual dispatch.
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apk]'))
     name: Parse and headless smoke test
