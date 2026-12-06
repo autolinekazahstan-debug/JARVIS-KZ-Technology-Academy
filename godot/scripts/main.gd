@@ -906,6 +906,8 @@ func _open_track(index: int) -> void:
 	lesson_controls.visible = false
 	current_screen = "portal"
 	sequence_running = false
+	if is_instance_valid(character) and character.has_method("think"):
+		character.call("think")
 	_tts_cancel_generation += 1
 	if DisplayServer.tts_is_speaking():
 		DisplayServer.tts_stop()
@@ -1105,6 +1107,8 @@ func _show_topic_or_lesson(title: String) -> void:
 
 func _show_lesson(index: int) -> void:
 	current_screen = "world_lesson" if is_instance_valid(active_world) else "track"
+	if is_instance_valid(character) and character.has_method("greet"):
+		character.call("greet")
 	current_lesson = index
 	lesson_step = 0
 	lesson_controls.visible = true
@@ -1149,6 +1153,8 @@ func _present_lesson_step() -> void:
 	var previous_button := lesson_controls.get_child(0) as Button
 	previous_button.disabled = lesson_step == 0
 	if lesson_step >= steps.size():
+		if is_instance_valid(character) and character.has_method("celebrate_success"):
+			character.call("celebrate_success")
 		next_button.text = "Урок завершён"
 		next_button.disabled = true
 		_say("Отлично. Мы прошли этот урок. Вы можете вернуться к темам или повторить шаги.", 3.0)
