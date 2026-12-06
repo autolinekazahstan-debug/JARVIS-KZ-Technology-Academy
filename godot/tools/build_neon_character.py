@@ -264,6 +264,23 @@ def build_character():
     add_uv("NEON Floating Neck Connector", (0, 0.015, 1.56), (0.19, 0.19, 0.16), dark, "Torso")
     add_uv("NEON Neck Pearl Collar", (0, -0.005, 1.57), (0.28, 0.22, 0.085), pearl_edge, "Torso")
 
+    # Two visible, slim articulated side arms. Each part is independently
+    # weighted to its shoulder/arm/hand bone so the silhouette is not a static
+    # torso with decorative appendages.
+    for side, suffix in ((-1, "L"), (1, "R")):
+        add_uv("NEON Shoulder Pearl Cap " + suffix,
+               (side * 0.66, -0.005, 1.30), (0.19, 0.205, 0.235),
+               pearl, "Shoulder." + suffix, 80, 64)
+        add_uv("NEON Slim Upper Arm " + suffix,
+               (side * 0.79, -0.005, 0.99), (0.125, 0.145, 0.36),
+               pearl, "Arm." + suffix, 80, 64)
+        add_uv("NEON Articulated Elbow " + suffix,
+               (side * 0.82, -0.005, 0.66), (0.105, 0.125, 0.12),
+               dark, "Arm." + suffix, 64, 48)
+        add_uv("NEON Lower Hand Flipper " + suffix,
+               (side * 0.86, -0.005, 0.43), (0.105, 0.14, 0.245),
+               pearl, "Hand." + suffix, 80, 64)
+
     # Rounded EVE-like head and deep black oval visor.
     add_uv("NEON Rounded Pearl Head", (0, 0, 2.12), (0.84, 0.57, 0.65), pearl, "Head", 128, 96)
     add_uv("NEON Black Oval Face Visor", (0, -0.505, 2.12), (0.70, 0.105, 0.435), obsidian, "Head", 128, 96)
