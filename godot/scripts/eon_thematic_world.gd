@@ -155,7 +155,7 @@ func _build_automotive_world() -> void:
 
 	# Separate seat cushions, backs, bolsters and headrests.
 	for seat_side in [-1.0, 1.0]:
-		var sx := seat_side * 0.92
+		var sx: float = float(seat_side) * 0.92
 		var back := _box(self, "FrontSeatBack", Vector3(1.18, 1.62, 0.46), Vector3(sx, -0.02, 1.38), trim)
 		back.rotation_degrees.x = -7.0
 		_box(self, "FrontSeatCushion", Vector3(1.22, 0.34, 1.12), Vector3(sx, -0.78, 0.92), leather)
