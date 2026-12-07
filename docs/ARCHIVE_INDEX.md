@@ -34,6 +34,8 @@
 | `visual/eon-cosmos-portals-vehicle` | `archive/pre-cleanup-2026-12-08/visual/eon-cosmos-portals-vehicle` | `3968b5541d2a00980bcf291be533ceeb3948ae0f` |
 | `visual/kazakh-ornament-ribbon-greeting` | `archive/pre-cleanup-2026-12-08/visual/kazakh-ornament-ribbon-greeting` | `1e05286a4028f84b5bc59de3fc658da001592f03` |
 
+| `mobile-first/neon-smoke-test-alignment` | `archive/pre-cleanup-2026-12-08/mobile-first/neon-smoke-test-alignment` | `4de7f2740cca3cdd287631f5585637d5d04b0d98` |
+
 ## Правила архива
 
 - Архивные refs сохраняют точные commit SHA на момент уборки.
