@@ -99,7 +99,7 @@ func _run_smoke_test() -> void:
 	assert(str(app.get("TRACKS")[6].get("title", "")) == "Медиа и творчество", "The final narrated direction must be media and creativity")
 	for track in app.get("TRACKS"):
 		assert(str(track.get("intro", "")).length() > 0, "Every direction needs its own spoken introduction")
-	assert(app.get("_estimate_speech_duration").call("Короткая фраза.") >= 3.0, "TTS fallback timing must remain valid")
+	assert(app.get("_estimate_speech_duration").call("Короткая фраза.") >= 1.45, "TTS fallback timing must preserve the shortened welcome pacing without producing an invalid duration")
 	assert(app.get("_tts_next_utterance_id") == 0, "TTS utterance IDs should begin cleanly")
 	assert(app.get("controls") != null, "Accessibility controls are missing")
 	assert(app.get("lesson_text") is Label, "Lesson instructions must be visible on screen")
