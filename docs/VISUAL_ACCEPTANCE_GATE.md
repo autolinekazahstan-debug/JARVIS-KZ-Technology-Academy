@@ -14,10 +14,10 @@ This checklist is mandatory for every Android APK presented as an accepted build
 
 - Use the exact photo approved by the user on 6 December 2026.
 - Canonical resource path: `godot/assets/reference/NEON_APPROVED_VISUAL_REFERENCE.webp`.
-- Preserve the gold ornamental wall and sun, Astana/Bayterek panorama, learning panel/book on the left, plants, sofa on the right, reflective floor, and cyan round pedestal.
+- Preserve the spatial composition, Astana/Bayterek panorama, learning panel/book on the left, plants, furniture, reflective floor, and cyan round pedestal. Use clean architectural surfaces without ornamental patterns or decorative motifs.
 - Fill the viewport without stretching, bars, or fragments.
 - Do not replace the approved photo with a procedural room or generated lookalike.
-- The original photo contains the existing robot. Until that robot is cleanly removed and the room restored, show the original photo intact and do not overlay a second 3D robot.
+- The original photo is a composition reference only. Do not copy decorative motifs onto the robot or into the active room design. The active room should use clean, restrained architectural surfaces.
 - If the exact source photo is not available, keep the room requirement blocked. Do not pretend the cosmic stage is the approved interior.
 
 ## 3. NEON character
