@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the original, fully local NEON mascot GLB with Blender.
 
-The approved character reference is the source of truth; do not simplify the shield silhouette or ornament layout.
+The current approved character design is a smooth pearl-white robot; do not add ornamental geometry.
 
 No network access, paid services, API keys, external textures, or generated assets.
 Run: blender --background --python build_neon_character.py -- --output <path> --preview <path>
@@ -334,8 +334,6 @@ def build_character():
             wide.data[index].co = (base.x * 1.03, base.y, base.z * 1.20)
         add_uv("NEON Eye Inner Glow " + suffix, (x, -0.647, 2.14), (0.102, 0.014, 0.070), cyan, "Head", 64, 48)
 
-    # Restore the approved turquoise-and-gold Kazakh ornament layout after silhouette validation.
-    add_kazakh_ornaments(turquoise, gold)
 
     # Small cyan levitation core under the torso.
     add_uv("NEON Levitation Core", (0, 0.01, 0.12), (0.22, 0.18, 0.055), glow, "Root")
