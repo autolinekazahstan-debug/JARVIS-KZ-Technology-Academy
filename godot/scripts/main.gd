@@ -1198,14 +1198,14 @@ func _enter_thematic_world(index: int) -> void:
 	world_viewport.add_child(active_world)
 	var portal: Node3D = portal_controller.call("create_portal", world_viewport, Vector3(0.0, 0.0, -2.35))
 	await portal_controller.call("transition_to_world", camera, character, portal, active_world, Vector3(0.0, 0.0, 0.0), opening_darkness)
-	if index == 0:
-		# NEON stays fully visible beside the head unit, within the portrait safe area.
-		character.position = Vector3(1.28, 1.45, 0.25)
-		character.scale = Vector3.ONE * 0.38
-	elif index == 1:
-		# Lower NEON into the bottom safe zone so the complete character remains in frame.
-		character.position = Vector3(0.0, -2.35, 0.25)
-		character.scale = Vector3.ONE * 0.36
+	# Keep NEON as a small, fully framed companion at the bottom of every
+	# thematic screen. The same placement is used for all seven directions.
+	character.position = Vector3(0.0, -2.30, 0.25)
+	character.scale = Vector3.ONE * 0.34
+	# The imported Greeting clip includes the right-side fin wave. Play it every
+	# time a user enters a direction, after the portal has finished moving NEON.
+	if character.has_method("greet"):
+		character.call("greet")
 	current_screen = "world"
 	controls.get_child(0).text = "В академию"
 	lesson_controls.visible = false
