@@ -181,26 +181,28 @@ func transition_to_world(camera: Camera3D, character: Node3D, portal: Node3D, wo
 		return
 	_set_state(PortalState.OPENING)
 	var open_tween := create_tween().set_parallel(true)
-	open_tween.tween_property(portal, "scale", Vector3.ONE, 0.9).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	open_tween.tween_property(camera, "fov", 43.0, 0.9)
+	open_tween.tween_property(portal, "scale", Vector3.ONE, 0.72).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	open_tween.tween_property(camera, "fov", 42.0, 0.72)
+	open_tween.tween_property(fade_overlay, "color:a", 0.10, 0.72)
 	await open_tween.finished
 
 	_set_state(PortalState.APPROACHING)
 	var approach := create_tween().set_parallel(true)
-	approach.tween_property(character, "position", portal.position, 1.15).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-	approach.tween_property(character, "scale", Vector3.ONE * 0.34, 1.15).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-	approach.tween_property(character, "rotation:y", character.rotation.y + TAU * 0.22, 1.15).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	approach.tween_property(camera, "position", portal.position + Vector3(0.0, 0.0, -2.2), 1.15).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	approach.tween_property(character, "position", portal.position, 0.92).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	approach.tween_property(character, "scale", Vector3.ONE * 0.28, 0.92).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	approach.tween_property(character, "rotation:y", character.rotation.y + TAU * 0.18, 0.92).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	approach.tween_property(camera, "position", portal.position + Vector3(0.0, 0.0, -1.55), 0.92).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	approach.tween_property(camera, "fov", 36.0, 0.92)
 	await approach.finished
 
 	_set_state(PortalState.TRANSIT)
 	var transit := create_tween().set_parallel(true)
-	transit.tween_property(portal, "scale", Vector3.ONE * 5.0, 0.65).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-	transit.tween_property(camera, "fov", 72.0, 0.65)
-	transit.tween_property(camera, "position", portal.position + Vector3(0.0, 0.0, 2.35), 0.65)
-	transit.tween_property(character, "position", portal.position + Vector3(0.0, 0.0, 1.35), 0.65).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-	transit.tween_property(character, "scale", Vector3.ONE * 0.055, 0.65).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-	transit.tween_property(fade_overlay, "color:a", 1.0, 0.38)
+	transit.tween_property(portal, "scale", Vector3.ONE * 7.5, 0.78).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	transit.tween_property(camera, "fov", 82.0, 0.78)
+	transit.tween_property(camera, "position", portal.position + Vector3(0.0, 0.0, 2.7), 0.78)
+	transit.tween_property(character, "position", portal.position + Vector3(0.0, 0.0, 1.65), 0.78).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	transit.tween_property(character, "scale", Vector3.ONE * 0.035, 0.78).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	transit.tween_property(fade_overlay, "color:a", 1.0, 0.58)
 	await transit.finished
 
 	if is_instance_valid(world):
