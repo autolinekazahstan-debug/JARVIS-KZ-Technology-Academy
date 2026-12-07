@@ -364,8 +364,8 @@ func _run_smoke_test() -> void:
 	assert(app.get("current_lesson") == 0, "Car Wi-Fi practical lesson must be available")
 	assert(app.get("lesson_step") == 0, "Practical lesson must start from its first step")
 	app.call("_close_lesson")
-	var smart_lesson_ids := [8, 9, 10, 11, 12, 13, 14]
-	var smart_lesson_titles := ["Подключить умный дом к Wi-Fi", "Подключить Алису и добавить устройство", "Создать и настроить умный хаб", "Подключить умный пульт для телевизора и техники", "Добавить Zigbee-лампу или датчик к хабу", "Создать сценарий умного дома", "Если умное устройство не подключается"]
+	var smart_lesson_ids := [8, 15, 16, 17, 18, 10, 13, 14]
+	var smart_lesson_titles := ["Подключить умный дом к Wi-Fi", "Подключить Яндекс Станцию Мини 3", "Подключить ИК-пульт Яндекса YNDX-0006", "Подключить умную лампочку Яндекса", "Подключить умную светодиодную ленту Яндекса", "Создать и настроить умный хаб", "Создать сценарий умного дома", "Если умное устройство не подключается"]
 	var lesson_catalog: Array = app.get("LESSONS")
 	for smart_index in range(smart_lesson_ids.size()):
 		var lesson_id: int = smart_lesson_ids[smart_index]
