@@ -1211,19 +1211,16 @@ func _show_world_holograms(topic_index: int) -> void:
 	for i in range(topics.size()):
 		var orb := Node3D.new()
 		orb.name = "WorldSubtopic_%02d" % i
-		if topic_index == 0:
-			# The car actions are drawn on the head-unit dock itself.
-			continue
-		elif topic_index == 1:
+		if topic_index == 1:
 			# Smart-home shortcuts use a compact two-column grid, never a wide off-screen row.
-			var column := i % 2
-			var row := int(i / 2)
-			orb.position = Vector3(-0.72 + float(column) * 1.44, 1.05 - float(row) * 0.72, -1.35)
+			var smart_column := i % 2
+			var smart_row := int(i / 2)
+			orb.position = Vector3(-0.72 + float(smart_column) * 1.44, 1.05 - float(smart_row) * 0.72, -1.35)
 			orb.scale = Vector3.ONE * 0.66
 		else:
-			var column := i % 2
-			var row := int(i / 2)
-			orb.position = Vector3(-0.72 + float(column) * 1.44, 0.85 - float(row) * 0.82, -1.35)
+			var grid_column := i % 2
+			var grid_row := int(i / 2)
+			orb.position = Vector3(-0.72 + float(grid_column) * 1.44, 0.85 - float(grid_row) * 0.82, -1.35)
 			orb.scale = Vector3.ONE * 0.72
 		world_viewport.add_child(orb)
 
