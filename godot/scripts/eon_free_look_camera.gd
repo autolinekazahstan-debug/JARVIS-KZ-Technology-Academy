@@ -98,6 +98,8 @@ func _handle_screen_touch(event: InputEventScreenTouch) -> void:
 		if event.index == _move_touch:
 			_move_touch = -1
 			_move_vector = Vector2.ZERO
+			if not _touch_moved:
+				_try_focus(event.position)
 		elif event.index == _look_touch:
 			_look_touch = -1
 			if not _touch_moved:
@@ -149,3 +151,14 @@ func move_to_world_point(target: Vector3, duration := 1.1) -> void:
 	local_target.z = clampf(local_target.z, room_min_z, room_max_z)
 	var tween := create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 	tween.tween_property(self, "position", local_target, duration)
+
+## Approach a character or machine while stopping at a comfortable viewing distance.
+func approach_node(target: Node3D, distance := 1.7, duration := 1.1) -> void:
+	if not is_instance_valid(target):
+		return
+	var away := global_position - target.global_position
+	away.y = 0.0
+	if away.length_squared() < 0.001:
+		away = Vector3(0.0, 0.0, -1.0)
+	var destination := target.global_position + away.normalized() * maxf(0.9, distance)
+	move_to_world_point(destination, duration)
