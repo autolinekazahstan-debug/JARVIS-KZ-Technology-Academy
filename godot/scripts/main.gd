@@ -908,9 +908,9 @@ func _present_all_topics() -> void:
 			await get_tree().create_timer(0.05).timeout
 
 func _estimate_speech_duration(message: String) -> float:
-	# Russian Android voices speak slower than the previous 13 chars/sec assumption.
-	# Include a margin for punctuation and short pauses between clauses.
-	return maxf(3.2, float(message.length()) / 10.0 + 1.2)
+	# Keep the welcome narration flowing: use a lighter safety margin so queued
+	# phrases do not leave long artificial silences between one another.
+	return maxf(1.45, float(message.length()) / 12.5 + 0.32)
 
 func _on_tts_utterance_finished(utterance_id: int) -> void:
 	_tts_last_completed_id = maxi(_tts_last_completed_id, utterance_id)
@@ -1032,7 +1032,7 @@ void fragment() {
 	area.input_ray_pickable = true
 	var collision := CollisionShape3D.new()
 	var shape := SphereShape3D.new()
-	shape.radius = 0.68
+	shape.radius = 0.58
 	collision.shape = shape
 	area.add_child(collision)
 	area.input_event.connect(_on_hologram_input_event.bind(index))
@@ -1137,7 +1137,7 @@ func _reveal_hologram(orb: Node3D) -> Tween:
 	var destination := orb.position - Vector3(0, 0, 3.0)
 	var tween := create_tween().set_parallel(true)
 	tween.tween_property(orb, "position", destination, 0.72).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tween.tween_property(orb, "scale", Vector3.ONE * 0.78, 0.82).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	tween.tween_property(orb, "scale", Vector3.ONE * 0.62, 0.72).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	return tween
 
 func _on_hologram_input_event(_camera: Node, event: InputEvent, _position: Vector3, _normal: Vector3, _shape_index: int, index: int) -> void:
@@ -1214,15 +1214,16 @@ func _show_world_holograms(topic_index: int) -> void:
 			]
 			orb.position = car_positions[i]
 		else:
-			var spread := (float(i) - float(topics.size() - 1) * 0.5) * 1.18
+			var spread := (float(i) - float(topics.size() - 1) * 0.5) * 1.05
 			orb.position = Vector3(spread, -1.55, -1.35)
+			orb.scale = Vector3.ONE * 0.82
 		world_viewport.add_child(orb)
 
 		var plasma := MeshInstance3D.new()
 		plasma.name = "SubtopicCore"
 		var plasma_mesh := SphereMesh.new()
-		plasma_mesh.radius = 0.235
-		plasma_mesh.height = 0.47
+		plasma_mesh.radius = 0.195
+		plasma_mesh.height = 0.39
 		plasma_mesh.radial_segments = 48
 		plasma_mesh.rings = 32
 		plasma.mesh = plasma_mesh
