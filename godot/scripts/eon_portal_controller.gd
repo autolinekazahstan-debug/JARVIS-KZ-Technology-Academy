@@ -209,7 +209,7 @@ func transition_to_world(camera: Camera3D, character: Node3D, portal: Node3D, wo
 	character.position = destination
 	character.rotation = Vector3.ZERO
 	character.scale = Vector3.ONE * 1.35
-	camera.position = Vector3(0.0, 0.12, -8.2)
+	camera.position = Vector3(0.0, -0.53, -8.2)
 	camera.fov = 38.0
 	if is_instance_valid(portal):
 		portal.queue_free()
@@ -240,7 +240,7 @@ func return_to_academy(camera: Camera3D, character: Node3D, world: Node3D, acade
 		world.queue_free()
 	character.position = academy_position
 	character.scale = Vector3.ONE * 1.35
-	camera.position = Vector3(0.0, 0.12, -8.2)
+	camera.position = Vector3(0.0, -0.53, -8.2)
 	camera.fov = 38.0
 	var close := create_tween().set_parallel(true)
 	close.tween_property(return_portal, "scale", Vector3.ONE * 0.01, 0.45)
