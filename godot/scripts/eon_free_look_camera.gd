@@ -20,7 +20,10 @@ var _pitch := 0.0
 var _look_touch := -1
 var _move_touch := -1
 var _move_vector := Vector2.ZERO
-var _last_look_position := Vector2.ZERO
+var _move_touch_start := Vector2.ZERO
+var _look_touch_start := Vector2.ZERO
+var _move_touch_moved := false
+var _look_touch_moved := false
 var _camera: Camera3D
 var _dragging_mouse := false
 var _touch_start := Vector2.ZERO
@@ -86,37 +89,38 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _handle_screen_touch(event: InputEventScreenTouch) -> void:
 	if event.pressed:
-		_touch_start = event.position
-		_touch_moved = false
 		if event.position.x < get_viewport().get_visible_rect().size.x * 0.5 and _move_touch == -1:
 			_move_touch = event.index
+			_move_touch_start = event.position
+			_move_touch_moved = false
 			_move_vector = Vector2.ZERO
 		elif _look_touch == -1:
 			_look_touch = event.index
-			_last_look_position = event.position
+			_look_touch_start = event.position
+			_look_touch_moved = false
 	else:
 		if event.index == _move_touch:
 			_move_touch = -1
 			_move_vector = Vector2.ZERO
-			if not _touch_moved:
+			if not _move_touch_moved:
 				_try_focus(event.position)
 		elif event.index == _look_touch:
 			_look_touch = -1
-			if not _touch_moved:
+			if not _look_touch_moved:
 				_try_focus(event.position)
 
 func _handle_screen_drag(event: InputEventScreenDrag) -> void:
 	if event.index == _move_touch:
 		var half := get_viewport().get_visible_rect().size.x * 0.5
-		var relative := event.position - _touch_start
+		var relative := event.position - _move_touch_start
 		_move_vector = Vector2(clampf(relative.x / maxf(70.0, half * 0.34), -1.0, 1.0),
 			clampf(-relative.y / 150.0, -1.0, 1.0))
 		if relative.length() > 12.0:
-			_touch_moved = true
+			_move_touch_moved = true
 	elif event.index == _look_touch:
 		_apply_look(event.relative)
 		if event.relative.length() > 3.0:
-			_touch_moved = true
+			_look_touch_moved = true
 
 func _apply_look(relative: Vector2) -> void:
 	_yaw -= relative.x * look_sensitivity
