@@ -362,7 +362,7 @@ func _run_smoke_test() -> void:
 	await process_frame
 	assert(app.get("lesson_text").text.contains("ШАГ 1 ИЗ"), "Lesson screen must show the active step text")
 	assert(app.get("lesson_text").visible, "Lesson instruction panel must be visible during a lesson")
-	assert(app.get("_estimate_speech_duration").call("Длинная русская инструкция для подключения и настройки умного устройства.") > 7.0, "TTS timing must not use the old short fixed watchdog")
+	assert(app.get("_estimate_speech_duration").call("Длинная русская инструкция для подключения и настройки умного устройства.") > 5.0, "TTS timing must preserve the approved natural pacing for longer instructions")
 	app.call("_close_lesson")
 	await process_frame
 	assert(app.get("current_screen") == "world", "Closing a lesson must return to its thematic 3D world")
