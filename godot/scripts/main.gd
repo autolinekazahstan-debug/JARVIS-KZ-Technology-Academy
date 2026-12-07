@@ -1175,17 +1175,24 @@ func _enter_thematic_world(index: int) -> void:
 	active_world.set_script(world_script)
 	active_world.call("configure", index)
 	if index == 0:
-		# Fit the complete cabin into the narrow 9:16 phone viewport.
+		# Fit the complete head unit and its lower control dock inside a portrait phone viewport.
 		active_world.scale = Vector3.ONE * 0.55
 		active_world.connect("cockpit_action_requested", Callable(self, "_on_cockpit_action_requested"))
+	elif index == 1:
+		# Smart-home set is deliberately compact; the 3x2 device grid remains inside portrait safe bounds.
+		active_world.scale = Vector3.ONE * 0.52
 	active_world.visible = false
 	world_viewport.add_child(active_world)
 	var portal: Node3D = portal_controller.call("create_portal", world_viewport, Vector3(0.0, 0.0, -2.35))
 	await portal_controller.call("transition_to_world", camera, character, portal, active_world, Vector3(0.0, 0.0, 0.0), opening_darkness)
 	if index == 0:
-		# EON becomes a compact guide beside the car instead of covering the vehicle silhouette.
-		character.position = Vector3(1.55, 2.05, 0.25)
-		character.scale = Vector3.ONE * 0.40
+		# NEON stays fully visible beside the head unit, within the portrait safe area.
+		character.position = Vector3(1.28, 1.45, 0.25)
+		character.scale = Vector3.ONE * 0.38
+	elif index == 1:
+		# Lower NEON into the bottom safe zone so the complete character remains in frame.
+		character.position = Vector3(0.95, -2.05, 0.25)
+		character.scale = Vector3.ONE * 0.36
 	current_screen = "world"
 	controls.get_child(0).text = "В академию"
 	lesson_controls.visible = false
@@ -1205,18 +1212,19 @@ func _show_world_holograms(topic_index: int) -> void:
 		var orb := Node3D.new()
 		orb.name = "WorldSubtopic_%02d" % i
 		if topic_index == 0:
-			# Portrait-safe two-column layout; retain the existing touch positions.
-			var car_positions := [
-				Vector3(-0.72, -1.05, -1.35),
-				Vector3(0.72, -1.05, -1.35),
-				Vector3(-0.72, -1.55, -1.35),
-				Vector3(0.72, -1.55, -1.35)
-			]
-			orb.position = car_positions[i]
+			# The car actions are drawn on the head-unit dock itself.
+			continue
+		elif topic_index == 1:
+			# Smart-home shortcuts use a compact two-column grid, never a wide off-screen row.
+			var column := i % 2
+			var row := int(i / 2)
+			orb.position = Vector3(-0.72 + float(column) * 1.44, 1.05 - float(row) * 0.72, -1.35)
+			orb.scale = Vector3.ONE * 0.66
 		else:
-			var spread := (float(i) - float(topics.size() - 1) * 0.5) * 1.05
-			orb.position = Vector3(spread, -1.55, -1.35)
-			orb.scale = Vector3.ONE * 0.82
+			var column := i % 2
+			var row := int(i / 2)
+			orb.position = Vector3(-0.72 + float(column) * 1.44, 0.85 - float(row) * 0.82, -1.35)
+			orb.scale = Vector3.ONE * 0.72
 		world_viewport.add_child(orb)
 
 		var plasma := MeshInstance3D.new()
