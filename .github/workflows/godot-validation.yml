@@ -321,6 +321,36 @@ jobs:
             find "$SDK_ROOT/cmdline-tools" -maxdepth 3 -type f -name sdkmanager -print 2>/dev/null || true
           fi
 
+      - name: Install software Vulkan renderer for mobile visual capture
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends xvfb mesa-vulkan-drivers vulkan-tools
+          test -d /usr/share/vulkan/icd.d
+          find /usr/share/vulkan/icd.d -maxdepth 1 -type f -print
+
+      - name: Capture actual Godot mobile-renderer screenshots
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/neon-mobile-captures"
+          xvfb-run --auto-servernum --server-args="-screen 0 1600x1800x24" \
+            "$GODOT_BIN" --path godot --rendering-method mobile --rendering-driver vulkan \
+            --resolution 720x1280 --script res://tests/capture_mobile_render.gd -- \
+            "$RUNNER_TEMP/neon-mobile-captures/neon-mobile-720x1280.png"
+          test -s "$RUNNER_TEMP/neon-mobile-captures/neon-mobile-720x1280.png"
+          file "$RUNNER_TEMP/neon-mobile-captures/neon-mobile-720x1280.png"
+
+      - name: Upload actual Godot mobile-renderer screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: neon-godot-mobile-render-captures
+          path: ${{ runner.temp }}/neon-mobile-captures/
+          if-no-files-found: warn
+          retention-days: 7
+
       - name: Test navigation and local progress persistence
         shell: bash
         env:
