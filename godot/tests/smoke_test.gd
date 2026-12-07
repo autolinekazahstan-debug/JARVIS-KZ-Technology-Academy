@@ -316,6 +316,17 @@ func _run_smoke_test() -> void:
 		await create_timer(0.1).timeout
 		portal_wait += 0.1
 	assert(app.get("current_screen") == "world", "Selecting a topic must complete a real portal transition into a separate 3D world")
+	var car_world := app.get("active_world") as Node3D
+	var car_camera_rig := car_world.get_node_or_null("NEONFirstPersonCameraRig") as Node3D
+	assert(car_camera_rig != null, "Every thematic world must activate the shared first-person camera after portal arrival")
+	assert(car_camera_rig.has_method("move_to_world_point") and car_camera_rig.has_method("approach_node"), "Camera must support smooth approaches to NEON and equipment")
+	var car_player_camera := car_camera_rig.get_node_or_null("PlayerViewCamera") as Camera3D
+	assert(car_player_camera != null and car_player_camera.current, "The free-look camera must become the active phone view after arrival")
+	var saved_camera_position := car_camera_rig.position
+	car_camera_rig.position.x = 100.0
+	await process_frame
+	assert(absf(car_camera_rig.position.x) <= 8.1, "The first-person camera must remain inside the room boundaries")
+	car_camera_rig.position = saved_camera_position
 	assert(app.get("active_world") is Node3D, "A dedicated thematic 3D world must be instantiated")
 	assert(app.get("active_world").has_node("HeadUnitScreen"), "The automotive world must open the standalone head-unit screen")
 	assert(app.get("active_world").has_node("LabCeilingMain"), "Automotive lab must have a real enclosing ceiling")
@@ -460,6 +471,8 @@ func _run_smoke_test() -> void:
 		await create_timer(0.1).timeout
 		smart_world_wait += 0.1
 	assert(app.get("current_screen") == "world", "Smart-home portal transition must complete")
+	var smart_camera_rig := (app.get("active_world") as Node3D).get_node_or_null("NEONFirstPersonCameraRig") as Node3D
+	assert(smart_camera_rig != null and smart_camera_rig.has_method("approach_node"), "Smart-home world must use the same reusable free-look camera")
 	assert((app.get("active_world") as Node3D).scale.is_equal_approx(Vector3.ONE * 0.52), "Smart-home environment must be compact for portrait phones")
 	assert(app.get("character").position.is_equal_approx(Vector3(0.0, -2.35, 0.25)), "NEON must be lowered into the bottom safe area in smart-home theme")
 	assert(app.get("character").scale.is_equal_approx(Vector3.ONE * 0.36), "NEON must be reduced enough to remain fully visible in smart-home theme")
