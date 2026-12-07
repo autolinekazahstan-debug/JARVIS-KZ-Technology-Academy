@@ -358,6 +358,7 @@ func _run_smoke_test() -> void:
 	app.call("_close_lesson")
 	# Every subtopic in every non-empty direction must resolve to a real lesson.
 	for topic_index in range(1, 7):
+		app.set("selected_track", topic_index)
 		var subtopics: Array = app.call("_world_subtopics", topic_index)
 		for subtopic_index in range(subtopics.size()):
 			var title := str(subtopics[subtopic_index])
