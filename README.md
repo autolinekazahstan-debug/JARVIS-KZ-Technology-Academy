@@ -2,7 +2,7 @@
 
 ## Visual acceptance
 
-The canonical character appearance is locked in [docs/NEON_CHARACTER_CANON.md](docs/NEON_CHARACTER_CANON.md). This specification is the single source of truth for the model, materials, ornament placement, proportions, four required views, animation behavior and acceptance checks. Do not ask the user to redesign or reconfirm these details.
+The canonical character appearance is locked in [docs/NEON_CHARACTER_CANON.md](docs/NEON_CHARACTER_CANON.md). This specification is the single source of truth for the model, materials, proportions, four required views, animation behavior and acceptance checks. Do not ask the user to redesign or reconfirm these details.
 
 The mandatory NEON visual requirements and APK gate are documented in [docs/VISUAL_ACCEPTANCE_GATE.md](docs/VISUAL_ACCEPTANCE_GATE.md). Current asset research and known blockers are tracked in [docs/NEON_ASSET_RESEARCH_2026-12-06.md](docs/NEON_ASSET_RESEARCH_2026-12-06.md).
 
@@ -121,31 +121,24 @@ JARVIS KZ Technology Academy — Android-приложение в формате 
 Орнамент строится по кривизне корпуса, а не располагается плоской наклейкой перед роботом. Smoke test теперь проверяет наличие всех крупных элементов, их положение на видимой передней стороне и параметры материала. Новый Android APK должен пройти CI и экспорт, после чего требуется визуальная проверка на телефоне. До этой проверки нельзя считать дизайн принятым.
 
 
-## Kazakh ornament and greeting acceptance
+## Чистый дизайн персонажа NEON
 
-The EON character uses a historically grounded Kazakh decorative composition rather than generic gold swirls:
-
-- **Қошқар мүйіз**: a symmetrical pair of horn curls connected to one central stem on the front shell.
-- **Су өрнегі**: a continuous raised double-edge ribbon spiralling around the complete 3D body, including its sides and back.
-- **Тұмарша**: repeating diamond stitches integrated into the wrapped ribbon.
-- **Құс қанаты**: feather-like motifs attached directly to both moving side petals.
-
-On the greeting animation, the right petal rises in a deliberate wave while its feather ornament moves with it. Smoke tests check the ribbon, motif count, petal attachment, and actual greeting rotation. This is a visual implementation checkpoint; final appearance still requires inspection on a physical Android display. Validation request: full ARM64 Android APK build for the wrapped ornament and greeting-petal pass.
+NEON имеет гладкую однотонную жемчужно-белую оболочку. На роботе запрещены любые орнаменты, медальоны, завитки, инкрустация, эмблемы, надписи, цветные вставки и декоративные полосы. Допустимы только чёрная стеклянная лицевая панель, два циановых глаза и скрытые механические сочленения. Золотые орнаменты архитектуры академии остаются частью интерьера и не переносятся на персонажа.
 
 
 ## Утверждённый визуальный эталон NEON
 
-С 6 декабря 2026 года канонический образ NEON — белый глянцевый перламутровый робот с отдельной округлой головой, чёрной овальной лицевой панелью, двумя голубыми глазами-полумесяцами, вытянутыми боковыми лопастями и аккуратной золотой казахской отделкой. Фон академии — футуристический сине-золотой интерьер с панорамным ночным городом Астана и круглой светящейся голубой платформой. Интерьер и персонаж реализуются как 3D-сцена; NEON не является плоской картинкой.
+С 6 декабря 2026 года канонический образ NEON — белый глянцевый перламутровый робот с отдельной округлой головой, чёрной овальной лицевой панелью, двумя голубыми глазами-полумесяцами, вытянутыми боковыми лопастями и гладкой однотонной жемчужно-белой поверхностью без орнаментов. Фон академии — футуристический сине-золотой интерьер с панорамным ночным городом Астана и круглой светящейся голубой платформой. Интерьер и персонаж реализуются как 3D-сцена; NEON не является плоской картинкой.
 
 
 ## Канонический референс NEON и академии — 6 декабря 2026
 
-Последнее загруженное пользователем изображение `1002147119.png` (1536×1404) полностью заменяет прежние словесные описания персонажа и фона. Это единственный визуальный эталон для двух этапов: (1) перенос композиции академии, панорамной Астаны, растений, мебели, отражающего пола и круглой голубой платформы в отдельную 3D-сцену; (2) точная доработка NEON с перламутровой округлой головой, чёрным лицом, голубыми глазами-полумесяцами, каплевидным корпусом, двумя длинными узкими орнаментированными лопастями, золотой эмблемой и узкой вертикальной орнаментальной лентой. При приветствии одна лопасть поднимается и 2–3 раза мягко машет, вторая остаётся неподвижной. Никаких больших «усов» из золотых завитков и широкой спирали вокруг всего корпуса.
+Последнее загруженное пользователем изображение `1002147119.png` (1536×1404) полностью заменяет прежние словесные описания персонажа и фона. Это единственный визуальный эталон для двух этапов: (1) перенос композиции академии, панорамной Астаны, растений, мебели, отражающего пола и круглой голубой платформы в отдельную 3D-сцену; (2) точная доработка NEON с перламутровой округлой головой, чёрным лицом, голубыми глазами-полумесяцами, каплевидным корпусом, двумя длинными узкими гладкими жемчужно-белыми лопастями без эмблем, узоров и декоративных вставок. При приветствии одна лопасть поднимается и 2–3 раза мягко машет, вторая остаётся неподвижной. Никаких больших «усов» из золотых завитков и широкой спирали вокруг всего корпуса.
 
 Подробный канон и критерии визуальной приёмки: [docs/JARVIS_VISUAL_REFERENCE.md](docs/JARVIS_VISUAL_REFERENCE.md). Исходный PNG пока приложен в разговоре; бинарная загрузка в GitHub недоступна через текущий текстовый Contents-инструмент, поэтому не утверждать, что файл уже закоммичен. Визуальная приёмка выполняется по скриншоту Android APK, а не только по успешному запуску Godot.
 
 
-<!-- [build-apk] Validate the approved NEON reference composition, revised ornament and greeting pass. -->
+<!-- [build-apk] Validate the approved plain-white NEON reference composition and greeting pass. -->
 
 
 <!-- [build-apk] Verify NEON proportions, front-facing labels and academy composition regression tests. -->
@@ -165,4 +158,4 @@ On the greeting animation, the right petal rises in a deliberate wave while its 
 
 ## Canonical NEON character reference — 7 December 2026
 
-The user supplied the canonical four-view NEON design reference on 7 December 2026. The character must match its smooth white pearl ceramic shell, large rounded head, deep black oval face visor, two bright cyan oval eyes, turquoise Kazakh ornamental scrollwork with restrained gold inlay, broad decorated chest shield, ornamented back, and slim articulated side arms. This image supersedes earlier generic/procedural mascot interpretations. The Blender source `godot/tools/build_neon_character.py` was revised to model these features and export the rigged GLB locally. A successful export or mesh-count check is not visual approval: inspect the rendered preview against the supplied reference before acceptance.
+The user supplied the canonical four-view NEON design reference on 7 December 2026. The character must match its smooth white pearl ceramic shell with no decorative markings, large rounded head, deep black oval face visor, two bright cyan oval eyes, a clean undecorated chest and back, and slim articulated side appendages. This image supersedes earlier generic/procedural mascot interpretations. The Blender source `godot/tools/build_neon_character.py` was revised to model these features and export the rigged GLB locally. A successful export or mesh-count check is not visual approval: inspect the rendered preview against the supplied reference before acceptance.
