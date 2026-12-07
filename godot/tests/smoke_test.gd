@@ -174,12 +174,19 @@ func _run_smoke_test() -> void:
 			assert(not world_probe.has_node("SteeringWheelRim") and not world_probe.has_node("VehicleRoof"), "Car cabin geometry must not clutter the Android head-unit learning screen")
 		assert(app.call("_world_subtopics", topic_index).size() >= 3, "Each 3D world must expose contextual subtopics")
 		if topic_index == 1:
-			assert(app.call("_world_subtopics", 1).size() == 7, "Smart-home world must expose seven practical lessons")
+			assert(app.call("_world_subtopics", 1).size() == 8, "Smart-home world must expose eight practical setup lessons")
 			for prop_name in ["SmartHomeHubBody", "SmartHomeHubDisplay", "AliceSpeakerFabricBody", "AliceSpeakerTop", "AliceSpeakerLEDClock", "YandexSmartRemoteBase", "YandexSmartRemoteGlossyTop", "SmartHomeStatusNode_0"]:
 				assert(world_probe.has_node(prop_name), "Recognizable smart-home device model is missing: " + prop_name)
 			var remote := world_probe.get_node("YandexSmartRemoteBase") as MeshInstance3D
 			assert((remote.mesh as CylinderMesh).top_radius > 0.30, "Yandex remote must be modeled as a low circular puck, not a handheld remote")
 			assert(world_probe.has_node("AliceSpeakerTopRing"), "Alice speaker must show its distinctive top light ring")
+			assert(world_probe.has_node("AlicePurpleKeyLight") and world_probe.has_node("AliceRoseFillLight"), "Smart-home world must use its Alice-inspired purple and rose lighting")
+			var smart_topics: Array = app.call("_world_subtopics", 1)
+			for required_topic in ["Станция Мини 3", "ИК-пульт YNDX-0006", "Умная лампочка", "Светодиодная лента"]:
+				assert(smart_topics.has(required_topic), "Required practical Yandex setup lesson is missing: " + required_topic)
+			var smart_lessons: Array = app.get("LESSONS")
+			for lesson_index in [15, 16, 17, 18]:
+				assert(lesson_index < smart_lessons.size(), "A required Yandex setup lesson is missing from LESSONS")
 		world_probe.free()
 	assert(app.get("key_light") is DirectionalLight3D, "Dawn reveal light is missing")
 	assert(viewport.has_node("NEONLandingPlatformBase"), "NEON's cyan pedestal stage is missing")
