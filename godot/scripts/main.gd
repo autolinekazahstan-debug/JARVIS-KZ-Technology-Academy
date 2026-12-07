@@ -237,6 +237,8 @@ func _build_world() -> void:
 		return
 	character = model_scene.instantiate()
 	character.name = "NEON_LeadCharacter"
+	# Match the model's local foot level (~0.12) to the landing platform top (-1.88).
+	# This prevents the character from hovering high above the stage.
 	character.position = Vector3(0, -1.96, 3.6)
 	character.scale = Vector3.ONE * 1.35
 	viewport.add_child(character)
