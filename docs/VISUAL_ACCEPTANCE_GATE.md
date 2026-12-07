@@ -58,6 +58,7 @@ This checklist is mandatory for every Android APK presented as an accepted build
 - Public visual references checked: Yandex Smart Remote product imagery and Yandex Station Mini 3 product imagery. The models in the app are original project geometry; retailer product photos are reference material only and are not copied into the APK without redistribution permission.
 - Required runtime checks: all six car controls are centered below the screen; smart-home remote and speaker nodes exist; the smart-home grid uses two columns; NEON's theme-specific position and scale are explicitly asserted.
 - Before calling an APK visually accepted, inspect screenshots at the actual phone aspect ratio and at least one narrower portrait ratio. Check the entire character silhouette, every icon and every label against the viewport edges. A successful headless launch is necessary but not sufficient; it does not replace a visual screenshot review.
+- Headless acceptance must also project every automotive hotspot and every smart-home shortcut through the active camera and assert that each point remains inside the runtime viewport rectangle.
 
 ## 5. Android launcher icon
 
