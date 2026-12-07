@@ -92,6 +92,7 @@ func _build_environment() -> void:
 	match topic_index:
 		0:
 			_build_automotive_world()
+			_build_automotive_lab_architecture()
 		1:
 			_build_smart_home_world()
 		2:
@@ -497,3 +498,114 @@ func _add_world_title() -> void:
 	label.outline_modulate = Color("#06314c")
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	add_child(label)
+
+
+func _build_automotive_lab_architecture() -> void:
+	# Automotive laboratory vertical slice: architectural shell, layered service bays,
+	# floor inlays, overhead structure and detailed equipment islands.
+	var wall := _material(Color("#101d2b"), Color("#102e45"), 0.12, 0.58)
+	var wall_panel := _material(Color("#182b3c"), Color("#153e59"), 0.18, 0.62)
+	var graphite := _material(Color("#050a11"), Color("#101c2b"), 0.08, 0.88)
+	var brushed := _material(Color("#71889a"), Color("#244d68"), 0.16, 0.82)
+	var glass := _material(Color(0.035, 0.13, 0.20, 0.32), Color("#0b6c9c"), 0.30, 0.22)
+	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glass.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
+	var cyan := _material(Color("#36cfff"), Color("#12aaff"), 2.0, 0.28)
+	var amber := _material(Color("#ffbd68"), Color("#ff8a32"), 1.2, 0.18)
+	var floor_inlay := _material(Color("#153b53"), Color("#087eb4"), 1.05, 0.55)
+
+	# Enclosing shell. The open front remains the entrance, while the side wings
+	# and rear wall create a real room volume around the existing automotive station.
+	_box(self, "LabLeftStructuralWall", Vector3(0.34, 7.0, 17.0), Vector3(-8.85, 1.35, 0.7), wall)
+	_box(self, "LabRightStructuralWall", Vector3(0.34, 7.0, 17.0), Vector3(8.85, 1.35, 0.7), wall)
+	_box(self, "LabRearStructuralWall", Vector3(18.0, 7.0, 0.34), Vector3(0.0, 1.35, 8.95), wall)
+	_box(self, "LabCeilingMain", Vector3(18.0, 0.30, 18.0), Vector3(0.0, 4.92, 0.8), graphite)
+	_box(self, "LabRearHeader", Vector3(15.8, 0.48, 0.34), Vector3(0.0, 4.18, 8.68), brushed)
+
+	# Deep wall recesses and vertical structural piers break the room into bays.
+	for side in [-1.0, 1.0]:
+		for i in range(4):
+			var z := -5.6 + float(i) * 3.45
+			var x := side * 8.62
+			_box(self, "LabWallPier_%s_%02d" % [str(side), i], Vector3(0.30, 5.6, 0.34), Vector3(x, 1.10, z), brushed)
+			_box(self, "LabWallRecess_%s_%02d" % [str(side), i], Vector3(0.08, 2.75, 2.30), Vector3(side * 8.42, 1.62, z + 1.15), wall_panel)
+			_box(self, "LabRecessLight_%s_%02d" % [str(side), i], Vector3(0.035, 2.35, 0.035), Vector3(side * 8.35, 1.62, z + 1.15), cyan)
+
+	# Ceiling trusses, suspended luminaires and recessed service tracks.
+	for i in range(6):
+		var z := -6.2 + float(i) * 2.8
+		_box(self, "LabCeilingRib_%02d" % i, Vector3(17.2, 0.16, 0.20), Vector3(0.0, 4.67, z), brushed)
+		_box(self, "LabCeilingLight_%02d" % i, Vector3(5.8, 0.035, 0.12), Vector3(0.0, 4.54, z + 0.38), cyan)
+	for side in [-1.0, 1.0]:
+		_box(self, "LabCeilingRail_%s" % str(side), Vector3(0.12, 0.12, 16.0), Vector3(side * 6.5, 4.55, 0.8), amber)
+
+	# Polished floor zoning: perimeter lanes, central inspection lane and bay markers.
+	_box(self, "LabCentralInspectionLane", Vector3(3.7, 0.018, 14.8), Vector3(0.0, -2.045, 0.75), floor_inlay)
+	for side in [-1.0, 1.0]:
+		_box(self, "LabPerimeterLane_%s" % str(side), Vector3(0.10, 0.025, 15.8), Vector3(side * 7.35, -2.035, 0.75), cyan)
+		for i in range(5):
+			var z := -5.7 + float(i) * 3.0
+			_box(self, "LabFloorBayMark_%s_%02d" % [str(side), i], Vector3(1.8, 0.025, 0.045), Vector3(side * 5.5, -2.025, z), amber)
+
+	# Two diagnostic islands use layered housings, glass displays, control rails,
+	# ventilation slots and indicator lamps rather than a single placeholder cube.
+	for side in [-1.0, 1.0]:
+		var x := side * 5.25
+		var suffix := "Left" if side < 0.0 else "Right"
+		_box(self, "DiagnosticIsland_%s_Base" % suffix, Vector3(2.0, 1.18, 1.05), Vector3(x, -1.48, 1.9), graphite)
+		_box(self, "DiagnosticIsland_%s_Fascia" % suffix, Vector3(1.86, 0.82, 0.06), Vector3(x, -1.45, 1.34), wall_panel)
+		_box(self, "DiagnosticIsland_%s_DisplayHousing" % suffix, Vector3(1.76, 1.12, 0.16), Vector3(x, -0.32, 2.08), brushed)
+		_box(self, "DiagnosticIsland_%s_DisplayGlass" % suffix, Vector3(1.60, 0.92, 0.035), Vector3(x, -0.30, 1.98), glass)
+		_box(self, "DiagnosticIsland_%s_ScreenGlow" % suffix, Vector3(1.46, 0.025, 0.02), Vector3(x, 0.03, 1.955), cyan)
+		for j in range(5):
+			_box(self, "DiagnosticIsland_%s_Vent_%02d" % [suffix, j], Vector3(0.12, 0.025, 0.012), Vector3(x - 0.55 + float(j) * 0.27, -1.65, 1.29), brushed)
+		for j in range(3):
+			_sphere(self, "DiagnosticIsland_%s_Status_%02d" % [suffix, j], 0.045, Vector3(x - 0.42 + float(j) * 0.42, -0.91, 1.28), cyan if j == 0 else amber)
+		_box(self, "DiagnosticIsland_%s_Foot" % suffix, Vector3(1.35, 0.16, 0.74), Vector3(x, -2.02, 1.9), brushed)
+
+	# Rear glass partition reveals a secondary engineering bay beyond the main room.
+	_box(self, "RearBayGlassPartition", Vector3(10.8, 3.25, 0.08), Vector3(0.0, 0.35, 7.55), glass)
+	for i in range(6):
+		_box(self, "RearBayGlassMullion_%02d" % i, Vector3(0.055, 3.2, 0.12), Vector3(-5.0 + float(i) * 2.0, 0.35, 7.48), brushed)
+	_box(self, "RearBayHeader", Vector3(11.0, 0.18, 0.20), Vector3(0.0, 2.05, 7.45), cyan)
+	_box(self, "RearBayWorkbench", Vector3(7.8, 0.16, 1.0), Vector3(0.0, -1.25, 8.10), graphite)
+	for i in range(4):
+		var x := -2.7 + float(i) * 1.8
+		_box(self, "RearBayEquipment_%02d" % i, Vector3(1.25, 1.45, 0.72), Vector3(x, -0.40, 8.10), wall_panel)
+		_box(self, "RearBayEquipmentDisplay_%02d" % i, Vector3(1.04, 0.72, 0.035), Vector3(x, -0.22, 7.71), glass)
+		_box(self, "RearBayEquipmentAccent_%02d" % i, Vector3(0.82, 0.025, 0.02), Vector3(x, 0.08, 7.68), cyan)
+
+	# Entrance portal frame and layered light reveal, visible from the approach.
+	for side in [-1.0, 1.0]:
+		_box(self, "EntrancePortalPillar_%s" % str(side), Vector3(0.42, 5.4, 0.58), Vector3(side * 5.2, 0.52, -7.05), brushed)
+		_box(self, "EntrancePortalInnerGlow_%s" % str(side), Vector3(0.045, 4.9, 0.06), Vector3(side * 4.94, 0.52, -6.72), cyan)
+	_box(self, "EntrancePortalHeader", Vector3(10.8, 0.38, 0.62), Vector3(0.0, 3.05, -7.05), graphite)
+	_box(self, "EntrancePortalHeaderLight", Vector3(9.8, 0.035, 0.08), Vector3(0.0, 2.83, -6.72), amber)
+
+	# Architectural lighting is intentionally split into broad soft pools.
+	var ceiling_key := OmniLight3D.new()
+	ceiling_key.name = "LabCeilingKey"
+	ceiling_key.position = Vector3(0.0, 3.8, 0.0)
+	ceiling_key.light_color = Color("#a8dfff")
+	ceiling_key.light_energy = 1.25
+	ceiling_key.omni_range = 17.0
+	add_child(ceiling_key)
+	var rear_fill := OmniLight3D.new()
+	rear_fill.name = "LabRearFill"
+	rear_fill.position = Vector3(0.0, 1.8, 6.5)
+	rear_fill.light_color = Color("#167eb5")
+	rear_fill.light_energy = 1.05
+	rear_fill.omni_range = 11.0
+	add_child(rear_fill)
+	for side in [-1.0, 1.0]:
+		var bay_light := OmniLight3D.new()
+		bay_light.name = "LabBayLight_%s" % str(side)
+		bay_light.position = Vector3(side * 5.0, 2.5, 1.5)
+		bay_light.light_color = Color("#3ccfff")
+		bay_light.light_energy = 0.8
+		bay_light.omni_range = 6.0
+		add_child(bay_light)
+
+	set_meta("automotive_lab_vertical_slice", "architectural_shell_v1")
+	set_meta("architectural_depth_layers", 5)
+	set_meta("visual_status", "needs_godot_render_capture_and_device_review")
