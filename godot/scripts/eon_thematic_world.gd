@@ -382,17 +382,37 @@ func _build_smart_home_world() -> void:
 	# Product-inspired, original 3D representations based on public Yandex device photos:
 	# the low round YNDX-0006 remote and the fabric-covered Station Mini 3 speaker.
 	# Geometry is recreated in-project; no retailer photo is stretched over a primitive.
-	var wall := _material(Color("#0b1c2b"), Color("#073c5b"), 0.22, 0.42)
-	var pearl := _material(Color("#e6edf2"), Color("#8bdfff"), 0.16, 0.18)
-	var fabric := _material(Color("#303944"), Color("#141e2b"), 0.08, 0.0)
+	var wall := _material(Color("#1a1025"), Color("#542b78"), 0.24, 0.38)
+	var pearl := _material(Color("#f1eaf7"), Color("#c8a5f5"), 0.12, 0.16)
+	var fabric := _material(Color("#37303f"), Color("#241a31"), 0.06, 0.0)
 	fabric.roughness = 0.92
-	var black_glass := _material(Color("#080b12"), Color("#1a1e2b"), 0.22, 0.24)
-	var purple := _material(Color("#b36aff"), Color("#a54dff"), 2.6, 0.15)
-	var cyan := _material(Color("#8ceaff"), Color("#28cfff"), 2.2, 0.08)
-	var dark := _material(Color("#111923"), Color("#0a2740"), 0.18, 0.72)
+	var black_glass := _material(Color("#090710"), Color("#3c2455"), 0.20, 0.28)
+	var purple := _material(Color("#b77af5"), Color("#a66bea"), 1.75, 0.12)
+	var cyan := _material(Color("#e0c9ff"), Color("#bd8cff"), 1.55, 0.08)
+	var alice_pink := _material(Color("#f2a1d4"), Color("#e56fbd"), 1.35, 0.08)
+	var dark := _material(Color("#15101d"), Color("#4b2867"), 0.16, 0.68)
 	_box(self, "SmartHomeWall", Vector3(6.2, 4.0, 0.25), Vector3(0.0, 0.15, 1.65), wall)
-	_box(self, "SmartHomeDisplayPanel", Vector3(4.9, 2.7, 0.07), Vector3(0.0, 0.05, 1.46), _material(Color("#071726"), Color("#0b3e61"), 0.36, 0.2))
+	_box(self, "SmartHomeDisplayPanel", Vector3(4.9, 2.7, 0.07), Vector3(0.0, 0.05, 1.46), _material(Color("#21142f"), Color("#643b88"), 0.32, 0.24))
 	_box(self, "SmartHomeShelf", Vector3(5.0, 0.12, 0.85), Vector3(0.0, -1.34, 0.95), dark)
+
+	# Alice-inspired plum/lilac ambience for this world only. Keep bloom restrained
+	# so the fabric, glass and ceramic surfaces remain readable on mobile.
+	var alice_key := OmniLight3D.new()
+	alice_key.name = "AlicePurpleKeyLight"
+	alice_key.position = Vector3(-2.4, 2.0, -0.8)
+	alice_key.light_color = Color("#a875e8")
+	alice_key.light_energy = 0.72
+	alice_key.omni_range = 7.0
+	add_child(alice_key)
+	var alice_fill := OmniLight3D.new()
+	alice_fill.name = "AliceRoseFillLight"
+	alice_fill.position = Vector3(2.4, 0.4, -0.2)
+	alice_fill.light_color = Color("#e88bc9")
+	alice_fill.light_energy = 0.38
+	alice_fill.omni_range = 5.5
+	add_child(alice_fill)
+	_box(self, "AliceAccentHeader", Vector3(4.35, 0.035, 0.025), Vector3(0.0, 1.30, 1.36), _material(Color("#b78af0"), Color("#9c62dc"), 0.8, 0.28))
+	_box(self, "AliceAccentLower", Vector3(4.35, 0.022, 0.025), Vector3(0.0, -1.23, 1.36), alice_pink)
 
 	# Compact smart-home hub at the left: softly rounded enclosure, screen and status LED.
 	_box(self, "SmartHomeHubBody", Vector3(0.68, 0.88, 0.30), Vector3(-1.82, -0.45, 0.82), pearl)
