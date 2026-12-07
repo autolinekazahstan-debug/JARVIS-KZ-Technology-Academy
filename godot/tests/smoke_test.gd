@@ -258,7 +258,7 @@ func _run_smoke_test() -> void:
 		assert(imported_neon.find_child(part_name, true, false) != null, "Imported NEON GLB is missing required character part: " + part_name)
 	# NEON is intentionally plain pearl-white; no character ornament meshes are expected.
 	var imported_mesh_count := imported_neon.find_children("*", "MeshInstance3D", true, false).size()
-	assert(imported_mesh_count >= 12, "NEON GLB must preserve all 12 generated mesh components; found %d" % imported_mesh_count)
+	assert(imported_mesh_count >= 11, "Plain NEON GLB must preserve its 11 required mesh components after removing the decorative collar; found %d" % imported_mesh_count)
 	eon_model.call("set_expression", "friendly")
 	assert(neon_animation_player.is_playing() and (neon_animation_player.current_animation == "Greeting" or neon_animation_player.current_animation.ends_with("|Greeting")), "NEON greeting must play its imported rig animation")
 	eon_model.call("set_expression", "listening")
