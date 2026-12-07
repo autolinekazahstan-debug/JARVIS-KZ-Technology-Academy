@@ -888,7 +888,8 @@ func _first_launch_sequence() -> void:
 	_play_cinematic_sfx("chime_player")
 	if character.has_method("greet"):
 		character.call("greet")
-	await get_tree().create_timer(0.55).timeout
+	# Give Android TTS time to initialize its voice engine before the first phrase.
+	await get_tree().create_timer(1.15).timeout
 
 	controls.visible = true
 	for spoken_line in INTRO_LINES:
@@ -931,15 +932,20 @@ func _on_tts_utterance_finished(utterance_id: int) -> void:
 	tts_utterance_finished.emit(utterance_id)
 
 func _say(message: String, fallback_duration: float) -> void:
-	# Serialize Android TTS by a conservative text-length estimate. The old
-	# 8-second watchdog called tts_stop() and cut every longer instruction off.
+	# Wait for Android's actual utterance-finished callback. A text-length timer
+	# can expire before the voice engine starts, which used to clip first words.
 	var cancel_generation := _tts_cancel_generation
 	var speech_duration := maxf(fallback_duration, _estimate_speech_duration(message))
 	if sound_enabled and not speech_voice.is_empty():
 		_tts_next_utterance_id += 1
 		var utterance_id := _tts_next_utterance_id
-		DisplayServer.tts_speak(message, speech_voice, 100, 0.96, 0.94, utterance_id, true)
-		await get_tree().create_timer(speech_duration).timeout
+		DisplayServer.tts_speak(message, speech_voice, 100, 0.96, 0.94, utterance_id, false)
+		var wait_started := Time.get_ticks_msec()
+		var timeout_ms := int((speech_duration * 2.2 + 2.0) * 1000.0)
+		while _tts_last_completed_id < utterance_id and Time.get_ticks_msec() - wait_started < timeout_ms:
+			if cancel_generation != _tts_cancel_generation:
+				return
+			await get_tree().create_timer(0.10).timeout
 	else:
 		await get_tree().create_timer(maxf(1.0, minf(speech_duration, 3.0))).timeout
 	if cancel_generation != _tts_cancel_generation:
