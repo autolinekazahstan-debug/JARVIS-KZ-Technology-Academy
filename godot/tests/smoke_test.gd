@@ -172,7 +172,8 @@ func _run_smoke_test() -> void:
 				var touch_marker := world_probe.get_node("CockpitTouch_" + action_id) as Node3D
 				assert(absf(touch_marker.position.x) <= 1.59 and touch_marker.position.y < -1.3, "Every automotive control must sit below the display inside the centered dock: " + action_id)
 				var touch_shape := world_probe.get_node("CockpitTouch_" + action_id + "/TouchArea/TouchCollisionShape") as CollisionShape3D
-				assert((touch_shape.shape as SphereShape3D).radius <= 0.1001, "Adjacent Android head-unit touch hitboxes must not overlap: " + action_id)
+				assert((touch_shape.shape as SphereShape3D).radius <= 0.1401, "Android head-unit touch hitbox radius is larger than the safe dock spacing: " + action_id)
+				assert(touch_marker.position.z > 0.95, "Cockpit touch target must sit in front of the head-unit glass, not behind it: " + action_id)
 			assert(not world_probe.has_node("SteeringWheelRim") and not world_probe.has_node("VehicleRoof"), "Car cabin geometry must not clutter the Android head-unit learning screen")
 		assert(app.call("_world_subtopics", topic_index).size() >= 3, "Each 3D world must expose contextual subtopics")
 		if topic_index == 1:
@@ -392,8 +393,10 @@ func _run_smoke_test() -> void:
 	var root_viewport := app.get_viewport()
 	assert(touch_host.mouse_filter == Control.MOUSE_FILTER_STOP, "The SubViewportContainer must receive and forward touchscreen events")
 	assert(Input.is_emulating_mouse_from_touch(), "Android touch input must be converted to mouse events for 3D physics picking")
+	var cockpit_markers: Array[Node3D] = []
 	for action_id in cockpit_action_lessons:
 		var marker := app.get("active_world").get_node("CockpitTouch_" + action_id.capitalize()) as Node3D
+		cockpit_markers.append(marker)
 		assert(marker != null, "The requested cockpit touch marker is missing: " + action_id)
 		assert(not touch_camera.is_position_behind(marker.global_position), "Cockpit control must face the active camera: " + action_id)
 		var viewport_position := touch_camera.unproject_position(marker.global_position)
@@ -423,6 +426,17 @@ func _run_smoke_test() -> void:
 			quit(1)
 			return
 		tap.pressed = false
+		var release := InputEventMouseButton.new()
+		release.position = root_position
+		release.button_index = MOUSE_BUTTON_LEFT
+		release.pressed = false
+		root_viewport.push_input(release, true)
+		app.call("_close_lesson")
+		await process_frame
+	# Verify every pair of physical touch targets remains separated in 3D.
+	for i in range(cockpit_markers.size()):
+		for j in range(i + 1, cockpit_markers.size()):
+			assert(cockpit_markers[i].global_position.distance_to(cockpit_markers[j].global_position) > 0.281, "Automotive touch targets overlap in 3D space")
 		root_viewport.push_input(tap, true)
 		await process_frame
 		app.call("_close_lesson")
