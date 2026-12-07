@@ -472,7 +472,7 @@ func _run_smoke_test() -> void:
 	app.call("_toggle_sound")
 	assert(app.get("sound_enabled") == true, "Sound preference did not toggle on")
 
-	print("JARVIS KZ smoke test passed: cinematic opening, 3D stage, offline audio/TTS fallback, seven holograms, Teyes-inspired head-unit launcher, six touchscreen app actions including diagnostics, practical lesson entry/exit, complete portal return to academy, and local preference persistence.")
+	print("JARVIS KZ smoke test passed: cinematic opening, seven holograms, phone-safe car control dock, recognizable Yandex smart-home devices, portrait shortcut bounds, lowered NEON framing, lessons, portal returns, and local preference persistence.")
 	quit(0)
 
 # [build-apk] Final acceptance run for traditional Kazakh ornament geometry and greeting motion.
