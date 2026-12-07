@@ -48,6 +48,17 @@ This checklist is mandatory for every Android APK presented as an accepted build
 - Do not use official TEYES/vendor images as reference-photo sources. Do not package third-party reference photos.
 - The imported GLB must pass Godot import and smoke tests before APK acceptance.
 
+## 4A. Phone-safe automotive and smart-home layouts — 7 December 2026
+
+- Automotive controls (Wi-Fi, Bluetooth, navigation, settings, media and diagnostics) must be arranged as six compact circular touch targets in a centered dock BELOW the landscape head-unit display. No controls or labels may be clipped at the left/right screen edges.
+- The automotive composition must preserve the 16:9 head-unit screen and fit the complete unit plus lower control dock inside the portrait phone viewport with visible safe margins.
+- Smart-home shortcuts must use a compact two-column grid within the portrait safe area; do not place them in a single wide row.
+- NEON must be lowered and scaled down on the smart-home screen so the complete head, face, body and side petals remain visible. The character must not cover the device models or their labels.
+- Replace ambiguous generic smart-home primitives with recognizable, original 3D product-inspired models: a low circular black Yandex Smart Remote puck (YNDX-0006 form), and a fabric-covered Yandex Station Mini 3 speaker with a dark top, illuminated Alice ring and front LED display.
+- Public visual references checked: Yandex Smart Remote product imagery and Yandex Station Mini 3 product imagery. The models in the app are original project geometry; retailer product photos are reference material only and are not copied into the APK without redistribution permission.
+- Required runtime checks: all six car controls are centered below the screen; smart-home remote and speaker nodes exist; the smart-home grid uses two columns; NEON's theme-specific position and scale are explicitly asserted.
+- Before calling an APK visually accepted, inspect screenshots at the actual phone aspect ratio and at least one narrower portrait ratio. Check the entire character silhouette, every icon and every label against the viewport edges. A successful headless launch is necessary but not sufficient; it does not replace a visual screenshot review.
+
 ## 5. Android launcher icon
 
 - Use the original project-authored SVG icon set in godot/assets/icons/, not the default Godot/Android icon.
