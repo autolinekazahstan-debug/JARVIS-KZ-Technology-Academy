@@ -1,0 +1,151 @@
+extends Node3D
+class_name EONFreeLookCamera
+
+## Shared first-person camera rig for every thematic world.
+## Left-side touch drag moves; right-side drag looks around.
+## Desktop: WASD/arrows move, mouse drag looks, Esc releases mouse.
+
+signal focus_requested(target: Node3D)
+
+@export var move_speed := 3.8
+@export var look_sensitivity := 0.0032
+@export var pitch_limit_degrees := 78.0
+@export var room_half_width := 8.1
+@export var room_min_z := -7.2
+@export var room_max_z := 4.2
+@export var eye_height := -0.48
+
+var _yaw := PI
+var _pitch := 0.0
+var _look_touch := -1
+var _move_touch := -1
+var _move_vector := Vector2.ZERO
+var _last_look_position := Vector2.ZERO
+var _camera: Camera3D
+var _dragging_mouse := false
+var _touch_start := Vector2.ZERO
+var _touch_moved := false
+
+func _ready() -> void:
+	name = "NEONFirstPersonCameraRig"
+	position = Vector3(0.0, eye_height, room_min_z + 0.8)
+	_camera = Camera3D.new()
+	_camera.name = "PlayerViewCamera"
+	_camera.current = true
+	_camera.fov = 72.0
+	_camera.near = 0.06
+	_camera.far = 80.0
+	add_child(_camera)
+	rotation.y = _yaw
+	_camera.rotation.x = _pitch
+	set_process(true)
+	set_process_unhandled_input(true)
+
+func _process(delta: float) -> void:
+	var keyboard := Vector2.ZERO
+	if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
+		keyboard.x -= 1.0
+	if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
+		keyboard.x += 1.0
+	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
+		keyboard.y += 1.0
+	if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
+		keyboard.y -= 1.0
+	var movement := _move_vector + keyboard
+	if movement.length_squared() > 1.0:
+		movement = movement.normalized()
+	if movement.length_squared() > 0.0001:
+		var forward := -global_transform.basis.z
+		var right := global_transform.basis.x
+		var travel := (right * movement.x + forward * movement.y) * move_speed * delta
+		position.x += travel.x
+		position.z += travel.z
+	position.x = clampf(position.x, -room_half_width, room_half_width)
+	position.z = clampf(position.z, room_min_z, room_max_z)
+	position.y = eye_height
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		_handle_screen_touch(event)
+	elif event is InputEventScreenDrag:
+		_handle_screen_drag(event)
+	elif event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			_dragging_mouse = event.pressed
+			if event.pressed:
+				_touch_start = event.position
+				_touch_moved = false
+			elif not _touch_moved:
+				_try_focus(event.position)
+		elif event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	elif event is InputEventMouseMotion and _dragging_mouse:
+		_apply_look(event.relative)
+	elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+func _handle_screen_touch(event: InputEventScreenTouch) -> void:
+	if event.pressed:
+		_touch_start = event.position
+		_touch_moved = false
+		if event.position.x < get_viewport().get_visible_rect().size.x * 0.5 and _move_touch == -1:
+			_move_touch = event.index
+			_move_vector = Vector2.ZERO
+		elif _look_touch == -1:
+			_look_touch = event.index
+			_last_look_position = event.position
+	else:
+		if event.index == _move_touch:
+			_move_touch = -1
+			_move_vector = Vector2.ZERO
+		elif event.index == _look_touch:
+			_look_touch = -1
+			if not _touch_moved:
+				_try_focus(event.position)
+
+func _handle_screen_drag(event: InputEventScreenDrag) -> void:
+	if event.index == _move_touch:
+		var half := get_viewport().get_visible_rect().size.x * 0.5
+		var relative := event.position - _touch_start
+		_move_vector = Vector2(clampf(relative.x / maxf(70.0, half * 0.34), -1.0, 1.0),
+			clampf(-relative.y / 150.0, -1.0, 1.0))
+		if relative.length() > 12.0:
+			_touch_moved = true
+	elif event.index == _look_touch:
+		_apply_look(event.relative)
+		if event.relative.length() > 3.0:
+			_touch_moved = true
+
+func _apply_look(relative: Vector2) -> void:
+	_yaw -= relative.x * look_sensitivity
+	_pitch = clampf(_pitch - relative.y * look_sensitivity,
+		-deg_to_rad(pitch_limit_degrees), deg_to_rad(pitch_limit_degrees))
+	rotation.y = _yaw
+	_camera.rotation.x = _pitch
+
+func _try_focus(screen_position: Vector2) -> void:
+	var origin := _camera.project_ray_origin(screen_position)
+	var direction := _camera.project_ray_normal(screen_position)
+	var query := PhysicsRayQueryParameters3D.create(origin, origin + direction * 35.0)
+	query.collide_with_areas = true
+	query.collide_with_bodies = true
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return
+	var collider := hit.get("collider") as Node
+	if collider == null:
+		return
+	var target := collider as Node3D
+	if target == null:
+		target = collider.get_parent() as Node3D
+	if target != null:
+		focus_requested.emit(target)
+
+## Smoothly approach a world-space point while keeping the camera inside the room.
+func move_to_world_point(target: Vector3, duration := 1.1) -> void:
+	var local_target := get_parent().to_local(target)
+	local_target.y = eye_height
+	local_target.x = clampf(local_target.x, -room_half_width, room_half_width)
+	local_target.z = clampf(local_target.z, room_min_z, room_max_z)
+	var tween := create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(self, "position", local_target, duration)
