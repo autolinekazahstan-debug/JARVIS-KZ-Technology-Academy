@@ -1191,7 +1191,7 @@ func _enter_thematic_world(index: int) -> void:
 		character.scale = Vector3.ONE * 0.38
 	elif index == 1:
 		# Lower NEON into the bottom safe zone so the complete character remains in frame.
-		character.position = Vector3(0.95, -2.05, 0.25)
+		character.position = Vector3(0.0, -2.35, 0.25)
 		character.scale = Vector3.ONE * 0.36
 	current_screen = "world"
 	controls.get_child(0).text = "В академию"
