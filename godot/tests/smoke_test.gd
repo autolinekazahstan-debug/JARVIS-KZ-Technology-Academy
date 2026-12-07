@@ -163,17 +163,23 @@ func _run_smoke_test() -> void:
 			for equalizer_index in range(9):
 				assert(world_probe.has_node("HeadUnitEqualizer_%02d" % equalizer_index), "Animated Android head-unit equalizer bar is missing")
 			assert(not world_probe.has_node("SpectralGT_RS"), "Automotive world must show the head unit, not a car model")
+			assert(world_probe.has_node("HeadUnitBottomControlRail"), "Automotive controls must be placed in a compact dock under the head unit")
 			for action_id in ["Wifi", "Bluetooth", "Navigation", "Settings", "Media", "Diagnostics"]:
-				assert(world_probe.has_node("CockpitTouch_" + action_id + "/TouchHalo"), "Android head-unit control rail must have a visible touch halo: " + action_id)
-				assert(world_probe.has_node("CockpitTouch_" + action_id + "/TouchArea/TouchCollisionShape"), "Android head-unit control rail must have a named touch shape: " + action_id)
+				assert(world_probe.has_node("CockpitTouch_" + action_id + "/TouchHalo"), "Android head-unit control dock must have a visible circular halo: " + action_id)
+				assert(world_probe.has_node("CockpitTouch_" + action_id + "/TouchArea/TouchCollisionShape"), "Android head-unit control dock must have a named touch shape: " + action_id)
+				var touch_marker := world_probe.get_node("CockpitTouch_" + action_id) as Node3D
+				assert(absf(touch_marker.position.x) <= 1.59 and touch_marker.position.y < -1.3, "Every automotive control must sit below the display inside the centered dock: " + action_id)
 				var touch_shape := world_probe.get_node("CockpitTouch_" + action_id + "/TouchArea/TouchCollisionShape") as CollisionShape3D
 				assert((touch_shape.shape as SphereShape3D).radius <= 0.1001, "Adjacent Android head-unit touch hitboxes must not overlap: " + action_id)
 			assert(not world_probe.has_node("SteeringWheelRim") and not world_probe.has_node("VehicleRoof"), "Car cabin geometry must not clutter the Android head-unit learning screen")
 		assert(app.call("_world_subtopics", topic_index).size() >= 3, "Each 3D world must expose contextual subtopics")
 		if topic_index == 1:
 			assert(app.call("_world_subtopics", 1).size() == 7, "Smart-home world must expose seven practical lessons")
-			for prop_name in ["SmartHomeHubBody", "SmartHomeHubDisplay", "AliceSpeakerBody", "SmartIRRemoteBody", "SmartHomeStatusNode_0"]:
-				assert(world_probe.has_node(prop_name), "Smart-home teaching prop is missing: " + prop_name)
+			for prop_name in ["SmartHomeHubBody", "SmartHomeHubDisplay", "AliceSpeakerFabricBody", "AliceSpeakerTop", "AliceSpeakerLEDClock", "YandexSmartRemoteBase", "YandexSmartRemoteGlossyTop", "SmartHomeStatusNode_0"]:
+				assert(world_probe.has_node(prop_name), "Recognizable smart-home device model is missing: " + prop_name)
+			var remote := world_probe.get_node("YandexSmartRemoteBase") as MeshInstance3D
+			assert((remote.mesh as CylinderMesh).top_radius > 0.30, "Yandex remote must be modeled as a low circular puck, not a handheld remote")
+			assert(world_probe.has_node("AliceSpeakerTopRing"), "Alice speaker must show its distinctive top light ring")
 		world_probe.free()
 	assert(app.get("key_light") is DirectionalLight3D, "Dawn reveal light is missing")
 	assert(viewport.has_node("NEONLandingPlatformBase"), "NEON's cyan pedestal stage is missing")
@@ -310,6 +316,7 @@ func _run_smoke_test() -> void:
 	assert(app.get("active_world").has_node("HeadUnitScreen"), "The automotive world must open the standalone head-unit screen")
 	assert(not app.get("active_world").has_node("SpectralGT_RS"), "Automotive world must not instantiate a car model")
 	assert((app.get("active_world") as Node3D).scale.is_equal_approx(Vector3.ONE * 0.55), "Head-unit screen must be scaled for the portrait phone viewport")
+	assert(app.get("character").position.is_equal_approx(Vector3(1.28, 1.45, 0.25)), "NEON must remain compact and fully framed beside the automotive head unit")
 	for screen_node in ["HeadUnitWelcomeTitle", "HeadUnitTile_0", "HeadUnitTile_4", "HeadUnitNowPlaying", "HeadUnitBottomDock"]:
 		assert(app.get("active_world").has_node(screen_node), "The head-unit launcher component is missing: " + screen_node)
 	assert(app.get("world_holograms").is_empty(), "Automotive lessons must be selected on the head-unit screen, not through floating orbs")
