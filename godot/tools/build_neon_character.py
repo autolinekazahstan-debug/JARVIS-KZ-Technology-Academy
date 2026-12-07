@@ -297,7 +297,6 @@ def build_character():
     global rig, model_objects
     model_objects = []
     pearl = material("NEON White Ceramic Shell", (0.94, 0.97, 1.0), 0.025, 0.23, coat=0.48)
-    pearl_edge = material("NEON Ice Pearl Edge", (0.64, 0.84, 0.88), 0.12, 0.25, coat=0.42)
     obsidian = material("NEON Deep Black Face Glass", (0.002, 0.006, 0.014), 0.32, 0.055, coat=1.0)
     cyan = material("NEON Electric Cyan Eyes", (0.01, 0.54, 1.0), 0.08, 0.10, (0.005, 0.48, 1.0), 4.5)
     dark = material("NEON Hidden Graphite Joints", (0.018, 0.035, 0.055), 0.68, 0.22)
@@ -339,7 +338,7 @@ def build_character():
 
 
     make_animations()
-    return pearl, pearl_edge, obsidian, cyan, dark, glow
+    return pearl, obsidian, cyan, dark, glow
 
 def render_preview(output_path):
     """Render canonical orthographic FRONT / SIDE / BACK / THREE-QUARTER QA sheet."""
