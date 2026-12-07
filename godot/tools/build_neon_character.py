@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the original, fully local NEON mascot GLB with Blender.
 
-The approved character reference is the source of truth; do not simplify the shield silhouette or ornament layout.
+The current approved character design is a smooth pearl-white robot; do not add ornamental geometry.
 
 No network access, paid services, API keys, external textures, or generated assets.
 Run: blender --background --python build_neon_character.py -- --output <path> --preview <path>
