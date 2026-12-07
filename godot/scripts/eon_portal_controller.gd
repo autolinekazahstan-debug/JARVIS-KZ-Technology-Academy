@@ -12,12 +12,15 @@ var active_portal: Node3D
 var _portal_rim_material: StandardMaterial3D
 var _portal_arc_material: StandardMaterial3D
 var _portal_core_light: OmniLight3D
+var _portal_spin_angle := 0.0
+var _portal_spin_speed := 0.0
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if not is_instance_valid(active_portal):
 		return
 	var t := float(Time.get_ticks_msec()) / 1000.0
-	active_portal.rotation.z = sin(t * 0.42) * 0.018
+	_portal_spin_angle += _portal_spin_speed * delta
+	active_portal.rotation.z = sin(t * 0.42) * 0.018 + _portal_spin_angle
 	var pulse := 0.5 + 0.5 * sin(t * 2.35)
 	if _portal_rim_material != null:
 		_portal_rim_material.emission_energy_multiplier = 3.0 + 1.05 * pulse
@@ -180,27 +183,41 @@ func transition_to_world(camera: Camera3D, character: Node3D, portal: Node3D, wo
 	if state != PortalState.IDLE or not is_instance_valid(portal):
 		return
 	_set_state(PortalState.OPENING)
+	fade_overlay.color.a = 0.0
+	_portal_spin_angle = 0.0
+	_portal_spin_speed = 0.0
+	if _portal_core_light != null:
+		_portal_core_light.light_energy = 2.0
+	if _portal_rim_material != null:
+		_portal_rim_material.emission_energy_multiplier = 6.0
 	var open_tween := create_tween().set_parallel(true)
-	open_tween.tween_property(portal, "scale", Vector3.ONE, 0.9).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	open_tween.tween_property(camera, "fov", 43.0, 0.9)
+	open_tween.tween_property(portal, "scale", Vector3.ONE * 1.08, 0.95).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	open_tween.tween_property(camera, "fov", 46.0, 0.95).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	await open_tween.finished
 
 	_set_state(PortalState.APPROACHING)
 	var approach := create_tween().set_parallel(true)
-	approach.tween_property(character, "position", portal.position, 1.15).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-	approach.tween_property(character, "scale", Vector3.ONE * 0.34, 1.15).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-	approach.tween_property(character, "rotation:y", character.rotation.y + TAU * 0.22, 1.15).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	approach.tween_property(camera, "position", portal.position + Vector3(0.0, 0.0, -2.2), 1.15).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	approach.tween_property(character, "position", portal.position, 1.25).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	approach.tween_property(character, "scale", Vector3.ONE * 0.38, 1.25).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	approach.tween_property(character, "rotation:y", character.rotation.y + TAU * 0.28, 1.25).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	approach.tween_property(camera, "position", portal.position + Vector3(0.0, 0.0, -2.05), 1.25).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 	await approach.finished
 
 	_set_state(PortalState.TRANSIT)
+	# The aperture becomes a full-frame event horizon while NEON is drawn through it.
+	# Spin is accumulated in _process so the idle wobble cannot overwrite the cinematic.
+	_portal_spin_speed = 3.4
+	if _portal_core_light != null:
+		_portal_core_light.light_energy = 3.2
+	if _portal_rim_material != null:
+		_portal_rim_material.emission_energy_multiplier = 9.0
 	var transit := create_tween().set_parallel(true)
-	transit.tween_property(portal, "scale", Vector3.ONE * 5.0, 0.65).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-	transit.tween_property(camera, "fov", 72.0, 0.65)
-	transit.tween_property(camera, "position", portal.position + Vector3(0.0, 0.0, 2.35), 0.65)
-	transit.tween_property(character, "position", portal.position + Vector3(0.0, 0.0, 1.35), 0.65).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-	transit.tween_property(character, "scale", Vector3.ONE * 0.055, 0.65).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-	transit.tween_property(fade_overlay, "color:a", 1.0, 0.38)
+	transit.tween_property(portal, "scale", Vector3.ONE * 6.4, 0.92).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	transit.tween_property(camera, "fov", 78.0, 0.92).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	transit.tween_property(camera, "position", portal.position + Vector3(0.0, 0.0, 0.72), 0.92).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	transit.tween_property(character, "position", portal.position + Vector3(0.0, 0.0, 0.42), 0.92).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	transit.tween_property(character, "scale", Vector3.ONE * 0.035, 0.92).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	transit.tween_property(fade_overlay, "color:a", 1.0, 0.72).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	await transit.finished
 
 	if is_instance_valid(world):
@@ -211,14 +228,20 @@ func transition_to_world(camera: Camera3D, character: Node3D, portal: Node3D, wo
 	character.scale = Vector3.ONE * 1.35
 	camera.position = Vector3(0.0, -0.53, -8.2)
 	camera.fov = 38.0
+	var target_world_scale := world.scale if is_instance_valid(world) else Vector3.ONE
+	if is_instance_valid(world):
+		world.scale = target_world_scale * 0.94
 	if is_instance_valid(portal):
 		portal.queue_free()
 	active_portal = null
 	_portal_rim_material = null
 	_portal_arc_material = null
 	_portal_core_light = null
-	var arrival := create_tween()
-	arrival.tween_property(fade_overlay, "color:a", 0.0, 0.62)
+	_portal_spin_speed = 0.0
+	var arrival := create_tween().set_parallel(true)
+	arrival.tween_property(fade_overlay, "color:a", 0.0, 0.88).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	if is_instance_valid(world):
+		arrival.tween_property(world, "scale", target_world_scale, 0.88).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	await arrival.finished
 	_set_state(PortalState.IDLE)
 	transition_finished.emit()
