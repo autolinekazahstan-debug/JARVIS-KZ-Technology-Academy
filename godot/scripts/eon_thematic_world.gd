@@ -162,9 +162,8 @@ func _build_automotive_world() -> void:
 	screen_proxy.visible = false
 	add_child(screen_proxy)
 
-	# Six compact circular controls sit UNDER the landscape display, not off its left edge.
-	# The whole head-unit assembly is scaled to fit a portrait phone viewport.
-	_box(self, "HeadUnitBottomControlRail", Vector3(3.92, 0.36, 0.026), Vector3(0.0, -1.54, 0.674), _material(Color("#07111f"), Color("#092e4b"), 0.55))
+	# Six controls are arranged as a clear 3-by-2 dock below the display.
+	# Keep the icon centers widely spaced so labels and touch targets never collide.
 	var rail_actions := [
 		{"id":"wifi", "title":"Wi-Fi", "tone":cyan},
 		{"id":"bluetooth", "title":"Bluetooth", "tone":cyan},
@@ -173,12 +172,19 @@ func _build_automotive_world() -> void:
 		{"id":"media", "title":"Медиа", "tone":cyan},
 		{"id":"diagnostics", "title":"Диагностика", "tone":gold}
 	]
+	var dock_columns := [-1.25, 0.0, 1.25]
+	var dock_rows := [-1.47, -1.88]
 	for i in range(rail_actions.size()):
 		var action: Dictionary = rail_actions[i]
-		var x := -1.58 + float(i) * 0.632
-		var icon_position := Vector3(x, -1.49, 0.642)
-		_sphere(self, "HeadUnitRailIcon_" + str(action.id), 0.095, icon_position, action.tone)
-		_add_cockpit_touchpoint(str(action.id), str(action.title), Vector3(x, -1.49, 0.57), action.tone)
+		var column := i % 3
+		var row := int(i / 3)
+		var x: float = dock_columns[column]
+		var y: float = dock_rows[row]
+		# The head-unit glass/front shell is around Z=0.735..0.9.
+		# Put both the visible icon and its Area3D target in front of that surface.
+		var icon_position := Vector3(x, y, 1.12)
+		_sphere(self, "HeadUnitRailIcon_" + str(action.id), 0.105, icon_position, action.tone)
+		_add_cockpit_touchpoint(str(action.id), str(action.title), Vector3(x, y, 1.10), action.tone)
 
 	# Status row, with restrained contrast and enough room for readable labels.
 	_box(self, "HeadUnitStatusBar", Vector3(3.45, 0.20, 0.025), Vector3(0.18, 1.08, 0.674), _material(Color("#0b1d30"), Color("#0b5b88"), 0.55))
@@ -283,7 +289,7 @@ func _add_cockpit_touchpoint(action_id: String, label_text: String, position: Ve
 	label.text = label_text
 	label.font_size = 18
 	label.pixel_size = 0.0048
-	label.position = Vector3(0.0, -0.19, 0.0)
+	label.position = Vector3(0.0, -0.16, 0.0)
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.no_depth_test = true
 	label.modulate = Color("#f3fcff")
@@ -307,8 +313,9 @@ func _add_cockpit_touchpoint(action_id: String, label_text: String, position: Ve
 	var collision := CollisionShape3D.new()
 	collision.name = "TouchCollisionShape"
 	var shape := SphereShape3D.new()
-	# Keep adjacent five-button targets distinct; the 0.26-unit icon pitch cannot support overlapping 0.17-unit radii.
-	shape.radius = 0.10
+	# 3-by-2 dock spacing is at least 0.41 units vertically and 1.25 horizontally.
+	# A 0.14 radius remains separated while being easier to hit on a phone.
+	shape.radius = 0.14
 	collision.shape = shape
 	area.add_child(collision)
 	area.input_event.connect(_on_cockpit_touch_input.bind(action_id))
