@@ -23,8 +23,8 @@ This checklist is mandatory for every Android APK presented as an accepted build
 ## 3. NEON character
 
 - Canonical visible name: **NEON / НЕОН**. Do not call the character EON, Eon, or Taras in user-facing text.
-- Pearl-white rounded shell, separate rounded head, glossy black oval face, cyan expressive eyes, side greeting petals/fins, and refined Kazakh ornament.
-- Ornament language: Қошқар мүйіз, Құс қанаты, narrow Су өрнегі ribbon, small Тұмарша diamond. No oversized front spirals.
+- Pearl-white rounded shell, separate rounded head, glossy black oval face, cyan expressive eyes, and smooth white side greeting petals/fins. No ornaments or decorative markings on the robot.
+- Keep the entire robot uniformly pearl-white apart from the glossy black visor, cyan eyes and hidden mechanical joints. No medallions, scrolls, decals, colored trim, logos or lettering on the robot.
 - NEON greets in place above the pedestal. Camera framing stays fixed; no camera dolly/zoom toward the viewer and no character approach/departure from the pedestal.
 - Small facial and greeting-petal animations are allowed. Avoid large body translation.
 
@@ -65,7 +65,7 @@ This checklist is mandatory for every Android APK presented as an accepted build
 - Use the original project-authored SVG icon set in godot/assets/icons/, not the default Godot/Android icon.
 - Main icon: 512×512 SVG; adaptive foreground, background, and monochrome: 432×432 SVG each. Godot imports the vector assets for Android export.
 - CI validates all four SVG files before Godot import.
-- Check round/squircle masks at small sizes; the face and ornament must not be clipped.
+- Check round/squircle masks at small sizes; the face must not be clipped.
 - Launcher artwork is original in-repository SVG. No Kolbo, BiRefNet, paid generator, credit-based service or image CDN is part of the workflow.
 
 ## 6. Quality, performance, and licensing
@@ -140,11 +140,11 @@ An APK is not accepted until all applicable checks pass:
 - Required rig and animation clips: Idle, Greeting, Listening, Thinking, Success.
 - The character scene now instantiates the imported GLB under `ImportedNEONModel`; the state controller selects its named animation clips.
 - CI validates the GLB header, skin presence, minimum mesh count and all required clips, and uploads a rendered character preview.
-- Do not approve the model based on source code or a successful export alone. Inspect the render artifact and verify the silhouette, face, Kazakh ornament, material response and pose before accepting.
+- Do not approve the model based on source code or a successful export alone. Inspect the render artifact and verify the silhouette, face, clean pearl-white material response and pose before accepting.
 - The RobotExpressive sample was inspected visually and rejected as the final NEON: it is a yellow low-poly humanoid robot, unlike the approved pearl-white floating mascot. Its CC0 licence does not make its visual style acceptable.
 - The approved interior source exists in the user's Library and has been inspected. It depicts the original robot in the room. The scene therefore shows the exact photo intact and hides the additional 3D model to prevent duplicate robots. The original binary still needs to be committed at `godot/assets/reference/NEON_APPROVED_VISUAL_REFERENCE.webp`.
 
 
 ## Canonical NEON character reference — 7 December 2026
 
-The user supplied the canonical four-view NEON design reference on 7 December 2026. The character must match its smooth white pearl ceramic shell, large rounded head, deep black oval face visor, two bright cyan oval eyes, turquoise Kazakh ornamental scrollwork with restrained gold inlay, broad decorated chest shield, ornamented back, and slim articulated side arms. This image supersedes earlier generic/procedural mascot interpretations. The Blender source `godot/tools/build_neon_character.py` was revised to model these features and export the rigged GLB locally. A successful export or mesh-count check is not visual approval: inspect the rendered preview against the supplied reference before acceptance.
+The user supplied the canonical four-view NEON design reference on 7 December 2026. The character must match its smooth white pearl ceramic shell with no decorative markings, large rounded head, deep black oval face visor, two bright cyan oval eyes, a clean undecorated chest and back, and slim articulated side appendages. This image supersedes earlier generic/procedural mascot interpretations. The Blender source `godot/tools/build_neon_character.py` was revised to model these features and export the rigged GLB locally. A successful export or mesh-count check is not visual approval: inspect the rendered preview against the supplied reference before acceptance.
