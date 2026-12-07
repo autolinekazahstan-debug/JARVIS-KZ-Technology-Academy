@@ -563,6 +563,8 @@ func _build_automotive_lab_architecture() -> void:
 			_sphere(self, "DiagnosticIsland_%s_Status_%02d" % [suffix, j], 0.045, Vector3(x - 0.42 + float(j) * 0.42, -0.91, 1.28), cyan if j == 0 else amber)
 		_box(self, "DiagnosticIsland_%s_Foot" % suffix, Vector3(1.35, 0.16, 0.74), Vector3(x, -2.02, 1.9), brushed)
 
+	_build_diagnostic_station_details(graphite, brushed, glass, cyan, amber)
+
 	# Rear glass partition reveals a secondary engineering bay beyond the main room.
 	_box(self, "RearBayGlassPartition", Vector3(10.8, 3.25, 0.08), Vector3(0.0, 0.35, 7.55), glass)
 	for i in range(6):
@@ -610,3 +612,101 @@ func _build_automotive_lab_architecture() -> void:
 	set_meta("automotive_lab_vertical_slice", "architectural_shell_v1")
 	set_meta("architectural_depth_layers", 5)
 	set_meta("visual_status", "needs_godot_render_capture_and_device_review")
+
+
+func _cylinder_between(parent: Node3D, node_name: String, start: Vector3, finish: Vector3, radius: float, material: Material) -> MeshInstance3D:
+	var delta := finish - start
+	var item := MeshInstance3D.new()
+	item.name = node_name
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = radius * 0.92
+	mesh.bottom_radius = radius
+	mesh.height = delta.length()
+	mesh.radial_segments = 12
+	item.mesh = mesh
+	item.position = (start + finish) * 0.5
+	item.quaternion = Quaternion(Vector3.UP, delta.normalized())
+	item.material_override = material
+	parent.add_child(item)
+	return item
+
+func _build_diagnostic_station_details(graphite: Material, brushed: Material, glass: Material, cyan: Material, amber: Material) -> void:
+	# Fine-grain hardware makes each station read as service equipment, not a monolithic prop.
+	var screen_dark := _material(Color("#03101c"), Color("#062c49"), 0.32, 0.18)
+	var screen_blue := _material(Color("#0b4264"), Color("#087fc0"), 1.15, 0.12)
+	var rubber := _material(Color("#111820"), Color("#080d13"), 0.02, 0.05)
+	var steel := _material(Color("#9aabba"), Color("#41627a"), 0.14, 0.88)
+	var green := _material(Color("#66f0bb"), Color("#22d995"), 2.0, 0.12)
+
+	for side in [-1.0, 1.0]:
+		var x := side * 5.25
+		var suffix := "Left" if side < 0.0 else "Right"
+		# A real display face with diagnostic information hierarchy and graph traces.
+		_box(self, "Diagnostic_%s_ScreenInset" % suffix, Vector3(1.48, 0.78, 0.018), Vector3(x, -0.30, 1.952), screen_dark)
+		_box(self, "Diagnostic_%s_ScreenHeader" % suffix, Vector3(1.34, 0.055, 0.012), Vector3(x, 0.015, 1.936), screen_blue)
+		for row in range(3):
+			var row_y := -0.10 - float(row) * 0.17
+			_box(self, "Diagnostic_%s_DataLine_%02d" % [suffix, row], Vector3(0.48, 0.025, 0.012), Vector3(x - 0.39, row_y, 1.932), steel if row == 1 else screen_blue)
+			_box(self, "Diagnostic_%s_DataValue_%02d" % [suffix, row], Vector3(0.22, 0.025, 0.012), Vector3(x + 0.47, row_y, 1.932), green if row == 0 else amber)
+		for point in range(5):
+			var px := x - 0.55 + float(point) * 0.105
+			var py := -0.56 + sin(float(point) * 1.15 + side) * 0.075
+			_sphere(self, "Diagnostic_%s_GraphPoint_%02d" % [suffix, point], 0.022, Vector3(px, py, 1.925), cyan)
+			if point > 0:
+				var prev_x := x - 0.55 + float(point - 1) * 0.105
+				var prev_y := -0.56 + sin(float(point - 1) * 1.15 + side) * 0.075
+				_cylinder_between(self, "Diagnostic_%s_GraphTrace_%02d" % [suffix, point], Vector3(prev_x, prev_y, 1.925), Vector3(px, py, 1.925), 0.012, cyan)
+
+		# Physical controls: knurled selector dials, guarded buttons and labelled ports.
+		for dial in range(2):
+			var dx := x - 0.53 + float(dial) * 0.28
+			var dial_base := _cylinder(self, "Diagnostic_%s_DialBase_%d" % [suffix, dial], 0.105, 0.075, Vector3(dx, -1.08, 1.245), graphite)
+			dial_base.rotation_degrees.x = 90.0
+			var dial_face := _cylinder(self, "Diagnostic_%s_DialFace_%d" % [suffix, dial], 0.073, 0.085, Vector3(dx, -1.08, 1.195), steel)
+			dial_face.rotation_degrees.x = 90.0
+			_box(self, "Diagnostic_%s_DialIndex_%d" % [suffix, dial], Vector3(0.018, 0.045, 0.014), Vector3(dx, -1.08, 1.145), amber)
+		for button in range(3):
+			var bx := x + 0.18 + float(button) * 0.22
+			_cylinder(self, "Diagnostic_%s_FunctionButton_%d" % [suffix, button], 0.052, 0.055, Vector3(bx, -1.08, 1.22), green if button == 0 else cyan)
+		for port in range(4):
+			var px := x - 0.48 + float(port) * 0.30
+			_cylinder(self, "Diagnostic_%s_ConnectorSocket_%d" % [suffix, port], 0.052, 0.035, Vector3(px, -1.72, 1.265), rubber)
+			_sphere(self, "Diagnostic_%s_ConnectorPin_%d" % [suffix, port], 0.018, Vector3(px, -1.72, 1.242), steel)
+
+		# Separate lower drawer faces and metal pulls break up the base silhouette.
+		for drawer in range(2):
+			var drawer_y := -1.43 - float(drawer) * 0.25
+			_box(self, "Diagnostic_%s_Drawer_%d" % [suffix, drawer], Vector3(1.58, 0.19, 0.025), Vector3(x, drawer_y, 1.345), wall_panel_material())
+			_cylinder_between(self, "Diagnostic_%s_DrawerPull_%d" % [suffix, drawer], Vector3(x - 0.16, drawer_y, 1.315), Vector3(x + 0.16, drawer_y, 1.315), 0.018, steel)
+
+		# A short service lead visibly exits each unit and drops toward the floor.
+		var cable_points := [
+			Vector3(x + side * 0.66, -1.70, 1.27),
+			Vector3(x + side * 0.82, -1.82, 1.22),
+			Vector3(x + side * 0.90, -2.00, 1.12),
+			Vector3(x + side * 0.92, -2.03, 0.82),
+			Vector3(x + side * 0.78, -2.03, 0.62)
+		]
+		for segment in range(cable_points.size() - 1):
+			_cylinder_between(self, "Diagnostic_%s_Cable_%02d" % [suffix, segment], cable_points[segment], cable_points[segment + 1], 0.026, rubber)
+
+	# A compact rolling oscilloscope cart adds a foreground/midground silhouette.
+	var cart_x := -2.55
+	var cart_z := 3.05
+	_box(self, "OscilloscopeCartLowerShelf", Vector3(1.05, 0.10, 0.72), Vector3(cart_x, -1.78, cart_z), graphite)
+	_box(self, "OscilloscopeCartUpperShelf", Vector3(1.05, 0.10, 0.72), Vector3(cart_x, -0.78, cart_z), brushed)
+	for side in [-1.0, 1.0]:
+		for depth in [-1.0, 1.0]:
+			var leg_x := cart_x + side * 0.43
+			var leg_z := cart_z + depth * 0.27
+			_cylinder_between(self, "OscilloscopeCartLeg_%s_%s" % [str(side), str(depth)], Vector3(leg_x, -1.78, leg_z), Vector3(leg_x, -0.83, leg_z), 0.035, steel)
+			var wheel := _cylinder(self, "OscilloscopeCartWheel_%s_%s" % [str(side), str(depth)], 0.105, 0.075, Vector3(leg_x, -1.98, leg_z), rubber)
+			wheel.rotation_degrees.z = 90.0
+	_box(self, "OscilloscopeCartInstrument", Vector3(0.82, 0.62, 0.48), Vector3(cart_x, -0.40, cart_z), graphite)
+	_box(self, "OscilloscopeCartDisplay", Vector3(0.68, 0.43, 0.025), Vector3(cart_x, -0.37, cart_z - 0.25), screen_dark)
+	for trace in range(3):
+		_box(self, "OscilloscopeTrace_%d" % trace, Vector3(0.52, 0.018, 0.012), Vector3(cart_x, -0.27 - float(trace) * 0.10, cart_z - 0.27), cyan if trace == 0 else screen_blue)
+	_cylinder_between(self, "OscilloscopeProbeLead", Vector3(cart_x + 0.38, -0.58, cart_z - 0.15), Vector3(cart_x + 0.72, -1.18, cart_z - 0.30), 0.018, rubber)
+
+func wall_panel_material() -> Material:
+	return _material(Color("#1b3042"), Color("#143a55"), 0.12, 0.58)
