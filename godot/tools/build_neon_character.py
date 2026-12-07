@@ -293,108 +293,6 @@ def make_animations():
         (36, {"Head": zero, "Petal.L": zero, "Petal.R": zero}),
     ])
 
-def torso_surface_point(x, z, back=False, offset=0.012):
-    """Place ornament geometry just above the curved torso shell."""
-    profile = [
-        (0.08, 0.105, 0.105), (0.14, 0.155, 0.135),
-        (0.23, 0.225, 0.185), (0.36, 0.315, 0.245),
-        (0.53, 0.420, 0.300), (0.73, 0.520, 0.345),
-        (0.95, 0.605, 0.385), (1.17, 0.660, 0.405),
-        (1.35, 0.665, 0.400), (1.49, 0.605, 0.365),
-        (1.59, 0.485, 0.305), (1.66, 0.330, 0.235),
-        (1.70, 0.165, 0.145), (1.715, 0.065, 0.065)
-    ]
-    width, depth = profile[-1][1], profile[-1][2]
-    for index in range(len(profile) - 1):
-        z0, w0, d0 = profile[index]
-        z1, w1, d1 = profile[index + 1]
-        if z0 <= z <= z1:
-            t = (z - z0) / max(0.0001, z1 - z0)
-            width = w0 + (w1 - w0) * t
-            depth = d0 + (d1 - d0) * t
-            break
-    ratio = min(0.96, abs(x) / max(0.001, width))
-    surface_depth = depth * math.sqrt(max(0.06, 1.0 - ratio * ratio))
-    y = surface_depth + offset if back else -surface_depth - offset
-    return (x, y, z)
-
-def head_front_point(x, z, offset=0.012):
-    normalized = (x / 0.84) ** 2 + ((z - 2.12) / 0.65) ** 2
-    depth = 0.57 * math.sqrt(max(0.04, 1.0 - normalized))
-    return (x, -depth - offset, z)
-
-def add_kazakh_ornaments(turquoise, gold):
-    """Restore the restrained turquoise-and-gold Kazakh ornament layout."""
-    # Chest sun medallion: nested rings, a small central jewel and eight sun rays.
-    cx, cz = 0.0, 1.285
-    outer = [torso_surface_point(0.142 * math.cos(2.0 * math.pi * i / 24),
-                                 cz + 0.142 * math.sin(2.0 * math.pi * i / 24))
-             for i in range(24)]
-    inner = [torso_surface_point(0.104 * math.cos(2.0 * math.pi * i / 24),
-                                 cz + 0.104 * math.sin(2.0 * math.pi * i / 24), offset=0.016)
-             for i in range(24)]
-    add_curve("NEON Chest Sun Medallion Outer", outer, 0.012, gold, "Torso", True)
-    add_curve("NEON Chest Sun Medallion Inner", inner, 0.008, turquoise, "Torso", True)
-    star = []
-    for i in range(16):
-        angle = 2.0 * math.pi * i / 16
-        radius = 0.060 if i % 2 == 0 else 0.034
-        star.append(torso_surface_point(radius * math.cos(angle), cz + radius * math.sin(angle), offset=0.020))
-    add_curve("NEON Chest Sun Medallion Star", star, 0.006, gold, "Torso", True)
-    center_point = torso_surface_point(cx, cz, offset=0.025)
-    add_uv("NEON Chest Medallion Core", center_point, (0.036, 0.014, 0.036), turquoise, "Torso", 48, 32)
-
-    # Paired ram-horn scrolls follow the actual curved front surface, not a flat decal.
-    scroll_xz = [
-        (0.47, 1.48), (0.39, 1.43), (0.29, 1.47), (0.22, 1.41),
-        (0.27, 1.34), (0.39, 1.35), (0.44, 1.28), (0.35, 1.22),
-        (0.25, 1.26), (0.19, 1.20)
-    ]
-    for side, suffix in ((-1, "L"), (1, "R")):
-        scroll = [torso_surface_point(side * x, z, offset=0.018) for x, z in scroll_xz]
-        accent = [torso_surface_point(side * (x * 0.91), z - 0.025, offset=0.023) for x, z in scroll_xz[1:]]
-        add_curve("NEON Torso Ram Horn Motif " + suffix, scroll, 0.015, turquoise, "Torso")
-        add_curve("NEON Torso Gold Filigree " + suffix, accent, 0.006, gold, "Torso")
-
-    # Back medallion and mirrored scrolls make the rear view intentional as well.
-    back_ring = [torso_surface_point(0.132 * math.cos(2.0 * math.pi * i / 24),
-                                     1.25 + 0.132 * math.sin(2.0 * math.pi * i / 24),
-                                     back=True, offset=0.014)
-                 for i in range(24)]
-    add_curve("NEON Back Sun Medallion", back_ring, 0.010, gold, "Torso", True)
-    back_scroll_xz = [(0.43, 1.46), (0.34, 1.40), (0.25, 1.44),
-                      (0.19, 1.36), (0.28, 1.29), (0.40, 1.31), (0.44, 1.23)]
-    for side, suffix in ((-1, "L"), (1, "R")):
-        points = [torso_surface_point(side * x, z, back=True, offset=0.018) for x, z in back_scroll_xz]
-        add_curve("NEON Back Ram Horn Motif " + suffix, points, 0.012, turquoise, "Torso")
-
-    # A fine forehead arch and jewel echo the ornament language without crowding the visor.
-    forehead_xz = [(-0.24, 2.58), (-0.17, 2.63), (-0.09, 2.66),
-                   (0.0, 2.625), (0.09, 2.66), (0.17, 2.63), (0.24, 2.58)]
-    forehead = [head_front_point(x, z, 0.016) for x, z in forehead_xz]
-    add_curve("NEON Forehead Ornament", forehead, 0.010, gold, "Head")
-    forehead_inner = [head_front_point(x * 0.72, z - 0.022, 0.020) for x, z in forehead_xz[1:-1]]
-    add_curve("NEON Forehead Turquoise Filigree", forehead_inner, 0.006, turquoise, "Head")
-    jewel_point = head_front_point(0.0, 2.655, 0.026)
-    add_uv("NEON Forehead Turquoise Jewel", jewel_point, (0.028, 0.012, 0.036), turquoise, "Head", 40, 24)
-
-    # Each detached fin receives its own slim scroll and small medallion.
-    for side, suffix, bone in ((-1, "L", "Petal.L"), (1, "R", "Petal.R")):
-        center_x, center_y, center_z = side * 0.80, -0.025, 0.99
-        fin_points = []
-        for s in (0.22, 0.32, 0.42, 0.52, 0.62, 0.72, 0.82):
-            envelope = max(0.012, math.sin(math.pi * s) ** 0.84)
-            radius_x = 0.118 * envelope * (1.10 - 0.18 * s)
-            radius_y = 0.078 * envelope
-            z = center_z + (0.5 - s) * 0.88
-            fin_center_x = center_x + side * 0.045 * (s - 0.5)
-            x = fin_center_x + side * min(0.045, radius_x * 0.36) * math.sin(math.pi * s)
-            y = center_y - radius_y * math.sqrt(max(0.08, 1.0 - ((x - fin_center_x) / max(0.001, radius_x)) ** 2)) - 0.012
-            fin_points.append((x, y, z))
-        add_curve("NEON Floating Petal Ornament " + suffix, fin_points, 0.011, turquoise, bone)
-        fin_accent = [(x + side * 0.012, y - 0.006, z - 0.018) for x, y, z in fin_points[1:-1]]
-        add_curve("NEON Floating Petal Gold Inlay " + suffix, fin_accent, 0.005, gold, bone)
-
 def build_character():
     global rig, model_objects
     model_objects = []
@@ -402,16 +300,12 @@ def build_character():
     pearl_edge = material("NEON Ice Pearl Edge", (0.64, 0.84, 0.88), 0.12, 0.25, coat=0.42)
     obsidian = material("NEON Deep Black Face Glass", (0.002, 0.006, 0.014), 0.32, 0.055, coat=1.0)
     cyan = material("NEON Electric Cyan Eyes", (0.01, 0.54, 1.0), 0.08, 0.10, (0.005, 0.48, 1.0), 4.5)
-    turquoise = material("NEON Turquoise Kazakh Ornament", (0.015, 0.62, 0.57), 0.28, 0.22, (0.005, 0.15, 0.13), 0.35)
-    gold = material("NEON Champagne Gold Inlay", (0.88, 0.66, 0.25), 0.72, 0.19, (0.25, 0.13, 0.025), 0.25)
     dark = material("NEON Hidden Graphite Joints", (0.018, 0.035, 0.055), 0.68, 0.22)
     glow = material("NEON Levitation Cyan Core", (0.01, 0.48, 0.92), 0.15, 0.14, (0.01, 0.38, 1.0), 3.6)
 
     make_rig()
 
-    # The approved silhouette: large smooth pearl head, compact shield-shaped body,
-    # and two slim hanging side arms. The torso is a softly rounded ellipsoid with
-    # a broad shoulder line and a gently tapered lower half.
+    # Plain pearl-white NEON: no ornamental geometry, trim, decals, or lettering.
     add_shield_body("NEON Sculpted Shield Torso", 0.94, pearl, "Torso")
     add_uv("NEON Floating Neck Connector", (0, 0.015, 1.56), (0.19, 0.19, 0.16), dark, "Torso")
     add_uv("NEON Neck Pearl Collar", (0, -0.005, 1.57), (0.28, 0.22, 0.085), pearl_edge, "Torso")
@@ -446,10 +340,9 @@ def build_character():
     # Small cyan levitation core under the torso.
     add_uv("NEON Levitation Core", (0, 0.01, 0.12), (0.22, 0.18, 0.055), glow, "Root")
 
-    # No chest lettering in the temporary plain-white character pass.
 
     make_animations()
-    return pearl, pearl_edge, obsidian, cyan, turquoise, gold, dark, glow
+    return pearl, pearl_edge, obsidian, cyan, dark, glow
 
 def render_preview(output_path):
     """Render canonical orthographic FRONT / SIDE / BACK / THREE-QUARTER QA sheet."""
