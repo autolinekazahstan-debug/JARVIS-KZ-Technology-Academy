@@ -320,6 +320,9 @@ func _run_smoke_test() -> void:
 	var car_camera_rig := car_world.get_node_or_null("NEONFirstPersonCameraRig") as Node3D
 	assert(car_camera_rig != null, "Every thematic world must activate the shared first-person camera after portal arrival")
 	assert(car_camera_rig.has_method("move_to_world_point") and car_camera_rig.has_method("approach_node"), "Camera must support smooth approaches to NEON and equipment")
+	assert(car_world.has_node("CameraObstacle_LeftWall") and car_world.has_node("CameraObstacle_RightWall") and car_world.has_node("CameraObstacle_RearWall"), "Automotive room shell must have physical camera collision proxies")
+	assert(car_world.has_node("CameraObstacle_Diagnostic_Left") and car_world.has_node("CameraObstacle_Diagnostic_Right") and car_world.has_node("CameraObstacle_RearBayWorkbench"), "Automotive equipment must block camera movement instead of allowing walk-through")
+	assert(is_equal_approx(float(car_camera_rig.get("room_max_z")), 8.2), "Camera navigation must extend into the rear engineering bay")
 	var car_player_camera := car_camera_rig.get_node_or_null("PlayerViewCamera") as Camera3D
 	assert(car_player_camera != null and car_player_camera.current, "The free-look camera must become the active phone view after arrival")
 	var saved_camera_position := car_camera_rig.position
