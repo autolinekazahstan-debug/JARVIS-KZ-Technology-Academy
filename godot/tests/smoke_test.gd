@@ -442,6 +442,30 @@ func _run_smoke_test() -> void:
 		return
 	assert(app.get("holograms").size() == 7, "Returning to the academy must restore all seven directions")
 
+	# Exercise the actual smart-home transition and verify the full portrait composition.
+	app.call("_open_track", 1)
+	var smart_world_wait := 0.0
+	while app.get("current_screen") == "portal" and smart_world_wait < 8.0:
+		await create_timer(0.1).timeout
+		smart_world_wait += 0.1
+	assert(app.get("current_screen") == "world", "Smart-home portal transition must complete")
+	assert((app.get("active_world") as Node3D).scale.is_equal_approx(Vector3.ONE * 0.52), "Smart-home environment must be compact for portrait phones")
+	assert(app.get("character").position.is_equal_approx(Vector3(0.0, -2.35, 0.25)), "NEON must be lowered into the bottom safe area in smart-home theme")
+	assert(app.get("character").scale.is_equal_approx(Vector3.ONE * 0.36), "NEON must be reduced enough to remain fully visible in smart-home theme")
+	assert(app.get("world_holograms").size() == 7, "Smart-home theme must show all seven compact shortcuts")
+	for smart_orb in app.get("world_holograms"):
+		assert(absf(smart_orb.position.x) <= 0.73, "Smart-home shortcuts must stay in the centered two-column grid")
+		var smart_screen_position := world_camera.unproject_position(smart_orb.global_position)
+		assert(Rect2(Vector2.ZERO, Vector2(viewport.size)).has_point(smart_screen_position), "Every smart-home shortcut must project inside the phone viewport")
+	assert(app.get("active_world").has_node("YandexSmartRemoteBase"), "Yandex Smart Remote model must be visible in the smart-home scene")
+	assert(app.get("active_world").has_node("AliceSpeakerLEDClock"), "Alice Station Mini speaker must be visible in the smart-home scene")
+	app.call("_return_to_academy")
+	var smart_return_wait := 0.0
+	while (app.get("current_screen") != "universe" or app.get("active_world") != null) and smart_return_wait < 8.0:
+		await create_timer(0.1).timeout
+		smart_return_wait += 0.1
+	assert(app.get("current_screen") == "universe" and app.get("active_world") == null, "Smart-home portal must return cleanly to the academy")
+
 	app.call("_toggle_sound")
 	assert(app.get("sound_enabled") == false, "Sound preference did not toggle off")
 	assert(FileAccess.file_exists("user://progress.cfg"), "Introduction and sound preferences were not persisted")
