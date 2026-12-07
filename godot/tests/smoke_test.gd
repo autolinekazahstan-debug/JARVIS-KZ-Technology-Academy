@@ -309,7 +309,11 @@ func _run_smoke_test() -> void:
 	assert(app.get("active_world").has_node("HeadUnitScreen"), "The automotive world must open the standalone head-unit screen")
 	assert(not app.get("active_world").has_node("SpectralGT_RS"), "Automotive world must not instantiate a car model")
 	assert((app.get("active_world") as Node3D).scale.is_equal_approx(Vector3.ONE * 0.55), "Head-unit screen must be scaled for the portrait phone viewport")
-	assert(app.get("character").position.is_equal_approx(Vector3(1.28, 1.45, 0.25)), "NEON must remain compact and fully framed beside the automotive head unit")
+	assert(app.get("character").position.is_equal_approx(Vector3(0.0, -2.30, 0.25)), "NEON must stand small at the bottom of the automotive theme")
+	assert(app.get("character").scale.is_equal_approx(Vector3.ONE * 0.34), "NEON must use the compact companion scale in the automotive theme")
+	assert(app.get("character").get("current_state") == app.get("character").get("State").GREETING, "NEON must wave when the automotive theme opens")
+	var car_neon_animation := app.get("character/VisualRoot/NEONModel/ImportedNEONModel").find_child("AnimationPlayer", true, false) as AnimationPlayer
+	assert(car_neon_animation != null and car_neon_animation.current_animation.ends_with("Greeting"), "Automotive topic entry must play the imported waving animation")
 	for screen_node in ["HeadUnitWelcomeTitle", "HeadUnitTile_0", "HeadUnitTile_4", "HeadUnitNowPlaying", "HeadUnitBottomDock"]:
 		assert(app.get("active_world").has_node(screen_node), "The head-unit launcher component is missing: " + screen_node)
 	assert(app.get("world_holograms").is_empty(), "Automotive lessons must be selected on the head-unit screen, not through floating orbs")
@@ -443,8 +447,9 @@ func _run_smoke_test() -> void:
 		smart_world_wait += 0.1
 	assert(app.get("current_screen") == "world", "Smart-home portal transition must complete")
 	assert((app.get("active_world") as Node3D).scale.is_equal_approx(Vector3.ONE * 0.52), "Smart-home environment must be compact for portrait phones")
-	assert(app.get("character").position.is_equal_approx(Vector3(0.0, -2.35, 0.25)), "NEON must be lowered into the bottom safe area in smart-home theme")
-	assert(app.get("character").scale.is_equal_approx(Vector3.ONE * 0.36), "NEON must be reduced enough to remain fully visible in smart-home theme")
+	assert(app.get("character").position.is_equal_approx(Vector3(0.0, -2.30, 0.25)), "NEON must stand at the bottom of the smart-home theme")
+	assert(app.get("character").scale.is_equal_approx(Vector3.ONE * 0.34), "NEON must use the same compact companion scale in the smart-home theme")
+	assert(app.get("character").get("current_state") == app.get("character").get("State").GREETING, "NEON must wave when the smart-home theme opens")
 	assert(app.get("world_holograms").size() == 8, "Smart-home theme must show all eight compact shortcuts")
 	for smart_orb in app.get("world_holograms"):
 		assert(absf(smart_orb.position.x) <= 0.73, "Smart-home shortcuts must stay in the centered two-column grid")
