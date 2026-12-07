@@ -21,6 +21,19 @@ func configure(index: int) -> void:
 	world_title = TOPIC_NAMES[topic_index]
 	name = "ThematicWorld_%02d" % topic_index
 	_build_environment()
+	_add_first_person_camera()
+
+func _add_first_person_camera() -> void:
+	# Every thematic world receives the same mobile-friendly first-person camera.
+	# It replaces the static intro camera only after the portal has entered the world.
+	var camera_script := load("res://scripts/eon_free_look_camera.gd") as Script
+	if camera_script == null:
+		push_error("Не удалось загрузить общую камеру свободного перемещения NEON")
+		return
+	var camera_rig := Node3D.new()
+	camera_rig.set_script(camera_script)
+	camera_rig.name = "NEONFirstPersonCameraRig"
+	add_child(camera_rig)
 
 func _material(color: Color, glow: Color = Color.BLACK, energy: float = 0.0, metallic: float = 0.0) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
