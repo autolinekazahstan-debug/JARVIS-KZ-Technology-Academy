@@ -110,6 +110,7 @@ jobs:
         with:
           submodules: recursive
 
+      # [build-apk] Rebuild after reducing the four-view Blender QA render cost.
       - name: Build original rigged NEON character with Blender
         shell: bash
         timeout-minutes: 15
