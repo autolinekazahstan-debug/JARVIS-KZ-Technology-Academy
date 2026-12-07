@@ -311,8 +311,8 @@ func _run_smoke_test() -> void:
 	assert((app.get("active_world") as Node3D).scale.is_equal_approx(Vector3.ONE * 0.55), "Head-unit screen must be scaled for the portrait phone viewport")
 	assert(app.get("character").position.is_equal_approx(Vector3(0.0, -2.30, 0.25)), "NEON must stand small at the bottom of the automotive theme")
 	assert(app.get("character").scale.is_equal_approx(Vector3.ONE * 0.34), "NEON must use the compact companion scale in the automotive theme")
-	assert(app.get("character").get("current_state") == app.get("character").get("State").GREETING, "NEON must wave when the automotive theme opens")
-	var car_neon_animation := app.get("character/VisualRoot/NEONModel/ImportedNEONModel").find_child("AnimationPlayer", true, false) as AnimationPlayer
+	assert(int(app.get("character").get("current_state")) == 1, "NEON must wave when the automotive theme opens")
+	var car_neon_animation := app.get("character").get_node("VisualRoot/NEONModel/ImportedNEONModel").find_child("AnimationPlayer", true, false) as AnimationPlayer
 	assert(car_neon_animation != null and car_neon_animation.current_animation.ends_with("Greeting"), "Automotive topic entry must play the imported waving animation")
 	for screen_node in ["HeadUnitWelcomeTitle", "HeadUnitTile_0", "HeadUnitTile_4", "HeadUnitNowPlaying", "HeadUnitBottomDock"]:
 		assert(app.get("active_world").has_node(screen_node), "The head-unit launcher component is missing: " + screen_node)
