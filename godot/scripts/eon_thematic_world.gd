@@ -162,20 +162,23 @@ func _build_automotive_world() -> void:
 	screen_proxy.visible = false
 	add_child(screen_proxy)
 
-	# The left capacitive control rail is a recognizable part of the Android head-unit front layout.
-	_box(self, "HeadUnitLeftControlRail", Vector3(0.36, 2.30, 0.026), Vector3(-1.82, 0.0, 0.674), _material(Color("#07111f"), Color("#092e4b"), 0.55))
+	# Six compact circular controls sit UNDER the landscape display, not off its left edge.
+	# The whole head-unit assembly is scaled to fit a portrait phone viewport.
+	_box(self, "HeadUnitBottomControlRail", Vector3(3.92, 0.36, 0.026), Vector3(0.0, -1.54, 0.674), _material(Color("#07111f"), Color("#092e4b"), 0.55))
 	var rail_actions := [
-		{"id":"wifi", "title":"Wi-Fi", "y":0.78, "tone":cyan},
-		{"id":"bluetooth", "title":"Bluetooth", "y":0.39, "tone":cyan},
-		{"id":"navigation", "title":"Навигация", "y":0.00, "tone":gold},
-		{"id":"settings", "title":"Настройки", "y":-0.39, "tone":muted},
-		{"id":"media", "title":"Медиа", "y":-0.78, "tone":cyan},
-		{"id":"diagnostics", "title":"Диагностика", "y":-1.12, "tone":gold}
+		{"id":"wifi", "title":"Wi-Fi", "tone":cyan},
+		{"id":"bluetooth", "title":"Bluetooth", "tone":cyan},
+		{"id":"navigation", "title":"Навигация", "tone":gold},
+		{"id":"settings", "title":"Настройки", "tone":muted},
+		{"id":"media", "title":"Медиа", "tone":cyan},
+		{"id":"diagnostics", "title":"Диагностика", "tone":gold}
 	]
-	for action in rail_actions:
-		var y := float(action.y)
-		_sphere(self, "HeadUnitRailIcon_" + str(action.id), 0.075, Vector3(-1.82, y, 0.642), action.tone)
-		_add_cockpit_touchpoint(str(action.id), str(action.title), Vector3(-1.82, y, 0.57), action.tone)
+	for i in range(rail_actions.size()):
+		var action: Dictionary = rail_actions[i]
+		var x := -1.58 + float(i) * 0.632
+		var icon_position := Vector3(x, -1.49, 0.642)
+		_sphere(self, "HeadUnitRailIcon_" + str(action.id), 0.095, icon_position, action.tone)
+		_add_cockpit_touchpoint(str(action.id), str(action.title), Vector3(x, -1.49, 0.57), action.tone)
 
 	# Status row, with restrained contrast and enough room for readable labels.
 	_box(self, "HeadUnitStatusBar", Vector3(3.45, 0.20, 0.025), Vector3(0.18, 1.08, 0.674), _material(Color("#0b1d30"), Color("#0b5b88"), 0.55))
@@ -278,8 +281,9 @@ func _add_cockpit_touchpoint(action_id: String, label_text: String, position: Ve
 	var label := Label3D.new()
 	label.name = "TouchLabel"
 	label.text = label_text
-	label.font_size = 24
-	label.pixel_size = 0.0055
+	label.font_size = 18
+	label.pixel_size = 0.0048
+	label.position = Vector3(0.0, -0.19, 0.0)
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.no_depth_test = true
 	label.modulate = Color("#f3fcff")
@@ -375,26 +379,59 @@ func _build_phone_world() -> void:
 	_sphere(self, "PhoneCamera", 0.08, Vector3(0.0, 1.65, 0.62), _material(Color("#a8dfff"), Color("#168dff"), 1.2))
 
 func _build_smart_home_world() -> void:
-	var wall := _material(Color("#152b3b"), Color("#0c4e72"), 0.3, 0.45)
-	_box(self, "SmartHomeWall", Vector3(6.5, 4.2, 0.25), Vector3(0.0, 0.1, 1.6), wall)
-	_box(self, "SmartWindow", Vector3(2.1, 1.7, 0.08), Vector3(-1.55, 0.55, 1.42), _material(Color("#061b32"), Color("#27bfff"), 1.5))
-	_box(self, "SmartControlPanel", Vector3(1.0, 1.5, 0.15), Vector3(2.0, 0.0, 1.35), _material(Color("#10293a"), Color("#1aaeff"), 0.8))
-	for i in range(3):
-		_sphere(self, "SmartDevice_%d" % i, 0.18, Vector3(-2.3 + i * 2.3, -1.3, 0.9), _material(Color("#b8dfff"), Color("#27bfff"), 2.0))
-	# Clear teaching props for the hub, Alice speaker and universal remote.
-	var hub_body := _material(Color("#e7f1f7"), Color("#57cfff"), 0.35, 0.28)
-	var hub_glass := _material(Color("#061525"), Color("#20bfff"), 1.35, 0.2)
-	_box(self, "SmartHomeHubBody", Vector3(0.78, 0.92, 0.34), Vector3(1.95, 0.45, 0.92), hub_body)
-	_box(self, "SmartHomeHubDisplay", Vector3(0.54, 0.42, 0.025), Vector3(1.95, 0.50, 0.735), hub_glass)
-	_sphere(self, "SmartHomeHubStatus", 0.055, Vector3(1.95, 0.12, 0.72), _material(Color("#79eaff"), Color("#28cfff"), 2.8))
-	_cylinder(self, "AliceSpeakerBody", 0.28, 0.72, Vector3(-2.45, -0.45, 0.82), _material(Color("#dbe6ee"), Color("#56cfff"), 0.3, 0.18))
-	_torus(self, "AliceSpeakerHalo", 0.20, 0.235, Vector3(-2.45, -0.45, 0.82), _material(Color("#54dfff"), Color("#27cfff"), 1.6))
-	_box(self, "SmartIRRemoteBody", Vector3(0.34, 1.08, 0.16), Vector3(0.85, -1.0, 0.82), _material(Color("#202d3a"), Color("#1c78a5"), 0.35, 0.45))
-	for button_index in range(4):
-		_sphere(self, "SmartIRRemoteButton_%d" % button_index, 0.055, Vector3(0.85, -0.62 - button_index * 0.20, 0.72), _material(Color("#9fe9ff"), Color("#32bfff"), 1.8))
-	for node_index in range(4):
-		var node_x := -1.45 + float(node_index) * 0.92
-		_sphere(self, "SmartHomeStatusNode_%d" % node_index, 0.075, Vector3(node_x, 1.55, 1.18), _material(Color("#b9edff"), Color("#39cfff"), 2.0))
+	# Product-inspired, original 3D representations based on public Yandex device photos:
+	# the low round YNDX-0006 remote and the fabric-covered Station Mini 3 speaker.
+	# Geometry is recreated in-project; no retailer photo is stretched over a primitive.
+	var wall := _material(Color("#0b1c2b"), Color("#073c5b"), 0.22, 0.42)
+	var pearl := _material(Color("#e6edf2"), Color("#8bdfff"), 0.16, 0.18)
+	var fabric := _material(Color("#303944"), Color("#141e2b"), 0.08, 0.0)
+	fabric.roughness = 0.92
+	var black_glass := _material(Color("#080b12"), Color("#1a1e2b"), 0.22, 0.24)
+	var purple := _material(Color("#b36aff"), Color("#a54dff"), 2.6, 0.15)
+	var cyan := _material(Color("#8ceaff"), Color("#28cfff"), 2.2, 0.08)
+	var dark := _material(Color("#111923"), Color("#0a2740"), 0.18, 0.72)
+	_box(self, "SmartHomeWall", Vector3(6.2, 4.0, 0.25), Vector3(0.0, 0.15, 1.65), wall)
+	_box(self, "SmartHomeDisplayPanel", Vector3(4.9, 2.7, 0.07), Vector3(0.0, 0.05, 1.46), _material(Color("#071726"), Color("#0b3e61"), 0.36, 0.2))
+	_box(self, "SmartHomeShelf", Vector3(5.0, 0.12, 0.85), Vector3(0.0, -1.34, 0.95), dark)
+
+	# Compact smart-home hub at the left: softly rounded enclosure, screen and status LED.
+	_box(self, "SmartHomeHubBody", Vector3(0.68, 0.88, 0.30), Vector3(-1.82, -0.45, 0.82), pearl)
+	_box(self, "SmartHomeHubDisplay", Vector3(0.48, 0.38, 0.025), Vector3(-1.82, -0.38, 0.655), black_glass)
+	_add_screen_label("SmartHomeHubDisplayText", "ДОМ", Vector3(-2.02, -0.43, 0.625), 15, cyan)
+	_sphere(self, "SmartHomeHubStatus", 0.045, Vector3(-1.82, -0.78, 0.64), cyan)
+
+	# Yandex Station Mini 3: squat acoustic-fabric cylinder, dark top and purple Alice ring.
+	var speaker_center := Vector3(0.0, -0.67, 0.88)
+	_cylinder(self, "AliceSpeakerFabricBody", 0.43, 0.56, speaker_center, fabric)
+	_cylinder(self, "AliceSpeakerTop", 0.435, 0.045, speaker_center + Vector3(0.0, 0.30, 0.0), black_glass)
+	_torus(self, "AliceSpeakerTopRing", 0.075, 0.105, speaker_center + Vector3(0.0, 0.326, 0.0), purple)
+	_sphere(self, "AliceSpeakerTopAction", 0.025, speaker_center + Vector3(-0.28, 0.327, 0.0), pearl)
+	_sphere(self, "AliceSpeakerTopPlus", 0.025, speaker_center + Vector3(0.28, 0.327, 0.0), pearl)
+	var clock := Label3D.new()
+	clock.name = "AliceSpeakerLEDClock"
+	clock.text = "12:35"
+	clock.font_size = 34
+	clock.pixel_size = 0.0032
+	clock.position = speaker_center + Vector3(-0.30, -0.03, -0.435)
+	clock.modulate = Color("#eaf7ff")
+	clock.outline_size = 4
+	clock.outline_modulate = Color("#18202a")
+	clock.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	clock.no_depth_test = true
+	add_child(clock)
+
+	# Yandex Smart Remote YNDX-0006: a low, round black puck, not a TV handset.
+	var remote_center := Vector3(1.82, -0.86, 0.92)
+	_cylinder(self, "YandexSmartRemoteBase", 0.39, 0.16, remote_center, dark)
+	var dome := _sphere(self, "YandexSmartRemoteGlossyTop", 0.36, remote_center + Vector3(0.0, 0.07, 0.0), black_glass)
+	dome.scale = Vector3(1.0, 0.28, 1.0)
+	_torus(self, "YandexSmartRemoteSeam", 0.355, 0.375, remote_center + Vector3(0.0, 0.005, 0.0), _material(Color("#34404d"), Color("#24364a"), 0.18, 0.65))
+	_sphere(self, "YandexSmartRemoteStatus", 0.022, remote_center + Vector3(0.0, 0.172, -0.12), cyan)
+
+	# Small recognizable connection indicators above the devices.
+	for i in range(4):
+		var node_x := -1.35 + float(i) * 0.90
+		_sphere(self, "SmartHomeStatusNode_%d" % i, 0.045, Vector3(node_x, 1.30, 1.18), cyan)
 
 func _build_ai_world() -> void:
 	var node_material := _material(Color("#6bcfff"), Color("#20aaff"), 2.5)
