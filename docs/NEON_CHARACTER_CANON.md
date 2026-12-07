@@ -144,3 +144,14 @@ The current Blender script implementation is a source change only. It is not vis
 ## Floating petal appendages (current geometry correction)
 
 The side appendages are **not humanoid arms**. NEON has two separate, floating, smooth white ceramic petals, one on each side of the torso, inspired by the detached levitating appendages of EVE. Keep a visible air gap between each petal and the torso. There must be no shoulder caps, upper-arm tubes, elbows, wrists, hands, fingers, or dark joint cuffs. The petals are compact, softly tapered leaf/teardrop forms with rounded volume and pointed ends; they hover beside the body and receive subtle independent motion through Petal.L and Petal.R rig controls. Preserve the large rounded head, black oval face panel, cyan eyes, compact shield torso, and the approved four-view proportions. The temporary Pure White pass remains in force: no turquoise/gold ornaments or chest lettering until the later ornament pass.
+
+
+## User-approved visual lock and navigation polish — 7 December 2026
+
+The currently approved first NEON application visual is locked. Do not alter the character model, face, eyes, materials, ornament design, proportions, lighting, or the approved primary composition without a new explicit user request. Subsequent work may adjust only surrounding navigation elements and transitions.
+
+- Academy topic spheres are reduced from 0.78 to 0.62 scale so they remain comfortably inside the viewport.
+- Secondary thematic spheres are reduced slightly and their spacing tightened to avoid clipping at screen edges.
+- Portal entry is refined as a continuous cinematic sequence: controlled aperture opening, closer camera approach, stronger depth expansion, and a gradual light-to-dark transition before revealing the destination.
+- Welcome narration timing uses a shorter inter-phrase scheduling margin to reduce dead air. Do not speed up the voice itself or truncate spoken phrases.
+- The NEON character's approved appearance remains frozen; any future visual work must be limited to the spheres, portal effects, and transition choreography.
