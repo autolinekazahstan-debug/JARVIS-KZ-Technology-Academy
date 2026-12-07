@@ -7,3 +7,4 @@
 script = ExtResource("1_controller")
 
 [node name="ImportedNEONModel" parent="." instance=ExtResource("2_neon_glb")]
+rotation_degrees = Vector3(0, 180, 0)
