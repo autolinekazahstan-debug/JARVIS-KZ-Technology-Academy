@@ -45,6 +45,21 @@ func _material(color: Color, glow: Color = Color.BLACK, energy: float = 0.0, met
 		material.emission_energy_multiplier = energy
 	return material
 
+func _add_camera_box_obstacle(node_name: String, size: Vector3, position: Vector3) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.name = node_name
+	body.position = position
+	body.collision_layer = 1
+	body.collision_mask = 0
+	var collision := CollisionShape3D.new()
+	collision.name = "CollisionShape"
+	var shape := BoxShape3D.new()
+	shape.size = size
+	collision.shape = shape
+	body.add_child(collision)
+	add_child(body)
+	return body
+
 func _box(parent: Node3D, node_name: String, size: Vector3, position: Vector3, material: Material) -> MeshInstance3D:
 	var item := MeshInstance3D.new()
 	item.name = node_name
@@ -531,6 +546,9 @@ func _build_automotive_lab_architecture() -> void:
 	_box(self, "LabLeftStructuralWall", Vector3(0.34, 7.0, 17.0), Vector3(-8.85, 1.35, 0.7), wall)
 	_box(self, "LabRightStructuralWall", Vector3(0.34, 7.0, 17.0), Vector3(8.85, 1.35, 0.7), wall)
 	_box(self, "LabRearStructuralWall", Vector3(18.0, 7.0, 0.34), Vector3(0.0, 1.35, 8.95), wall)
+	_add_camera_box_obstacle("CameraObstacle_LeftWall", Vector3(0.44, 7.0, 17.0), Vector3(-8.85, 1.35, 0.7))
+	_add_camera_box_obstacle("CameraObstacle_RightWall", Vector3(0.44, 7.0, 17.0), Vector3(8.85, 1.35, 0.7))
+	_add_camera_box_obstacle("CameraObstacle_RearWall", Vector3(18.0, 7.0, 0.44), Vector3(0.0, 1.35, 8.95))
 	_box(self, "LabCeilingMain", Vector3(18.0, 0.30, 18.0), Vector3(0.0, 4.92, 0.8), graphite)
 	_box(self, "LabRearHeader", Vector3(15.8, 0.48, 0.34), Vector3(0.0, 4.18, 8.68), brushed)
 
@@ -565,6 +583,7 @@ func _build_automotive_lab_architecture() -> void:
 		var x := side * 5.25
 		var suffix := "Left" if side < 0.0 else "Right"
 		_box(self, "DiagnosticIsland_%s_Base" % suffix, Vector3(2.0, 1.18, 1.05), Vector3(x, -1.48, 1.9), graphite)
+		_add_camera_box_obstacle("CameraObstacle_Diagnostic_%s" % suffix, Vector3(2.0, 1.18, 1.05), Vector3(x, -1.48, 1.9))
 		_box(self, "DiagnosticIsland_%s_Fascia" % suffix, Vector3(1.86, 0.82, 0.06), Vector3(x, -1.45, 1.34), wall_panel)
 		_box(self, "DiagnosticIsland_%s_DisplayHousing" % suffix, Vector3(1.76, 1.12, 0.16), Vector3(x, -0.32, 2.08), brushed)
 		_box(self, "DiagnosticIsland_%s_DisplayGlass" % suffix, Vector3(1.60, 0.92, 0.035), Vector3(x, -0.30, 1.98), glass)
@@ -583,9 +602,11 @@ func _build_automotive_lab_architecture() -> void:
 		_box(self, "RearBayGlassMullion_%02d" % i, Vector3(0.055, 3.2, 0.12), Vector3(-5.0 + float(i) * 2.0, 0.35, 7.48), brushed)
 	_box(self, "RearBayHeader", Vector3(11.0, 0.18, 0.20), Vector3(0.0, 2.05, 7.45), cyan)
 	_box(self, "RearBayWorkbench", Vector3(7.8, 0.16, 1.0), Vector3(0.0, -1.25, 8.10), graphite)
+	_add_camera_box_obstacle("CameraObstacle_RearBayWorkbench", Vector3(7.8, 0.22, 1.0), Vector3(0.0, -1.25, 8.10))
 	for i in range(4):
 		var x := -2.7 + float(i) * 1.8
 		_box(self, "RearBayEquipment_%02d" % i, Vector3(1.25, 1.45, 0.72), Vector3(x, -0.40, 8.10), wall_panel)
+		_add_camera_box_obstacle("CameraObstacle_RearEquipment_%02d" % i, Vector3(1.25, 1.45, 0.72), Vector3(x, -0.40, 8.10))
 		_box(self, "RearBayEquipmentDisplay_%02d" % i, Vector3(1.04, 0.72, 0.035), Vector3(x, -0.22, 7.71), glass)
 		_box(self, "RearBayEquipmentAccent_%02d" % i, Vector3(0.82, 0.025, 0.02), Vector3(x, 0.08, 7.68), cyan)
 
