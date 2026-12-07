@@ -176,11 +176,11 @@ func _build_world() -> void:
 
 	camera = Camera3D.new()
 	camera.name = "EONIntroCamera"
-	camera.position = Vector3(0, 0.12, -8.2)
+	camera.position = Vector3(0, -0.53, -8.2)
 	camera.fov = 38.0
 	camera.current = true
 	viewport.add_child(camera)
-	camera.look_at(Vector3(0, 0.05, 0), Vector3.UP)
+	camera.look_at(Vector3(0, -0.65, 0), Vector3.UP)
 
 	key_light = DirectionalLight3D.new()
 	key_light.name = "DawnLight"
@@ -237,7 +237,7 @@ func _build_world() -> void:
 		return
 	character = model_scene.instantiate()
 	character.name = "NEON_LeadCharacter"
-	character.position = Vector3(0, 0, 3.6)
+	character.position = Vector3(0, -1.96, 3.6)
 	character.scale = Vector3.ONE * 1.35
 	viewport.add_child(character)
 	# Always render the actual imported NEON GLB. Reference photos are not
@@ -471,7 +471,8 @@ func _sync_background_plane_size() -> void:
 	var distance := absf(cosmic_background.global_position.z - camera.global_position.z)
 	var visible_height := 2.0 * distance * tan(deg_to_rad(camera.fov * 0.5))
 	var aspect := float(maxi(1, world_viewport.size.x)) / float(maxi(1, world_viewport.size.y))
-	quad.size = Vector2(visible_height * aspect, visible_height)
+	var cover_overscan := 1.18
+	quad.size = Vector2(visible_height * aspect * cover_overscan, visible_height * cover_overscan)
 	if cosmic_background_material != null:
 		cosmic_background_material.set_shader_parameter("viewport_aspect", aspect)
 
@@ -1491,7 +1492,7 @@ func _return_to_academy() -> void:
 		if is_instance_valid(orb):
 			orb.queue_free()
 	world_holograms.clear()
-	await portal_controller.call("return_to_academy", camera, character, active_world, Vector3.ZERO, opening_darkness)
+	await portal_controller.call("return_to_academy", camera, character, active_world, Vector3(0, -1.96, 3.6), opening_darkness)
 	active_world = null
 	current_screen = "universe"
 	controls.get_child(0).text = "К темам"
@@ -1514,7 +1515,7 @@ func _returning_visit() -> void:
 	key_light.light_energy = 1.35
 	rim_light.light_energy = 1.55
 	opening_darkness.color.a = 0.0
-	character.position = Vector3.ZERO
+	character.position = Vector3(0, -1.96, 3.6)
 	controls.visible = true
 	controls.get_child(0).text = "К темам"
 	lesson_controls.visible = false
