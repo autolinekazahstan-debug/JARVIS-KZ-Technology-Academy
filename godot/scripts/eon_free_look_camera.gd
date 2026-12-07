@@ -62,6 +62,8 @@ func _process(delta: float) -> void:
 	var movement := _move_vector + keyboard
 	if movement.length_squared() > 1.0:
 		movement = movement.normalized()
+	if movement.length_squared() > 0.0001 and _guided_tween != null and _guided_tween.is_running():
+		_guided_tween.kill()
 	if movement.length_squared() > 0.0001:
 		var forward := -global_transform.basis.z.normalized()
 		var right := global_transform.basis.x.normalized()
