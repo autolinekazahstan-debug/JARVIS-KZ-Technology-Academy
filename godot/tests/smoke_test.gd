@@ -60,7 +60,7 @@ func _run_smoke_test() -> void:
 	assert(cinematic_environment_node.environment.background_mode == Environment.BG_SKY, "Procedural cinematic sky must remain available")
 	assert(cinematic_environment_node.environment.sky != null, "Procedural sky must remain assigned for the scene background and sky lighting")
 	assert(viewport.has_node("EONCinematicRimSpot"), "Cool cinematic rim spotlight must separate EON from the cosmos")
-	assert(viewport.has_node("EONGoldKickerSpot"), "Warm kicker spotlight must reveal the gold ornament and shell details")
+	assert(viewport.has_node("EONGoldKickerSpot"), "Warm kicker spotlight must reveal the pearl shell without adding character ornaments")
 	assert(viewport.get_node("EONCinematicRimSpot") is SpotLight3D and viewport.get_node("EONGoldKickerSpot") is SpotLight3D, "Hero lighting must use real 3D spotlights")
 	var nebula_material := cinematic_environment_node.environment.sky.sky_material as ShaderMaterial
 	assert(nebula_material != null and nebula_material.shader != null, "Animated cinematic nebula shader is missing")
@@ -256,24 +256,7 @@ func _run_smoke_test() -> void:
 	]
 	for part_name in required_character_parts:
 		assert(imported_neon.find_child(part_name, true, false) != null, "Imported NEON GLB is missing required character part: " + part_name)
-	var required_ornament_parts := [
-		"NEON Chest Sun Medallion Outer",
-		"NEON Chest Medallion Core",
-		"NEON Torso Ram Horn Motif L",
-		"NEON Torso Ram Horn Motif R",
-		"NEON Back Sun Medallion",
-		"NEON Back Ram Horn Motif L",
-		"NEON Back Ram Horn Motif R",
-		"NEON Forehead Ornament",
-		"NEON Forehead Turquoise Jewel",
-		"NEON Floating Petal Ornament L",
-		"NEON Floating Petal Ornament R"
-	]
-	# The temporary Pure White pass intentionally omits decorative ornaments.
-	# Keep the canonical ornament assertions active for the later ornament-restoration pass.
-	if OS.get_environment("NEON_PURE_WHITE_PASS") != "1":
-		for ornament_name in required_ornament_parts:
-			assert(imported_neon.find_child(ornament_name, true, false) != null, "Approved Kazakh ornament component is missing: " + ornament_name)
+	# NEON is intentionally plain pearl-white; no character ornament meshes are expected.
 	var imported_mesh_count := imported_neon.find_children("*", "MeshInstance3D", true, false).size()
 	assert(imported_mesh_count >= 12, "NEON GLB must preserve all 12 generated mesh components; found %d" % imported_mesh_count)
 	eon_model.call("set_expression", "friendly")
@@ -485,6 +468,3 @@ func _run_smoke_test() -> void:
 	print("JARVIS KZ smoke test passed: cinematic opening, seven holograms, phone-safe car control dock, recognizable Yandex smart-home devices, portrait shortcut bounds, lowered NEON framing, lessons, portal returns, and local preference persistence.")
 	quit(0)
 
-# [build-apk] Final acceptance run for traditional Kazakh ornament geometry and greeting motion.
-
-# [build-apk] Acceptance checks count the petal ornaments beneath their moving parent nodes.
