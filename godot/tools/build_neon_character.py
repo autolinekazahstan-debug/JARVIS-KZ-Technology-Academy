@@ -440,8 +440,8 @@ def build_character():
             wide.data[index].co = (base.x * 1.03, base.y, base.z * 1.20)
         add_uv("NEON Eye Inner Glow " + suffix, (x, -0.647, 2.14), (0.102, 0.014, 0.070), cyan, "Head", 64, 48)
 
-    # Restore the approved turquoise-and-gold Kazakh ornament layout after silhouette validation.
-    add_kazakh_ornaments(turquoise, gold)
+    # Temporary Pure White pass: keep the canonical ornament functions/materials available,
+    # but do not instantiate decorative geometry until the separately approved ornament pass.
 
     # Small cyan levitation core under the torso.
     add_uv("NEON Levitation Core", (0, 0.01, 0.12), (0.22, 0.18, 0.055), glow, "Root")
