@@ -305,10 +305,9 @@ def build_character():
 
     make_rig()
 
-    # Plain pearl-white NEON: no ornamental geometry, trim, decals, or lettering.
+    # Plain pearl-white NEON: no ornamental geometry, trim, decals, collars, or lettering.
     add_shield_body("NEON Sculpted Shield Torso", 0.94, pearl, "Torso")
     add_uv("NEON Floating Neck Connector", (0, 0.015, 1.56), (0.19, 0.19, 0.16), dark, "Torso")
-    add_uv("NEON Neck Pearl Collar", (0, -0.005, 1.57), (0.28, 0.22, 0.085), pearl_edge, "Torso")
 
     # Two vertical detached pearl fins hang beside the torso with a clear air gap.
     add_floating_petal("NEON Floating Pearl Petal L", -1, (-0.80, -0.025, 0.99), pearl, "Petal.L")
