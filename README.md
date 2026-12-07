@@ -13,7 +13,7 @@ NEON — Android-приложение на Godot 4.7.x. Пользователь
 5. [Визуальные критерии приёмки](docs/VISUAL_ACCEPTANCE_GATE.md) — обязательные проверки сцен, объектов и Android-версии.
 6. [Открытый стек и лицензии](docs/OPEN_SOURCE_STACK.md) — бесплатные инструменты и правила использования ресурсов.
 7. [Исследование 3D-ресурсов](docs/NEON_ASSET_RESEARCH_2026-12-06.md) — источники, лицензии и нерешённые вопросы по моделям.
-8. [Android export](docs/ANDROID_EXPORT.md) и [CI-проверки](docs/CI_VALIDATION.md) — сборка и автоматические проверки.
+8. [Стандарт иммерсивных 3D-миров](docs/IMMERSIVE_3D_WORLD_STANDARD.md) — архитектура, глубина, PBR, освещение, технологии и критерии качества всех семи комнат.\n9. [Android export](docs/ANDROID_EXPORT.md) и [CI-проверки](docs/CI_VALIDATION.md) — сборка и автоматические проверки.
 
 ## Технологии
 
