@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/neon_rigged_model_controller.gd" id="1_controller"]
+[ext_resource type="PackedScene" path="res://assets/models/neon_character.glb" id="2_neon_glb"]
+
+[node name="NEONModel" type="Node3D"]
+script = ExtResource("1_controller")
+
+[node name="ImportedNEONModel" parent="." instance=ExtResource("2_neon_glb")]
+rotation_degrees = Vector3(0, 180, 0)

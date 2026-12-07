@@ -1,0 +1,395 @@
+name: Godot project validation
+
+on:
+  push:
+    branches:
+      - docs/lock-jarvis-approved-design
+      - feat/jarvis-3d-reconstruction-pipeline
+      - feat/immersive-eon-companion-home
+      - feat/eon-front-energy-orbs
+      - feat/eon-portal-transition-foundation
+      - feat/eon-automotive-cockpit-world
+      - fix/eon-portrait-cockpit-and-shader
+      - visual/eon-cosmos-portals-vehicle
+      - visual/kazakh-ornament-ribbon-greeting
+      - fix/neon-visual-acceptance-real-assets
+      - mobile-first/neon-smoke-test-alignment
+    paths:
+      - "godot/**"
+      - ".github/workflows/godot-validation.yml"
+      - "docs/ANDROID_EXPORT.md"
+  pull_request:
+    branches:
+      - feat/eon-automotive-cockpit-world
+      - fix/eon-portrait-cockpit-and-shader
+      - main
+      - feat/jarvis-character-runtime
+      - feat/immersive-eon-companion-home
+      - feat/eon-front-energy-orbs
+      - feat/eon-portal-transition-foundation
+      - visual/kazakh-ornament-ribbon-greeting
+      - fix/neon-visual-acceptance-real-assets
+    paths:
+      - "godot/**"
+      - ".github/workflows/godot-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+# APK build requested after consolidating stale-run cleanup into the single build job.
+concurrency:
+  group: godot-validation-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    # Explicit ARM64 APK validation request for the portrait-safe cockpit follow-up.
+    # Build only on an explicit APK-request commit or manual dispatch.
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-apk]') || contains(github.event.head_commit.message, '[validate-only]')))
+    name: Parse and headless smoke test
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - name: Cancel obsolete runs for this branch
+        uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea # v7
+        with:
+          script: |
+            const workflowId = "godot-validation.yml";
+            const branch = context.payload.pull_request?.head?.ref || context.ref.replace("refs/heads/", "");
+            const statuses = ["queued", "pending", "in_progress"];
+            const obsolete = new Map();
+
+            for (const status of statuses) {
+              const runs = await github.paginate(github.rest.actions.listWorkflowRuns, {
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                workflow_id: workflowId,
+                branch,
+                status,
+                per_page: 100,
+              });
+
+              for (const run of runs) {
+                // Only cancel earlier runs. Never cancel this run or a newer build.
+                if (run.id < context.runId) obsolete.set(run.id, run);
+              }
+            }
+
+            core.info(`Found ${obsolete.size} older queued/pending/running run(s) on ${branch}.`);
+            for (const run of obsolete.values()) {
+              core.info(`Cancelling stale run #${run.run_number} (id ${run.id}, sha ${run.head_sha}).`);
+              try {
+                await github.rest.actions.cancelWorkflowRun({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  run_id: run.id,
+                });
+              } catch (error) {
+                // A run can finish or leave the cancellable state between listing and cancellation.
+                // Stale-run cleanup is best-effort and must never block the current APK validation.
+                if (error.status === 409 || error.status === 422) {
+                  const latest = await github.rest.actions.getWorkflowRun({
+                    owner: context.repo.owner,
+                    repo: context.repo.repo,
+                    run_id: run.id,
+                  });
+                  core.warning(`Skipped stale run #${run.run_number}: state changed to ${latest.data.status}/${latest.data.conclusion} before cancellation.`);
+                  continue;
+                }
+                throw error;
+              }
+            }
+
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          submodules: recursive
+
+      - name: Build original rigged NEON character with Blender
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends blender python3-numpy xvfb
+          blender --version
+          mkdir -p godot/assets/models
+          export PYTHONPATH="/usr/lib/python3/dist-packages${PYTHONPATH:+:$PYTHONPATH}"
+          xvfb-run --auto-servernum --server-args="-screen 0 1920x1080x24" blender --background --factory-startup --python godot/tools/build_neon_character.py -- \
+            --output godot/assets/models/neon_character.glb \
+            --preview "$RUNNER_TEMP/neon-character-preview.png"
+          test -s godot/assets/models/neon_character.glb
+          test -s "$RUNNER_TEMP/neon-character-preview.png"
+      - name: Upload NEON render and GLB for visual review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: neon-character-review
+          path: |
+            ${{ runner.temp }}/neon-character-preview.png
+            godot/assets/models/neon_character.glb
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Validate generated NEON GLB structure
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import struct
+          from pathlib import Path
+
+          path = Path("godot/assets/models/neon_character.glb")
+          data = path.read_bytes()
+          if len(data) < 20:
+              raise SystemExit("Generated NEON GLB is truncated")
+          magic, version, total = struct.unpack_from("<III", data, 0)
+          if magic != 0x46546C67 or version != 2 or total != len(data):
+              raise SystemExit("Generated NEON asset is not a valid glTF 2.0 GLB")
+          json_length, json_type = struct.unpack_from("<II", data, 12)
+          if json_type != 0x4E4F534A or 20 + json_length > len(data):
+              raise SystemExit("Generated NEON GLB is missing a valid JSON chunk")
+          gltf = json.loads(data[20:20 + json_length].decode("utf-8").rstrip(" \\0"))
+          animations = [item.get("name", "") for item in gltf.get("animations", [])]
+          required_animations = {"Idle", "Greeting", "Listening", "Thinking", "Success"}
+          missing_animations = sorted(name for name in required_animations if not any(a == name or a.endswith("|" + name) or a.endswith("/" + name) for a in animations))
+          if missing_animations:
+              raise SystemExit("Missing NEON animation clips: %s; found %s" % (missing_animations, animations))
+          if not gltf.get("skins"):
+              raise SystemExit("Generated NEON GLB has no skeletal skin")
+
+          # Validate the actual character parts, not an arbitrary mesh-count threshold.
+          node_names = [node.get("name", "") for node in gltf.get("nodes", [])]
+          required_parts = (
+              "NEON Rounded Pearl Head",
+              "NEON Black Oval Face Visor",
+              "NEON Cyan Eye L",
+              "NEON Cyan Eye R",
+              "NEON Sculpted Shield Torso",
+              "NEON Floating Pearl Petal L",
+              "NEON Floating Pearl Petal R",
+              "NEON Levitation Core",
+          )
+          missing_parts = [part for part in required_parts if not any(part in name for name in node_names)]
+          if missing_parts:
+              raise SystemExit("Generated NEON GLB is missing required named parts: %s; found nodes: %s" % (missing_parts, node_names))
+
+          skinned_mesh_nodes = [node for node in gltf.get("nodes", []) if "mesh" in node and "skin" in node]
+          if len(skinned_mesh_nodes) < 8:
+              raise SystemExit("Expected at least 8 skinned character mesh nodes; found %s" % len(skinned_mesh_nodes))
+          print("Validated NEON GLB: %s bytes, %s skins, %s meshes, %s skinned mesh nodes, animations=%s" % (len(data), len(gltf.get("skins", [])), len(gltf.get("meshes", [])), len(skinned_mesh_nodes), animations))
+          PY
+
+
+      - name: Validate committed NEON vector launcher icons
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+
+          icons = {
+              "godot/assets/icons/neon_launcher.svg": (512, 512),
+              "godot/assets/icons/neon_adaptive_foreground.svg": (432, 432),
+              "godot/assets/icons/neon_adaptive_background.svg": (432, 432),
+              "godot/assets/icons/neon_adaptive_monochrome.svg": (432, 432),
+          }
+          for filename, dimensions in icons.items():
+              path = Path(filename)
+              if not path.is_file() or path.stat().st_size == 0:
+                  raise SystemExit(f"Missing committed NEON vector icon: {filename}")
+              root = ET.parse(path).getroot()
+              if not root.tag.endswith("svg"):
+                  raise SystemExit(f"Not an SVG document: {filename}")
+              actual = (int(root.attrib["width"]), int(root.attrib["height"]))
+              if actual != dimensions:
+                  raise SystemExit(f"Unexpected dimensions for {filename}: {actual}")
+              print(f"Validated {filename}: {actual[0]}x{actual[1]}")
+          PY
+          mkdir -p godot/assets/backgrounds
+          TRIFID_URL="https://www.nasa.gov/wp-content/uploads/2026/04/full-res-for-display.png"
+          TRIFID_SHA1="c73b9e467a7970e2fe9e94499eb7cad1befd0f6d"
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/trifid_nebula_source.png" "$TRIFID_URL"
+          echo "$TRIFID_SHA1  $RUNNER_TEMP/trifid_nebula_source.png" | sha1sum --check
+          python3 -m pip install --quiet Pillow
+          python3 - "$RUNNER_TEMP/trifid_nebula_source.png" <<'PY'
+          from PIL import Image
+          import sys
+
+          source = Image.open(sys.argv[1]).convert("RGB")
+          width, height = source.size
+          target_aspect = 2.0 / 3.0
+          crop_width = round(height * target_aspect)
+          left = max(0, (width - crop_width) // 2)
+          source = source.crop((left, 0, left + crop_width, height))
+          wallpaper = source.resize((2160, 3240), Image.Resampling.LANCZOS)
+          wallpaper.save("godot/assets/backgrounds/neon_cosmic_wallpaper_2k.png", format="PNG", optimize=True)
+          print(f"Prepared offline Hubble Trifid wallpaper: {wallpaper.width}x{wallpaper.height}")
+          PY
+          test -s godot/assets/backgrounds/neon_cosmic_wallpaper_2k.png
+
+      - name: Upload NEON wallpaper preview for visual review
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: neon-wallpaper-preview
+          path: godot/assets/backgrounds/neon_cosmic_wallpaper_2k.png
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload original NEON character render for visual review
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: neon-character-preview
+          path: ${{ runner.temp }}/neon-character-preview.png
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Keep only the game-ready vehicle asset
+        shell: bash
+        run: |
+          set -euo pipefail
+          VEHICLE_DIR="godot/assets/vehicles/spectral-gt-rs"
+          test -s "$VEHICLE_DIR/spectral_gt_rs_game_ready.glb"
+          # The upstream repo also contains Blender source and preview renders.
+          # They are not runtime dependencies and the .blend importer requires Blender in headless CI.
+          find "$VEHICLE_DIR" -maxdepth 1 -type f ! -name 'spectral_gt_rs_game_ready.glb' ! -name 'LICENSE' ! -name 'README.md' -delete
+          test -s "$VEHICLE_DIR/spectral_gt_rs_game_ready.glb"
+
+      - name: Download and verify official Godot 4.7.2
+        shell: bash
+        env:
+          GODOT_URL: https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
+          GODOT_SHA256: cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/godot.zip" "$GODOT_URL"
+          echo "$GODOT_SHA256  $RUNNER_TEMP/godot.zip" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/godot"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          GODOT_BIN="$(find "$RUNNER_TEMP/godot" -type f -name 'Godot_v4.7.2-stable_linux.x86_64' -print -quit)"
+          test -n "$GODOT_BIN"
+          chmod +x "$GODOT_BIN"
+          "$GODOT_BIN" --version
+          echo "GODOT_BIN=$GODOT_BIN" >> "$GITHUB_ENV"
+
+      - name: Import project and validate scripts
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$GODOT_BIN" --headless --path godot --editor --import --quit 2>&1 | tee "$RUNNER_TEMP/godot-editor.log"
+          if grep -E "SCRIPT ERROR|Parse Error" "$RUNNER_TEMP/godot-editor.log"; then
+            echo "Godot editor reported a script parse/runtime error."
+            exit 1
+          fi
+
+      # Runtime validation must pass before the Android SDK/export stages can begin.
+      - name: Run main scene headlessly
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$GODOT_BIN" --headless --path godot --quit-after 5 2>&1 | tee "$RUNNER_TEMP/godot-runtime.log"
+          if grep -E "SCRIPT ERROR|Parse Error" "$RUNNER_TEMP/godot-runtime.log"; then
+            echo "Godot runtime reported a script error."
+            exit 1
+          fi
+
+      - name: Set up JDK 17 for Android export
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Inspect Android toolchain availability
+        shell: bash
+        run: |
+          set -euo pipefail
+          java -version
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          if [ -z "$SDK_ROOT" ]; then
+            for candidate in /usr/local/lib/android/sdk /opt/android-sdk; do
+              if [ -d "$candidate" ]; then SDK_ROOT="$candidate"; break; fi
+            done
+          fi
+          echo "Android SDK root: ${SDK_ROOT:-not found}"
+          if [ -n "$SDK_ROOT" ] && [ -d "$SDK_ROOT" ]; then
+            for item in platform-tools/adb platforms/android-35/android.jar build-tools/35.0.1/aapt ndk/28.1.13356709/source.properties; do
+              if [ -e "$SDK_ROOT/$item" ]; then echo "FOUND $item"; else echo "MISSING $item"; fi
+            done
+            find "$SDK_ROOT/cmdline-tools" -maxdepth 3 -type f -name sdkmanager -print 2>/dev/null || true
+          fi
+
+      - name: Test navigation and local progress persistence
+        shell: bash
+        env:
+          NEON_PURE_WHITE_PASS: "1"
+        run: |
+          set -euo pipefail
+          LOG="$RUNNER_TEMP/godot-smoke-test.log"
+          timeout --signal=TERM --kill-after=5s 90s "$GODOT_BIN" --headless --path godot --script res://tests/smoke_test.gd > "$LOG" 2>&1 &
+          TEST_PID=$!
+          while kill -0 "$TEST_PID" 2>/dev/null; do
+            if grep -Eq "SCRIPT ERROR|Parse Error|Assertion failed" "$LOG"; then
+              cat "$LOG"
+              kill "$TEST_PID" 2>/dev/null || true
+              wait "$TEST_PID" 2>/dev/null || true
+              echo "Godot smoke test reported an error; stopped immediately instead of waiting for timeout."
+              exit 1
+            fi
+            sleep 1
+          done
+          set +e
+          wait "$TEST_PID"
+          TEST_STATUS=$?
+          set -e
+          cat "$LOG"
+          exit "$TEST_STATUS"
+
+      - name: Prepare Android SDK and Godot export templates
+        if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apk]'))
+        shell: bash
+        env:
+          TEMPLATES_URL: https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_export_templates.tpz
+          TEMPLATES_SHA256: f298490b8d44d934be425a5a65a51bf15f422428b229a06a6e11d9ffea248011
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          JAVA_BIN="$(readlink -f "$(command -v java)")"
+          JAVA_HOME="$(dirname "$(dirname "$JAVA_BIN")")"
+          echo "Using Java: $JAVA_HOME"
+          echo "Using Android SDK: $SDK_ROOT"
+          yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_ROOT" --licenses >/dev/null || true
+          "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_ROOT" "ndk;28.1.13356709" "cmake;3.10.2.4988404"
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          [resource]
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/android_sdk_path = "$SDK_ROOT"
+          EOF
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/godot-android-templates.tpz" "$TEMPLATES_URL"
+          echo "$TEMPLATES_SHA256  $RUNNER_TEMP/godot-android-templates.tpz" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/godot-templates" "$HOME/.local/share/godot/export_templates/4.7.2.stable"
+          unzip -q "$RUNNER_TEMP/godot-android-templates.tpz" -d "$RUNNER_TEMP/godot-templates"
+          test -d "$RUNNER_TEMP/godot-templates/templates"
+          cp -a "$RUNNER_TEMP/godot-templates/templates/." "$HOME/.local/share/godot/export_templates/4.7.2.stable/"
+
+      - name: Export Android debug APK
+        if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apk]'))
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$GODOT_BIN" --headless --path godot --export-debug "Android" "$RUNNER_TEMP/JARVIS-KZ-Technology-Academy-debug.apk" 2>&1 | tee "$RUNNER_TEMP/android-export.log"
+          test -s "$RUNNER_TEMP/JARVIS-KZ-Technology-Academy-debug.apk"
+
+      - name: Upload debug APK artifact
+        if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apk]'))
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: jarvis-kz-academy-debug-apk
+          path: ${{ runner.temp }}/JARVIS-KZ-Technology-Academy-debug.apk
+          if-no-files-found: error
+          retention-days: 7
