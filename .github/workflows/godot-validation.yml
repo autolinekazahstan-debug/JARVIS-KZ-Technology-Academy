@@ -177,6 +177,20 @@ jobs:
           if missing_parts:
               raise SystemExit("Generated NEON GLB is missing required named parts: %s; found nodes: %s" % (missing_parts, node_names))
 
+          # The approved robot has no decorative add-ons, and its shell material stays neutral pearl-white.
+          forbidden_terms = ("ornament", "medallion", "scrollwork", "decal", "collar", "logo", "lettering", "trim")
+          forbidden_nodes = [name for name in node_names if any(term in name.lower() for term in forbidden_terms)]
+          if forbidden_nodes:
+              raise SystemExit("NEON robot contains forbidden decorative nodes: %s" % forbidden_nodes)
+          shell = next((item for item in gltf.get("materials", []) if item.get("name") == "NEON White Ceramic Shell"), None)
+          if shell is None:
+              raise SystemExit("NEON white ceramic shell material is missing")
+          shell_color = shell.get("pbrMetallicRoughness", {}).get("baseColorFactor", [])
+          if len(shell_color) < 3 or min(shell_color[:3]) < 0.90 or (max(shell_color[:3]) - min(shell_color[:3])) > 0.08:
+              raise SystemExit("NEON shell material is not neutral pearl-white: %s" % shell_color)
+          if any(item.get("name") == "NEON Ice Pearl Edge" for item in gltf.get("materials", [])):
+              raise SystemExit("Unused decorative pearl-edge material must not ship in the NEON model")
+
           skinned_mesh_nodes = [node for node in gltf.get("nodes", []) if "mesh" in node and "skin" in node]
           if len(skinned_mesh_nodes) < 8:
               raise SystemExit("Expected at least 8 skinned character mesh nodes; found %s" % len(skinned_mesh_nodes))
