@@ -563,7 +563,7 @@ func _build_automotive_lab_architecture() -> void:
 			_sphere(self, "DiagnosticIsland_%s_Status_%02d" % [suffix, j], 0.045, Vector3(x - 0.42 + float(j) * 0.42, -0.91, 1.28), cyan if j == 0 else amber)
 		_box(self, "DiagnosticIsland_%s_Foot" % suffix, Vector3(1.35, 0.16, 0.74), Vector3(x, -2.02, 1.9), brushed)
 
-	_build_diagnostic_station_details(graphite, brushed, glass, cyan, amber)
+	_build_diagnostic_station_details(graphite, wall_panel, brushed, glass, cyan, amber)
 
 	# Rear glass partition reveals a secondary engineering bay beyond the main room.
 	_box(self, "RearBayGlassPartition", Vector3(10.8, 3.25, 0.08), Vector3(0.0, 0.35, 7.55), glass)
@@ -630,7 +630,7 @@ func _cylinder_between(parent: Node3D, node_name: String, start: Vector3, finish
 	parent.add_child(item)
 	return item
 
-func _build_diagnostic_station_details(graphite: Material, brushed: Material, glass: Material, cyan: Material, amber: Material) -> void:
+func _build_diagnostic_station_details(graphite: Material, wall_panel: Material, brushed: Material, glass: Material, cyan: Material, amber: Material) -> void:
 	# Fine-grain hardware makes each station read as service equipment, not a monolithic prop.
 	var screen_dark := _material(Color("#03101c"), Color("#062c49"), 0.32, 0.18)
 	var screen_blue := _material(Color("#0b4264"), Color("#087fc0"), 1.15, 0.12)
@@ -676,7 +676,7 @@ func _build_diagnostic_station_details(graphite: Material, brushed: Material, gl
 		# Separate lower drawer faces and metal pulls break up the base silhouette.
 		for drawer in range(2):
 			var drawer_y := -1.43 - float(drawer) * 0.25
-			_box(self, "Diagnostic_%s_Drawer_%d" % [suffix, drawer], Vector3(1.58, 0.19, 0.025), Vector3(x, drawer_y, 1.345), wall_panel_material())
+			_box(self, "Diagnostic_%s_Drawer_%d" % [suffix, drawer], Vector3(1.58, 0.19, 0.025), Vector3(x, drawer_y, 1.345), wall_panel)
 			_cylinder_between(self, "Diagnostic_%s_DrawerPull_%d" % [suffix, drawer], Vector3(x - 0.16, drawer_y, 1.315), Vector3(x + 0.16, drawer_y, 1.315), 0.018, steel)
 
 		# A short service lead visibly exits each unit and drops toward the floor.
@@ -708,5 +708,3 @@ func _build_diagnostic_station_details(graphite: Material, brushed: Material, gl
 		_box(self, "OscilloscopeTrace_%d" % trace, Vector3(0.52, 0.018, 0.012), Vector3(cart_x, -0.27 - float(trace) * 0.10, cart_z - 0.27), cyan if trace == 0 else screen_blue)
 	_cylinder_between(self, "OscilloscopeProbeLead", Vector3(cart_x + 0.38, -0.58, cart_z - 0.15), Vector3(cart_x + 0.72, -1.18, cart_z - 0.30), 0.018, rubber)
 
-func wall_panel_material() -> Material:
-	return _material(Color("#1b3042"), Color("#143a55"), 0.12, 0.58)
