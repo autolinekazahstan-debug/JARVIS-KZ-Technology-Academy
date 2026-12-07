@@ -1,0 +1,10 @@
+# Godot generated project cache
+.godot/
+
+# Local exports and build output
+build/
+*.apk
+*.aab
+
+# Local Android export credentials
+.godot/export_credentials.cfg
