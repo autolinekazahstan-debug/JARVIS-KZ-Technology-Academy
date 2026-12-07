@@ -155,8 +155,8 @@ func _build_world() -> void:
 	environment.sky = cinematic_sky
 	environment.background_color = Color("#02050d")
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color("#9fcfff")
-	environment.ambient_light_energy = 0.16
+	environment.ambient_light_color = Color("#e7edf5")
+	environment.ambient_light_energy = 0.24
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	# Restrained cinematic post-processing: luminous plasma blooms, while the
 	# dark space floor and EON's pearl shell retain contrast and readable detail.
@@ -192,7 +192,7 @@ func _build_world() -> void:
 	key_light = DirectionalLight3D.new()
 	key_light.name = "DawnLight"
 	key_light.rotation_degrees = Vector3(-22, -16, 0)
-	key_light.light_color = Color("#d9efff")
+	key_light.light_color = Color("#fff8ee")
 	key_light.light_energy = 0.0
 	key_light.shadow_enabled = true
 	viewport.add_child(key_light)
@@ -218,7 +218,7 @@ func _build_world() -> void:
 	cinematic_rim_spot.name = "EONCinematicRimSpot"
 	cinematic_rim_spot.position = Vector3(-2.6, 2.3, 0.2)
 	cinematic_rim_spot.light_color = Color("#55bfff")
-	cinematic_rim_spot.light_energy = 1.05
+	cinematic_rim_spot.light_energy = 0.72
 	cinematic_rim_spot.spot_range = 12.0
 	cinematic_rim_spot.spot_angle = 48.0
 	cinematic_rim_spot.shadow_enabled = false
@@ -845,6 +845,11 @@ func _play_cinematic_sfx(player_key: String) -> void:
 		player.play()
 
 func _select_russian_voice() -> void:
+	# CI render/smoke tests have no Android speech synthesizer. Keep narration timing,
+	# but do not call the host TTS backend when the test explicitly disables audio.
+	if OS.get_environment("NEON_DISABLE_TTS") == "1":
+		speech_voice = ""
+		return
 	if not ProjectSettings.get_setting("audio/general/text_to_speech", false):
 		return
 	var voices := DisplayServer.tts_get_voices_for_language("ru")
@@ -869,7 +874,7 @@ func _first_launch_sequence() -> void:
 	_play_cinematic_sfx("whoosh_player")
 	var light_tween := create_tween().set_parallel(true)
 	light_tween.tween_property(key_light, "light_energy", 1.35, 2.2)
-	light_tween.tween_property(rim_light, "light_energy", 1.55, 2.2)
+	light_tween.tween_property(rim_light, "light_energy", 0.95, 2.2)
 	var reveal := create_tween()
 	reveal.tween_property(opening_darkness, "color:a", 0.0, 2.0)
 	await reveal.finished
