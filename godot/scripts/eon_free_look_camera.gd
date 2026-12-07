@@ -12,7 +12,7 @@ signal focus_requested(target: Node3D)
 @export var pitch_limit_degrees := 78.0
 @export var room_half_width := 8.1
 @export var room_min_z := -7.2
-@export var room_max_z := 4.2
+@export var room_max_z := 8.2
 @export var eye_height := -0.48
 
 var _yaw := PI
@@ -26,6 +26,7 @@ var _move_touch_moved := false
 var _look_touch_moved := false
 var _camera: Camera3D
 var _body_shape := CapsuleShape3D.new()
+var _guided_tween: Tween
 var _dragging_mouse := false
 var _touch_start := Vector2.ZERO
 var _touch_moved := false
@@ -185,8 +186,19 @@ func move_to_world_point(target: Vector3, duration := 1.1) -> void:
 	local_target.y = eye_height
 	local_target.x = clampf(local_target.x, -room_half_width, room_half_width)
 	local_target.z = clampf(local_target.z, room_min_z, room_max_z)
-	var tween := create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-	tween.tween_property(self, "position", local_target, duration)
+	if _guided_tween != null and _guided_tween.is_running():
+		_guided_tween.kill()
+	var start_position := position
+	_guided_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	_guided_tween.tween_method(Callable(self, "_apply_guided_position").bind(start_position, local_target), 0.0, 1.0, maxf(0.1, duration))
+
+func _apply_guided_position(progress: float, start_position: Vector3, target_position: Vector3) -> void:
+	var candidate := start_position.lerp(target_position, progress)
+	if _can_occupy(candidate):
+		position = candidate
+	else:
+		if _guided_tween != null and _guided_tween.is_running():
+			_guided_tween.kill()
 
 ## Approach a character or machine while stopping at a comfortable viewing distance.
 func approach_node(target: Node3D, distance := 1.7, duration := 1.1) -> void:
