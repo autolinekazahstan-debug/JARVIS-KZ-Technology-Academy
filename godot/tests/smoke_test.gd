@@ -157,7 +157,7 @@ func _run_smoke_test() -> void:
 				"LabCeilingMain", "LabCeilingRib_00", "LabCentralInspectionLane",
 				"LabDiagnosticIsland_Left_Base", "LabDiagnosticIsland_Right_Base",
 				"RearBayGlassPartition", "RearBayWorkbench",
-				"EntrancePortalPillar_-1.0", "EntrancePortalHeader"
+				"EntrancePortalPillar_Left", "EntrancePortalHeader"
 			]:
 				assert(world_probe.has_node(architectural_node), "Automotive laboratory architecture is incomplete: " + architectural_node)
 			assert(int(world_probe.get_meta("architectural_depth_layers")) >= 5, "Automotive laboratory must preserve five spatial depth layers")
