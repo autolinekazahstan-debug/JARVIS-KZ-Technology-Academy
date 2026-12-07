@@ -40,6 +40,7 @@ permissions:
 # APK build requested after consolidating stale-run cleanup into the single build job.
 # Re-run full visual acceptance after the plain pearl-white character correction.
 # Re-run after neutral lighting, test-only TTS suppression, and floor reflection tuning.
+# Acceptance now rejects any decorative robot nodes or non-neutral shell material.
 concurrency:
   group: godot-validation-${{ github.head_ref || github.ref }}
   cancel-in-progress: true
