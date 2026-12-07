@@ -67,3 +67,51 @@ The first phone-only proof is deliberately small:
 6. Capture actual phone screenshots/video and record performance observations.
 
 Only after this vertical slice is proven should the team expand the Visual Experience and add further worlds.
+
+
+## Persistent project checkpoint — 7 December 2026
+
+This section is the resume point if the conversation is interrupted or a new chat is opened. Re-check live GitHub state before acting; this checkpoint records the last verified state, not a claim that remote jobs are still running.
+
+### Active work
+
+- Repository: `autolinekazahstan-debug/JARVIS-KZ-Technology-Academy`
+- Production engine decision: Godot 4.7.2. Do not switch engines without a new evidence-based comparison and explicit user approval.
+- Main visual implementation PR: #19, branch `fix/neon-visual-acceptance-real-assets`. Draft; do not merge without explicit approval.
+- Engine decision PR: #21, branch `decision/neon-open-engine-audit`. Draft; do not merge without explicit approval.
+- Phone-first validation PR: #23, branch `mobile-first/neon-smoke-test-alignment`, based on the visual branch. Draft; do not merge without explicit approval.
+- PR #23 link: https://github.com/autolinekazahstan-debug/JARVIS-KZ-Technology-Academy/pull/23
+- PR #23 contains the Smart Home smoke-test alignment and this mobile-only workflow document. It must remain separate from production integration until reviewed.
+
+### Last verified code and CI findings
+
+- Baseline visual branch commit inspected: `f0f33803aaccadca9280fd5b8b692c6120ab852e`.
+- Existing implementation defines eight Smart Home subtopics. The lesson mapping in `godot/scripts/main.gd` is `[8, 15, 16, 17, 18, 10, 13, 14]`.
+- The prior smoke test expected only seven topics and stale lesson IDs/titles. PR #23 updates the test to match the already-implemented eight-topic catalog; it does not change app behavior.
+- Earlier workflow run `47842341229` successfully generated the Blender GLB, validated its structure, imported the Godot project and launched the main scene, but the smoke test failed on the stale Smart Home assertions.
+- New validation run `47854552366` was observed in progress at the last check (7 Dec 2026, approximately 15:29 UTC), executing the Blender NEON character build. Its final conclusion was not yet verified. First action on resumption: query this run and its jobs/logs; do not assume success.
+- APK export/device acceptance has not been established by these findings. Do not claim a new APK is ready.
+
+### Known blockers and acceptance rules
+
+- The approved four-view NEON reference image is described in project documentation, but its binary image was not found in the inspected GitHub working tree. Recover/re-upload the exact approved reference before claiming exact visual comparison.
+- The generated NEON GLB is a review candidate, not yet accepted as premium-quality final character. Inspect the actual Blender preview and, critically, the real Godot renderer output.
+- No real Godot mobile-renderer screenshots or Xiaomi device performance/thermal measurements have been accepted yet.
+- User's primary test device: Xiaomi Note 11S, 6 GB RAM, Android 13. Do not infer performance from CI or desktop renders.
+- No placeholder robot, primitive geometry or unrelated asset may replace the approved NEON character.
+- Missing evidence is UNKNOWN, not PASS. Do not merge PRs, change repository visibility/permissions/secrets, or publish an APK as final without explicit authorization and evidence.
+
+### Exact resume sequence
+
+1. Query current status of PRs #19, #21 and #23 and inspect their latest heads/diffs.
+2. Query workflow run `47854552366`; if it failed, inspect the failed job logs and fix only the evidenced failure on the appropriate branch. If it passed, inspect all artifacts before proceeding.
+3. Review the Blender preview/GLB against the approved character canon. Record discrepancies; do not silently redesign NEON.
+4. Recover the missing approved four-view reference image from the user or an accessible Library attachment and add it to the project only after confirming it is the correct reference.
+5. Set up Godot Android Editor on the Xiaomi and open a separate checkout of the project branch. Record exact editor version and whether import/run works.
+6. Produce a minimal Godot scene with the real NEON GLB, intended mobile renderer, camera, lighting and floor. Capture actual in-engine screenshots on the phone.
+7. Only after visual review, run/export APK through CI, install that exact artifact on the Xiaomi and record FPS/frame pacing, memory, thermal behavior, touch and stability.
+8. Expand into the full NEON Visual Experience only after the first vertical slice passes. Then proceed to NEON Core, central hall, Automotive, Smart Home, NEON Lab, voice/AI, further worlds and release hardening.
+
+### User-side setup status
+
+At the last conversation checkpoint, the user had been asked to install Godot Android Editor. Installation and first project open were not yet confirmed. Do not assume either is complete. Termux, file manager, and optional Bluetooth keyboard/mouse setup also remain unverified.
