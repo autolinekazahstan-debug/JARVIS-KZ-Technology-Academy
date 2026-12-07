@@ -1,5 +1,7 @@
 extends SceneTree
 
+# [build-apk] Run full Android export for compact bottom-positioned NEON topic companion.
+
 func _initialize() -> void:
 	call_deferred("_run_smoke_test")
 
