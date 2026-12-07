@@ -1137,7 +1137,8 @@ func _reveal_hologram(orb: Node3D) -> Tween:
 	var destination := orb.position - Vector3(0, 0, 3.0)
 	var tween := create_tween().set_parallel(true)
 	tween.tween_property(orb, "position", destination, 0.72).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tween.tween_property(orb, "scale", Vector3.ONE * 0.78, 0.82).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	# Keep the topic spheres comfortably inside the portrait viewport.
+	tween.tween_property(orb, "scale", Vector3.ONE * 0.66, 0.82).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	return tween
 
 func _on_hologram_input_event(_camera: Node, event: InputEvent, _position: Vector3, _normal: Vector3, _shape_index: int, index: int) -> void:
@@ -1204,25 +1205,23 @@ func _show_world_holograms(topic_index: int) -> void:
 	for i in range(topics.size()):
 		var orb := Node3D.new()
 		orb.name = "WorldSubtopic_%02d" % i
-		if topic_index == 0:
-			# Portrait-safe two-column layout; retain the existing touch positions.
-			var car_positions := [
-				Vector3(-0.72, -1.05, -1.35),
-				Vector3(0.72, -1.05, -1.35),
-				Vector3(-0.72, -1.55, -1.35),
-				Vector3(0.72, -1.55, -1.35)
-			]
-			orb.position = car_positions[i]
-		else:
-			var spread := (float(i) - float(topics.size() - 1) * 0.5) * 1.18
-			orb.position = Vector3(spread, -1.55, -1.35)
+		# Compact responsive grid: no horizontal row of seven spheres that spills
+		# beyond the portrait screen. Center the final row when it has fewer items.
+		var columns := mini(3, topics.size())
+		var column := i % columns
+		var row := int(i / columns)
+		var row_count := mini(columns, topics.size() - row * columns)
+		var x := (float(column) - float(row_count - 1) * 0.5) * 0.92
+		var y := -1.02 - float(row) * 0.88
+		orb.position = Vector3(x, y, -1.35)
+		orb.scale = Vector3.ONE * 0.72
 		world_viewport.add_child(orb)
 
 		var plasma := MeshInstance3D.new()
 		plasma.name = "SubtopicCore"
 		var plasma_mesh := SphereMesh.new()
-		plasma_mesh.radius = 0.235
-		plasma_mesh.height = 0.47
+		plasma_mesh.radius = 0.205
+		plasma_mesh.height = 0.41
 		plasma_mesh.radial_segments = 48
 		plasma_mesh.rings = 32
 		plasma.mesh = plasma_mesh
@@ -1261,9 +1260,9 @@ void fragment() {
 		var label := Label3D.new()
 		label.name = "SubtopicLabel"
 		label.text = topics[i]
-		label.font_size = 18
-		label.pixel_size = 0.0032
-		label.position = Vector3(0.0, -0.43, 0.0)
+		label.font_size = 16
+		label.pixel_size = 0.0030
+		label.position = Vector3(0.0, -0.37, 0.0)
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		label.no_depth_test = true
 		label.modulate = Color("#eafaff")
@@ -1274,7 +1273,7 @@ void fragment() {
 		area.input_ray_pickable = true
 		var collision := CollisionShape3D.new()
 		var shape := SphereShape3D.new()
-		shape.radius = 0.48
+		shape.radius = 0.42
 		collision.shape = shape
 		area.add_child(collision)
 		area.input_event.connect(_on_world_subtopic_input_event.bind(topic_index, i))
@@ -1502,7 +1501,7 @@ func _return_to_academy() -> void:
 
 func _restore_academy_topics() -> void:
 	# Rebuild the seven academy orbs through the same entrance animation as first launch.
-	# Keep restored topics at the same final scale as the initial reveal (0.78), never at the spawn scale (0.08).
+	# Keep restored topics at the same contained final scale (0.66), never at the spawn scale (0.08).
 	# _create_hologram starts each orb at scale 0.08 and three units behind its final position.
 	for old_panel in holograms:
 		if is_instance_valid(old_panel):
