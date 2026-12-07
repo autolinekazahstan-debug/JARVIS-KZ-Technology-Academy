@@ -577,10 +577,10 @@ func _build_automotive_lab_architecture() -> void:
 
 	# Entrance portal frame and layered light reveal, visible from the approach.
 	for side in [-1.0, 1.0]:
-		_box(self, "EntrancePortalPillar_%s" % str(side), Vector3(0.42, 5.4, 0.58), Vector3(side * 5.2, 0.52, -7.05), brushed)
-		_box(self, "EntrancePortalInnerGlow_%s" % str(side), Vector3(0.045, 4.9, 0.06), Vector3(side * 4.94, 0.52, -6.72), cyan)
-	_box(self, "EntrancePortalHeader", Vector3(10.8, 0.38, 0.62), Vector3(0.0, 3.05, -7.05), graphite)
-	_box(self, "EntrancePortalHeaderLight", Vector3(9.8, 0.035, 0.08), Vector3(0.0, 2.83, -6.72), amber)
+		_box(self, "EntrancePortalPillar_%s" % str(side), Vector3(0.42, 5.4, 0.58), Vector3(side * 4.65, 0.52, -4.65), brushed)
+		_box(self, "EntrancePortalInnerGlow_%s" % str(side), Vector3(0.045, 4.9, 0.06), Vector3(side * 4.40, 0.52, -4.32), cyan)
+	_box(self, "EntrancePortalHeader", Vector3(10.8, 0.38, 0.62), Vector3(0.0, 3.05, -4.65), graphite)
+	_box(self, "EntrancePortalHeaderLight", Vector3(9.8, 0.035, 0.08), Vector3(0.0, 2.83, -4.32), amber)
 
 	# Architectural lighting is intentionally split into broad soft pools.
 	var ceiling_key := OmniLight3D.new()
