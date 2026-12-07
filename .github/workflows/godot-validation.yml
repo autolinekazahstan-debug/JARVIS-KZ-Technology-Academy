@@ -323,6 +323,8 @@ jobs:
 
       - name: Test navigation and local progress persistence
         shell: bash
+        env:
+          NEON_PURE_WHITE_PASS: "1"
         run: |
           set -euo pipefail
           LOG="$RUNNER_TEMP/godot-smoke-test.log"
