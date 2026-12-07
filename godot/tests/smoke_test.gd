@@ -311,8 +311,8 @@ func _run_smoke_test() -> void:
 	assert(app.get("active_world").has_node("HeadUnitScreen"), "The automotive world must open the standalone head-unit screen")
 	assert(not app.get("active_world").has_node("SpectralGT_RS"), "Automotive world must not instantiate a car model")
 	assert((app.get("active_world") as Node3D).scale.is_equal_approx(Vector3.ONE * 0.55), "Head-unit screen must be scaled for the portrait phone viewport")
-	assert(app.get("character").position.is_equal_approx(Vector3(0.0, -2.30, 0.25)), "NEON must stand small at the bottom of the automotive theme")
-	assert(app.get("character").scale.is_equal_approx(Vector3.ONE * 0.34), "NEON must use the compact companion scale in the automotive theme")
+	assert(app.get("character").position.is_equal_approx(Vector3(0.0, -1.62, -2.45)), "NEON must stand small at the bottom of the automotive theme")
+	assert(app.get("character").scale.is_equal_approx(Vector3.ONE * 0.52), "NEON must use the compact companion scale in the automotive theme")
 	assert(int(app.get("character").get("current_state")) == 1, "NEON must wave when the automotive theme opens")
 	var car_neon_animation := app.get("character").get_node("VisualRoot/NEONModel/ImportedNEONModel").find_child("AnimationPlayer", true, false) as AnimationPlayer
 	assert(car_neon_animation != null and car_neon_animation.current_animation.ends_with("Greeting"), "Automotive topic entry must play the imported waving animation")
@@ -356,6 +356,19 @@ func _run_smoke_test() -> void:
 	assert(app.get("current_lesson") == 0, "Car Wi-Fi practical lesson must be available")
 	assert(app.get("lesson_step") == 0, "Practical lesson must start from its first step")
 	app.call("_close_lesson")
+	# Every subtopic in every non-empty direction must resolve to a real lesson.
+	for topic_index in range(1, 7):
+		app.set("selected_track", topic_index)
+		var subtopics: Array = app.call("_world_subtopics", topic_index)
+		for subtopic_index in range(subtopics.size()):
+			var title := str(subtopics[subtopic_index])
+			app.call("_show_topic_or_lesson", title)
+			var generated_lessons: Array = app.get("LESSONS")
+			var generated_index: int = app.get("current_lesson")
+			assert(generated_index >= 0 and generated_index < generated_lessons.size(), "Subtopic must open a lesson: " + title)
+			assert(generated_lessons[generated_index].steps.size() >= 5, "Subtopic lesson must have at least five practical steps: " + title)
+			app.call("_close_lesson")
+
 	var smart_lesson_ids := [8, 15, 16, 17, 18, 10, 13, 14]
 	var smart_lesson_titles := ["Подключить умный дом к Wi-Fi", "Подключить Яндекс Станцию Мини 3", "Подключить ИК-пульт Яндекса YNDX-0006", "Подключить умную лампочку Яндекса", "Подключить умную светодиодную ленту Яндекса", "Создать и настроить умный хаб", "Создать сценарий умного дома", "Если умное устройство не подключается"]
 	var lesson_catalog: Array = app.get("LESSONS")
