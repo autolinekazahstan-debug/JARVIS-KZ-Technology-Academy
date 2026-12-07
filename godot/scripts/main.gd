@@ -1181,6 +1181,7 @@ func _enter_thematic_world(index: int) -> void:
 	active_world = Node3D.new()
 	active_world.set_script(world_script)
 	active_world.call("configure", index)
+	set_meta("academy_camera_before_world", camera)
 	if index == 0:
 		# Fit the complete head unit and its lower control dock inside a portrait phone viewport.
 		active_world.scale = Vector3.ONE * 0.55
@@ -1192,6 +1193,13 @@ func _enter_thematic_world(index: int) -> void:
 	world_viewport.add_child(active_world)
 	var portal: Node3D = portal_controller.call("create_portal", world_viewport, Vector3(0.0, 0.0, -2.35))
 	await portal_controller.call("transition_to_world", camera, character, portal, active_world, Vector3(0.0, 0.0, 0.0), opening_darkness)
+	# Activate the shared free-look camera only after the cinematic portal transit.
+	active_world.call("_add_first_person_camera")
+	var camera_rig := active_world.get_node_or_null("NEONFirstPersonCameraRig") as Node3D
+	if camera_rig != null:
+		var player_view := camera_rig.get_node_or_null("PlayerViewCamera") as Camera3D
+		if player_view != null:
+			camera = player_view
 	if index == 0:
 		# NEON stays fully visible beside the head unit, within the portrait safe area.
 		character.position = Vector3(1.28, 1.45, 0.25)
@@ -1509,6 +1517,11 @@ func _return_to_academy() -> void:
 	world_holograms.clear()
 	await portal_controller.call("return_to_academy", camera, character, active_world, Vector3(0, -1.96, 3.6), opening_darkness)
 	active_world = null
+	var academy_camera := get_meta("academy_camera_before_world", null) as Camera3D
+	if academy_camera != null:
+		camera = academy_camera
+		camera.current = true
+	remove_meta("academy_camera_before_world")
 	current_screen = "universe"
 	controls.get_child(0).text = "К темам"
 	_restore_academy_topics()
