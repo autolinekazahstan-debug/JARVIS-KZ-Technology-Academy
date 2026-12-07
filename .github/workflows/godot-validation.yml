@@ -13,6 +13,7 @@ on:
       - visual/eon-cosmos-portals-vehicle
       - visual/kazakh-ornament-ribbon-greeting
       - fix/neon-visual-acceptance-real-assets
+      - qa/neon-mobile-render-capture
     paths:
       - "godot/**"
       - ".github/workflows/godot-validation.yml"
