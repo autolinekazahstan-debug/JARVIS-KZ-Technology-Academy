@@ -25,7 +25,7 @@ const INTRO_LINES := [
 	"Ну что, с чего начнём наше знакомство?"
 ]
 const CLOSING_LINE := "Можем вместе подключить магнитолу к Wi-Fi, настроить телевизор или разобраться, как пользоваться искусственным интеллектом. Выбери тему, и я буду рядом на каждом шаге."
-const LESSONS := [
+var LESSONS := [
 	{"title":"Подключить магнитолу к Wi-Fi","steps":["На экране магнитолы откройте «Настройки».","Перейдите в раздел «Сеть» или «Wi-Fi».","Включите Wi-Fi. Подождите, пока появится список сетей.","Выберите название своей домашней сети.","Введите пароль и нажмите «Подключить».","Убедитесь, что рядом с сетью появился статус подключения."]},
 	{"title":"Подключить телевизор к интернету","steps":["Откройте настройки телевизора.","Перейдите в раздел «Сеть» или «Подключение».","Выберите Wi-Fi, найдите свою сеть и подключитесь."]},
 	{"title":"Начать пользоваться ИИ","steps":["Откройте приложение или сайт помощника с искусственным интеллектом.","Напишите простыми словами, что хотите узнать или сделать.","Прочитайте ответ и уточните вопрос, если нужно."]},
@@ -75,6 +75,7 @@ var portal_controller: Node3D
 var active_world: Node3D
 var current_screen := "intro"
 var selected_track := -1
+var topic_lesson_indices: Dictionary = {}
 var current_lesson := -1
 var lesson_step := 0
 var sequence_running := false
@@ -887,7 +888,8 @@ func _first_launch_sequence() -> void:
 	_play_cinematic_sfx("chime_player")
 	if character.has_method("greet"):
 		character.call("greet")
-	await get_tree().create_timer(0.55).timeout
+	# Give Android TTS time to initialize its voice engine before the first phrase.
+	await get_tree().create_timer(1.15).timeout
 
 	controls.visible = true
 	for spoken_line in INTRO_LINES:
@@ -930,15 +932,20 @@ func _on_tts_utterance_finished(utterance_id: int) -> void:
 	tts_utterance_finished.emit(utterance_id)
 
 func _say(message: String, fallback_duration: float) -> void:
-	# Serialize Android TTS by a conservative text-length estimate. The old
-	# 8-second watchdog called tts_stop() and cut every longer instruction off.
+	# Wait for Android's actual utterance-finished callback. A text-length timer
+	# can expire before the voice engine starts, which used to clip first words.
 	var cancel_generation := _tts_cancel_generation
 	var speech_duration := maxf(fallback_duration, _estimate_speech_duration(message))
 	if sound_enabled and not speech_voice.is_empty():
 		_tts_next_utterance_id += 1
 		var utterance_id := _tts_next_utterance_id
-		DisplayServer.tts_speak(message, speech_voice, 100, 0.96, 0.94, utterance_id, true)
-		await get_tree().create_timer(speech_duration).timeout
+		DisplayServer.tts_speak(message, speech_voice, 100, 0.96, 0.94, utterance_id, false)
+		var wait_started := Time.get_ticks_msec()
+		var timeout_ms := int((speech_duration * 2.2 + 2.0) * 1000.0)
+		while _tts_last_completed_id < utterance_id and Time.get_ticks_msec() - wait_started < timeout_ms:
+			if cancel_generation != _tts_cancel_generation:
+				return
+			await get_tree().create_timer(0.10).timeout
 	else:
 		await get_tree().create_timer(maxf(1.0, minf(speech_duration, 3.0))).timeout
 	if cancel_generation != _tts_cancel_generation:
@@ -1200,8 +1207,10 @@ func _enter_thematic_world(index: int) -> void:
 	await portal_controller.call("transition_to_world", camera, character, portal, active_world, Vector3(0.0, 0.0, 0.0), opening_darkness)
 	# Keep NEON as a small, fully framed companion at the bottom of every
 	# thematic screen. The same placement is used for all seven directions.
-	character.position = Vector3(0.0, -2.30, 0.25)
-	character.scale = Vector3.ONE * 0.34
+	# Keep NEON in a stable lower-screen portrait zone. Negative Z is toward the camera,
+	# so the character renders in front of the thematic props instead of behind them.
+	character.position = Vector3(0.0, -1.62, -2.45)
+	character.scale = Vector3.ONE * 0.52
 	# The imported Greeting clip includes the right-side fin wave. Play it every
 	# time a user enters a direction, after the portal has finished moving NEON.
 	if character.has_method("greet"):
@@ -1367,13 +1376,87 @@ func _on_cockpit_action_requested(action_id: String) -> void:
 func _show_topic_or_lesson(title: String) -> void:
 	if current_lesson >= 0:
 		return
-	current_screen = "world_lesson" if is_instance_valid(active_world) else "track"
-	lesson_controls.visible = true
-	lesson_controls.get_child(0).visible = false
-	var next_button := lesson_controls.get_node("NextLessonStep") as Button
-	next_button.text = "Скоро"
-	next_button.disabled = true
-	_say("Давайте разберём тему «%s». Я буду объяснять всё последовательно и простыми словами. Подробные практические шаги для этого направления будут добавлены отдельно." % title, 4.5)
+	# Every subtopic gets a real, navigable lesson. Cache the generated entry so
+	# reopening a topic does not create duplicate lessons in the session.
+	var lesson_index := -1
+	if topic_lesson_indices.has(title):
+		lesson_index = int(topic_lesson_indices[title])
+	else:
+		var steps := _build_topic_lesson_steps(title, selected_track)
+		lesson_index = LESSONS.size()
+		LESSONS.append({"title": title, "steps": steps})
+		topic_lesson_indices[title] = lesson_index
+	_show_lesson(lesson_index)
+
+func _build_topic_lesson_steps(title: String, track_index: int) -> Array[String]:
+	var steps: Array[String] = []
+	match track_index:
+		0:
+			steps = [
+				"Перед настройкой остановите автомобиль в безопасном месте и включите стояночный тормоз.",
+				"Уточните модель магнитолы, версию Android и требования подключаемого устройства или приложения.",
+				"Откройте соответствующий раздел настроек и проверьте текущие параметры, ничего не меняя наугад.",
+				"Выполните одно действие за раз по инструкции производителя устройства или автомобиля.",
+				"Проверьте результат на стоянке: соединение, звук, изображение или показания должны работать стабильно.",
+				"Если функция не заработала, запишите модель оборудования и текст ошибки. Не вмешивайтесь в проводку и настройки прошивки без схемы."
+			]
+		1:
+			steps = [
+				"Проверьте точную модель устройства, питание и совместимость с приложением или хабом умного дома.",
+				"Убедитесь, что телефон подключён к домашней сети. Для многих устройств Wi-Fi начальная настройка выполняется через сеть 2,4 ГГц.",
+				"Откройте официальное приложение экосистемы и выберите добавление нового устройства нужного типа.",
+				"Переведите устройство в режим сопряжения строго по инструкции производителя и завершите подключение в приложении.",
+				"Назначьте устройству понятное имя и комнату, затем проверьте каждую доступную функцию вручную.",
+				"Если устройство не находится, проверьте питание, сеть, аккаунт и совместимость. Сбрасывайте настройки только самого устройства и только по инструкции."
+			]
+		2:
+			steps = [
+				"Запишите модель смартфона и версию Android: названия меню и доступные функции могут отличаться.",
+				"Откройте нужный раздел настроек и сначала посмотрите текущее состояние параметров.",
+				"Проверьте разрешения, подключение к сети и свободное место, если это относится к задаче.",
+				"Изменяйте только один параметр за раз и используйте официальные настройки или приложение производителя.",
+				"Перезапустите нужное приложение или функцию и проверьте, исчезла ли проблема.",
+				"Не разблокируйте загрузчик и не устанавливайте прошивки из случайных источников. Перед сбросом или прошивкой сделайте резервную копию."
+			]
+		3:
+			steps = [
+				"Уточните производителя и точную модель телевизора, а также версию его программного обеспечения.",
+				"Откройте настройки телевизора и найдите раздел, связанный с темой урока: сеть, изображение, звук или приложения.",
+				"Проверьте доступные параметры и совместимость функции с моделью телевизора.",
+				"Выполните настройку по экранным подсказкам, не отключая питание во время обновления.",
+				"Проверьте результат на знакомом источнике контента и убедитесь, что звук, изображение и управление работают.",
+				"Если функция недоступна, проверьте руководство модели и региональные ограничения, а не устанавливайте неизвестные приложения."
+			]
+		4:
+			steps = [
+				"Сформулируйте конкретную задачу: что нужно получить, для кого и в каком формате.",
+				"Выберите подходящий ИИ-инструмент и проверьте его официальные условия, ограничения и настройки конфиденциальности.",
+				"Дайте контекст, перечислите важные условия и попросите ответить в нужной структуре.",
+				"Проверьте результат: факты, даты, расчёты и ссылки нужно сверять с надёжными первоисточниками.",
+				"Если ответ неточный, уточните запрос и укажите, что именно нужно исправить или дополнить.",
+				"Не отправляйте в публичные ИИ-сервисы пароли, документы, платёжные данные и другую конфиденциальную информацию."
+			]
+		5:
+			steps = [
+				"Определите задачу приложения и проверьте, действительно ли оно нужно: иногда встроенной функции Android достаточно.",
+				"Найдите приложение на официальном сайте разработчика или в доверенном магазине приложений.",
+				"Проверьте имя разработчика, отзывы, дату обновления и запрашиваемые разрешения.",
+				"Установите приложение штатным способом и предоставляйте только те разрешения, которые необходимы для его функции.",
+				"Откройте приложение, проверьте основные действия и отключите ненужные уведомления или доступы.",
+				"Не устанавливайте модифицированные APK из неизвестных источников и удалите приложение, если оно ведёт себя подозрительно."
+			]
+		_:
+			steps = [
+				"Определите конечный результат: изображение, видео, аудио, текст или готовый медиапроект.",
+				"Подготовьте исходные материалы и проверьте их качество, формат и права на использование.",
+				"Выберите инструмент, подходящий для задачи, и создайте новый проект с нужными параметрами.",
+				"Выполните работу небольшими этапами: сначала черновик, затем композиция, звук или визуальные детали.",
+				"Просмотрите результат целиком, проверьте качество экспорта и исправьте заметные ошибки.",
+				"Сохраните исходный проект и резервную копию. Используйте только материалы, на которые у вас есть права."
+			]
+	# Make the lesson genuinely about the selected subtopic, not an empty placeholder.
+	steps[0] = "Тема урока: «%s». %s" % [title, steps[0]]
+	return steps
 
 func _show_lesson(index: int) -> void:
 	current_screen = "world_lesson" if is_instance_valid(active_world) else "track"
