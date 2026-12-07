@@ -9,7 +9,7 @@
 - Default branch: `main`.
 - На момент аудита дерево `main` содержит только `README.md` и пять файлов в `docs/`. Каталога `godot/`, исходных сцен и ассетов в `main` нет.
 - Рабочий Godot-код находится в длинной цепочке feature/fix/QA веток. Самый полный проверенный рабочий срез на момент аудита — `mobile-first/neon-smoke-test-alignment` (commit `4de7f2740cca3cdd287631f5585637d5d04b0d98`), основанный на `fix/neon-visual-acceptance-real-assets`.
-- В репозитории обнаружено 24 открытых PR (№1–25, при этом №24 отсутствует), 28 исходных веток до архивирования и несколько параллельных цепочек. Большинство PR — Draft; часть PR имеет один и тот же head commit, но разные base branch. Все 26 неосновных исторических веток получили отдельные архивные refs под `archive/pre-cleanup-2026-12-08/`; точный список — в [ARCHIVE_INDEX.md](ARCHIVE_INDEX.md).
+- В репозитории обнаружено 24 открытых PR (№1–25, при этом №24 отсутствует), 28 исходных веток до архивирования и несколько параллельных цепочек. Большинство PR — Draft; часть PR имеет один и тот же head commit, но разные base branch. Все 27 исторических рабочих веток (включая mobile-first базу) получили отдельные архивные refs под `archive/pre-cleanup-2026-12-08/`; точный список — в [ARCHIVE_INDEX.md](ARCHIVE_INDEX.md).
 - Интеграционная ветка `chore/neon-repository-consolidation` создана от `mobile-first/neon-smoke-test-alignment` и содержит Godot-проект. PR #25 в `main` остаётся Draft: он нужен для ревью и CI, а не означает, что изменения уже приняты или слиты. Единая поэтапность находится в [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md).
 
 ## 2. Что уже есть в рабочем дереве
@@ -51,7 +51,7 @@
 - `feat/eon-automotive-cockpit-world`, `feat/eon-front-energy-orbs`, `feat/eon-portal-transition-foundation`, `feat/immersive-eon-companion-home` — исходные этапы реализации тематических миров и переходов.
 - `feat/jarvis-character-runtime`, `feat/jarvis-3d-reconstruction-pipeline`, `feat/jarvis-photoreal-character-pipeline` и связанные ветки — исходная история runtime и персонажа.
 
-Все 26 исходных веток сохранены точными архивными refs до удаления. После закрытия устаревших PR можно удалить исходные рабочие refs, оставив `main`, интеграционную ветку и архивные refs. Архивные копии не редактировать.
+Все 27 исходных веток сохранены точными архивными refs до удаления. После закрытия устаревших PR можно удалить исходные рабочие refs, оставив `main`, интеграционную ветку и архивные refs. Архивные копии не редактировать.
 
 ## 4. Что убрать из рабочего процесса прямо сейчас
 
