@@ -151,6 +151,17 @@ func _run_smoke_test() -> void:
 			assert(world_probe.has_node("HeadUnitNowPlaying"), "Android media strip is missing")
 			assert(world_probe.has_node("HeadUnitTopTrim") and world_probe.has_node("HeadUnitBottomTrim"), "Head-unit precision trim is missing")
 			assert(world_probe.has_node("HeadUnitStatusLed"), "Head-unit status indicator is missing")
+			# Automotive room must be a spatial laboratory, not only a floating head-unit mockup.
+			for architectural_node in [
+				"LabLeftStructuralWall", "LabRightStructuralWall", "LabRearStructuralWall",
+				"LabCeilingMain", "LabCeilingRib_00", "LabCentralInspectionLane",
+				"LabDiagnosticIsland_Left_Base", "LabDiagnosticIsland_Right_Base",
+				"RearBayGlassPartition", "RearBayWorkbench",
+				"EntrancePortalPillar_-1.0", "EntrancePortalHeader"
+			]:
+				assert(world_probe.has_node(architectural_node), "Automotive laboratory architecture is incomplete: " + architectural_node)
+			assert(int(world_probe.get_meta("architectural_depth_layers")) >= 5, "Automotive laboratory must preserve five spatial depth layers")
+			assert(str(world_probe.get_meta("visual_status")) == "needs_godot_render_capture_and_device_review", "Automotive visual review status must not be marked complete before captures")
 			var android_screen := world_probe.get_node("HeadUnitScreen") as MeshInstance3D
 			var android_screen_mesh := android_screen.mesh as BoxMesh
 			assert(is_equal_approx(android_screen_mesh.size.x / android_screen_mesh.size.y, 16.0 / 9.0), "Generic Android screen must preserve the 16:9 landscape ratio")
