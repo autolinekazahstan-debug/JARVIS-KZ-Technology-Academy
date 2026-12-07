@@ -25,6 +25,7 @@ var _look_touch_start := Vector2.ZERO
 var _move_touch_moved := false
 var _look_touch_moved := false
 var _camera: Camera3D
+var _body_shape := CapsuleShape3D.new()
 var _dragging_mouse := false
 var _touch_start := Vector2.ZERO
 var _touch_moved := false
@@ -39,6 +40,9 @@ func _ready() -> void:
 	_camera.near = 0.06
 	_camera.far = 80.0
 	add_child(_camera)
+	# A camera-height capsule prevents the player view from clipping through authored obstacles.
+	_body_shape.radius = 0.20
+	_body_shape.height = 1.25
 	rotation.y = _yaw
 	_camera.rotation.x = _pitch
 	set_process(true)
@@ -61,11 +65,36 @@ func _process(delta: float) -> void:
 		var forward := -global_transform.basis.z.normalized()
 		var right := global_transform.basis.x.normalized()
 		var travel := (right * movement.x + forward * movement.y) * move_speed * delta
-		position.x += travel.x
-		position.z += travel.z
+		var candidate := position + Vector3(travel.x, 0.0, travel.z)
+		if _can_occupy(candidate):
+			position = candidate
+		else:
+			# Resolve each axis separately so the camera can slide along a wall.
+			var x_candidate := position + Vector3(travel.x, 0.0, 0.0)
+			if _can_occupy(x_candidate):
+				position.x = x_candidate.x
+			var z_candidate := position + Vector3(0.0, 0.0, travel.z)
+			if _can_occupy(z_candidate):
+				position.z = z_candidate.z
 	position.x = clampf(position.x, -room_half_width, room_half_width)
 	position.z = clampf(position.z, room_min_z, room_max_z)
 	position.y = eye_height
+
+func _can_occupy(local_position: Vector3) -> bool:
+	var world_parent := get_parent() as Node3D
+	if world_parent == null:
+		return false
+	var target_transform := global_transform
+	target_transform.origin = world_parent.to_global(local_position)
+	var shape_transform := target_transform * Transform3D(Basis(), Vector3(0.0, -0.42, 0.0))
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = _body_shape
+	query.transform = shape_transform
+	query.collision_mask = 1
+	query.collide_with_areas = false
+	query.collide_with_bodies = true
+	query.margin = 0.02
+	return get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
