@@ -494,8 +494,9 @@ func _build_neon_pedestal(viewport: SubViewport) -> void:
 	floor.position = Vector3(0.0, -2.18, 3.6)
 	var floor_material := StandardMaterial3D.new()
 	floor_material.albedo_color = Color("#071522")
-	floor_material.metallic = 0.52
-	floor_material.roughness = 0.24
+	floor_material.metallic = 0.22
+	# Keep nebula reflections broad and subdued; avoid blown-out white wedges on mobile.
+	floor_material.roughness = 0.58
 	floor_material.emission_enabled = true
 	floor_material.emission = Color("#061c32")
 	floor_material.emission_energy_multiplier = 0.22
