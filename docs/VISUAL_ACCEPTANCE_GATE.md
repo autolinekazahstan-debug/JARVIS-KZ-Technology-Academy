@@ -111,3 +111,13 @@ An APK is not accepted until all applicable checks pass:
 ## Canonical NEON character reference — 7 December 2026
 
 The user supplied the canonical four-view NEON design reference on 7 December 2026. The character must match its smooth white pearl ceramic shell, large rounded head, deep black oval face visor, two bright cyan oval eyes, turquoise Kazakh ornamental scrollwork with restrained gold inlay, broad decorated chest shield, ornamented back, and slim articulated side arms. This image supersedes earlier generic/procedural mascot interpretations. The Blender source `godot/tools/build_neon_character.py` was revised to model these features and export the rigged GLB locally. A successful export or mesh-count check is not visual approval: inspect the rendered preview against the supplied reference before acceptance.
+
+
+## User-approved first-screen visual baseline — 7 December 2026
+
+The user explicitly approved the NEON first-screen visual in Android debug APK from workflow run #711 (head commit `adc023fcc729ebd18bda8b683dd0f01ec0f3acec`; APK SHA-256 `0b71a22989ec730d93ecef052a97dd86044abd6ad93bbce64642b580e67ec752`). Treat this first-screen composition as LOCKED.
+
+- Do not alter NEON's model, face, eyes, shell materials, ornaments, proportions, stage position, camera framing, or approved opening background when making unrelated UI changes.
+- The only approved visual adjustments in the follow-up are: (1) reduce topic-sphere size and keep spheres/labels fully within the portrait viewport; (2) improve the transition into a selected topic sphere with a deliberate portal opening, approach, energetic transit, and smooth world reveal.
+- These adjustments must not redesign the first-screen composition or character. Any future request to change the character or opening visual requires a separate explicit instruction from the user.
+- CI success does not replace visual review of sphere framing and the complete portal transition on an Android device.
