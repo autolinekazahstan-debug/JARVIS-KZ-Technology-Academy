@@ -55,8 +55,8 @@ func _process(delta: float) -> void:
 	if movement.length_squared() > 1.0:
 		movement = movement.normalized()
 	if movement.length_squared() > 0.0001:
-		var forward := -global_transform.basis.z
-		var right := global_transform.basis.x
+		var forward := -global_transform.basis.z.normalized()
+		var right := global_transform.basis.x.normalized()
 		var travel := (right * movement.x + forward * movement.y) * move_speed * delta
 		position.x += travel.x
 		position.z += travel.z
@@ -145,7 +145,10 @@ func _try_focus(screen_position: Vector2) -> void:
 
 ## Smoothly approach a world-space point while keeping the camera inside the room.
 func move_to_world_point(target: Vector3, duration := 1.1) -> void:
-	var local_target := get_parent().to_local(target)
+	var world_parent := get_parent() as Node3D
+	if world_parent == null:
+		return
+	var local_target := world_parent.to_local(target)
 	local_target.y = eye_height
 	local_target.x = clampf(local_target.x, -room_half_width, room_half_width)
 	local_target.z = clampf(local_target.z, room_min_z, room_max_z)
