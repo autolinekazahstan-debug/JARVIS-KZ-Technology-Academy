@@ -13,6 +13,7 @@ on:
       - visual/eon-cosmos-portals-vehicle
       - visual/kazakh-ornament-ribbon-greeting
       - fix/neon-visual-acceptance-real-assets
+      - mobile-first/neon-smoke-test-alignment
     paths:
       - "godot/**"
       - ".github/workflows/godot-validation.yml"
@@ -27,6 +28,7 @@ on:
       - feat/eon-front-energy-orbs
       - feat/eon-portal-transition-foundation
       - visual/kazakh-ornament-ribbon-greeting
+      - fix/neon-visual-acceptance-real-assets
     paths:
       - "godot/**"
       - ".github/workflows/godot-validation.yml"
