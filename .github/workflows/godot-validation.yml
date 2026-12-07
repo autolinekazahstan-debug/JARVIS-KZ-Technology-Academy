@@ -38,6 +38,7 @@ permissions:
   actions: write
 
 # APK build requested after consolidating stale-run cleanup into the single build job.
+# Re-run full visual acceptance after the plain pearl-white character correction.
 concurrency:
   group: godot-validation-${{ github.head_ref || github.ref }}
   cancel-in-progress: true
