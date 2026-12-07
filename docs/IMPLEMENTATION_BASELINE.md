@@ -16,7 +16,7 @@ This document is the preservation record for implemented work. It separates code
 
 - Product: Russian-language, offline-first JARVIS KZ Technology Academy for Android.
 - Main 3D engine: Godot 4.7.x.
-- Character identity: JARVIS EON (pronounced «Ион»), the approved white pearlescent floating companion with a glossy black face panel, two cyan eyes, subtle gold Kazakh ornament, compact silhouette, and calm friendly demeanor. See `docs/JARVIS_VISUAL_REFERENCE.md` and `docs/JARVIS_CHARACTER_BRIEF.md`.
+- Character identity: JARVIS EON (pronounced «Ион»), the approved white pearlescent floating companion with a glossy black face panel, two cyan eyes, plain undecorated pearl-white shell with no trim or markings, compact silhouette, and calm friendly demeanor. See `docs/JARVIS_VISUAL_REFERENCE.md` and `docs/JARVIS_CHARACTER_BRIEF.md`.
 - Intro/home direction: dark-to-light reveal, EON arrival, greeting, topic holograms, then lessons. Preserve skip-intro, voice mute, and persisted `intro_seen` behavior.
 - Speech: current intro uses Android/Godot system TTS. It is not an embedded neural voice and must not be described as one.
 - Preserve existing intro sound effects and their mute behavior.
