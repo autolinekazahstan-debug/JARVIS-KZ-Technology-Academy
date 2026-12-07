@@ -21,7 +21,6 @@ func configure(index: int) -> void:
 	world_title = TOPIC_NAMES[topic_index]
 	name = "ThematicWorld_%02d" % topic_index
 	_build_environment()
-	_add_first_person_camera()
 
 func _add_first_person_camera() -> void:
 	# Every thematic world receives the same mobile-friendly first-person camera.
