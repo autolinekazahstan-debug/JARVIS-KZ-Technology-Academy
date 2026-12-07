@@ -42,8 +42,8 @@ func _run_smoke_test() -> void:
 	assert(app.get("current_screen") == "intro", "First launch must begin with the cinematic introduction")
 	assert(app.get("character") != null, "3D NEON character is missing")
 	var intro_camera := app.get("camera") as Camera3D
-	assert(intro_camera.position.is_equal_approx(Vector3(0.0, 0.12, -8.2)), "Camera must keep fixed opening framing without a dolly toward the viewer")
-	assert(app.get("character").position.is_equal_approx(Vector3(0.0, 0.0, 3.6)), "NEON must greet in place above the pedestal, not approach the camera")
+	assert(intro_camera.position.is_equal_approx(Vector3(0.0, -0.53, -8.2)), "Camera must keep the approved fixed opening distance and corrected vertical framing")
+	assert(app.get("character").position.is_equal_approx(Vector3(0.0, -1.96, 3.6)), "NEON must greet in place at the corrected pedestal height, not approach the camera")
 	var neon_model := app.get("character").get_node_or_null("VisualRoot/NEONModel") as Node3D
 	assert(neon_model != null, "Canonical NEON model node is missing")
 	assert(neon_model.has_node("ImportedNEONModel"), "Locally-built rigged NEON GLB must be instanced by the character scene")
