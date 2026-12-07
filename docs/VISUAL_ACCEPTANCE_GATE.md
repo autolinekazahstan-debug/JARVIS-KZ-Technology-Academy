@@ -76,6 +76,31 @@ This checklist is mandatory for every Android APK presented as an accepted build
 - Free/open-source-first: no mandatory paid subscriptions, paid API keys, registration, or cloud infrastructure.
 - Record the source, license, and redistribution rights for every external asset. Publicly visible does not automatically mean redistributable.
 
+## 6A. Maximum realism standard — mandatory, 7 December 2026
+
+The visual target is maximum achievable realism in the installed Godot 4.7.2 mobile renderer. A technically valid scene made from obvious primitive placeholders is NOT acceptable.
+
+### Geometry and asset quality
+- NEON must use the approved imported rigged GLB, with smooth continuous surfaces, clean silhouette, correct proportions, and no visible low-poly facets, intersecting meshes, floating seams, or broken appendages.
+- The 9-inch head unit must read as a real manufactured device: accurate screen/bezel proportions, rounded glass edges, subtle seams, chassis depth, mounting details, ports and cooling features. Do not substitute a flat rectangle or primitive box.
+- Smart-home hardware must be recognizable at first glance: the low circular Yandex Smart Remote puck and the fabric acoustic body/top panel/LED details of the Yandex Station Mini 3. No generic cubes, plain cylinders, or ambiguous placeholder icons as final device art.
+- Where exact branded product scans are unavailable, create carefully proportioned original geometry from lawful public visual references; do not falsely claim an exact scan or package unlicensed retailer photographs.
+
+### PBR materials and lighting
+- Use physically based materials with plausible roughness, metallic response, clearcoat and reflectance. Pearl ceramic must not look like flat white plastic; black glass must show controlled reflections; fabric must have a visibly different roughness and surface response from glass or ceramic.
+- Use deliberate key/fill/rim lighting, soft contact shadows, ambient occlusion where supported, and restrained reflections. Avoid flat unlit lighting, harsh blown highlights, excessive bloom, neon overglow, and muddy dark surfaces.
+- Texture detail, normal/roughness variation and edge bevels must support close inspection on a phone screen. Do not fake all detail with flat color blocks or oversized glowing dots.
+- Preserve readable contrast and color accuracy under the mobile renderer. Do not enable expensive effects blindly if they cause thermal throttling or unstable frame pacing; select the highest-quality stable settings and document any mobile-specific trade-off.
+
+### Camera, framing and phone presentation
+- The portrait baseline is 720×1280; also inspect a narrower portrait viewport and the user's actual phone aspect ratio. Every device, complete NEON silhouette, icon, caption and touch target must remain inside safe bounds.
+- The car head unit remains landscape, with all six circular controls centered beneath it. The smart-home devices and two-column shortcut grid must be fully visible and not overlap NEON.
+- Inspect front and three-quarter views of the 3D devices, not only node names or mesh existence. Inspect all four canonical NEON views and its in-app pose.
+- The final review must include rendered screenshots/previews from the actual Godot mobile renderer at phone resolution. Headless script success, GLB structure validation, or APK export alone cannot establish realism or visual acceptance.
+
+### Explicit rejection conditions
+Reject the visual build if any required object looks like a primitive placeholder, the robot is clipped, the smart-home products are not recognizable, controls leave the viewport, materials look flat/plastic, lighting destroys detail, or the scene only looks acceptable in the editor at a desktop aspect ratio.
+
 ## 7. APK acceptance checklist
 
 An APK is not accepted until all applicable checks pass:
