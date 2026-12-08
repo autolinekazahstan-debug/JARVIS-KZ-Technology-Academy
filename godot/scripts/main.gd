@@ -613,8 +613,8 @@ func _build_overlay() -> void:
 	lesson_controls.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	lesson_controls.anchor_left = 0.08
 	lesson_controls.anchor_right = 0.92
-	lesson_controls.anchor_top = 0.91
-	lesson_controls.anchor_bottom = 0.99
+	lesson_controls.anchor_top = 0.94
+	lesson_controls.anchor_bottom = 0.995
 	lesson_controls.alignment = BoxContainer.ALIGNMENT_CENTER
 	lesson_controls.add_theme_constant_override("separation", 8)
 	lesson_controls.visible = false
