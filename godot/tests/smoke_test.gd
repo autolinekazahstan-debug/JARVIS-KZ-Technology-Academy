@@ -475,6 +475,7 @@ func _run_smoke_test() -> void:
 		assert(marker != null, "The requested cockpit touch marker is missing: " + action_id)
 		assert(not touch_camera.is_position_behind(marker.global_position), "Cockpit control must face the active camera: " + action_id)
 		var viewport_position := touch_camera.unproject_position(marker.global_position)
+		print("Cockpit touch projection: action=%s marker=%s screen=%s viewport=%s camera=%s rotation=%s fov=%s host=%s" % [action_id, marker.global_position, viewport_position, touch_viewport.size, touch_camera.global_position, touch_camera.global_rotation, touch_camera.fov, touch_host.size])
 		assert(Rect2(Vector2.ZERO, Vector2(touch_viewport.size)).has_point(viewport_position), "Cockpit control must be inside the touch viewport: " + action_id)
 		var host_rect := touch_host.get_global_rect()
 		var root_position := host_rect.position + viewport_position * host_rect.size / Vector2(touch_viewport.size)
