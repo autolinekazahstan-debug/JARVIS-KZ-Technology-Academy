@@ -357,6 +357,7 @@ func _run_smoke_test() -> void:
 	assert(app.get("active_world").has_node("SpectralGT_RS"), "The detailing center must instantiate the central vehicle model")
 	assert(app.get("active_world").has_node("FourChannelAmplifier"), "The detailing center must instantiate the interactive amplifier display")
 	assert(app.get("active_world").has_signal("learning_object_selected"), "Thematic world must expose the reusable learning-object selection signal")
+	# Runtime Area3D children are checked here, after the thematic world entered the scene tree.
 	for hotspot_id in ["amplifier_overview", "amplifier_signal_inputs", "amplifier_channel_outputs", "amplifier_gain_filters", "amplifier_power_safety"]:
 		assert(app.get("active_world").has_node("FourChannelAmplifier/Hotspot_" + hotspot_id + "/InteractionArea/CollisionShape"), "Runtime amplifier hotspot must create its touch Area3D: " + hotspot_id)
 	assert(not app.get("active_world").has_node("Diagnostic_Left_ScreenInset") and not app.get("active_world").has_node("OscilloscopeCartInstrument"), "Legacy diagnostic equipment must not appear in the new automotive world")
