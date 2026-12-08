@@ -116,7 +116,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install --yes --no-install-recommends blender python3-numpy xvfb
+          sudo apt-get install --yes --no-install-recommends blender python3-numpy xvfb mesa-vulkan-drivers
           blender --version
 
       - name: Build original rigged NEON character with Blender
@@ -393,6 +393,40 @@ jobs:
           name: jarvis-kz-academy-debug-apk
           path: ${{ runner.temp }}/JARVIS-KZ-Technology-Academy-debug.apk
           if-no-files-found: error
+          retention-days: 7
+
+      # Capture the actual Godot automotive room, not a Blender proxy or character-only render.
+      # The step is non-blocking for APK delivery, but its logs/artifact remain visible for visual acceptance.
+      - name: Capture automotive room and learning stations
+        if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apk]'))
+        timeout-minutes: 8
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/automotive-visual-review"
+          LVP_ICD="$(find /usr/share/vulkan/icd.d -maxdepth 1 -name 'lvp_icd*.json' -print -quit 2>/dev/null || true)"
+          if [ -n "$LVP_ICD" ]; then
+            export VK_ICD_FILENAMES="$LVP_ICD"
+            echo "Using software Vulkan ICD: $LVP_ICD"
+          else
+            echo "No lavapipe ICD found; Godot will use the available Vulkan driver."
+          fi
+          xvfb-run --auto-servernum --server-args="-screen 0 1280x1600x24" \
+            "$GODOT_BIN" --path godot --resolution 720x1280 \
+            --script res://tests/automotive_visual_capture.gd -- \
+            "$RUNNER_TEMP/automotive-visual-review"
+          test -s "$RUNNER_TEMP/automotive-visual-review/automotive-room-overview.png"
+          test -s "$RUNNER_TEMP/automotive-visual-review/android-head-unit-station.png"
+          test -s "$RUNNER_TEMP/automotive-visual-review/four-channel-amplifier-zone.png"
+
+      - name: Upload automotive room visual review
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: automotive-room-visual-review
+          path: ${{ runner.temp }}/automotive-visual-review/*.png
+          if-no-files-found: ignore
           retention-days: 7
 
       # Optional visual review must not delay parsing, smoke tests or APK export.
