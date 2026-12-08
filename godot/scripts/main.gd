@@ -70,6 +70,7 @@ var caption: Label
 var opening_darkness: ColorRect
 var controls: HBoxContainer
 var lesson_controls: HBoxContainer
+var lesson_support_controls: HBoxContainer
 var lesson_text: Label
 var _lesson_sequence_generation := 0
 var holograms: Array[Node3D] = []
@@ -615,9 +616,45 @@ func _build_overlay() -> void:
 	lesson_controls.anchor_top = 0.91
 	lesson_controls.anchor_bottom = 0.99
 	lesson_controls.alignment = BoxContainer.ALIGNMENT_CENTER
-	lesson_controls.add_theme_constant_override("separation", 12)
+	lesson_controls.add_theme_constant_override("separation", 8)
 	lesson_controls.visible = false
 	layer.add_child(lesson_controls)
+
+	lesson_support_controls = HBoxContainer.new()
+	lesson_support_controls.name = "LessonSupportControls"
+	lesson_support_controls.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	lesson_support_controls.anchor_left = 0.05
+	lesson_support_controls.anchor_right = 0.95
+	lesson_support_controls.anchor_top = 0.885
+	lesson_support_controls.anchor_bottom = 0.935
+	lesson_support_controls.alignment = BoxContainer.ALIGNMENT_CENTER
+	lesson_support_controls.add_theme_constant_override("separation", 6)
+	lesson_support_controls.visible = false
+	layer.add_child(lesson_support_controls)
+
+	var not_worked_button := Button.new()
+	not_worked_button.name = "LessonNotWorked"
+	not_worked_button.text = "Не получилось"
+	not_worked_button.custom_minimum_size = Vector2(104, 40)
+	not_worked_button.add_theme_font_size_override("font_size", 12)
+	not_worked_button.pressed.connect(_lesson_not_worked)
+	lesson_support_controls.add_child(not_worked_button)
+
+	var repeat_button := Button.new()
+	repeat_button.name = "RepeatLessonStep"
+	repeat_button.text = "Повторить"
+	repeat_button.custom_minimum_size = Vector2(104, 40)
+	repeat_button.add_theme_font_size_override("font_size", 12)
+	repeat_button.pressed.connect(_repeat_lesson_step)
+	lesson_support_controls.add_child(repeat_button)
+
+	var help_button := Button.new()
+	help_button.name = "LessonHelp"
+	help_button.text = "Нужна помощь"
+	help_button.custom_minimum_size = Vector2(104, 40)
+	help_button.add_theme_font_size_override("font_size", 12)
+	help_button.pressed.connect(_show_lesson_help)
+	lesson_support_controls.add_child(help_button)
 
 	var lesson_panel := PanelContainer.new()
 	lesson_panel.name = "LessonInstructionPanel"
@@ -656,20 +693,20 @@ func _build_overlay() -> void:
 
 	var back_step := Button.new()
 	back_step.text = "Назад"
-	back_step.custom_minimum_size = Vector2(110, 48)
+	back_step.custom_minimum_size = Vector2(82, 44)
 	back_step.pressed.connect(_previous_lesson_step)
 	lesson_controls.add_child(back_step)
 
 	var next_step := Button.new()
 	next_step.name = "NextLessonStep"
 	next_step.text = "Следующий шаг"
-	next_step.custom_minimum_size = Vector2(190, 48)
+	next_step.custom_minimum_size = Vector2(150, 44)
 	next_step.pressed.connect(_next_lesson_step)
 	lesson_controls.add_child(next_step)
 
 	var close_lesson := Button.new()
 	close_lesson.text = "К темам"
-	close_lesson.custom_minimum_size = Vector2(110, 48)
+	close_lesson.custom_minimum_size = Vector2(82, 44)
 	close_lesson.pressed.connect(_close_lesson)
 	lesson_controls.add_child(close_lesson)
 
@@ -1409,44 +1446,49 @@ func _show_topic_or_lesson(title: String) -> void:
 	_say("Давайте разберём тему «%s». Я буду объяснять всё последовательно и простыми словами. Подробные практические шаги для этого направления будут добавлены отдельно." % title, 4.5)
 
 func _show_lesson(index: int) -> void:
+	if index < 0 or index >= LESSONS.size():
+		return
 	current_screen = "world_lesson" if is_instance_valid(active_world) else "track"
 	if is_instance_valid(character) and character.has_method("greet"):
 		character.call("greet")
 	current_lesson = index
-	lesson_step = 0
+	var saved_step := int(progress.get_value("lessons", "lesson_%d_step" % index, 0))
+	lesson_step = clampi(saved_step, 0, LESSONS[index].steps.size())
 	lesson_controls.visible = true
+	lesson_support_controls.visible = true
 	lesson_controls.get_child(0).visible = true
 	lesson_text.visible = true
 	var lesson_panel := get_node("CinematicCaptions/LessonInstructionPanel") as PanelContainer
 	lesson_panel.visible = true
 	_lesson_sequence_generation += 1
-	var sequence_id := _lesson_sequence_generation
-	_present_lesson_step(false)
-	call_deferred("_run_lesson_sequence", sequence_id, index)
+	_present_lesson_step(true)
 
-func _run_lesson_sequence(sequence_id: int, lesson_index: int) -> void:
-	if lesson_index < 0 or lesson_index >= LESSONS.size():
+func _save_current_lesson_progress() -> void:
+	if current_lesson < 0 or current_lesson >= LESSONS.size():
 		return
-	var lesson: Dictionary = LESSONS[lesson_index]
-	var steps: Array = lesson.steps
-	for step_index in range(steps.size()):
-		if sequence_id != _lesson_sequence_generation or current_lesson != lesson_index or not is_inside_tree():
-			return
-		lesson_step = step_index
-		_present_lesson_step(false)
-		var spoken_line := "Шаг %d из %d. %s" % [step_index + 1, steps.size(), str(steps[step_index])]
-		if step_index == 0 and selected_track == 1 and current_screen == "world_lesson":
-			spoken_line = "Следующий урок: %s. %s" % [lesson.title, spoken_line]
-		await _say(spoken_line, _estimate_speech_duration(spoken_line))
-		if sequence_id != _lesson_sequence_generation or current_lesson != lesson_index:
-			return
-		await get_tree().create_timer(0.65).timeout
-	if sequence_id != _lesson_sequence_generation or current_lesson != lesson_index:
+	progress.set_value("lessons", "lesson_%d_step" % current_lesson, lesson_step)
+	progress.set_value("lessons", "lesson_%d_completed" % current_lesson, lesson_step >= LESSONS[current_lesson].steps.size())
+	_save_progress()
+
+func _lesson_not_worked() -> void:
+	if current_lesson < 0:
 		return
-	lesson_step = steps.size()
-	_present_lesson_step(false)
-	var finish_line := "Отлично. Мы прошли урок «%s». Можно повторить шаги или вернуться к темам." % lesson.title
-	await _say(finish_line, _estimate_speech_duration(finish_line))
+	var line := "Ничего страшного. Не переходите дальше. Останьтесь на этом шаге, проверьте название меню и повторите действие спокойно. Я подожду."
+	_say(line, _estimate_speech_duration(line))
+
+func _repeat_lesson_step() -> void:
+	if current_lesson < 0 or current_lesson >= LESSONS.size():
+		return
+	if lesson_step >= LESSONS[current_lesson].steps.size():
+		lesson_step = 0
+		_save_current_lesson_progress()
+	_present_lesson_step(true)
+
+func _show_lesson_help() -> void:
+	if current_lesson < 0:
+		return
+	var line := "Давайте разберёмся. Сверьте модель устройства и названия пунктов с инструкцией производителя. Не меняйте неизвестные параметры и не отправляйте мне пароли, PIN-коды или коды подтверждения. Если экран отличается, остановитесь на этом шаге."
+	_say(line, _estimate_speech_duration(line))
 
 func _next_lesson_step() -> void:
 	if current_lesson < 0:
@@ -1455,6 +1497,7 @@ func _next_lesson_step() -> void:
 	if lesson_step < lesson.steps.size():
 		_lesson_sequence_generation += 1
 		lesson_step += 1
+		_save_current_lesson_progress()
 		_present_lesson_step(true)
 
 func _previous_lesson_step() -> void:
@@ -1462,6 +1505,7 @@ func _previous_lesson_step() -> void:
 		return
 	_lesson_sequence_generation += 1
 	lesson_step = maxi(0, lesson_step - 1)
+	_save_current_lesson_progress()
 	_present_lesson_step(true)
 
 func _close_lesson() -> void:
@@ -1473,6 +1517,7 @@ func _close_lesson() -> void:
 	if lesson_panel != null:
 		lesson_panel.visible = false
 	lesson_controls.visible = false
+	lesson_support_controls.visible = false
 	lesson_controls.get_child(0).visible = true
 	caption.text = ""
 	caption.visible = false
@@ -1498,13 +1543,14 @@ func _present_lesson_step(announce: bool = true) -> void:
 			character.call("celebrate_success")
 		next_button.text = "Урок завершён"
 		next_button.disabled = true
+		_save_current_lesson_progress()
 		lesson_text.text = "УРОК ЗАВЕРШЁН\n\n%s\n\nВсе шаги пройдены." % lesson.title
 		if announce:
 			var finish_line := "Отлично. Мы прошли урок «%s»." % lesson.title
 			_say(finish_line, _estimate_speech_duration(finish_line))
 		return
 	next_button.disabled = false
-	next_button.text = "Следующий шаг"
+	next_button.text = "Готово, дальше"
 	lesson_text.text = "УРОК: %s\nШАГ %d ИЗ %d\n\n%s" % [lesson.title, lesson_step + 1, steps.size(), str(steps[lesson_step])]
 	if announce:
 		var spoken_line := "Шаг %d из %d. %s" % [lesson_step + 1, steps.size(), str(steps[lesson_step])]
