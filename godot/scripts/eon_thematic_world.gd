@@ -553,7 +553,7 @@ func _build_automotive_lab_architecture() -> void:
 	_box(self, "LabRearHeader", Vector3(15.8, 0.48, 0.34), Vector3(0.0, 4.18, 8.68), brushed)
 
 	# Deep wall recesses and vertical structural piers break the room into bays.
-	for side in [-1.0, 1.0]:
+	for side: float in [-1.0, 1.0]:
 		for i in range(4):
 			var z := -5.6 + float(i) * 3.45
 			var x := side * 8.62
@@ -566,12 +566,12 @@ func _build_automotive_lab_architecture() -> void:
 		var z := -6.2 + float(i) * 2.8
 		_box(self, "LabCeilingRib_%02d" % i, Vector3(17.2, 0.16, 0.20), Vector3(0.0, 4.67, z), brushed)
 		_box(self, "LabCeilingLight_%02d" % i, Vector3(5.8, 0.035, 0.12), Vector3(0.0, 4.54, z + 0.38), cyan)
-	for side in [-1.0, 1.0]:
+	for side: float in [-1.0, 1.0]:
 		_box(self, "LabCeilingRail_%s" % str(side), Vector3(0.12, 0.12, 16.0), Vector3(side * 6.5, 4.55, 0.8), amber)
 
 	# Polished floor zoning: perimeter lanes, central inspection lane and bay markers.
 	_box(self, "LabCentralInspectionLane", Vector3(3.7, 0.018, 14.8), Vector3(0.0, -2.045, 0.75), floor_inlay)
-	for side in [-1.0, 1.0]:
+	for side: float in [-1.0, 1.0]:
 		_box(self, "LabPerimeterLane_%s" % str(side), Vector3(0.10, 0.025, 15.8), Vector3(side * 7.35, -2.035, 0.75), cyan)
 		for i in range(5):
 			var z := -5.7 + float(i) * 3.0
@@ -579,7 +579,7 @@ func _build_automotive_lab_architecture() -> void:
 
 	# Two diagnostic islands use layered housings, glass displays, control rails,
 	# ventilation slots and indicator lamps rather than a single placeholder cube.
-	for side in [-1.0, 1.0]:
+	for side: float in [-1.0, 1.0]:
 		var x := side * 5.25
 		var suffix := "Left" if side < 0.0 else "Right"
 		_box(self, "DiagnosticIsland_%s_Base" % suffix, Vector3(2.0, 1.18, 1.05), Vector3(x, -1.48, 1.9), graphite)
@@ -611,7 +611,7 @@ func _build_automotive_lab_architecture() -> void:
 		_box(self, "RearBayEquipmentAccent_%02d" % i, Vector3(0.82, 0.025, 0.02), Vector3(x, 0.08, 7.68), cyan)
 
 	# Entrance portal frame and layered light reveal, visible from the approach.
-	for side in [-1.0, 1.0]:
+	for side: float in [-1.0, 1.0]:
 		var portal_side := "Left" if side < 0.0 else "Right"
 		_box(self, "EntrancePortalPillar_%s" % portal_side, Vector3(0.42, 5.4, 0.58), Vector3(side * 4.65, 0.52, -4.65), brushed)
 		_box(self, "EntrancePortalInnerGlow_%s" % portal_side, Vector3(0.045, 4.9, 0.06), Vector3(side * 4.40, 0.52, -4.32), cyan)
@@ -633,7 +633,7 @@ func _build_automotive_lab_architecture() -> void:
 	rear_fill.light_energy = 1.05
 	rear_fill.omni_range = 11.0
 	add_child(rear_fill)
-	for side in [-1.0, 1.0]:
+	for side: float in [-1.0, 1.0]:
 		var bay_light := OmniLight3D.new()
 		bay_light.name = "LabBayLight_%s" % str(side)
 		bay_light.position = Vector3(side * 5.0, 2.5, 1.5)
@@ -671,7 +671,7 @@ func _build_diagnostic_station_details(graphite: Material, wall_panel: Material,
 	var steel := _material(Color("#9aabba"), Color("#41627a"), 0.14, 0.88)
 	var green := _material(Color("#66f0bb"), Color("#22d995"), 2.0, 0.12)
 
-	for side in [-1.0, 1.0]:
+	for side: float in [-1.0, 1.0]:
 		var x := side * 5.25
 		var suffix := "Left" if side < 0.0 else "Right"
 		# A real display face with diagnostic information hierarchy and graph traces.
@@ -728,8 +728,8 @@ func _build_diagnostic_station_details(graphite: Material, wall_panel: Material,
 	var cart_z := 3.05
 	_box(self, "OscilloscopeCartLowerShelf", Vector3(1.05, 0.10, 0.72), Vector3(cart_x, -1.78, cart_z), graphite)
 	_box(self, "OscilloscopeCartUpperShelf", Vector3(1.05, 0.10, 0.72), Vector3(cart_x, -0.78, cart_z), brushed)
-	for side in [-1.0, 1.0]:
-		for depth in [-1.0, 1.0]:
+	for side: float in [-1.0, 1.0]:
+		for depth: float in [-1.0, 1.0]:
 			var leg_x := cart_x + side * 0.43
 			var leg_z := cart_z + depth * 0.27
 			_cylinder_between(self, "OscilloscopeCartLeg_%s_%s" % [str(side), str(depth)], Vector3(leg_x, -1.78, leg_z), Vector3(leg_x, -0.83, leg_z), 0.035, steel)
