@@ -19,11 +19,8 @@ window/stretch/aspect="expand"
 renderer/rendering_method="mobile"
 renderer/rendering_method.mobile="mobile"
 textures/default_filters/use_nearest_mipmap_filter=false
-environment/defaults/default_clear_color=Color(0.025, 0.045, 0.09, 1)
-
-[rendering]
-
 textures/vram_compression/import_etc2_astc=true
+environment/defaults/default_clear_color=Color(0.025, 0.045, 0.09, 1)
 
 [audio]
 
