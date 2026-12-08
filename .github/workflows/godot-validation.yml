@@ -132,30 +132,6 @@ jobs:
             --skip-preview
           test -s godot/assets/models/neon_character.glb
 
-      - name: Render optional NEON character review images
-        timeout-minutes: 10
-        continue-on-error: true
-        shell: bash
-        run: |
-          set -euo pipefail
-          export PYTHONPATH="/usr/lib/python3/dist-packages${PYTHONPATH:+:$PYTHONPATH}"
-          xvfb-run --auto-servernum --server-args="-screen 0 1920x1080x24" blender --background --threads 2 --factory-startup --python godot/tools/build_neon_character.py -- \
-            --output godot/assets/models/neon_character.glb \
-            --preview "$RUNNER_TEMP/neon-character-preview.png" \
-            --preview-only
-          test -s "$RUNNER_TEMP/neon-character-preview.png"
-          test -s "$RUNNER_TEMP/neon-character-preview.png"
-      - name: Upload NEON render and GLB for visual review
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: neon-character-review
-          path: |
-            ${{ runner.temp }}/neon-character-preview.png
-            godot/assets/models/neon_character.glb
-          if-no-files-found: warn
-          retention-days: 7
-
       - name: Validate generated NEON GLB structure
         shell: bash
         run: |
@@ -416,4 +392,29 @@ jobs:
           name: jarvis-kz-academy-debug-apk
           path: ${{ runner.temp }}/JARVIS-KZ-Technology-Academy-debug.apk
           if-no-files-found: error
+          retention-days: 7
+
+      # Optional visual review must not delay parsing, smoke tests or APK export.
+      - name: Render optional NEON character review images
+        timeout-minutes: 10
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="/usr/lib/python3/dist-packages${PYTHONPATH:+:$PYTHONPATH}"
+          xvfb-run --auto-servernum --server-args="-screen 0 1920x1080x24" blender --background --threads 2 --factory-startup --python godot/tools/build_neon_character.py -- \
+            --output godot/assets/models/neon_character.glb \
+            --preview "$RUNNER_TEMP/neon-character-preview.png" \
+            --preview-only
+          test -s "$RUNNER_TEMP/neon-character-preview.png"
+          test -s "$RUNNER_TEMP/neon-character-preview.png"
+      - name: Upload NEON render and GLB for visual review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: neon-character-review
+          path: |
+            ${{ runner.temp }}/neon-character-preview.png
+            godot/assets/models/neon_character.glb
+          if-no-files-found: warn
           retention-days: 7
