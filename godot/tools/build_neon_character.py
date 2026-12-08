@@ -18,6 +18,8 @@ def arguments():
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", required=True)
     parser.add_argument("--preview", required=True)
+    parser.add_argument("--skip-preview", action="store_true", help="Export the GLB without rendering review images")
+    parser.add_argument("--preview-only", action="store_true", help="Import the exported GLB and render review images without rebuilding the model")
     return parser.parse_args(argv)
 
 def material(name, color, metallic=0.0, roughness=0.3, emission=None, emission_strength=0.0, coat=0.0):
@@ -477,11 +479,22 @@ def main():
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.object.delete(use_global=False)
     bpy.context.scene.render.fps = 30
+
+    if args.preview_only:
+        model_path = os.path.abspath(args.output)
+        if not os.path.isfile(model_path):
+            raise FileNotFoundError("Exported NEON GLB is missing: " + model_path)
+        bpy.ops.import_scene.gltf(filepath=model_path)
+        render_preview(os.path.abspath(args.preview))
+        print("NEON_PREVIEW_RENDER_OK", os.path.getsize(args.preview), flush=True)
+        return
+
     build_character()
     export_model(os.path.abspath(args.output))
-    render_preview(os.path.abspath(args.preview))
-    print("NEON_GLTF_EXPORT_OK", os.path.getsize(args.output))
-    print("NEON_PREVIEW_RENDER_OK", os.path.getsize(args.preview))
+    print("NEON_GLTF_EXPORT_OK", os.path.getsize(args.output), flush=True)
+    if not args.skip_preview:
+        render_preview(os.path.abspath(args.preview))
+        print("NEON_PREVIEW_RENDER_OK", os.path.getsize(args.preview), flush=True)
 
 if __name__ == "__main__":
     main()
