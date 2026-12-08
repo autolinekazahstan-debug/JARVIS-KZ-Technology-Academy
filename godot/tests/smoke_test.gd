@@ -334,6 +334,11 @@ func _run_smoke_test() -> void:
 	await process_frame
 	assert(absf(car_camera_rig.position.x) <= 8.1, "The first-person camera must remain inside the room boundaries")
 	car_camera_rig.position = saved_camera_position
+	# Verify the guided camera can smoothly reach a clear teaching waypoint.
+	var guided_camera_target := car_world.to_global(Vector3(0.0, -0.48, -3.0))
+	car_camera_rig.call("move_to_world_point", guided_camera_target, 0.2)
+	await create_timer(0.35).timeout
+	assert(absf(float(car_camera_rig.position.z) - (-3.0)) < 0.15, "Guided camera movement must finish at the requested collision-free teaching waypoint")
 	assert(app.get("active_world") is Node3D, "A dedicated thematic 3D world must be instantiated")
 	assert(app.get("active_world").has_node("HeadUnitScreen"), "The automotive world must open the standalone head-unit screen")
 	assert(app.get("active_world").has_node("LabCeilingMain"), "Automotive lab must have a real enclosing ceiling")
