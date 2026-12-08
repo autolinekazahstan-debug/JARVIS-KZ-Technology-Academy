@@ -180,7 +180,7 @@ func _run_smoke_test() -> void:
 			assert(world_probe.has_node("FourChannelAmplifier/AmplifierRCA_Socket_0"), "Amplifier must expose physical signal-input sockets")
 			assert(world_probe.has_node("FourChannelAmplifier/AmplifierTerminal_0"), "Amplifier must expose physical power terminals")
 			for hotspot_id in ["amplifier_overview", "amplifier_signal_inputs", "amplifier_channel_outputs", "amplifier_gain_filters", "amplifier_power_safety"]:
-				assert(world_probe.has_node("FourChannelAmplifier/Hotspot_" + hotspot_id + "/InteractionArea/CollisionShape"), "Amplifier learning hotspot is missing or not touch-selectable: " + hotspot_id)
+				assert(world_probe.has_node("FourChannelAmplifier/Hotspot_" + hotspot_id), "Amplifier learning hotspot is missing: " + hotspot_id)
 				var hotspot := world_probe.get_node("FourChannelAmplifier/Hotspot_" + hotspot_id)
 				assert(hotspot.has_method("set_highlighted") and hotspot.has_method("get_focus_distance"), "Interactive object must expose reusable highlight and focus APIs")
 			assert(not world_probe.has_node("Diagnostic_Left_ScreenInset") and not world_probe.has_node("Diagnostic_Right_ScreenInset"), "Legacy diagnostic stations must be removed from the automotive world")
@@ -357,6 +357,8 @@ func _run_smoke_test() -> void:
 	assert(app.get("active_world").has_node("SpectralGT_RS"), "The detailing center must instantiate the central vehicle model")
 	assert(app.get("active_world").has_node("FourChannelAmplifier"), "The detailing center must instantiate the interactive amplifier display")
 	assert(app.get("active_world").has_signal("learning_object_selected"), "Thematic world must expose the reusable learning-object selection signal")
+	for hotspot_id in ["amplifier_overview", "amplifier_signal_inputs", "amplifier_channel_outputs", "amplifier_gain_filters", "amplifier_power_safety"]:
+		assert(app.get("active_world").has_node("FourChannelAmplifier/Hotspot_" + hotspot_id + "/InteractionArea/CollisionShape"), "Runtime amplifier hotspot must create its touch Area3D: " + hotspot_id)
 	assert(not app.get("active_world").has_node("Diagnostic_Left_ScreenInset") and not app.get("active_world").has_node("OscilloscopeCartInstrument"), "Legacy diagnostic equipment must not appear in the new automotive world")
 	assert((app.get("active_world") as Node3D).scale.is_equal_approx(Vector3.ONE * 0.55), "Head-unit screen must be scaled for the portrait phone viewport")
 	assert(app.get("character").position.is_equal_approx(Vector3(1.28, 1.45, 0.25)), "NEON must remain compact and fully framed beside the automotive head unit")
