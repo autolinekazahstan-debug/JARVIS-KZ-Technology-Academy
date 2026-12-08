@@ -346,7 +346,9 @@ func _run_smoke_test() -> void:
 	assert(car_player_camera != null and car_player_camera.current, "The free-look camera must become the active phone view after arrival")
 	var saved_camera_position := car_camera_rig.position
 	car_camera_rig.position.x = 100.0
-	await process_frame
+	# process_frame is emitted before Node._process callbacks; wait for physics_frame
+	# so the camera clamp has actually had one idle-processing pass to run.
+	await physics_frame
 	assert(absf(car_camera_rig.position.x) <= 8.1, "The first-person camera must remain inside the room boundaries")
 	car_camera_rig.position = saved_camera_position
 	# Verify the guided camera can smoothly reach a clear teaching waypoint.
