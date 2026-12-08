@@ -103,6 +103,7 @@ func _run_smoke_test() -> void:
 	assert(app.get("_tts_next_utterance_id") == 0, "TTS utterance IDs should begin cleanly")
 	assert(app.get("controls") != null, "Accessibility controls are missing")
 	assert(app.get("lesson_text") is Label, "Lesson instructions must be visible on screen")
+	# Keep this contract synchronized with user-paced lessons: confirmation advances; support actions never do.
 	assert(not app.has_method("_run_lesson_sequence"), "Lessons must not auto-advance through a timed narrated sequence")
 	assert(app.has_method("_next_lesson_step"), "Lessons must expose explicit user-confirmed step advancement")
 	assert(app.has_method("_lesson_not_worked"), "Lessons must expose a non-advancing failed-attempt action")
