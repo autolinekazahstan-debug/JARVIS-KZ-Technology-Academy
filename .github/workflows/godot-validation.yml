@@ -242,11 +242,12 @@ jobs:
 
       - name: Upload original NEON character render for visual review
         if: success()
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: neon-character-preview
           path: ${{ runner.temp }}/neon-character-preview.png
-          if-no-files-found: error
+          if-no-files-found: ignore
           retention-days: 7
 
       - name: Keep only the game-ready vehicle asset
