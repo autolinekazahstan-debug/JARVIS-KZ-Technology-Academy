@@ -422,7 +422,8 @@ func _run_smoke_test() -> void:
 	var amplifier_titles := ["Знакомство с четырёхканальным усилителем", "Входы сигнала усилителя", "Выходы четырёх каналов", "Регуляторы Gain и фильтры", "Питание, масса и предохранитель"]
 	for amplifier_index in range(amplifier_titles.size()):
 		assert(amplifier_lessons[22 + amplifier_index].title == amplifier_titles[amplifier_index], "Amplifier lesson catalog order or title is incorrect")
-	app.call("_on_learning_object_selected", "amplifier_overview")
+	var amplifier_overview_hotspot := app.get("active_world").get_node("FourChannelAmplifier/Hotspot_amplifier_overview")
+	amplifier_overview_hotspot.emit_signal("selected", "amplifier_overview")
 	await process_frame
 	assert(app.get("current_screen") == "world_lesson" and app.get("current_lesson") == 22, "Selecting the amplifier overview hotspot must open its practical guided lesson")
 	app.call("_close_lesson")
