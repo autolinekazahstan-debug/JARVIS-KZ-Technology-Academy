@@ -465,6 +465,18 @@ func _run_smoke_test() -> void:
 	assert(app.get("current_screen") == "world_lesson" and app.get("current_lesson") == 22, "Selecting the amplifier overview hotspot must open its practical guided lesson")
 	app.call("_close_lesson")
 	await process_frame
+	# The amplifier hotspot test above intentionally guides the camera away from the head unit.
+	# Restore the authored cockpit spawn pose before validating the six physical touch targets.
+	var cockpit_touch_rig := app.get("active_world").get_node("NEONFirstPersonCameraRig") as Node3D
+	cockpit_touch_rig.position = Vector3(5.0, -0.48, -6.4)
+	cockpit_touch_rig.set("_yaw", PI)
+	cockpit_touch_rig.set("_pitch", 0.0)
+	cockpit_touch_rig.rotation = Vector3(0.0, PI, 0.0)
+	var cockpit_touch_camera := cockpit_touch_rig.get_node("PlayerViewCamera") as Camera3D
+	cockpit_touch_camera.rotation = Vector3.ZERO
+	await process_frame
+	await physics_frame
+	assert(cockpit_touch_rig.position.is_equal_approx(Vector3(5.0, -0.48, -6.4)), "Cockpit touch validation must begin from the authored head-unit station, not the amplifier teaching waypoint")
 	var touch_viewport := app.get("world_viewport") as SubViewport
 	var touch_host := app.get_node("ImmersiveWorld") as SubViewportContainer
 	var touch_camera := app.get("camera") as Camera3D
