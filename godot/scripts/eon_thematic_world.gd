@@ -38,7 +38,7 @@ func _add_first_person_camera() -> void:
 		camera_rig.connect("focus_requested", Callable(self, "_on_camera_focus_requested"))
 
 func _on_camera_focus_requested(target: Node3D) -> void:
-	if not is_instance_valid(target):
+	if not is_instance_valid(target) or not target.has_method("set_highlighted"):
 		return
 	if target.has_method("set_highlighted"):
 		target.call("set_highlighted", true)
@@ -344,7 +344,7 @@ func _build_amplifier_learning_zone() -> void:
 	var amber := _material(Color("#ffbd68"), Color("#ff8b35"), 0.8, 0.22)
 	var zone := Node3D.new()
 	zone.name = "FourChannelAmplifier"
-	zone.position = Vector3(-5.0, -1.20, 5.65)
+	zone.position = Vector3(-5.0, -1.55, 5.65)
 	add_child(zone)
 
 	# The teaching prop is a layered amplifier assembly, not a single box.
