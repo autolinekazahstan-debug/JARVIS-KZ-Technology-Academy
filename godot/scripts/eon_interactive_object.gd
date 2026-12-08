@@ -5,11 +5,13 @@ signal selected(object_id: String)
 
 @export var object_id := ""
 @export var display_name := ""
+@export var highlight_node_name := ""
 @export_range(0.6, 4.0, 0.1) var focus_distance := 1.7
 @export_range(0.12, 1.5, 0.02) var hit_radius := 0.38
 
 var _interaction_area: Area3D
 var _highlight_material: StandardMaterial3D
+var _highlight_target: Node3D
 
 func _ready() -> void:
 	name = "Hotspot_" + object_id
@@ -21,6 +23,7 @@ func _ready() -> void:
 	_highlight_material.emission = Color("#38cfff")
 	_highlight_material.emission_energy_multiplier = 0.8
 
+	_highlight_target = get_parent() as Node3D if highlight_node_name.is_empty() else get_parent().get_node_or_null(highlight_node_name) as Node3D
 	_interaction_area = Area3D.new()
 	_interaction_area.name = "InteractionArea"
 	_interaction_area.input_ray_pickable = true
@@ -36,10 +39,16 @@ func _ready() -> void:
 	add_child(_interaction_area)
 
 func set_highlighted(enabled: bool) -> void:
-	for candidate in find_children("*", "MeshInstance3D", true, false):
+	var target := _highlight_target if is_instance_valid(_highlight_target) else self
+	if target is MeshInstance3D:
+		(target as MeshInstance3D).material_overlay = _highlight_material if enabled else null
+	for candidate in target.find_children("*", "MeshInstance3D", true, false):
 		var mesh_instance := candidate as MeshInstance3D
 		if mesh_instance != null:
 			mesh_instance.material_overlay = _highlight_material if enabled else null
+
+func get_focus_distance() -> float:
+	return focus_distance
 
 func _on_interaction_input(_camera: Node, event: InputEvent, _position: Vector3, _normal: Vector3, _shape_index: int) -> void:
 	if event is InputEventScreenTouch and event.pressed:
