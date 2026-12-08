@@ -322,6 +322,97 @@ func _build_automotive_world() -> void:
 			station_child.position.x += 5.0
 	_build_center_vehicle()
 
+func _enhance_vehicle_surfaces(root: Node) -> void:
+	# Preserve the imported model's textures while improving physically based surface response.
+	if root is MeshInstance3D:
+		var mesh_instance := root as MeshInstance3D
+		mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		if mesh_instance.mesh != null:
+			for surface_index in range(mesh_instance.mesh.get_surface_count()):
+				var source := mesh_instance.get_active_material(surface_index) as StandardMaterial3D
+				if source == null:
+					continue
+				var material := source.duplicate() as StandardMaterial3D
+				var material_name := source.resource_name.to_lower()
+				if material_name.contains("tire") or material_name.contains("rubber"):
+					material.metallic = 0.0
+					material.roughness = 0.82
+				elif material_name.contains("glass") or material_name.contains("window"):
+					material.metallic = 0.18
+					material.roughness = 0.10
+				else:
+					# A restrained clear-coat-like finish: metallic reflections without mirror-like plastic.
+					material.metallic = maxf(material.metallic, 0.48)
+					material.roughness = clampf(material.roughness, 0.19, 0.48)
+				mesh_instance.set_surface_override_material(surface_index, material)
+	for child in root.get_children():
+		_enhance_vehicle_surfaces(child)
+
+func _add_vehicle_studio_lights() -> void:
+	# Three controlled studio sources shape the bodywork instead of flattening it with blue point lights.
+	var key := SpotLight3D.new()
+	key.name = "VehicleCinematicKey"
+	key.position = Vector3(-4.2, 4.0, -1.0)
+	key.light_color = Color("#e6f3ff")
+	key.light_energy = 4.2
+	key.spot_range = 15.0
+	key.spot_angle = 52.0
+	key.shadow_enabled = true
+	key.look_at(Vector3(0.0, -1.0, 2.0), Vector3.UP)
+	add_child(key)
+
+	var rim := SpotLight3D.new()
+	rim.name = "VehicleCinematicRim"
+	rim.position = Vector3(3.8, 3.0, 5.8)
+	rim.light_color = Color("#35bfff")
+	rim.light_energy = 3.4
+	rim.spot_range = 13.0
+	rim.spot_angle = 48.0
+	rim.look_at(Vector3(0.0, -1.0, 2.0), Vector3.UP)
+	add_child(rim)
+
+	var warm := SpotLight3D.new()
+	warm.name = "VehicleWarmFill"
+	warm.position = Vector3(0.0, 2.8, -4.0)
+	warm.light_color = Color("#ffd4a1")
+	warm.light_energy = 2.2
+	warm.spot_range = 12.0
+	warm.spot_angle = 58.0
+	warm.look_at(Vector3(0.0, -1.0, 2.0), Vector3.UP)
+	add_child(warm)
+
+	# Long softbox strips create readable highlights along the vehicle silhouette.
+	var strip_material := _material(Color("#b8eaff"), Color("#75d8ff"), 1.35, 0.18)
+	_box(self, "VehicleSoftboxLeft", Vector3(0.10, 3.6, 0.22), Vector3(-3.4, 1.25, 1.8), strip_material)
+	_box(self, "VehicleSoftboxRight", Vector3(0.10, 3.6, 0.22), Vector3(3.4, 1.25, 1.8), strip_material)
+
+func _configure_cinematic_environment() -> void:
+	var world_environment := WorldEnvironment.new()
+	world_environment.name = "NEONCinematicWorldEnvironment"
+	var environment := Environment.new()
+	environment.background_mode = Environment.BG_COLOR
+	environment.background_color = Color("#050b14")
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color("#7895b4")
+	environment.ambient_light_energy = 0.48
+	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	environment.tonemap_exposure = 1.0
+	environment.glow_enabled = true
+	environment.glow_intensity = 0.38
+	environment.glow_strength = 0.62
+	environment.glow_bloom = 0.045
+	world_environment.environment = environment
+	add_child(world_environment)
+
+	var key := DirectionalLight3D.new()
+	key.name = "NEONCinematicSun"
+	key.rotation_degrees = Vector3(-48.0, -32.0, 0.0)
+	key.light_color = Color("#d7eaff")
+	key.light_energy = 0.82
+	key.shadow_enabled = true
+	key.directional_shadow_max_distance = 26.0
+	add_child(key)
+
 func _build_center_vehicle() -> void:
 	var vehicle_scene := load("res://assets/vehicles/spectral-gt-rs/spectral_gt_rs_game_ready.glb") as PackedScene
 	if vehicle_scene == null:
@@ -335,8 +426,10 @@ func _build_center_vehicle() -> void:
 	vehicle.position = Vector3(0.0, -1.75, 2.0)
 	vehicle.rotation.y = PI * 0.5
 	vehicle.scale = Vector3.ONE * 1.65
+	_enhance_vehicle_surfaces(vehicle)
 	add_child(vehicle)
 	_add_camera_box_obstacle("CameraObstacle_CenterVehicle", Vector3(3.1, 1.8, 6.0), Vector3(0.0, -1.10, 2.0))
+	_add_vehicle_studio_lights()
 
 func _build_amplifier_learning_zone() -> void:
 	var chassis := _material(Color("#101720"), Color("#182b3b"), 0.12, 0.88)
@@ -791,8 +884,9 @@ func _build_automotive_lab_architecture() -> void:
 
 	set_meta("automotive_lab_vertical_slice", "detailing_center_interactive_amp_v1")
 	set_meta("architectural_depth_layers", 5)
-	set_meta("visual_status", "needs_godot_render_capture_and_device_review")
+	set_meta("visual_status", "cinematic_mobile_lighting_pending_visual_capture")
 	set_meta("vehicle_asset", "Spectral GT RS / CC0-1.0 submodule")
+	_configure_cinematic_environment()
 
 
 func _cylinder_between(parent: Node3D, node_name: String, start: Vector3, finish: Vector3, radius: float, material: Material) -> MeshInstance3D:
