@@ -397,7 +397,8 @@ func _run_smoke_test() -> void:
 		var hotspot_area := app.get("active_world").get_node(hotspot_name + "/TouchArea") as Area3D
 		assert(hotspot_area.input_ray_pickable, "Infotainment hotspot must accept touch ray picking")
 	assert(app.get("world_holograms").is_empty(), "Automotive launcher should not be obscured by floating lesson orbs")
-	app.call("_open_world_subtopic", 0, 0)	await process_frame
+	app.call("_open_world_subtopic", 0, 0)
+	await process_frame
 	assert(app.get("current_screen") == "world_lesson", "A world subtopic must open its practical lesson without leaving the world")
 	assert(app.get("current_lesson") == 0, "Car Wi-Fi practical lesson must be available")
 	assert(app.get("lesson_step") == 0, "Practical lesson must start from its first step")
