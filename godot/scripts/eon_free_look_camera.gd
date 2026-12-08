@@ -82,6 +82,11 @@ func _process(delta: float) -> void:
 			var z_candidate := position + Vector3(0.0, 0.0, travel.z)
 			if _can_occupy(z_candidate):
 				position.z = z_candidate.z
+	_clamp_to_room_bounds()
+
+## Keep the rig inside the authored room envelope, independent of movement or physics.
+## This is also used by guided movement and deterministic boundary tests.
+func _clamp_to_room_bounds() -> void:
 	position.x = clampf(position.x, -room_half_width, room_half_width)
 	position.z = clampf(position.z, room_min_z, room_max_z)
 	position.y = eye_height
