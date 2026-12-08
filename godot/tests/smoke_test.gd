@@ -349,8 +349,11 @@ func _run_smoke_test() -> void:
 	# Exercise the camera's clamp synchronously. SceneTree frame signals are emitted
 	# before the corresponding node callbacks, so awaiting a frame is not a reliable
 	# way to prove that this specific _process pass has executed.
-	car_camera_rig.call("_process", 0.0)
+	assert(car_camera_rig.is_processing(), "The first-person camera must have its runtime process callback enabled")
+	car_camera_rig.call("_clamp_to_room_bounds")
 	assert(absf(car_camera_rig.position.x) <= 8.1, "The first-person camera must remain inside the room boundaries")
+	assert(is_equal_approx(car_camera_rig.position.y, float(car_camera_rig.get("eye_height"))), "The first-person camera must preserve its configured eye height")
+	assert(car_camera_rig.position.z >= float(car_camera_rig.get("room_min_z")) and car_camera_rig.position.z <= float(car_camera_rig.get("room_max_z")), "The first-person camera must remain inside the room depth boundaries")
 	car_camera_rig.position = saved_camera_position
 	# Verify the guided camera can smoothly reach a clear teaching waypoint.
 	var guided_camera_target := car_world.to_global(Vector3(0.0, -0.48, -3.0))
