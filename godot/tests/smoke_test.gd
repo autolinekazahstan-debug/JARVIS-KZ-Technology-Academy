@@ -467,6 +467,8 @@ func _run_smoke_test() -> void:
 	var touch_viewport := app.get("world_viewport") as SubViewport
 	var touch_host := app.get_node("ImmersiveWorld") as SubViewportContainer
 	var touch_camera := app.get("camera") as Camera3D
+	var cockpit_camera_rig := app.get("active_world").get_node("NEONFirstPersonCameraRig") as Node3D
+	assert(is_equal_approx(cockpit_camera_rig.position.x, 5.0), "The automotive first-person camera must spawn at the offset head-unit station")
 	var root_viewport := app.get_viewport()
 	assert(touch_host.mouse_filter == Control.MOUSE_FILTER_STOP, "The SubViewportContainer must receive and forward touchscreen events")
 	assert(Input.is_emulating_mouse_from_touch(), "Android touch input must be converted to mouse events for 3D physics picking")
