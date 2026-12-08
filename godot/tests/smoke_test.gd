@@ -468,6 +468,16 @@ func _run_smoke_test() -> void:
 	# The amplifier hotspot test above intentionally guides the camera away from the head unit.
 	# Restore the authored cockpit spawn pose before validating the six physical touch targets.
 	var cockpit_touch_rig := app.get("active_world").get_node("NEONFirstPersonCameraRig") as Node3D
+	# Cancel any unfinished guided approach/rotation before restoring the exact spawn pose.
+	var pending_position_tween: Tween = cockpit_touch_rig.get("_guided_tween")
+	if pending_position_tween != null and pending_position_tween.is_running():
+		pending_position_tween.kill()
+	var pending_look_tween: Tween = cockpit_touch_rig.get("_guided_look_tween")
+	if pending_look_tween != null and pending_look_tween.is_running():
+		pending_look_tween.kill()
+	cockpit_touch_rig.set("_move_vector", Vector2.ZERO)
+	cockpit_touch_rig.set("_move_touch", -1)
+	cockpit_touch_rig.set("_look_touch", -1)
 	cockpit_touch_rig.position = Vector3(5.0, -0.48, -6.4)
 	cockpit_touch_rig.set("_yaw", PI)
 	cockpit_touch_rig.set("_pitch", 0.0)
@@ -476,7 +486,7 @@ func _run_smoke_test() -> void:
 	cockpit_touch_camera.rotation = Vector3.ZERO
 	await process_frame
 	await physics_frame
-	assert(cockpit_touch_rig.position.is_equal_approx(Vector3(5.0, -0.48, -6.4)), "Cockpit touch validation must begin from the authored head-unit station, not the amplifier teaching waypoint")
+	assert(cockpit_touch_rig.position.is_equal_approx(Vector3(5.0, -0.48, -6.4)), "Cockpit touch validation must begin from the authored head-unit station after guided camera tweens are cancelled")
 	var touch_viewport := app.get("world_viewport") as SubViewport
 	var touch_host := app.get_node("ImmersiveWorld") as SubViewportContainer
 	var touch_camera := app.get("camera") as Camera3D
