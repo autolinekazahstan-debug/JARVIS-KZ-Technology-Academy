@@ -110,16 +110,23 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Build original rigged NEON character with Blender
+      - name: Install Blender preview dependencies
+        timeout-minutes: 10
         shell: bash
         run: |
           set -euo pipefail
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends blender python3-numpy xvfb
           blender --version
+
+      - name: Build original rigged NEON character with Blender
+        timeout-minutes: 15
+        shell: bash
+        run: |
+          set -euo pipefail
           mkdir -p godot/assets/models
           export PYTHONPATH="/usr/lib/python3/dist-packages${PYTHONPATH:+:$PYTHONPATH}"
-          xvfb-run --auto-servernum --server-args="-screen 0 1920x1080x24" blender --background --factory-startup --python godot/tools/build_neon_character.py -- \
+          xvfb-run --auto-servernum --server-args="-screen 0 1920x1080x24" blender --background --threads 2 --factory-startup --python godot/tools/build_neon_character.py -- \
             --output godot/assets/models/neon_character.glb \
             --preview "$RUNNER_TEMP/neon-character-preview.png"
           test -s godot/assets/models/neon_character.glb
