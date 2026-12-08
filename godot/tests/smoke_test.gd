@@ -570,6 +570,7 @@ func _run_smoke_test() -> void:
 	# Never reuse its cached Camera3D: resolve the camera from the newly active world.
 	var smart_world_camera := smart_camera_rig.get_node_or_null("PlayerViewCamera") as Camera3D
 	assert(smart_world_camera != null and is_instance_valid(smart_world_camera), "Smart-home world camera must be alive before projecting its shortcuts")
+	assert(smart_world_camera.get_parent() == smart_camera_rig, "Shortcut projection must use the camera owned by the newly active smart-home world")
 	assert((app.get("active_world") as Node3D).scale.is_equal_approx(Vector3.ONE * 0.52), "Smart-home environment must be compact for portrait phones")
 	assert(app.get("character").position.is_equal_approx(Vector3(0.0, -2.35, 0.25)), "NEON must be lowered into the bottom safe area in smart-home theme")
 	assert(app.get("character").scale.is_equal_approx(Vector3.ONE * 0.36), "NEON must be reduced enough to remain fully visible in smart-home theme")
