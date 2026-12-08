@@ -47,7 +47,13 @@ const LESSONS := [
 	{"title":"Подключить умную светодиодную ленту Яндекса","steps":["Подготовьте место установки: поверхность должна быть чистой и сухой.","Используйте комплектные контроллер и адаптер питания. Не заменяйте блок питания случайным.","Подготовьте QR-код Matter с контроллера или бумажной инструкции.","Для первого подключения расположите ленту рядом с совместимой Станцией или Хабом.","Подключите адаптер к контроллеру и розетке. Индикатор должен мигать белым.","Откройте «Дом с Алисой» и нажмите баннер «Найдена лента».","Если баннера нет, выберите «+» → «Устройство умного дома» → «Яндекс» → «Лента».","Выберите совместимый хаб и сеть Wi-Fi 2,4 ГГц.","Отсканируйте QR-код Matter или введите 11-значный код вручную.","Дождитесь подключения, назначьте комнату и имя, проверьте яркость и цвета.","После проверки закрепите ленту, не перегибайте её и не закрывайте вентиляцию адаптера."]},
 	{"title":"Подключить Android Auto или Apple CarPlay","steps":["На стоящем автомобиле проверьте, поддерживает ли именно ваша магнитола Android Auto или Apple CarPlay.","Проверьте совместимость телефона с выбранной системой.","Для проводного режима используйте USB-кабель с передачей данных, а не только зарядный.","Для беспроводного режима включите Bluetooth и Wi-Fi на телефоне.","Следуйте подсказкам на экранах телефона и магнитолы и подтвердите необходимые разрешения.","Проверьте навигацию, звонки и музыку до начала поездки."]},
 	{"title":"Подключить камеру заднего вида","steps":["Поставьте автомобиль на стоянку, включите стояночный тормоз и выключите зажигание перед осмотром проводки.","Уточните формат камеры и вход магнитолы: CVBS или AHD, в зависимости от модели.","Проверьте подключение видеокабеля к входу Rear Camera или CAM-IN.","Сигнал заднего хода подключается строго по схеме вашей магнитолы и автомобиля.","Выберите правильный формат камеры в настройках магнитолы.","Проверьте изображение безопасным тестом на стоянке.","Если требуется работа с проводкой, поручите подключение автоэлектрику. Не соединяйте провода наугад."]},
-	{"title":"Подключить и проверить датчики давления TPMS","steps":["Проверьте, поддерживает ли магнитола ваш комплект TPMS и его протокол.","Установите датчики и приёмник строго по инструкции комплекта.","Откройте приложение TPMS и запустите обучение или привязку датчиков.","Убедитесь, что каждое колесо отображается на правильной позиции.","Сравните показания с отдельным исправным манометром.","При предупреждении остановитесь в безопасном месте и проверьте давление вручную. Не полагайтесь только на экран магнитолы."]}
+	{"title":"Подключить и проверить датчики давления TPMS","steps":["Проверьте, поддерживает ли магнитола ваш комплект TPMS и его протокол.","Установите датчики и приёмник строго по инструкции комплекта.","Откройте приложение TPMS и запустите обучение или привязку датчиков.","Убедитесь, что каждое колесо отображается на правильной позиции.","Сравните показания с отдельным исправным манометром.","При предупреждении остановитесь в безопасном месте и проверьте давление вручную. Не полагайтесь только на экран магнитолы."]},
+	{"title":"Знакомство с четырёхканальным усилителем","steps":["Убедитесь, что автомобиль стоит на парковке, а усилитель обесточен. Это учебный обзор, а не команда выполнять монтаж под напряжением.","Четыре канала обычно позволяют отдельно усиливать четыре динамика, например фронтальную и тыловую пары. Реальная схема зависит от модели усилителя и акустики.","Найдите на корпусе обозначения каналов CH1, CH2, CH3 и CH4. Не ориентируйтесь только на цвет разъёмов.","Сверьте допустимую нагрузку и режимы работы с руководством именно вашего усилителя и динамиков.","В следующем шаге разберём входы сигнала, выходы каналов, регуляторы и защиту питания."]},
+	{"title":"Входы сигнала усилителя","steps":["Найдите входную сторону усилителя и обозначения INPUT, RCA или HIGH LEVEL.","RCA-входы принимают линейный сигнал от совместимых выходов магнитолы. Вход высокого уровня применяется только если он предусмотрен конкретной моделью усилителя.","Проверьте, какие выходы есть у вашей Android-магнитолы: RCA, оптический, коаксиальный или только выходы на динамики. Не считайте их взаимозаменяемыми.","Сверьте схему каналов и чувствительность входа с инструкцией производителя. Подключение выполняют при отключённом питании.","Если тип сигнала или распиновка неизвестны, остановитесь и уточните модель устройства у установщика."]},
+	{"title":"Выходы четырёх каналов","steps":["Найдите на усилителе выходные клеммы CH1, CH2, CH3 и CH4. Это отдельные усилительные каналы.","Определите назначение каналов по схеме вашей системы: например, CH1/CH2 для фронтальной пары, CH3/CH4 для тыловой.","Сверьте полярность каждого динамика и допустимое сопротивление нагрузки с руководством усилителя.","Не объединяйте выходы и не используйте мостовой режим, если он прямо не разрешён производителем и не соответствует нагрузке.","Перед включением попросите установщика проверить схему и отсутствие короткого замыкания."]},
+	{"title":"Регуляторы Gain и фильтры","steps":["Запомните: Gain регулирует чувствительность входа усилителя, а не служит обычной ручкой громкости.","Перед настройкой установите исходный уровень Gain согласно инструкции производителя и используйте знакомый аудиоматериал на умеренной громкости.","HPF ограничивает низкие частоты, поступающие на выбранные динамики; LPF ограничивает высокие частоты для сабвуфера или другой соответствующей нагрузки.","Выбирайте частоты среза с учётом характеристик динамиков, корпуса сабвуфера и рекомендаций производителя. Универсальных значений для всех систем нет.","При появлении искажений, резкого нагрева или срабатывании защиты уменьшите уровень и прекратите проверку. Не добивайтесь максимальной громкости."]},
+	{"title":"Питание, масса и предохранитель","steps":["Эта часть связана с автомобильной электрикой. Если у вас нет опыта установки усилителей, поручите силовое подключение квалифицированному автоэлектрику.","До любых работ с проводкой питание должно быть безопасно отключено по процедуре производителя автомобиля и оборудования.","Сечение кабеля, тип предохранителя и его номинал выбирают по требованиям конкретного усилителя, длине трассы и характеристикам кабеля. Не подбирайте их наугад.","Предохранитель силовой линии должен защищать кабель и устанавливаться в предусмотренном проектом месте рядом с источником питания.","Не прокладывайте силовой кабель рядом с подвижными деталями, острыми кромками, горячими поверхностями и элементами подушек безопасности. Финальную проверку выполняет установщик."]}
+
 ]
 
 var progress := ConfigFile.new()
@@ -64,6 +70,7 @@ var caption: Label
 var opening_darkness: ColorRect
 var controls: HBoxContainer
 var lesson_controls: HBoxContainer
+var lesson_support_controls: HBoxContainer
 var lesson_text: Label
 var _lesson_sequence_generation := 0
 var holograms: Array[Node3D] = []
@@ -606,12 +613,48 @@ func _build_overlay() -> void:
 	lesson_controls.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	lesson_controls.anchor_left = 0.08
 	lesson_controls.anchor_right = 0.92
-	lesson_controls.anchor_top = 0.91
-	lesson_controls.anchor_bottom = 0.99
+	lesson_controls.anchor_top = 0.94
+	lesson_controls.anchor_bottom = 0.995
 	lesson_controls.alignment = BoxContainer.ALIGNMENT_CENTER
-	lesson_controls.add_theme_constant_override("separation", 12)
+	lesson_controls.add_theme_constant_override("separation", 8)
 	lesson_controls.visible = false
 	layer.add_child(lesson_controls)
+
+	lesson_support_controls = HBoxContainer.new()
+	lesson_support_controls.name = "LessonSupportControls"
+	lesson_support_controls.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	lesson_support_controls.anchor_left = 0.05
+	lesson_support_controls.anchor_right = 0.95
+	lesson_support_controls.anchor_top = 0.885
+	lesson_support_controls.anchor_bottom = 0.935
+	lesson_support_controls.alignment = BoxContainer.ALIGNMENT_CENTER
+	lesson_support_controls.add_theme_constant_override("separation", 6)
+	lesson_support_controls.visible = false
+	layer.add_child(lesson_support_controls)
+
+	var not_worked_button := Button.new()
+	not_worked_button.name = "LessonNotWorked"
+	not_worked_button.text = "Не получилось"
+	not_worked_button.custom_minimum_size = Vector2(104, 40)
+	not_worked_button.add_theme_font_size_override("font_size", 12)
+	not_worked_button.pressed.connect(_lesson_not_worked)
+	lesson_support_controls.add_child(not_worked_button)
+
+	var repeat_button := Button.new()
+	repeat_button.name = "RepeatLessonStep"
+	repeat_button.text = "Повторить"
+	repeat_button.custom_minimum_size = Vector2(104, 40)
+	repeat_button.add_theme_font_size_override("font_size", 12)
+	repeat_button.pressed.connect(_repeat_lesson_step)
+	lesson_support_controls.add_child(repeat_button)
+
+	var help_button := Button.new()
+	help_button.name = "LessonHelp"
+	help_button.text = "Нужна помощь"
+	help_button.custom_minimum_size = Vector2(104, 40)
+	help_button.add_theme_font_size_override("font_size", 12)
+	help_button.pressed.connect(_show_lesson_help)
+	lesson_support_controls.add_child(help_button)
 
 	var lesson_panel := PanelContainer.new()
 	lesson_panel.name = "LessonInstructionPanel"
@@ -650,20 +693,20 @@ func _build_overlay() -> void:
 
 	var back_step := Button.new()
 	back_step.text = "Назад"
-	back_step.custom_minimum_size = Vector2(110, 48)
+	back_step.custom_minimum_size = Vector2(82, 44)
 	back_step.pressed.connect(_previous_lesson_step)
 	lesson_controls.add_child(back_step)
 
 	var next_step := Button.new()
 	next_step.name = "NextLessonStep"
 	next_step.text = "Следующий шаг"
-	next_step.custom_minimum_size = Vector2(190, 48)
+	next_step.custom_minimum_size = Vector2(150, 44)
 	next_step.pressed.connect(_next_lesson_step)
 	lesson_controls.add_child(next_step)
 
 	var close_lesson := Button.new()
 	close_lesson.text = "К темам"
-	close_lesson.custom_minimum_size = Vector2(110, 48)
+	close_lesson.custom_minimum_size = Vector2(82, 44)
 	close_lesson.pressed.connect(_close_lesson)
 	lesson_controls.add_child(close_lesson)
 
@@ -1186,6 +1229,7 @@ func _enter_thematic_world(index: int) -> void:
 		# Fit the complete head unit and its lower control dock inside a portrait phone viewport.
 		active_world.scale = Vector3.ONE * 0.55
 		active_world.connect("cockpit_action_requested", Callable(self, "_on_cockpit_action_requested"))
+		active_world.connect("learning_object_selected", Callable(self, "_on_learning_object_selected"))
 	elif index == 1:
 		# Smart-home set is deliberately compact; the 3x2 device grid remains inside portrait safe bounds.
 		active_world.scale = Vector3.ONE * 0.52
@@ -1358,13 +1402,37 @@ func _on_cockpit_action_requested(action_id: String) -> void:
 		"navigation": 4,
 		"settings": 5,
 		"media": 6,
-		"diagnostics": 7
+		"audio": 6
 	}
 	if lesson_by_action.has(action_id):
 		active_world.call("highlight_cockpit_control", action_id)
 		if is_instance_valid(character):
 			active_world.call("show_cockpit_guide", action_id, character.global_position + Vector3(0.58, 0.12, 0.0))
 		_show_lesson(int(lesson_by_action[action_id]))
+
+
+func _on_learning_object_selected(object_id: String) -> void:
+	if current_screen != "world" or selected_track != 0 or not is_instance_valid(active_world):
+		return
+	var lesson_by_object := {
+		"amplifier_overview": 22,
+		"amplifier_signal_inputs": 23,
+		"amplifier_channel_outputs": 24,
+		"amplifier_gain_filters": 25,
+		"amplifier_power_safety": 26
+	}
+	if not lesson_by_object.has(object_id):
+		return
+	var target := active_world.get_node_or_null("FourChannelAmplifier/Hotspot_" + object_id) as Node3D
+	if target != null:
+		var camera_rig := active_world.get_node_or_null("NEONFirstPersonCameraRig") as Node3D
+		if camera_rig != null and camera_rig.has_method("guide_to_node"):
+			camera_rig.call("guide_to_node", target, 1.8, 1.0)
+		if is_instance_valid(character):
+			var neon_destination := target.global_position + Vector3(-0.55, 0.55, 0.0)
+			var neon_tween := create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+			neon_tween.tween_property(character, "global_position", neon_destination, 1.0)
+	_show_lesson(int(lesson_by_object[object_id]))
 
 func _show_topic_or_lesson(title: String) -> void:
 	if current_lesson >= 0:
@@ -1378,44 +1446,49 @@ func _show_topic_or_lesson(title: String) -> void:
 	_say("Давайте разберём тему «%s». Я буду объяснять всё последовательно и простыми словами. Подробные практические шаги для этого направления будут добавлены отдельно." % title, 4.5)
 
 func _show_lesson(index: int) -> void:
+	if index < 0 or index >= LESSONS.size():
+		return
 	current_screen = "world_lesson" if is_instance_valid(active_world) else "track"
 	if is_instance_valid(character) and character.has_method("greet"):
 		character.call("greet")
 	current_lesson = index
-	lesson_step = 0
+	var saved_step := int(progress.get_value("lessons", "lesson_%d_step" % index, 0))
+	lesson_step = clampi(saved_step, 0, LESSONS[index].steps.size())
 	lesson_controls.visible = true
+	lesson_support_controls.visible = true
 	lesson_controls.get_child(0).visible = true
 	lesson_text.visible = true
 	var lesson_panel := get_node("CinematicCaptions/LessonInstructionPanel") as PanelContainer
 	lesson_panel.visible = true
 	_lesson_sequence_generation += 1
-	var sequence_id := _lesson_sequence_generation
-	_present_lesson_step(false)
-	call_deferred("_run_lesson_sequence", sequence_id, index)
+	_present_lesson_step(true)
 
-func _run_lesson_sequence(sequence_id: int, lesson_index: int) -> void:
-	if lesson_index < 0 or lesson_index >= LESSONS.size():
+func _save_current_lesson_progress() -> void:
+	if current_lesson < 0 or current_lesson >= LESSONS.size():
 		return
-	var lesson: Dictionary = LESSONS[lesson_index]
-	var steps: Array = lesson.steps
-	for step_index in range(steps.size()):
-		if sequence_id != _lesson_sequence_generation or current_lesson != lesson_index or not is_inside_tree():
-			return
-		lesson_step = step_index
-		_present_lesson_step(false)
-		var spoken_line := "Шаг %d из %d. %s" % [step_index + 1, steps.size(), str(steps[step_index])]
-		if step_index == 0 and selected_track == 1 and current_screen == "world_lesson":
-			spoken_line = "Следующий урок: %s. %s" % [lesson.title, spoken_line]
-		await _say(spoken_line, _estimate_speech_duration(spoken_line))
-		if sequence_id != _lesson_sequence_generation or current_lesson != lesson_index:
-			return
-		await get_tree().create_timer(0.65).timeout
-	if sequence_id != _lesson_sequence_generation or current_lesson != lesson_index:
+	progress.set_value("lessons", "lesson_%d_step" % current_lesson, lesson_step)
+	progress.set_value("lessons", "lesson_%d_completed" % current_lesson, lesson_step >= LESSONS[current_lesson].steps.size())
+	_save_progress()
+
+func _lesson_not_worked() -> void:
+	if current_lesson < 0:
 		return
-	lesson_step = steps.size()
-	_present_lesson_step(false)
-	var finish_line := "Отлично. Мы прошли урок «%s». Можно повторить шаги или вернуться к темам." % lesson.title
-	await _say(finish_line, _estimate_speech_duration(finish_line))
+	var line := "Ничего страшного. Не переходите дальше. Останьтесь на этом шаге, проверьте название меню и повторите действие спокойно. Я подожду."
+	_say(line, _estimate_speech_duration(line))
+
+func _repeat_lesson_step() -> void:
+	if current_lesson < 0 or current_lesson >= LESSONS.size():
+		return
+	if lesson_step >= LESSONS[current_lesson].steps.size():
+		lesson_step = 0
+		_save_current_lesson_progress()
+	_present_lesson_step(true)
+
+func _show_lesson_help() -> void:
+	if current_lesson < 0:
+		return
+	var line := "Давайте разберёмся. Сверьте модель устройства и названия пунктов с инструкцией производителя. Не меняйте неизвестные параметры и не отправляйте мне пароли, PIN-коды или коды подтверждения. Если экран отличается, остановитесь на этом шаге."
+	_say(line, _estimate_speech_duration(line))
 
 func _next_lesson_step() -> void:
 	if current_lesson < 0:
@@ -1424,6 +1497,7 @@ func _next_lesson_step() -> void:
 	if lesson_step < lesson.steps.size():
 		_lesson_sequence_generation += 1
 		lesson_step += 1
+		_save_current_lesson_progress()
 		_present_lesson_step(true)
 
 func _previous_lesson_step() -> void:
@@ -1431,6 +1505,7 @@ func _previous_lesson_step() -> void:
 		return
 	_lesson_sequence_generation += 1
 	lesson_step = maxi(0, lesson_step - 1)
+	_save_current_lesson_progress()
 	_present_lesson_step(true)
 
 func _close_lesson() -> void:
@@ -1442,6 +1517,7 @@ func _close_lesson() -> void:
 	if lesson_panel != null:
 		lesson_panel.visible = false
 	lesson_controls.visible = false
+	lesson_support_controls.visible = false
 	lesson_controls.get_child(0).visible = true
 	caption.text = ""
 	caption.visible = false
@@ -1467,13 +1543,14 @@ func _present_lesson_step(announce: bool = true) -> void:
 			character.call("celebrate_success")
 		next_button.text = "Урок завершён"
 		next_button.disabled = true
+		_save_current_lesson_progress()
 		lesson_text.text = "УРОК ЗАВЕРШЁН\n\n%s\n\nВсе шаги пройдены." % lesson.title
 		if announce:
 			var finish_line := "Отлично. Мы прошли урок «%s»." % lesson.title
 			_say(finish_line, _estimate_speech_duration(finish_line))
 		return
 	next_button.disabled = false
-	next_button.text = "Следующий шаг"
+	next_button.text = "Готово, дальше"
 	lesson_text.text = "УРОК: %s\nШАГ %d ИЗ %d\n\n%s" % [lesson.title, lesson_step + 1, steps.size(), str(steps[lesson_step])]
 	if announce:
 		var spoken_line := "Шаг %d из %d. %s" % [lesson_step + 1, steps.size(), str(steps[lesson_step])]

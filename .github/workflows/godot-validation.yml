@@ -15,6 +15,7 @@ on:
       - fix/neon-visual-acceptance-real-assets
       - mobile-first/neon-smoke-test-alignment
       - feat/neon-automotive-lab-vertical-slice
+      - feat/neon-interactive-amplifier-slice
     paths:
       - "godot/**"
       - ".github/workflows/godot-validation.yml"
@@ -24,6 +25,7 @@ on:
       - feat/eon-automotive-cockpit-world
       - fix/eon-portrait-cockpit-and-shader
       - main
+      - feat/neon-automotive-lab-vertical-slice
       - feat/jarvis-character-runtime
       - feat/immersive-eon-companion-home
       - feat/eon-front-energy-orbs
@@ -108,30 +110,27 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Build original rigged NEON character with Blender
+      - name: Install Blender preview dependencies
+        timeout-minutes: 10
         shell: bash
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install --yes --no-install-recommends blender python3-numpy xvfb
+          sudo apt-get install --yes --no-install-recommends blender python3-numpy xvfb mesa-vulkan-drivers
           blender --version
+
+      - name: Build original rigged NEON character with Blender
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
           mkdir -p godot/assets/models
           export PYTHONPATH="/usr/lib/python3/dist-packages${PYTHONPATH:+:$PYTHONPATH}"
-          xvfb-run --auto-servernum --server-args="-screen 0 1920x1080x24" blender --background --factory-startup --python godot/tools/build_neon_character.py -- \
+          blender --background --threads 2 --factory-startup --python godot/tools/build_neon_character.py -- \
             --output godot/assets/models/neon_character.glb \
-            --preview "$RUNNER_TEMP/neon-character-preview.png"
+            --preview "$RUNNER_TEMP/neon-character-preview.png" \
+            --skip-preview
           test -s godot/assets/models/neon_character.glb
-          test -s "$RUNNER_TEMP/neon-character-preview.png"
-      - name: Upload NEON render and GLB for visual review
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: neon-character-review
-          path: |
-            ${{ runner.temp }}/neon-character-preview.png
-            godot/assets/models/neon_character.glb
-          if-no-files-found: warn
-          retention-days: 7
 
       - name: Validate generated NEON GLB structure
         shell: bash
@@ -243,11 +242,12 @@ jobs:
 
       - name: Upload original NEON character render for visual review
         if: success()
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: neon-character-preview
           path: ${{ runner.temp }}/neon-character-preview.png
-          if-no-files-found: error
+          if-no-files-found: ignore
           retention-days: 7
 
       - name: Keep only the game-ready vehicle asset
@@ -393,4 +393,63 @@ jobs:
           name: jarvis-kz-academy-debug-apk
           path: ${{ runner.temp }}/JARVIS-KZ-Technology-Academy-debug.apk
           if-no-files-found: error
+          retention-days: 7
+
+      # Capture the actual Godot automotive room, not a Blender proxy or character-only render.
+      # The step is non-blocking for APK delivery, but its logs/artifact remain visible for visual acceptance.
+      - name: Capture automotive room and learning stations
+        if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apk]'))
+        timeout-minutes: 8
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/automotive-visual-review"
+          LVP_ICD="$(find /usr/share/vulkan/icd.d -maxdepth 1 -name 'lvp_icd*.json' -print -quit 2>/dev/null || true)"
+          if [ -n "$LVP_ICD" ]; then
+            export VK_ICD_FILENAMES="$LVP_ICD"
+            echo "Using software Vulkan ICD: $LVP_ICD"
+          else
+            echo "No lavapipe ICD found; Godot will use the available Vulkan driver."
+          fi
+          xvfb-run --auto-servernum --server-args="-screen 0 1280x1600x24" \
+            "$GODOT_BIN" --path godot --resolution 720x1280 \
+            --script res://tests/automotive_visual_capture.gd -- \
+            "$RUNNER_TEMP/automotive-visual-review"
+          test -s "$RUNNER_TEMP/automotive-visual-review/automotive-room-overview.png"
+          test -s "$RUNNER_TEMP/automotive-visual-review/android-head-unit-station.png"
+          test -s "$RUNNER_TEMP/automotive-visual-review/four-channel-amplifier-zone.png"
+
+      - name: Upload automotive room visual review
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: automotive-room-visual-review
+          path: ${{ runner.temp }}/automotive-visual-review/*.png
+          if-no-files-found: ignore
+          retention-days: 7
+
+      # Optional visual review must not delay parsing, smoke tests or APK export.
+      - name: Render optional NEON character review images
+        timeout-minutes: 10
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="/usr/lib/python3/dist-packages${PYTHONPATH:+:$PYTHONPATH}"
+          xvfb-run --auto-servernum --server-args="-screen 0 1920x1080x24" blender --background --threads 2 --factory-startup --python godot/tools/build_neon_character.py -- \
+            --output godot/assets/models/neon_character.glb \
+            --preview "$RUNNER_TEMP/neon-character-preview.png" \
+            --preview-only
+          test -s "$RUNNER_TEMP/neon-character-preview.png"
+          test -s "$RUNNER_TEMP/neon-character-preview.png"
+      - name: Upload NEON render and GLB for visual review
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: neon-character-review
+          path: |
+            ${{ runner.temp }}/neon-character-preview.png
+            godot/assets/models/neon_character.glb
+          if-no-files-found: warn
           retention-days: 7

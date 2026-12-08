@@ -18,6 +18,8 @@ def arguments():
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", required=True)
     parser.add_argument("--preview", required=True)
+    parser.add_argument("--skip-preview", action="store_true", help="Export the GLB without rendering review images")
+    parser.add_argument("--preview-only", action="store_true", help="Import the exported GLB and render review images without rebuilding the model")
     return parser.parse_args(argv)
 
 def material(name, color, metallic=0.0, roughness=0.3, emission=None, emission_strength=0.0, coat=0.0):
@@ -380,15 +382,15 @@ def render_preview(output_path):
     scene = bpy.context.scene
     scene.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items.keys() else "BLENDER_EEVEE"
     if hasattr(scene, "eevee"):
-        scene.eevee.taa_render_samples = 160
+        scene.eevee.taa_render_samples = 64
         if hasattr(scene.eevee, "use_gtao"):
             scene.eevee.use_gtao = True
             scene.eevee.gtao_distance = 1.4
             scene.eevee.gtao_factor = 1.2
         if hasattr(scene.eevee, "use_soft_shadows"):
             scene.eevee.use_soft_shadows = True
-    scene.render.resolution_x = 1200
-    scene.render.resolution_y = 1200
+    scene.render.resolution_x = 900
+    scene.render.resolution_y = 900
     scene.render.resolution_percentage = 100
     scene.render.image_settings.color_mode = "RGBA"
     scene.render.image_settings.color_depth = "8"
@@ -423,11 +425,13 @@ def render_preview(output_path):
         camera.location = location
         camera.rotation_euler = (target - camera.location).to_track_quat("-Z", "Y").to_euler()
         scene.render.filepath = base + "_" + label.lower() + ".png"
+        print("NEON_PREVIEW_VIEW_START", label, flush=True)
         bpy.ops.render.render(write_still=True)
+        print("NEON_PREVIEW_VIEW_DONE", label, flush=True)
         rendered.append(bpy.data.images.load(scene.render.filepath, check_existing=False))
 
     # Assemble a single 2x2 review sheet without external Python packages.
-    tile = 1200
+    tile = 900
     sheet = bpy.data.images.new("NEON Canonical Four View Review", width=tile * 2, height=tile * 2, alpha=True)
     pixels = array.array("f", [0.0]) * (tile * tile * 4 * 4)
     for index, image in enumerate(rendered):
@@ -475,11 +479,22 @@ def main():
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.object.delete(use_global=False)
     bpy.context.scene.render.fps = 30
+
+    if args.preview_only:
+        model_path = os.path.abspath(args.output)
+        if not os.path.isfile(model_path):
+            raise FileNotFoundError("Exported NEON GLB is missing: " + model_path)
+        bpy.ops.import_scene.gltf(filepath=model_path)
+        render_preview(os.path.abspath(args.preview))
+        print("NEON_PREVIEW_RENDER_OK", os.path.getsize(args.preview), flush=True)
+        return
+
     build_character()
     export_model(os.path.abspath(args.output))
-    render_preview(os.path.abspath(args.preview))
-    print("NEON_GLTF_EXPORT_OK", os.path.getsize(args.output))
-    print("NEON_PREVIEW_RENDER_OK", os.path.getsize(args.preview))
+    print("NEON_GLTF_EXPORT_OK", os.path.getsize(args.output), flush=True)
+    if not args.skip_preview:
+        render_preview(os.path.abspath(args.preview))
+        print("NEON_PREVIEW_RENDER_OK", os.path.getsize(args.preview), flush=True)
 
 if __name__ == "__main__":
     main()

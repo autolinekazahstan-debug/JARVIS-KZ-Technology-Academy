@@ -14,6 +14,7 @@ signal focus_requested(target: Node3D)
 @export var room_min_z := -7.2
 @export var room_max_z := 8.2
 @export var eye_height := -0.48
+@export var spawn_position_x := 0.0
 
 var _yaw := PI
 var _pitch := 0.0
@@ -27,13 +28,14 @@ var _look_touch_moved := false
 var _camera: Camera3D
 var _body_shape := CapsuleShape3D.new()
 var _guided_tween: Tween
+var _guided_look_tween: Tween
 var _dragging_mouse := false
 var _touch_start := Vector2.ZERO
 var _touch_moved := false
 
 func _ready() -> void:
 	name = "NEONFirstPersonCameraRig"
-	position = Vector3(0.0, eye_height, room_min_z + 0.8)
+	position = Vector3(spawn_position_x, eye_height, room_min_z + 0.8)
 	_camera = Camera3D.new()
 	_camera.name = "PlayerViewCamera"
 	_camera.current = true
@@ -64,6 +66,8 @@ func _process(delta: float) -> void:
 		movement = movement.normalized()
 	if movement.length_squared() > 0.0001 and _guided_tween != null and _guided_tween.is_running():
 		_guided_tween.kill()
+		if _guided_look_tween != null and _guided_look_tween.is_running():
+			_guided_look_tween.kill()
 	if movement.length_squared() > 0.0001:
 		var forward := -global_transform.basis.z.normalized()
 		var right := global_transform.basis.x.normalized()
@@ -79,6 +83,11 @@ func _process(delta: float) -> void:
 			var z_candidate := position + Vector3(0.0, 0.0, travel.z)
 			if _can_occupy(z_candidate):
 				position.z = z_candidate.z
+	clamp_to_room_bounds()
+
+## Keep the rig inside the authored room envelope, independent of movement or physics.
+## This is also used by guided movement and deterministic boundary tests.
+func clamp_to_room_bounds() -> void:
 	position.x = clampf(position.x, -room_half_width, room_half_width)
 	position.z = clampf(position.z, room_min_z, room_max_z)
 	position.y = eye_height
@@ -155,6 +164,8 @@ func _handle_screen_drag(event: InputEventScreenDrag) -> void:
 			_look_touch_moved = true
 
 func _apply_look(relative: Vector2) -> void:
+	if _guided_look_tween != null and _guided_look_tween.is_running():
+		_guided_look_tween.kill()
 	_yaw -= relative.x * look_sensitivity
 	_pitch = clampf(_pitch - relative.y * look_sensitivity,
 		-deg_to_rad(pitch_limit_degrees), deg_to_rad(pitch_limit_degrees))
@@ -174,8 +185,12 @@ func _try_focus(screen_position: Vector2) -> void:
 	if collider == null:
 		return
 	var target := collider as Node3D
-	if target == null:
-		target = collider.get_parent() as Node3D
+	var ancestor := collider
+	while ancestor != null:
+		if ancestor.has_method("set_highlighted") or ancestor.has_signal("selected"):
+			target = ancestor as Node3D
+			break
+		ancestor = ancestor.get_parent()
 	if target != null:
 		focus_requested.emit(target)
 
@@ -202,8 +217,8 @@ func _apply_guided_position(progress: float, start_position: Vector3, target_pos
 		if _guided_tween != null and _guided_tween.is_running():
 			_guided_tween.kill()
 
-## Approach a character or machine while stopping at a comfortable viewing distance.
-func approach_node(target: Node3D, distance := 1.7, duration := 1.1) -> void:
+## Guide the camera to a safe viewing distance and turn it toward the selected object.
+func guide_to_node(target: Node3D, distance := 1.7, duration := 1.1) -> void:
 	if not is_instance_valid(target):
 		return
 	var away := global_position - target.global_position
@@ -212,3 +227,31 @@ func approach_node(target: Node3D, distance := 1.7, duration := 1.1) -> void:
 		away = Vector3(0.0, 0.0, -1.0)
 	var destination := target.global_position + away.normalized() * maxf(0.9, distance)
 	move_to_world_point(destination, duration)
+
+	var look_direction := target.global_position - destination
+	if look_direction.length_squared() < 0.0001:
+		return
+	look_direction = look_direction.normalized()
+	var target_yaw := atan2(-look_direction.x, -look_direction.z)
+	var horizontal_length := Vector2(look_direction.x, look_direction.z).length()
+	var target_pitch := clampf(atan2(look_direction.y, horizontal_length),
+		-deg_to_rad(pitch_limit_degrees), deg_to_rad(pitch_limit_degrees))
+	if _guided_look_tween != null and _guided_look_tween.is_running():
+		_guided_look_tween.kill()
+	var start_yaw := _yaw
+	var start_pitch := _pitch
+	_guided_look_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	_guided_look_tween.tween_method(
+		Callable(self, "_apply_guided_rotation").bind(start_yaw, target_yaw, start_pitch, target_pitch),
+		0.0, 1.0, maxf(0.1, duration)
+	)
+
+func _apply_guided_rotation(progress: float, start_yaw: float, target_yaw: float, start_pitch: float, target_pitch: float) -> void:
+	_yaw = lerp_angle(start_yaw, target_yaw, progress)
+	_pitch = lerpf(start_pitch, target_pitch, progress)
+	rotation.y = _yaw
+	_camera.rotation.x = _pitch
+
+## Backward-compatible alias used by existing guided lesson callers.
+func approach_node(target: Node3D, distance := 1.7, duration := 1.1) -> void:
+	guide_to_node(target, distance, duration)

@@ -2,6 +2,7 @@ extends Node3D
 class_name EONThematicWorld
 
 signal cockpit_action_requested(action_id: String)
+signal learning_object_selected(object_id: String)
 
 const TOPIC_NAMES := [
 	"Автомобильные технологии",
@@ -32,7 +33,66 @@ func _add_first_person_camera() -> void:
 	var camera_rig := Node3D.new()
 	camera_rig.set_script(camera_script)
 	camera_rig.name = "NEONFirstPersonCameraRig"
+	# Configure the spawn offset BEFORE add_child(), because the camera rig applies its initial transform in _ready().
+	# The automotive head-unit station is offset +5 world units to leave the central vehicle bay clear.
+	camera_rig.set("spawn_position_x", 5.0 if topic_index == 0 else 0.0)
 	add_child(camera_rig)
+	if camera_rig.has_signal("focus_requested"):
+		camera_rig.connect("focus_requested", Callable(self, "_on_camera_focus_requested"))
+
+func _on_camera_focus_requested(target: Node3D) -> void:
+	if not is_instance_valid(target) or not target.has_method("set_highlighted"):
+		return
+	if target.has_method("set_highlighted"):
+		target.call("set_highlighted", true)
+	var camera_rig := get_node_or_null("NEONFirstPersonCameraRig") as Node3D
+	if camera_rig != null and camera_rig.has_method("guide_to_node"):
+		var focus_distance := 1.7
+		if target.has_method("get_focus_distance"):
+			focus_distance = float(target.call("get_focus_distance"))
+		camera_rig.call("guide_to_node", target, focus_distance, 0.9)
+
+func _add_learning_hotspot(parent: Node3D, object_id: String, display_name: String, local_position: Vector3, focus_distance: float = 1.7, highlight_node_name: String = "") -> Node3D:
+	var hotspot := Node3D.new()
+	hotspot.name = "Hotspot_" + object_id
+	var hotspot_script := load("res://scripts/eon_interactive_object.gd") as Script
+	if hotspot_script == null:
+		push_error("Не удалось загрузить систему интерактивных объектов NEON")
+		return hotspot
+	hotspot.set_script(hotspot_script)
+	hotspot.set("object_id", object_id)
+	hotspot.set("display_name", display_name)
+	hotspot.set("focus_distance", focus_distance)
+	hotspot.set("highlight_node_name", highlight_node_name)
+	hotspot.position = local_position
+	parent.add_child(hotspot)
+	hotspot.connect("selected", Callable(self, "_on_learning_hotspot_selected"))
+	var marker := MeshInstance3D.new()
+	marker.name = "SelectionMarker"
+	var marker_mesh := TorusMesh.new()
+	marker_mesh.inner_radius = 0.15
+	marker_mesh.outer_radius = 0.19
+	marker_mesh.rings = 24
+	marker_mesh.ring_segments = 10
+	marker.mesh = marker_mesh
+	marker.material_override = _material(Color("#24bfff"), Color("#20bfff"), 2.0)
+	hotspot.add_child(marker)
+	var label := Label3D.new()
+	label.name = "HotspotLabel"
+	label.text = display_name
+	label.font_size = 22
+	label.pixel_size = 0.0045
+	label.position = Vector3(0.0, 0.30, 0.0)
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.no_depth_test = true
+	label.modulate = Color("#eaf8ff")
+	label.outline_size = 5
+	label.outline_modulate = Color("#061321")
+	hotspot.add_child(label)
+	return hotspot
+
+func _on_learning_hotspot_selected(object_id: String) -> void:
+	learning_object_selected.emit(object_id)
 
 func _material(color: Color, glow: Color = Color.BLACK, energy: float = 0.0, metallic: float = 0.0) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
@@ -151,6 +211,7 @@ func _add_lighting() -> void:
 	add_child(rim)
 
 func _build_automotive_world() -> void:
+	var head_unit_child_start := get_child_count()
 	# Generic universal 9-inch Android head unit based on public front/side/rear references.
 	# Original project geometry; not branded as TEYES or another specific vendor.
 	set_meta("device_model", "Universal 9-inch Android head unit")
@@ -199,7 +260,7 @@ func _build_automotive_world() -> void:
 		{"id":"navigation", "title":"Навигация", "tone":gold},
 		{"id":"settings", "title":"Настройки", "tone":muted},
 		{"id":"media", "title":"Медиа", "tone":cyan},
-		{"id":"diagnostics", "title":"Диагностика", "tone":gold}
+		{"id":"audio", "title":"Звук", "tone":gold}
 	]
 	for i in range(rail_actions.size()):
 		var action: Dictionary = rail_actions[i]
@@ -253,6 +314,207 @@ func _build_automotive_world() -> void:
 	_box(self, "HeadUnitTopTrim", Vector3(4.30, 0.025, 0.018), Vector3(0.0, 1.275, 0.668), _material(Color("#6d879b"), Color("#2c9dcc"), 0.55, 0.9))
 	_box(self, "HeadUnitBottomTrim", Vector3(4.30, 0.022, 0.018), Vector3(0.0, -1.275, 0.668), _material(Color("#526b7e"), Color("#1a7099"), 0.35, 0.9))
 
+	# Move the existing head-unit demonstration to its own side station so it no longer
+	# occupies the central vehicle display area.
+	for child_index in range(head_unit_child_start, get_child_count()):
+		var station_child := get_child(child_index) as Node3D
+		if station_child != null:
+			station_child.position.x += 5.0
+	_build_center_vehicle()
+
+func _enhance_vehicle_surfaces(root: Node) -> void:
+	# Preserve the imported model's textures while improving physically based surface response.
+	if root is MeshInstance3D:
+		var mesh_instance := root as MeshInstance3D
+		mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		if mesh_instance.mesh != null:
+			for surface_index in range(mesh_instance.mesh.get_surface_count()):
+				var source := mesh_instance.get_active_material(surface_index) as StandardMaterial3D
+				if source == null:
+					continue
+				var material := source.duplicate() as StandardMaterial3D
+				var material_name := source.resource_name.to_lower()
+				if material_name.contains("tire") or material_name.contains("rubber"):
+					material.metallic = 0.0
+					material.roughness = 0.82
+				elif material_name.contains("glass") or material_name.contains("window"):
+					material.metallic = 0.18
+					material.roughness = 0.10
+				else:
+					# A restrained clear-coat-like finish: metallic reflections without mirror-like plastic.
+					material.metallic = maxf(material.metallic, 0.48)
+					material.roughness = clampf(material.roughness, 0.19, 0.48)
+				mesh_instance.set_surface_override_material(surface_index, material)
+	for child in root.get_children():
+		_enhance_vehicle_surfaces(child)
+
+func _add_vehicle_studio_lights() -> void:
+	# Three controlled studio sources shape the bodywork instead of flattening it with blue point lights.
+	var key := SpotLight3D.new()
+	key.name = "VehicleCinematicKey"
+	key.position = Vector3(-4.2, 4.0, -1.0)
+	key.light_color = Color("#e6f3ff")
+	key.light_energy = 4.2
+	key.spot_range = 15.0
+	key.spot_angle = 52.0
+	key.shadow_enabled = true
+	key.look_at(Vector3(0.0, -1.0, 2.0), Vector3.UP)
+	add_child(key)
+
+	var rim := SpotLight3D.new()
+	rim.name = "VehicleCinematicRim"
+	rim.position = Vector3(3.8, 3.0, 5.8)
+	rim.light_color = Color("#35bfff")
+	rim.light_energy = 3.4
+	rim.spot_range = 13.0
+	rim.spot_angle = 48.0
+	rim.look_at(Vector3(0.0, -1.0, 2.0), Vector3.UP)
+	add_child(rim)
+
+	var warm := SpotLight3D.new()
+	warm.name = "VehicleWarmFill"
+	warm.position = Vector3(0.0, 2.8, -4.0)
+	warm.light_color = Color("#ffd4a1")
+	warm.light_energy = 2.2
+	warm.spot_range = 12.0
+	warm.spot_angle = 58.0
+	warm.look_at(Vector3(0.0, -1.0, 2.0), Vector3.UP)
+	add_child(warm)
+
+	# Long softbox strips create readable highlights along the vehicle silhouette.
+	var strip_material := _material(Color("#b8eaff"), Color("#75d8ff"), 1.35, 0.18)
+	_box(self, "VehicleSoftboxLeft", Vector3(0.10, 3.6, 0.22), Vector3(-3.4, 1.25, 1.8), strip_material)
+	_box(self, "VehicleSoftboxRight", Vector3(0.10, 3.6, 0.22), Vector3(3.4, 1.25, 1.8), strip_material)
+
+func _configure_cinematic_environment() -> void:
+	var world_environment := WorldEnvironment.new()
+	world_environment.name = "NEONCinematicWorldEnvironment"
+	var environment := Environment.new()
+	environment.background_mode = Environment.BG_COLOR
+	environment.background_color = Color("#050b14")
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color("#7895b4")
+	environment.ambient_light_energy = 0.48
+	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	environment.tonemap_exposure = 1.0
+	environment.glow_enabled = true
+	environment.glow_intensity = 0.38
+	environment.glow_strength = 0.62
+	environment.glow_bloom = 0.045
+	world_environment.environment = environment
+	add_child(world_environment)
+
+	var key := DirectionalLight3D.new()
+	key.name = "NEONCinematicSun"
+	key.rotation_degrees = Vector3(-48.0, -32.0, 0.0)
+	key.light_color = Color("#d7eaff")
+	key.light_energy = 0.82
+	key.shadow_enabled = true
+	key.directional_shadow_max_distance = 26.0
+	add_child(key)
+
+func _build_center_vehicle() -> void:
+	var vehicle_scene := load("res://assets/vehicles/spectral-gt-rs/spectral_gt_rs_game_ready.glb") as PackedScene
+	if vehicle_scene == null:
+		push_error("Не удалось загрузить лицензированную 3D-модель автомобиля Spectral GT RS")
+		return
+	var vehicle := vehicle_scene.instantiate() as Node3D
+	if vehicle == null:
+		push_error("Модель автомобиля не создала корневой Node3D")
+		return
+	vehicle.name = "SpectralGT_RS"
+	vehicle.position = Vector3(0.0, -1.75, 2.0)
+	vehicle.rotation.y = PI * 0.5
+	vehicle.scale = Vector3.ONE * 1.65
+	_enhance_vehicle_surfaces(vehicle)
+	add_child(vehicle)
+	_add_camera_box_obstacle("CameraObstacle_CenterVehicle", Vector3(3.1, 1.8, 6.0), Vector3(0.0, -1.10, 2.0))
+	_add_vehicle_studio_lights()
+
+func _build_amplifier_learning_zone() -> void:
+	var chassis := _material(Color("#101720"), Color("#182b3b"), 0.12, 0.88)
+	var graphite := _material(Color("#05090e"), Color("#101d2b"), 0.08, 0.92)
+	var brushed := _material(Color("#9aaab6"), Color("#41647b"), 0.10, 0.86)
+	var dark_glass := _material(Color("#020810"), Color("#07304c"), 0.35, 0.22)
+	var cyan := _material(Color("#35cfff"), Color("#17baff"), 1.9, 0.25)
+	var red := _material(Color("#d84b50"), Color("#7d1d28"), 0.22, 0.12)
+	var amber := _material(Color("#ffbd68"), Color("#ff8b35"), 0.8, 0.22)
+	var zone := Node3D.new()
+	zone.name = "FourChannelAmplifier"
+	zone.position = Vector3(-5.0, -1.55, 5.65)
+	add_child(zone)
+
+	# The teaching prop is a layered amplifier assembly, not a single box.
+	_box(zone, "AmplifierLowerChassis", Vector3(2.86, 0.22, 1.22), Vector3.ZERO, graphite)
+	_box(zone, "AmplifierBasePlate", Vector3(2.94, 0.045, 1.28), Vector3(0.0, -0.13, 0.0), brushed)
+	_box(zone, "AmplifierTopDeck", Vector3(2.66, 0.055, 1.08), Vector3(0.0, 0.145, 0.0), chassis)
+	_box(zone, "AmplifierFrontFascia", Vector3(2.55, 0.16, 0.045), Vector3(0.0, -0.01, -0.625), dark_glass)
+	_box(zone, "AmplifierRearTerminalRail", Vector3(2.55, 0.16, 0.055), Vector3(0.0, -0.01, 0.625), graphite)
+	for fin_index in range(15):
+		var fin_x := -1.18 + float(fin_index) * 0.168
+		_box(zone, "AmplifierHeatsinkFin_%02d" % fin_index, Vector3(0.075, 0.16, 0.88), Vector3(fin_x, 0.245, 0.0), brushed)
+	for side: float in [-1.0, 1.0]:
+		_box(zone, "AmplifierEndCap_%s" % str(side), Vector3(0.16, 0.30, 1.16), Vector3(side * 1.39, 0.0, 0.0), chassis)
+		for screw_index in range(2):
+			var screw := _cylinder(zone, "AmplifierEndScrew_%s_%d" % [str(side), screw_index], 0.035, 0.025, Vector3(side * 1.39, -0.02 + float(screw_index) * 0.13, -0.20 + float(screw_index) * 0.40), brushed)
+			screw.rotation_degrees.x = 90.0
+
+	# Four tactile gain controls and clearly separated channel indicators.
+	for channel_index in range(4):
+		var dial_x := -0.86 + float(channel_index) * 0.57
+		var dial_base := _cylinder(zone, "AmplifierGainBase_%d" % channel_index, 0.105, 0.055, Vector3(dial_x, 0.19, -0.12), graphite)
+		dial_base.rotation_degrees.x = 90.0
+		var dial_cap := _cylinder(zone, "AmplifierGainDial_%d" % channel_index, 0.075, 0.07, Vector3(dial_x, 0.19, -0.17), brushed)
+		dial_cap.rotation_degrees.x = 90.0
+		_box(zone, "AmplifierChannelMark_%d" % channel_index, Vector3(0.20, 0.025, 0.018), Vector3(dial_x, 0.19, -0.24), cyan)
+		_box(zone, "AmplifierChannelLabel_%d" % channel_index, Vector3(0.40, 0.018, 0.012), Vector3(dial_x, -0.10, -0.66), cyan if channel_index < 2 else amber)
+
+	# Signal inputs: four RCA sockets, with metal collars and dark insulating centres.
+	for input_index in range(4):
+		var input_x := -0.84 + float(input_index) * 0.56
+		var collar := _cylinder(zone, "AmplifierRCA_Collar_%d" % input_index, 0.095, 0.055, Vector3(input_x, -0.01, -0.68), brushed)
+		collar.rotation_degrees.x = 90.0
+		var socket := _cylinder(zone, "AmplifierRCA_Socket_%d" % input_index, 0.052, 0.062, Vector3(input_x, -0.01, -0.715), red if input_index % 2 == 0 else graphite)
+		socket.rotation_degrees.x = 90.0
+
+	# Power, ground and remote terminals. The labels are educational markers, not wiring instructions.
+	var terminal_names := ["+12V", "GND", "REM", "CH1/2", "CH3/4"]
+	for terminal_index in range(terminal_names.size()):
+		var terminal_x := -1.00 + float(terminal_index) * 0.50
+		_box(zone, "AmplifierTerminal_%d" % terminal_index, Vector3(0.36, 0.15, 0.12), Vector3(terminal_x, -0.01, 0.70), red if terminal_index == 0 else graphite)
+		var terminal_label := Label3D.new()
+		terminal_label.name = "AmplifierTerminalLabel_%d" % terminal_index
+		terminal_label.text = terminal_names[terminal_index]
+		terminal_label.font_size = 20
+		terminal_label.pixel_size = 0.0035
+		terminal_label.position = Vector3(terminal_x - 0.16, 0.11, 0.78)
+		terminal_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		terminal_label.no_depth_test = true
+		terminal_label.modulate = Color("#eff9ff")
+		zone.add_child(terminal_label)
+
+	var amplifier_title := Label3D.new()
+	amplifier_title.name = "AmplifierTitle"
+	amplifier_title.text = "УСИЛИТЕЛЬ • 4 КАНАЛА"
+	amplifier_title.font_size = 28
+	amplifier_title.pixel_size = 0.0042
+	amplifier_title.position = Vector3(-1.15, 0.56, 0.0)
+	amplifier_title.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	amplifier_title.no_depth_test = true
+	amplifier_title.modulate = Color("#eaf8ff")
+	amplifier_title.outline_size = 5
+	amplifier_title.outline_modulate = Color("#061321")
+	zone.add_child(amplifier_title)
+
+	# A restrained presentation plinth and a physical camera obstacle keep the device grounded.
+	_box(self, "AmplifierDisplayPlinth", Vector3(3.35, 0.18, 1.72), Vector3(-5.0, -1.88, 5.65), chassis)
+	_add_camera_box_obstacle("CameraObstacle_AmplifierPedestal", Vector3(3.25, 0.32, 1.62), Vector3(-5.0, -1.76, 5.65))
+	_add_learning_hotspot(zone, "amplifier_overview", "Общий обзор", Vector3(0.0, 0.62, 0.0), 2.0, "AmplifierTopDeck")
+	_add_learning_hotspot(zone, "amplifier_signal_inputs", "Входы сигнала", Vector3(-0.82, 0.0, -0.73), 1.45, "AmplifierRCA_Socket_0")
+	_add_learning_hotspot(zone, "amplifier_channel_outputs", "Выходы каналов", Vector3(0.65, -0.02, 0.74), 1.45, "AmplifierTerminal_3")
+	_add_learning_hotspot(zone, "amplifier_gain_filters", "Gain и фильтры", Vector3(0.0, 0.42, -0.16), 1.45, "AmplifierGainDial_0")
+	_add_learning_hotspot(zone, "amplifier_power_safety", "Питание и защита", Vector3(-0.90, -0.02, 0.74), 1.45, "AmplifierTerminal_0")
+
 func _process(_delta: float) -> void:
 	var time := float(Time.get_ticks_msec()) / 1000.0
 	var led := get_node_or_null("HeadUnitStatusLed") as MeshInstance3D
@@ -296,8 +558,8 @@ func _cockpit_touch_suffix(action_id: String) -> String:
 			return "Settings"
 		"media":
 			return "Media"
-		"diagnostics":
-			return "Diagnostics"
+		"audio":
+			return "Audio"
 		_:
 			return action_id.capitalize()
 
@@ -577,38 +839,16 @@ func _build_automotive_lab_architecture() -> void:
 			var z := -5.7 + float(i) * 3.0
 			_box(self, "LabFloorBayMark_%s_%02d" % [str(side), i], Vector3(1.8, 0.025, 0.045), Vector3(side * 5.5, -2.025, z), amber)
 
-	# Two diagnostic islands use layered housings, glass displays, control rails,
-	# ventilation slots and indicator lamps rather than a single placeholder cube.
-	for side: float in [-1.0, 1.0]:
-		var x := side * 5.25
-		var suffix := "Left" if side < 0.0 else "Right"
-		_box(self, "DiagnosticIsland_%s_Base" % suffix, Vector3(2.0, 1.18, 1.05), Vector3(x, -1.48, 1.9), graphite)
-		_add_camera_box_obstacle("CameraObstacle_Diagnostic_%s" % suffix, Vector3(2.0, 1.18, 1.05), Vector3(x, -1.48, 1.9))
-		_box(self, "DiagnosticIsland_%s_Fascia" % suffix, Vector3(1.86, 0.82, 0.06), Vector3(x, -1.45, 1.34), wall_panel)
-		_box(self, "DiagnosticIsland_%s_DisplayHousing" % suffix, Vector3(1.76, 1.12, 0.16), Vector3(x, -0.32, 2.08), brushed)
-		_box(self, "DiagnosticIsland_%s_DisplayGlass" % suffix, Vector3(1.60, 0.92, 0.035), Vector3(x, -0.30, 1.98), glass)
-		_box(self, "DiagnosticIsland_%s_ScreenGlow" % suffix, Vector3(1.46, 0.025, 0.02), Vector3(x, 0.03, 1.955), cyan)
-		for j in range(5):
-			_box(self, "DiagnosticIsland_%s_Vent_%02d" % [suffix, j], Vector3(0.12, 0.025, 0.012), Vector3(x - 0.55 + float(j) * 0.27, -1.65, 1.29), brushed)
-		for j in range(3):
-			_sphere(self, "DiagnosticIsland_%s_Status_%02d" % [suffix, j], 0.045, Vector3(x - 0.42 + float(j) * 0.42, -0.91, 1.28), cyan if j == 0 else amber)
-		_box(self, "DiagnosticIsland_%s_Foot" % suffix, Vector3(1.35, 0.16, 0.74), Vector3(x, -2.02, 1.9), brushed)
-
-	_build_diagnostic_station_details(graphite, wall_panel, brushed, glass, cyan, amber)
+	# The center stays open for the full-size car. A single dedicated audio zone replaces
+	# the former service-diagnostic islands and rolling oscilloscope cart.
+	_build_amplifier_learning_zone()
 
 	# Rear glass partition reveals a secondary engineering bay beyond the main room.
 	_box(self, "RearBayGlassPartition", Vector3(10.8, 3.25, 0.08), Vector3(0.0, 0.35, 7.55), glass)
 	for i in range(6):
 		_box(self, "RearBayGlassMullion_%02d" % i, Vector3(0.055, 3.2, 0.12), Vector3(-5.0 + float(i) * 2.0, 0.35, 7.48), brushed)
 	_box(self, "RearBayHeader", Vector3(11.0, 0.18, 0.20), Vector3(0.0, 2.05, 7.45), cyan)
-	_box(self, "RearBayWorkbench", Vector3(7.8, 0.16, 1.0), Vector3(0.0, -1.25, 8.10), graphite)
-	_add_camera_box_obstacle("CameraObstacle_RearBayWorkbench", Vector3(7.8, 0.22, 1.0), Vector3(0.0, -1.25, 8.10))
-	for i in range(4):
-		var x := -2.7 + float(i) * 1.8
-		_box(self, "RearBayEquipment_%02d" % i, Vector3(1.25, 1.45, 0.72), Vector3(x, -0.40, 8.10), wall_panel)
-		_add_camera_box_obstacle("CameraObstacle_RearEquipment_%02d" % i, Vector3(1.25, 1.45, 0.72), Vector3(x, -0.40, 8.10))
-		_box(self, "RearBayEquipmentDisplay_%02d" % i, Vector3(1.04, 0.72, 0.035), Vector3(x, -0.22, 7.71), glass)
-		_box(self, "RearBayEquipmentAccent_%02d" % i, Vector3(0.82, 0.025, 0.02), Vector3(x, 0.08, 7.68), cyan)
+	_add_screen_label("AudioZoneTitle", "АВТОЗВУК И УСИЛЕНИЕ", Vector3(0.0, 1.10, 7.42), 24, cyan)
 
 	# Entrance portal frame and layered light reveal, visible from the approach.
 	for side: float in [-1.0, 1.0]:
@@ -642,9 +882,11 @@ func _build_automotive_lab_architecture() -> void:
 		bay_light.omni_range = 6.0
 		add_child(bay_light)
 
-	set_meta("automotive_lab_vertical_slice", "architectural_shell_v1")
+	set_meta("automotive_lab_vertical_slice", "detailing_center_interactive_amp_v1")
 	set_meta("architectural_depth_layers", 5)
-	set_meta("visual_status", "needs_godot_render_capture_and_device_review")
+	set_meta("visual_status", "cinematic_mobile_lighting_pending_visual_capture")
+	set_meta("vehicle_asset", "Spectral GT RS / CC0-1.0 submodule")
+	_configure_cinematic_environment()
 
 
 func _cylinder_between(parent: Node3D, node_name: String, start: Vector3, finish: Vector3, radius: float, material: Material) -> MeshInstance3D:
@@ -662,82 +904,3 @@ func _cylinder_between(parent: Node3D, node_name: String, start: Vector3, finish
 	item.material_override = material
 	parent.add_child(item)
 	return item
-
-func _build_diagnostic_station_details(graphite: Material, wall_panel: Material, brushed: Material, glass: Material, cyan: Material, amber: Material) -> void:
-	# Fine-grain hardware makes each station read as service equipment, not a monolithic prop.
-	var screen_dark := _material(Color("#03101c"), Color("#062c49"), 0.32, 0.18)
-	var screen_blue := _material(Color("#0b4264"), Color("#087fc0"), 1.15, 0.12)
-	var rubber := _material(Color("#111820"), Color("#080d13"), 0.02, 0.05)
-	var steel := _material(Color("#9aabba"), Color("#41627a"), 0.14, 0.88)
-	var green := _material(Color("#66f0bb"), Color("#22d995"), 2.0, 0.12)
-
-	for side: float in [-1.0, 1.0]:
-		var x := side * 5.25
-		var suffix := "Left" if side < 0.0 else "Right"
-		# A real display face with diagnostic information hierarchy and graph traces.
-		_box(self, "Diagnostic_%s_ScreenInset" % suffix, Vector3(1.48, 0.78, 0.018), Vector3(x, -0.30, 1.952), screen_dark)
-		_box(self, "Diagnostic_%s_ScreenHeader" % suffix, Vector3(1.34, 0.055, 0.012), Vector3(x, 0.015, 1.936), screen_blue)
-		for row in range(3):
-			var row_y := -0.10 - float(row) * 0.17
-			_box(self, "Diagnostic_%s_DataLine_%02d" % [suffix, row], Vector3(0.48, 0.025, 0.012), Vector3(x - 0.39, row_y, 1.932), steel if row == 1 else screen_blue)
-			_box(self, "Diagnostic_%s_DataValue_%02d" % [suffix, row], Vector3(0.22, 0.025, 0.012), Vector3(x + 0.47, row_y, 1.932), green if row == 0 else amber)
-		for point in range(5):
-			var px := x - 0.55 + float(point) * 0.105
-			var py := -0.56 + sin(float(point) * 1.15 + side) * 0.075
-			_sphere(self, "Diagnostic_%s_GraphPoint_%02d" % [suffix, point], 0.022, Vector3(px, py, 1.925), cyan)
-			if point > 0:
-				var prev_x := x - 0.55 + float(point - 1) * 0.105
-				var prev_y := -0.56 + sin(float(point - 1) * 1.15 + side) * 0.075
-				_cylinder_between(self, "Diagnostic_%s_GraphTrace_%02d" % [suffix, point], Vector3(prev_x, prev_y, 1.925), Vector3(px, py, 1.925), 0.012, cyan)
-
-		# Physical controls: knurled selector dials, guarded buttons and labelled ports.
-		for dial in range(2):
-			var dx := x - 0.53 + float(dial) * 0.28
-			var dial_base := _cylinder(self, "Diagnostic_%s_DialBase_%d" % [suffix, dial], 0.105, 0.075, Vector3(dx, -1.08, 1.245), graphite)
-			dial_base.rotation_degrees.x = 90.0
-			var dial_face := _cylinder(self, "Diagnostic_%s_DialFace_%d" % [suffix, dial], 0.073, 0.085, Vector3(dx, -1.08, 1.195), steel)
-			dial_face.rotation_degrees.x = 90.0
-			_box(self, "Diagnostic_%s_DialIndex_%d" % [suffix, dial], Vector3(0.018, 0.045, 0.014), Vector3(dx, -1.08, 1.145), amber)
-		for button in range(3):
-			var bx := x + 0.18 + float(button) * 0.22
-			_cylinder(self, "Diagnostic_%s_FunctionButton_%d" % [suffix, button], 0.052, 0.055, Vector3(bx, -1.08, 1.22), green if button == 0 else cyan)
-		for port in range(4):
-			var px := x - 0.48 + float(port) * 0.30
-			_cylinder(self, "Diagnostic_%s_ConnectorSocket_%d" % [suffix, port], 0.052, 0.035, Vector3(px, -1.72, 1.265), rubber)
-			_sphere(self, "Diagnostic_%s_ConnectorPin_%d" % [suffix, port], 0.018, Vector3(px, -1.72, 1.242), steel)
-
-		# Separate lower drawer faces and metal pulls break up the base silhouette.
-		for drawer in range(2):
-			var drawer_y := -1.43 - float(drawer) * 0.25
-			_box(self, "Diagnostic_%s_Drawer_%d" % [suffix, drawer], Vector3(1.58, 0.19, 0.025), Vector3(x, drawer_y, 1.345), wall_panel)
-			_cylinder_between(self, "Diagnostic_%s_DrawerPull_%d" % [suffix, drawer], Vector3(x - 0.16, drawer_y, 1.315), Vector3(x + 0.16, drawer_y, 1.315), 0.018, steel)
-
-		# A short service lead visibly exits each unit and drops toward the floor.
-		var cable_points := [
-			Vector3(x + side * 0.66, -1.70, 1.27),
-			Vector3(x + side * 0.82, -1.82, 1.22),
-			Vector3(x + side * 0.90, -2.00, 1.12),
-			Vector3(x + side * 0.92, -2.03, 0.82),
-			Vector3(x + side * 0.78, -2.03, 0.62)
-		]
-		for segment in range(cable_points.size() - 1):
-			_cylinder_between(self, "Diagnostic_%s_Cable_%02d" % [suffix, segment], cable_points[segment], cable_points[segment + 1], 0.026, rubber)
-
-	# A compact rolling oscilloscope cart adds a foreground/midground silhouette.
-	var cart_x := -2.55
-	var cart_z := 3.05
-	_box(self, "OscilloscopeCartLowerShelf", Vector3(1.05, 0.10, 0.72), Vector3(cart_x, -1.78, cart_z), graphite)
-	_box(self, "OscilloscopeCartUpperShelf", Vector3(1.05, 0.10, 0.72), Vector3(cart_x, -0.78, cart_z), brushed)
-	for side: float in [-1.0, 1.0]:
-		for depth: float in [-1.0, 1.0]:
-			var leg_x := cart_x + side * 0.43
-			var leg_z := cart_z + depth * 0.27
-			_cylinder_between(self, "OscilloscopeCartLeg_%s_%s" % [str(side), str(depth)], Vector3(leg_x, -1.78, leg_z), Vector3(leg_x, -0.83, leg_z), 0.035, steel)
-			var wheel := _cylinder(self, "OscilloscopeCartWheel_%s_%s" % [str(side), str(depth)], 0.105, 0.075, Vector3(leg_x, -1.98, leg_z), rubber)
-			wheel.rotation_degrees.z = 90.0
-	_box(self, "OscilloscopeCartInstrument", Vector3(0.82, 0.62, 0.48), Vector3(cart_x, -0.40, cart_z), graphite)
-	_box(self, "OscilloscopeCartDisplay", Vector3(0.68, 0.43, 0.025), Vector3(cart_x, -0.37, cart_z - 0.25), screen_dark)
-	for trace in range(3):
-		_box(self, "OscilloscopeTrace_%d" % trace, Vector3(0.52, 0.018, 0.012), Vector3(cart_x, -0.27 - float(trace) * 0.10, cart_z - 0.27), cyan if trace == 0 else screen_blue)
-	_cylinder_between(self, "OscilloscopeProbeLead", Vector3(cart_x + 0.38, -0.58, cart_z - 0.15), Vector3(cart_x + 0.72, -1.18, cart_z - 0.30), 0.018, rubber)
-
