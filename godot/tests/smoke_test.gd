@@ -103,7 +103,11 @@ func _run_smoke_test() -> void:
 	assert(app.get("_tts_next_utterance_id") == 0, "TTS utterance IDs should begin cleanly")
 	assert(app.get("controls") != null, "Accessibility controls are missing")
 	assert(app.get("lesson_text") is Label, "Lesson instructions must be visible on screen")
-	assert(app.has_method("_run_lesson_sequence"), "Lessons must have a sequential narrated playback routine")
+	assert(not app.has_method("_run_lesson_sequence"), "Lessons must not auto-advance through a timed narrated sequence")
+	assert(app.has_method("_next_lesson_step"), "Lessons must expose explicit user-confirmed step advancement")
+	assert(app.has_method("_lesson_not_worked"), "Lessons must expose a non-advancing failed-attempt action")
+	assert(app.has_method("_repeat_lesson_step"), "Lessons must expose a repeat-current-step action")
+	assert(app.has_method("_show_lesson_help"), "Lessons must expose contextual help without advancing")
 	assert(app.get("controls").visible == false, "Controls must not appear over the opening darkness")
 	assert(ProjectSettings.get_setting("audio/general/text_to_speech", false) == true, "Native text-to-speech is not enabled")
 
