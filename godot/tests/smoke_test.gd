@@ -197,7 +197,8 @@ func _run_smoke_test() -> void:
 		if topic_index == 1:
 			assert(app.call("_world_subtopics", 1).size() == 8, "Smart-home world must expose eight practical setup lessons")
 			for prop_name in ["SmartHomeHubBody", "SmartHomeHubDisplay", "AliceSpeakerFabricBody", "AliceSpeakerTop", "AliceSpeakerLEDClock", "YandexSmartRemoteBase", "YandexSmartRemoteGlossyTop", "SmartHomeStatusNode_0"]:
-				assert(world_probe.has_node(prop_name), "Recognizable smart-home device model is missing: " + prop_name)			var remote := world_probe.get_node("YandexSmartRemoteBase") as MeshInstance3D
+				assert(world_probe.has_node(prop_name), "Recognizable smart-home device model is missing: " + prop_name)
+			var remote := world_probe.get_node("YandexSmartRemoteBase") as MeshInstance3D
 			assert((remote.mesh as CylinderMesh).top_radius > 0.30, "Yandex remote must be modeled as a low circular puck, not a handheld remote")
 			assert(world_probe.has_node("AliceSpeakerTopRing"), "Alice speaker must show its distinctive top light ring")
 			assert(world_probe.has_node("AlicePurpleKeyLight") and world_probe.has_node("AliceRoseFillLight"), "Smart-home world must use its Alice-inspired purple and rose lighting")
