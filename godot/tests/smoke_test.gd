@@ -197,8 +197,7 @@ func _run_smoke_test() -> void:
 		if topic_index == 1:
 			assert(app.call("_world_subtopics", 1).size() == 8, "Smart-home world must expose eight practical setup lessons")
 			for prop_name in ["SmartHomeHubBody", "SmartHomeHubDisplay", "AliceSpeakerFabricBody", "AliceSpeakerTop", "AliceSpeakerLEDClock", "YandexSmartRemoteBase", "YandexSmartRemoteGlossyTop", "SmartHomeStatusNode_0"]:
-				assert(world_probe.has_node(prop_name), "Recognizable smart-home device model is missing: " + prop_name)
-			var remote := world_probe.get_node("YandexSmartRemoteBase") as MeshInstance3D
+				assert(world_probe.has_node(prop_name), "Recognizable smart-home device model is missing: " + prop_name)			var remote := world_probe.get_node("YandexSmartRemoteBase") as MeshInstance3D
 			assert((remote.mesh as CylinderMesh).top_radius > 0.30, "Yandex remote must be modeled as a low circular puck, not a handheld remote")
 			assert(world_probe.has_node("AliceSpeakerTopRing"), "Alice speaker must show its distinctive top light ring")
 			assert(world_probe.has_node("AlicePurpleKeyLight") and world_probe.has_node("AliceRoseFillLight"), "Smart-home world must use its Alice-inspired purple and rose lighting")
@@ -397,8 +396,7 @@ func _run_smoke_test() -> void:
 		var hotspot_area := app.get("active_world").get_node(hotspot_name + "/TouchArea") as Area3D
 		assert(hotspot_area.input_ray_pickable, "Infotainment hotspot must accept touch ray picking")
 	assert(app.get("world_holograms").is_empty(), "Automotive launcher should not be obscured by floating lesson orbs")
-	app.call("_open_world_subtopic", 0, 0)
-	await process_frame
+	app.call("_open_world_subtopic", 0, 0)	await process_frame
 	assert(app.get("current_screen") == "world_lesson", "A world subtopic must open its practical lesson without leaving the world")
 	assert(app.get("current_lesson") == 0, "Car Wi-Fi practical lesson must be available")
 	assert(app.get("lesson_step") == 0, "Practical lesson must start from its first step")
@@ -425,7 +423,7 @@ func _run_smoke_test() -> void:
 	var amplifier_titles := ["Знакомство с четырёхканальным усилителем", "Входы сигнала усилителя", "Выходы четырёх каналов", "Регуляторы Gain и фильтры", "Питание, масса и предохранитель"]
 	for amplifier_index in range(amplifier_titles.size()):
 		assert(amplifier_lessons[22 + amplifier_index].title == amplifier_titles[amplifier_index], "Amplifier lesson catalog order or title is incorrect")
-	var amplifier_overview_hotspot := app.get("active_world").get_node("FourChannelAmplifier/Hotspot_amplifier_overview")
+	var amplifier_overview_hotspot: Node = app.get("active_world").get_node("FourChannelAmplifier/Hotspot_amplifier_overview")
 	amplifier_overview_hotspot.emit_signal("selected", "amplifier_overview")
 	await process_frame
 	assert(app.get("current_screen") == "world_lesson" and app.get("current_lesson") == 22, "Selecting the amplifier overview hotspot must open its practical guided lesson")
@@ -533,4 +531,3 @@ func _run_smoke_test() -> void:
 
 	print("JARVIS KZ smoke test passed: cinematic opening, seven holograms, phone-safe car control dock, recognizable Yandex smart-home devices, portrait shortcut bounds, lowered NEON framing, lessons, portal returns, and local preference persistence.")
 	quit(0)
-
