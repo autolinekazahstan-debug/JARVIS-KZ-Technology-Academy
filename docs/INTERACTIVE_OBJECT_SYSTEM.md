@@ -10,11 +10,11 @@ Every thematic world should use one reusable interaction contract. An object is 
 
 - `godot/scripts/eon_interactive_object.gd` defines `EONInteractiveObject`.
 - Each object exposes a stable `object_id`, display name, camera focus distance and touch hit radius.
-- A generated `Area3D` with a `SphereShape3D` provides mobile touch/ray selection.
+- A generated `Area3D` with a `SphereShape3D` provides mobile touch/ray selection after the hotspot enters the active scene tree.
 - `selected(object_id)` is emitted on a touch or mouse click.
 - `set_highlighted(true/false)` overlays the configured target mesh.
 - The world emits `learning_object_selected(object_id)`; the application maps that ID to a local lesson.
-- The shared first-person camera resolves a clicked Area3D back to the interactive object root, moves to a safe viewing distance, and turns toward it.
+- The shared first-person camera resolves a clicked Area3D back to the interactive object root, ignores non-interactive wall/floor hits, moves to a safe viewing distance, and turns toward it.
 - Manual movement or looking interrupts the corresponding guided tween.
 
 ## First vertical slice: four-channel amplifier
@@ -48,3 +48,5 @@ Do not call this complete until:
 3. The Android ARM64 debug APK exports successfully.
 4. Real Mobile Renderer screenshots show the complete vehicle and amplifier from useful portrait-phone views.
 5. The app is exercised on the target Android device; visual quality and camera collision are reviewed separately from headless CI.
+
+Latest validation iteration: smoke tests now distinguish off-tree scene construction from runtime `_ready()` creation of touch Areas. This prevents a false failure in static world probes while retaining a runtime assertion that every hotspot creates its actual collision shape.
