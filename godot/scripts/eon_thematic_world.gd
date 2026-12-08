@@ -45,12 +45,11 @@ func _on_camera_focus_requested(target: Node3D) -> void:
 	var camera_rig := get_node_or_null("NEONFirstPersonCameraRig") as Node3D
 	if camera_rig != null and camera_rig.has_method("guide_to_node"):
 		var focus_distance := 1.7
-		var configured_distance: Variant = target.get("focus_distance")
-		if configured_distance is float or configured_distance is int:
-			focus_distance = float(configured_distance)
+		if target.has_method("get_focus_distance"):
+			focus_distance = float(target.call("get_focus_distance"))
 		camera_rig.call("guide_to_node", target, focus_distance, 0.9)
 
-func _add_learning_hotspot(parent: Node3D, object_id: String, display_name: String, local_position: Vector3, focus_distance: float = 1.7) -> Node3D:
+func _add_learning_hotspot(parent: Node3D, object_id: String, display_name: String, local_position: Vector3, focus_distance: float = 1.7, highlight_node_name: String = "") -> Node3D:
 	var hotspot := Node3D.new()
 	var hotspot_script := load("res://scripts/eon_interactive_object.gd") as Script
 	if hotspot_script == null:
@@ -60,6 +59,7 @@ func _add_learning_hotspot(parent: Node3D, object_id: String, display_name: Stri
 	hotspot.set("object_id", object_id)
 	hotspot.set("display_name", display_name)
 	hotspot.set("focus_distance", focus_distance)
+	hotspot.set("highlight_node_name", highlight_node_name)
 	hotspot.position = local_position
 	parent.add_child(hotspot)
 	hotspot.connect("selected", Callable(self, "_on_learning_hotspot_selected"))
@@ -412,11 +412,11 @@ func _build_amplifier_learning_zone() -> void:
 	# A restrained presentation plinth and a physical camera obstacle keep the device grounded.
 	_box(self, "AmplifierDisplayPlinth", Vector3(3.35, 0.18, 1.72), Vector3(-5.0, -1.88, 5.65), chassis)
 	_add_camera_box_obstacle("CameraObstacle_AmplifierPedestal", Vector3(3.25, 0.32, 1.62), Vector3(-5.0, -1.76, 5.65))
-	_add_learning_hotspot(zone, "amplifier_overview", "Общий обзор", Vector3(0.0, 0.62, 0.0), 2.0)
-	_add_learning_hotspot(zone, "amplifier_signal_inputs", "Входы сигнала", Vector3(-0.82, 0.0, -0.73), 1.45)
-	_add_learning_hotspot(zone, "amplifier_channel_outputs", "Выходы каналов", Vector3(0.65, -0.02, 0.74), 1.45)
-	_add_learning_hotspot(zone, "amplifier_gain_filters", "Gain и фильтры", Vector3(0.0, 0.42, -0.16), 1.45)
-	_add_learning_hotspot(zone, "amplifier_power_safety", "Питание и защита", Vector3(-0.90, -0.02, 0.74), 1.45)
+	_add_learning_hotspot(zone, "amplifier_overview", "Общий обзор", Vector3(0.0, 0.62, 0.0), 2.0, "AmplifierTopDeck")
+	_add_learning_hotspot(zone, "amplifier_signal_inputs", "Входы сигнала", Vector3(-0.82, 0.0, -0.73), 1.45, "AmplifierRCA_Socket_0")
+	_add_learning_hotspot(zone, "amplifier_channel_outputs", "Выходы каналов", Vector3(0.65, -0.02, 0.74), 1.45, "AmplifierTerminal_3")
+	_add_learning_hotspot(zone, "amplifier_gain_filters", "Gain и фильтры", Vector3(0.0, 0.42, -0.16), 1.45, "AmplifierGainDial_0")
+	_add_learning_hotspot(zone, "amplifier_power_safety", "Питание и защита", Vector3(-0.90, -0.02, 0.74), 1.45, "AmplifierTerminal_0")
 
 func _process(_delta: float) -> void:
 	var time := float(Time.get_ticks_msec()) / 1000.0
