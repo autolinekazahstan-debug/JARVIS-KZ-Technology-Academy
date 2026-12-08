@@ -179,8 +179,12 @@ func _try_focus(screen_position: Vector2) -> void:
 	if collider == null:
 		return
 	var target := collider as Node3D
-	if target == null:
-		target = collider.get_parent() as Node3D
+	var ancestor := collider
+	while ancestor != null:
+		if ancestor.has_method("set_highlighted") or ancestor.has_signal("selected"):
+			target = ancestor as Node3D
+			break
+		ancestor = ancestor.get_parent()
 	if target != null:
 		focus_requested.emit(target)
 
