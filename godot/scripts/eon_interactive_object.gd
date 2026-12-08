@@ -23,7 +23,12 @@ func _ready() -> void:
 	_highlight_material.emission = Color("#38cfff")
 	_highlight_material.emission_energy_multiplier = 0.8
 
-	_highlight_target = get_parent() as Node3D if highlight_node_name.is_empty() else get_parent().get_node_or_null(highlight_node_name) as Node3D
+	var parent_node := get_parent() as Node3D
+	if parent_node != null:
+		if highlight_node_name.is_empty():
+			_highlight_target = parent_node
+		else:
+			_highlight_target = parent_node.get_node_or_null(highlight_node_name) as Node3D
 	_interaction_area = Area3D.new()
 	_interaction_area.name = "InteractionArea"
 	_interaction_area.input_ray_pickable = true
