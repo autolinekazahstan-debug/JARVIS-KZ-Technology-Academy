@@ -16,6 +16,7 @@ on:
       - mobile-first/neon-smoke-test-alignment
       - feat/neon-automotive-lab-vertical-slice
       - feat/neon-interactive-amplifier-slice
+      - feat/neon-interactive-amplifier-slice
       - feat/neon-cinematic-automotive-visuals
     paths:
       - "godot/**"
