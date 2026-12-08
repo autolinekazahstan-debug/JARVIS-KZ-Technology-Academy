@@ -428,6 +428,11 @@ func _run_smoke_test() -> void:
 	assert(app.get("lesson_step") == 1, "Repeating a lesson step must keep the current step")
 	app.call("_show_lesson_help")
 	assert(app.get("lesson_step") == 1, "Requesting help must not advance the lesson")
+	app.call("_close_lesson")
+	await process_frame
+	app.call("_show_lesson", 8)
+	await process_frame
+	assert(app.get("lesson_step") == 1, "Reopening a lesson must restore the last saved step")
 	app.call("_previous_lesson_step")
 	assert(app.get("lesson_step") == 0, "The previous action must return to the prior step")
 	app.call("_close_lesson")
