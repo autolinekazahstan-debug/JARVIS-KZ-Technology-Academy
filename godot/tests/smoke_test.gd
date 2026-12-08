@@ -155,8 +155,8 @@ func _run_smoke_test() -> void:
 			for architectural_node in [
 				"LabLeftStructuralWall", "LabRightStructuralWall", "LabRearStructuralWall",
 				"LabCeilingMain", "LabCeilingRib_00", "LabCentralInspectionLane",
-				"LabDiagnosticIsland_Left_Base", "LabDiagnosticIsland_Right_Base",
-				"RearBayGlassPartition", "RearBayWorkbench",
+				"AmplifierDisplayPlinth", "FourChannelAmplifier",
+				"RearBayGlassPartition", "AudioZoneTitle",
 				"EntrancePortalPillar_Left", "EntrancePortalHeader"
 			]:
 				assert(world_probe.has_node(architectural_node), "Automotive laboratory architecture is incomplete: " + architectural_node)
@@ -173,16 +173,26 @@ func _run_smoke_test() -> void:
 			assert(str(world_probe.get_meta("display_resolution")) == "1920x1080", "Generic Android display resolution metadata is incorrect")
 			for equalizer_index in range(9):
 				assert(world_probe.has_node("HeadUnitEqualizer_%02d" % equalizer_index), "Animated Android head-unit equalizer bar is missing")
-			assert(not world_probe.has_node("SpectralGT_RS"), "Automotive world must show the head unit, not a car model")
+			assert(world_probe.has_node("SpectralGT_RS"), "Automotive world must display the central licensed vehicle model")
+			assert(world_probe.has_node("CameraObstacle_CenterVehicle"), "Central vehicle must block camera traversal through its body")
+			assert(world_probe.has_node("FourChannelAmplifier/AmplifierTopDeck"), "Four-channel amplifier must be a layered 3D assembly")
+			assert(world_probe.has_node("FourChannelAmplifier/AmplifierHeatsinkFin_00"), "Amplifier must include visible heatsink geometry")
+			assert(world_probe.has_node("FourChannelAmplifier/AmplifierRCA_Socket_0"), "Amplifier must expose physical signal-input sockets")
+			assert(world_probe.has_node("FourChannelAmplifier/AmplifierTerminal_0"), "Amplifier must expose physical power terminals")
+			for hotspot_id in ["amplifier_overview", "amplifier_signal_inputs", "amplifier_channel_outputs", "amplifier_gain_filters", "amplifier_power_safety"]:
+				assert(world_probe.has_node("FourChannelAmplifier/Hotspot_" + hotspot_id + "/InteractionArea/CollisionShape"), "Amplifier learning hotspot is missing or not touch-selectable: " + hotspot_id)
+				var hotspot := world_probe.get_node("FourChannelAmplifier/Hotspot_" + hotspot_id)
+				assert(hotspot.has_method("set_highlighted") and hotspot.has_method("get_focus_distance"), "Interactive object must expose reusable highlight and focus APIs")
+			assert(not world_probe.has_node("Diagnostic_Left_ScreenInset") and not world_probe.has_node("Diagnostic_Right_ScreenInset"), "Legacy diagnostic stations must be removed from the automotive world")
+			assert(not world_probe.has_node("OscilloscopeCartInstrument") and not world_probe.has_node("OscilloscopeProbeLead"), "Legacy oscilloscope cart must be removed from the automotive world")
 			assert(world_probe.has_node("HeadUnitBottomControlRail"), "Automotive controls must be placed in a compact dock under the head unit")
-			for action_id in ["Wifi", "Bluetooth", "Navigation", "Settings", "Media", "Diagnostics"]:
+			for action_id in ["Wifi", "Bluetooth", "Navigation", "Settings", "Media", "Audio"]:
 				assert(world_probe.has_node("CockpitTouch_" + action_id + "/TouchHalo"), "Android head-unit control dock must have a visible circular halo: " + action_id)
 				assert(world_probe.has_node("CockpitTouch_" + action_id + "/TouchArea/TouchCollisionShape"), "Android head-unit control dock must have a named touch shape: " + action_id)
 				var touch_marker := world_probe.get_node("CockpitTouch_" + action_id) as Node3D
-				assert(absf(touch_marker.position.x) <= 1.59 and touch_marker.position.y < -1.3, "Every automotive control must sit below the display inside the centered dock: " + action_id)
+				assert(touch_marker.position.x >= 3.35 and touch_marker.position.x <= 6.70 and touch_marker.position.y < -1.3, "Every automotive control must sit below the display inside the side-station dock: " + action_id)
 				var touch_shape := world_probe.get_node("CockpitTouch_" + action_id + "/TouchArea/TouchCollisionShape") as CollisionShape3D
 				assert((touch_shape.shape as SphereShape3D).radius <= 0.1001, "Adjacent Android head-unit touch hitboxes must not overlap: " + action_id)
-			assert(not world_probe.has_node("SteeringWheelRim") and not world_probe.has_node("VehicleRoof"), "Car cabin geometry must not clutter the Android head-unit learning screen")
 		assert(app.call("_world_subtopics", topic_index).size() >= 3, "Each 3D world must expose contextual subtopics")
 		if topic_index == 1:
 			assert(app.call("_world_subtopics", 1).size() == 8, "Smart-home world must expose eight practical setup lessons")
@@ -319,13 +329,13 @@ func _run_smoke_test() -> void:
 	var car_world := app.get("active_world") as Node3D
 	var car_camera_rig := car_world.get_node_or_null("NEONFirstPersonCameraRig") as Node3D
 	assert(car_camera_rig != null, "Every thematic world must activate the shared first-person camera after portal arrival")
-	assert(car_camera_rig.has_method("move_to_world_point") and car_camera_rig.has_method("approach_node"), "Camera must support smooth approaches to NEON and equipment")
+	assert(car_camera_rig.has_method("move_to_world_point") and car_camera_rig.has_method("approach_node") and car_camera_rig.has_method("guide_to_node"), "Camera must support smooth approaches and automatic object framing")
 	assert(car_world.has_node("CameraObstacle_LeftWall") and car_world.has_node("CameraObstacle_RightWall") and car_world.has_node("CameraObstacle_RearWall"), "Automotive room shell must have physical camera collision proxies")
-	assert(car_world.has_node("CameraObstacle_Diagnostic_Left") and car_world.has_node("CameraObstacle_Diagnostic_Right") and car_world.has_node("CameraObstacle_RearBayWorkbench"), "Automotive equipment must block camera movement instead of allowing walk-through")
-	assert(car_world.has_node("CameraObstacle_RearEquipment_00"), "Rear engineering equipment must have a camera collision proxy")
+	assert(car_world.has_node("CameraObstacle_CenterVehicle") and car_world.has_node("CameraObstacle_AmplifierPedestal"), "Vehicle and amplifier display must have camera collision proxies")
+	assert(not car_world.has_node("CameraObstacle_Diagnostic_Left") and not car_world.has_node("CameraObstacle_RearBayWorkbench"), "Legacy diagnostic collision proxies must not remain in the new detailing center")
 	assert(car_camera_rig.has_method("_can_occupy"), "Camera must validate capsule clearance before moving")
 	await physics_frame
-	assert(not car_camera_rig.call("_can_occupy", Vector3(-5.25, -0.48, 1.9)), "Camera capsule must not enter a diagnostic station volume")
+	assert(not car_camera_rig.call("_can_occupy", Vector3(0.0, -0.48, 2.0)), "Camera capsule must not pass through the central vehicle body")
 	assert(is_equal_approx(float(car_camera_rig.get("room_max_z")), 8.2), "Camera navigation must extend into the rear engineering bay")
 	var car_player_camera := car_camera_rig.get_node_or_null("PlayerViewCamera") as Camera3D
 	assert(car_player_camera != null and car_player_camera.current, "The free-look camera must become the active phone view after arrival")
@@ -344,11 +354,10 @@ func _run_smoke_test() -> void:
 	assert(app.get("active_world").has_node("LabCeilingMain"), "Automotive lab must have a real enclosing ceiling")
 	assert(app.get("active_world").has_node("LabLeftStructuralWall") and app.get("active_world").has_node("LabRightStructuralWall"), "Automotive lab must have both enclosing side walls")
 	assert(app.get("active_world").has_node("RearBayGlassPartition"), "Automotive lab must reveal a secondary engineering bay")
-	assert(app.get("active_world").has_node("Diagnostic_Left_ScreenInset") and app.get("active_world").has_node("Diagnostic_Right_ScreenInset"), "Both diagnostic stations must have inset screens")
-	assert(app.get("active_world").has_node("Diagnostic_Left_ConnectorSocket_3") and app.get("active_world").has_node("Diagnostic_Right_ConnectorSocket_3"), "Diagnostic stations must expose physical connector banks")
-	assert(app.get("active_world").has_node("Diagnostic_Left_Cable_03") and app.get("active_world").has_node("Diagnostic_Right_Cable_03"), "Diagnostic stations must have visible service leads")
-	assert(app.get("active_world").has_node("OscilloscopeCartInstrument") and app.get("active_world").has_node("OscilloscopeProbeLead"), "Automotive lab must include a separate rolling oscilloscope cart")
-	assert(not app.get("active_world").has_node("SpectralGT_RS"), "Automotive world must not instantiate a car model")
+	assert(app.get("active_world").has_node("SpectralGT_RS"), "The detailing center must instantiate the central vehicle model")
+	assert(app.get("active_world").has_node("FourChannelAmplifier"), "The detailing center must instantiate the interactive amplifier display")
+	assert(app.get("active_world").has_signal("learning_object_selected"), "Thematic world must expose the reusable learning-object selection signal")
+	assert(not app.get("active_world").has_node("Diagnostic_Left_ScreenInset") and not app.get("active_world").has_node("OscilloscopeCartInstrument"), "Legacy diagnostic equipment must not appear in the new automotive world")
 	assert((app.get("active_world") as Node3D).scale.is_equal_approx(Vector3.ONE * 0.55), "Head-unit screen must be scaled for the portrait phone viewport")
 	assert(app.get("character").position.is_equal_approx(Vector3(1.28, 1.45, 0.25)), "NEON must remain compact and fully framed beside the automotive head unit")
 	for screen_node in ["HeadUnitWelcomeTitle", "HeadUnitTile_0", "HeadUnitTile_4", "HeadUnitNowPlaying", "HeadUnitBottomDock"]:
@@ -407,7 +416,17 @@ func _run_smoke_test() -> void:
 	app.call("_close_lesson")
 	await process_frame
 	assert(app.get("current_screen") == "world", "Closing a lesson must return to its thematic 3D world")
-	var cockpit_action_lessons := {"wifi": 0, "bluetooth": 3, "navigation": 4, "settings": 5, "media": 6, "diagnostics": 7}
+	var cockpit_action_lessons := {"wifi": 0, "bluetooth": 3, "navigation": 4, "settings": 5, "media": 6, "audio": 6}
+	var amplifier_lessons: Array = app.get("LESSONS")
+	assert(amplifier_lessons.size() == 27, "Five practical four-channel amplifier lessons must be registered")
+	var amplifier_titles := ["Знакомство с четырёхканальным усилителем", "Входы сигнала усилителя", "Выходы четырёх каналов", "Регуляторы Gain и фильтры", "Питание, масса и предохранитель"]
+	for amplifier_index in range(amplifier_titles.size()):
+		assert(amplifier_lessons[22 + amplifier_index].title == amplifier_titles[amplifier_index], "Amplifier lesson catalog order or title is incorrect")
+	app.call("_on_learning_object_selected", "amplifier_overview")
+	await process_frame
+	assert(app.get("current_screen") == "world_lesson" and app.get("current_lesson") == 22, "Selecting the amplifier overview hotspot must open its practical guided lesson")
+	app.call("_close_lesson")
+	await process_frame
 	var touch_viewport := app.get("world_viewport") as SubViewport
 	var touch_host := app.get_node("ImmersiveWorld") as SubViewportContainer
 	var touch_camera := app.get("camera") as Camera3D
