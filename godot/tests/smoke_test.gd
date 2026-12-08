@@ -334,6 +334,7 @@ func _run_smoke_test() -> void:
 	var car_world := app.get("active_world") as Node3D
 	var car_camera_rig := car_world.get_node_or_null("NEONFirstPersonCameraRig") as Node3D
 	assert(car_camera_rig != null, "Every thematic world must activate the shared first-person camera after portal arrival")
+	assert(is_equal_approx(car_camera_rig.position.x, 5.0), "The automotive first-person camera must spawn at the offset head-unit station")
 	assert(car_camera_rig.has_method("move_to_world_point") and car_camera_rig.has_method("approach_node") and car_camera_rig.has_method("guide_to_node"), "Camera must support smooth approaches and automatic object framing")
 	assert(car_world.has_node("CameraObstacle_LeftWall") and car_world.has_node("CameraObstacle_RightWall") and car_world.has_node("CameraObstacle_RearWall"), "Automotive room shell must have physical camera collision proxies")
 	assert(car_world.has_node("CameraObstacle_CenterVehicle") and car_world.has_node("CameraObstacle_AmplifierPedestal"), "Vehicle and amplifier display must have camera collision proxies")
@@ -468,7 +469,6 @@ func _run_smoke_test() -> void:
 	var touch_host := app.get_node("ImmersiveWorld") as SubViewportContainer
 	var touch_camera := app.get("camera") as Camera3D
 	var cockpit_camera_rig := app.get("active_world").get_node("NEONFirstPersonCameraRig") as Node3D
-	assert(is_equal_approx(cockpit_camera_rig.position.x, 5.0), "The automotive first-person camera must spawn at the offset head-unit station")
 	var root_viewport := app.get_viewport()
 	assert(touch_host.mouse_filter == Control.MOUSE_FILTER_STOP, "The SubViewportContainer must receive and forward touchscreen events")
 	assert(Input.is_emulating_mouse_from_touch(), "Android touch input must be converted to mouse events for 3D physics picking")
