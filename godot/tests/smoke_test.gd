@@ -346,9 +346,10 @@ func _run_smoke_test() -> void:
 	assert(car_player_camera != null and car_player_camera.current, "The free-look camera must become the active phone view after arrival")
 	var saved_camera_position := car_camera_rig.position
 	car_camera_rig.position.x = 100.0
-	# process_frame is emitted before Node._process callbacks; wait for physics_frame
-	# so the camera clamp has actually had one idle-processing pass to run.
-	await physics_frame
+	# Exercise the camera's clamp synchronously. SceneTree frame signals are emitted
+	# before the corresponding node callbacks, so awaiting a frame is not a reliable
+	# way to prove that this specific _process pass has executed.
+	car_camera_rig.call("_process", 0.0)
 	assert(absf(car_camera_rig.position.x) <= 8.1, "The first-person camera must remain inside the room boundaries")
 	car_camera_rig.position = saved_camera_position
 	# Verify the guided camera can smoothly reach a clear teaching waypoint.
