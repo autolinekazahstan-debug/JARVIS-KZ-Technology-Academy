@@ -14,6 +14,7 @@ signal focus_requested(target: Node3D)
 @export var room_min_z := -7.2
 @export var room_max_z := 8.2
 @export var eye_height := -0.48
+@export var spawn_position_x := 0.0
 
 var _yaw := PI
 var _pitch := 0.0
@@ -34,7 +35,7 @@ var _touch_moved := false
 
 func _ready() -> void:
 	name = "NEONFirstPersonCameraRig"
-	position = Vector3(0.0, eye_height, room_min_z + 0.8)
+	position = Vector3(spawn_position_x, eye_height, room_min_z + 0.8)
 	_camera = Camera3D.new()
 	_camera.name = "PlayerViewCamera"
 	_camera.current = true
