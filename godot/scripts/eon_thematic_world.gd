@@ -51,6 +51,7 @@ func _on_camera_focus_requested(target: Node3D) -> void:
 
 func _add_learning_hotspot(parent: Node3D, object_id: String, display_name: String, local_position: Vector3, focus_distance: float = 1.7, highlight_node_name: String = "") -> Node3D:
 	var hotspot := Node3D.new()
+	hotspot.name = "Hotspot_" + object_id
 	var hotspot_script := load("res://scripts/eon_interactive_object.gd") as Script
 	if hotspot_script == null:
 		push_error("Не удалось загрузить систему интерактивных объектов NEON")
