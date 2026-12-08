@@ -345,15 +345,18 @@ func _run_smoke_test() -> void:
 	var car_player_camera := car_camera_rig.get_node_or_null("PlayerViewCamera") as Camera3D
 	assert(car_player_camera != null and car_player_camera.current, "The free-look camera must become the active phone view after arrival")
 	var saved_camera_position := car_camera_rig.position
-	car_camera_rig.position.x = 100.0
-	# Exercise the camera's clamp synchronously. SceneTree frame signals are emitted
-	# before the corresponding node callbacks, so awaiting a frame is not a reliable
-	# way to prove that this specific _process pass has executed.
+	var configured_half_width := float(car_camera_rig.get("room_half_width"))
+	var configured_min_z := float(car_camera_rig.get("room_min_z"))
+	var configured_max_z := float(car_camera_rig.get("room_max_z"))
+	var configured_eye_height := float(car_camera_rig.get("eye_height"))
 	assert(car_camera_rig.is_processing(), "The first-person camera must have its runtime process callback enabled")
-	car_camera_rig.call("_clamp_to_room_bounds")
-	assert(absf(car_camera_rig.position.x) <= 8.1, "The first-person camera must remain inside the room boundaries")
-	assert(is_equal_approx(car_camera_rig.position.y, float(car_camera_rig.get("eye_height"))), "The first-person camera must preserve its configured eye height")
-	assert(car_camera_rig.position.z >= float(car_camera_rig.get("room_min_z")) and car_camera_rig.position.z <= float(car_camera_rig.get("room_max_z")), "The first-person camera must remain inside the room depth boundaries")
+	assert(car_camera_rig.has_method("clamp_to_room_bounds"), "The first-person camera must expose its boundary enforcement method")
+	car_camera_rig.position = Vector3(configured_half_width + 100.0, configured_eye_height + 5.0, configured_max_z + 100.0)
+	car_camera_rig.call("clamp_to_room_bounds")
+	print("Camera boundary diagnostic: position=%s half_width=%s z=[%s,%s] eye_height=%s" % [car_camera_rig.position, configured_half_width, configured_min_z, configured_max_z, configured_eye_height])
+	assert(absf(car_camera_rig.position.x) <= configured_half_width + 0.001, "The first-person camera must remain inside its configured room width")
+	assert(is_equal_approx(car_camera_rig.position.y, configured_eye_height), "The first-person camera must preserve its configured eye height")
+	assert(car_camera_rig.position.z >= configured_min_z - 0.001 and car_camera_rig.position.z <= configured_max_z + 0.001, "The first-person camera must remain inside its configured room depth")
 	car_camera_rig.position = saved_camera_position
 	# Verify the guided camera can smoothly reach a clear teaching waypoint.
 	var guided_camera_target := car_world.to_global(Vector3(0.0, -0.48, -3.0))
