@@ -33,11 +33,10 @@ func _add_first_person_camera() -> void:
 	var camera_rig := Node3D.new()
 	camera_rig.set_script(camera_script)
 	camera_rig.name = "NEONFirstPersonCameraRig"
+	# Configure the spawn offset BEFORE add_child(), because the camera rig applies its initial transform in _ready().
+	# The automotive head-unit station is offset +5 world units to leave the central vehicle bay clear.
+	camera_rig.set("spawn_position_x", 5.0 if topic_index == 0 else 0.0)
 	add_child(camera_rig)
-	# The automotive head-unit station is intentionally offset +5 world units to leave the central bay clear for the vehicle.
-	# Spawn the first-person view on that station axis so its controls are actually visible and tappable on mobile.
-	if topic_index == 0:
-		camera_rig.position.x = 5.0
 	if camera_rig.has_signal("focus_requested"):
 		camera_rig.connect("focus_requested", Callable(self, "_on_camera_focus_requested"))
 
