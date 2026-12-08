@@ -68,23 +68,28 @@ func _run_capture() -> void:
 		quit(1)
 		return
 
+	# Capture in landscape so the room and equipment can be judged as a space, not cropped into a portrait strip.
+	viewport.size = Vector2i(1280, 720)
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	rig.set_process(false)
+	rig.set_process_unhandled_input(false)
+	camera.position = Vector3.ZERO
 	camera.make_current()
 
-	# Entry-wide view: central vehicle and the architectural depth of the room.
-	var ok := await _capture_pose(viewport, rig, camera, output_dir, "automotive-room-overview.png", Vector3(0.0, -0.48, -6.4), PI)
+	# Entry-wide view: frame the entire vehicle bay and enough architecture to judge room depth.
+	var ok := await _capture_pose(viewport, rig, camera, world, output_dir, "automotive-room-overview.png", Vector3(0.0, 2.0, -10.0), Vector3(0.0, -0.95, 2.0), 62.0)
 	if not ok:
 		quit(1)
 		return
 
-	# Side station: the Android head-unit demonstration and its six touch targets.
-	ok = await _capture_pose(viewport, rig, camera, output_dir, "android-head-unit-station.png", Vector3(5.0, -0.48, -6.4), PI)
+	# Side station: stand squarely in front of the Android head-unit display, away from the wall.
+	ok = await _capture_pose(viewport, rig, camera, world, output_dir, "android-head-unit-station.png", Vector3(5.0, 0.15, -4.2), Vector3(5.0, 0.0, 0.65), 54.0)
 	if not ok:
 		quit(1)
 		return
 
-	# Audio bay: the four-channel amplifier and its five learning hotspots.
-	ok = await _capture_pose(viewport, rig, camera, output_dir, "four-channel-amplifier-zone.png", Vector3(-5.0, -0.48, 2.2), PI)
+	# Audio bay: look down slightly at the amplifier face so its terminals and controls remain in frame.
+	ok = await _capture_pose(viewport, rig, camera, world, output_dir, "four-channel-amplifier-zone.png", Vector3(-5.0, 0.45, 1.8), Vector3(-5.0, -1.20, 5.65), 54.0)
 	if not ok:
 		quit(1)
 		return
@@ -92,12 +97,12 @@ func _run_capture() -> void:
 	print("AUTOMOTIVE_VISUAL_CAPTURE_OK viewport=%s output=%s" % [viewport.size, output_dir])
 	quit(0)
 
-func _capture_pose(viewport: SubViewport, rig: Node3D, camera: Camera3D, output_dir: String, filename: String, pose: Vector3, yaw: float) -> bool:
+func _capture_pose(viewport: SubViewport, rig: Node3D, camera: Camera3D, world: Node3D, output_dir: String, filename: String, pose: Vector3, target: Vector3, fov: float) -> bool:
 	rig.position = pose
-	rig.set("_yaw", yaw)
-	rig.set("_pitch", 0.0)
-	rig.rotation = Vector3(0.0, yaw, 0.0)
-	camera.rotation = Vector3.ZERO
+	rig.rotation = Vector3.ZERO
+	camera.position = Vector3.ZERO
+	camera.fov = fov
+	camera.look_at(world.to_global(target), Vector3.UP)
 	camera.make_current()
 	await process_frame
 	await process_frame
@@ -107,7 +112,7 @@ func _capture_pose(viewport: SubViewport, rig: Node3D, camera: Camera3D, output_
 	if image == null or image.is_empty():
 		push_error("Visual capture: rendered SubViewport image is empty for " + filename)
 		return false
-	if image.get_width() < 640 or image.get_height() < 960:
+	if image.get_width() < 960 or image.get_height() < 540:
 		push_error("Visual capture: unexpected viewport resolution %s for %s" % [image.get_size(), filename])
 		return false
 	var destination := output_dir.path_join(filename)
