@@ -566,13 +566,17 @@ func _run_smoke_test() -> void:
 	assert(app.get("current_screen") == "world", "Smart-home portal transition must complete")
 	var smart_camera_rig := (app.get("active_world") as Node3D).get_node_or_null("NEONFirstPersonCameraRig") as Node3D
 	assert(smart_camera_rig != null and smart_camera_rig.has_method("approach_node"), "Smart-home world must use the same reusable free-look camera")
+	# The previous automotive world has already been freed during portal return.
+	# Never reuse its cached Camera3D: resolve the camera from the newly active world.
+	var smart_world_camera := smart_camera_rig.get_node_or_null("PlayerViewCamera") as Camera3D
+	assert(smart_world_camera != null and is_instance_valid(smart_world_camera), "Smart-home world camera must be alive before projecting its shortcuts")
 	assert((app.get("active_world") as Node3D).scale.is_equal_approx(Vector3.ONE * 0.52), "Smart-home environment must be compact for portrait phones")
 	assert(app.get("character").position.is_equal_approx(Vector3(0.0, -2.35, 0.25)), "NEON must be lowered into the bottom safe area in smart-home theme")
 	assert(app.get("character").scale.is_equal_approx(Vector3.ONE * 0.36), "NEON must be reduced enough to remain fully visible in smart-home theme")
 	assert(app.get("world_holograms").size() == 8, "Smart-home theme must show all eight compact shortcuts")
 	for smart_orb in app.get("world_holograms"):
 		assert(absf(smart_orb.position.x) <= 0.73, "Smart-home shortcuts must stay in the centered two-column grid")
-		var smart_screen_position := world_camera.unproject_position(smart_orb.global_position)
+		var smart_screen_position := smart_world_camera.unproject_position(smart_orb.global_position)
 		assert(Rect2(Vector2.ZERO, Vector2(viewport.size)).has_point(smart_screen_position), "Every smart-home shortcut must project inside the phone viewport")
 	assert(app.get("active_world").has_node("YandexSmartRemoteBase"), "Yandex Smart Remote model must be visible in the smart-home scene")
 	assert(app.get("active_world").has_node("AliceSpeakerLEDClock"), "Alice Station Mini speaker must be visible in the smart-home scene")
